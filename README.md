@@ -1,10 +1,16 @@
-# Morph Lab v0.1
+# Morph Lab v0.2
 
 Morph Lab is an XR-first Gaussian Splat scene viewer built around Spark 2.0,
 Three.js, WebXR, and a long-term path toward scene alignment, transitions, and
 3DGS-aware visual effects.
 
-## v0.1 Scope
+## v0.2 Working Thread
+
+`v0.1.0` is preserved as the first Git checkpoint and XR viewer baseline.
+`v0.2.0` is the active working line for multi-scene loading, alignment tooling,
+and the first transition/effects architecture.
+
+## Current Implemented Baseline
 
 - View a configured Gaussian Splat environment in a browser and immersive XR.
 - Load scenes from a validated JSON catalog.
