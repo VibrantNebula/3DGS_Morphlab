@@ -8,6 +8,8 @@ Three.js, WebXR, and a long-term path toward scene alignment, transitions, and
 
 The app title and headset panel version are driven from `VITE_APP_VERSION`.
 Git tags and commits remain the durable source for preserved release checkpoints.
+`v0.2.0` is preserved at tag `v0.2.0` as the first "scale roughly working" baseline.
+`v0.3.0` is now the active working line.
 
 ## Current Implemented Baseline
 
