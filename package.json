@@ -1,0 +1,29 @@
+{
+  "name": "morph-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Morph Lab: production-minded XR Gaussian Splat scene exploration with Spark 2.0.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "github:sparkjsdev/spark#v2.0.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.15.3",
+    "@types/three": "0.180.0",
+    "@types/webxr": "^0.5.22",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.1.1"
+  }
+}

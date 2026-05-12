@@ -1,0 +1,22 @@
+{
+  "scenes": [
+    {
+      "id": "living-room-2026",
+      "label": "Living Room 2026",
+      "sourceUrl": "https://example.invalid/living-room-2026.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
+      "backgroundColor": "#101214",
+      "transform": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 1.6, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    }
+  ]
+}
