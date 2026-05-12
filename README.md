@@ -17,6 +17,8 @@ Git tags and commits remain the durable source for preserved release checkpoints
 - Load scenes from a validated JSON catalog.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
+- Press left controller `Y` to show or dismiss the in-headset XR menu.
+- Point a controller ray at a scene row and press trigger to activate it.
 - Use an HTTPS tunnel workflow for Quest 3 testing from a laptop-hosted dev server.
 - Establish production-grade project structure, documentation, typing, and tests.
 

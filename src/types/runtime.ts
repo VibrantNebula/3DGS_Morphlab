@@ -7,6 +7,7 @@ export interface RuntimeState {
   readonly scenes: readonly SceneDefinition[];
   readonly activeSceneId: string | null;
   readonly xrSupported: boolean | null;
+  readonly xrMenuVisible: boolean;
   readonly statusMessage: string;
 }
 

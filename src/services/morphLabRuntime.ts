@@ -2,6 +2,7 @@ import { SparkControls, SparkXr, SplatMesh } from "@sparkjsdev/spark";
 import * as THREE from "three";
 import type { AppEnvironment } from "../config/env";
 import type { RenderContext } from "../rendering/createRenderContext";
+import { XrMenuPanel } from "../rendering/xrMenuPanel";
 import type { RuntimeState, RuntimeStateListener } from "../types/runtime";
 import type { SceneDefinition } from "../types/scene";
 import { PlayerScaleController } from "./playerScaleController";
@@ -33,16 +34,19 @@ export class MorphLabRuntime {
   });
   private readonly xrCapabilityService = new XrCapabilityService();
   private readonly controls: SparkControls;
+  private readonly xrMenuPanel: XrMenuPanel;
   private readonly xr: SparkXr;
   private activeScene: SplatMesh | null = null;
   private activeSceneBaseScale = 1;
   private lastAnimationTime = 0;
+  private leftYPressed = false;
   private worldScaleMultiplier = 1;
   private state: RuntimeState = {
     phase: "booting",
     scenes: [],
     activeSceneId: null,
     xrSupported: null,
+    xrMenuVisible: false,
     statusMessage: "Preparing Morph Lab runtime...",
   };
 
@@ -52,6 +56,13 @@ export class MorphLabRuntime {
   ) {
     this.controls = new SparkControls({
       canvas: renderContext.canvas,
+    });
+    this.xrMenuPanel = new XrMenuPanel({
+      environment,
+      renderContext,
+      onSceneSelect: (sceneId) => {
+        void this.loadScene(sceneId);
+      },
     });
 
     this.xr = new SparkXr({
@@ -65,10 +76,16 @@ export class MorphLabRuntime {
         });
       },
       onEnterXr: () => {
-        this.patchState({ statusMessage: "Immersive VR session started." });
+        this.patchState({
+          statusMessage: "Immersive VR session started.",
+          xrMenuVisible: false,
+        });
       },
       onExitXr: () => {
-        this.patchState({ statusMessage: "Immersive VR session ended." });
+        this.patchState({
+          statusMessage: "Immersive VR session ended.",
+          xrMenuVisible: false,
+        });
       },
       controllers: {
         getRotate: () => new THREE.Vector3(),
@@ -149,6 +166,7 @@ export class MorphLabRuntime {
 
   public dispose(): void {
     this.activeScene?.dispose();
+    this.xrMenuPanel.dispose();
     this.renderContext.dispose();
   }
 
@@ -186,6 +204,7 @@ export class MorphLabRuntime {
       this.lastAnimationTime = animationTime;
 
       this.xr.updateControllers(this.renderContext.camera);
+      this.updateXrMenuToggle();
       this.updateSnapTurn();
       this.updatePlayerScale(deltaSeconds);
       this.controls.update(this.renderContext.localFrame);
@@ -212,13 +231,17 @@ export class MorphLabRuntime {
   }
 
   private readRightThumbstickAxis(axisIndex: number): number {
+    return this.readHandAxis("right", axisIndex);
+  }
+
+  private readHandAxis(handedness: XRHandedness, axisIndex: number): number {
     const xrSession = this.renderContext.renderer.xr.getSession();
     if (!xrSession) {
       return 0;
     }
 
     for (const inputSource of xrSession.inputSources) {
-      if (inputSource.handedness !== "right" || inputSource.hand || !inputSource.gamepad) {
+      if (inputSource.handedness !== handedness || inputSource.hand || !inputSource.gamepad) {
         continue;
       }
 
@@ -226,6 +249,32 @@ export class MorphLabRuntime {
     }
 
     return 0;
+  }
+
+  private updateXrMenuToggle(): void {
+    const leftGamepad = this.getHandGamepad("left");
+    const leftYPressed = Boolean(leftGamepad?.buttons[5]?.pressed);
+
+    if (leftYPressed && !this.leftYPressed) {
+      this.patchState({ xrMenuVisible: !this.state.xrMenuVisible });
+    }
+
+    this.leftYPressed = leftYPressed;
+  }
+
+  private getHandGamepad(handedness: XRHandedness): Gamepad | null {
+    const xrSession = this.renderContext.renderer.xr.getSession();
+    if (!xrSession) {
+      return null;
+    }
+
+    for (const inputSource of xrSession.inputSources) {
+      if (inputSource.handedness === handedness && !inputSource.hand && inputSource.gamepad) {
+        return inputSource.gamepad;
+      }
+    }
+
+    return null;
   }
 
   private rotatePlayerFrameAroundHead(turnRadians: number): void {
@@ -268,6 +317,7 @@ export class MorphLabRuntime {
 
   private patchState(patch: Partial<RuntimeState>): void {
     this.state = { ...this.state, ...patch };
+    this.xrMenuPanel.update(this.state);
     for (const listener of this.listeners) {
       listener(this.state);
     }
