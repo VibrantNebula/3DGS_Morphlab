@@ -14,6 +14,7 @@ and the first transition/effects architecture.
 
 - View a configured Gaussian Splat environment in a browser and immersive XR.
 - Load scenes from a validated JSON catalog.
+- Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use an HTTPS tunnel workflow for Quest 3 testing from a laptop-hosted dev server.
 - Establish production-grade project structure, documentation, typing, and tests.
 
@@ -57,6 +58,10 @@ ngrok http 5173
 
 Open the printed HTTPS URL in Quest Browser. If Vite rejects the tunnel host,
 set `VITE_ALLOWED_HOSTS` in `.env` to the ngrok hostname and restart the dev server.
+
+Use `VITE_HMD_TEST_ITEMS` to define the short checklist shown in the headset-facing
+control panel. Separate items with `|` so each working version can state what
+changed and what to verify in VR.
 
 ## Scene Catalog
 

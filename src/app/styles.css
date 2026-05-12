@@ -61,6 +61,19 @@ body {
   line-height: 1.4;
 }
 
+.test-checklist {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding-left: 18px;
+  color: #d4d9df;
+  line-height: 1.35;
+}
+
+.test-checklist[hidden] {
+  display: none;
+}
+
 .field-label {
   display: block;
   margin-bottom: 8px;

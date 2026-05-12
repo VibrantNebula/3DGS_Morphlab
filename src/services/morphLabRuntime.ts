@@ -5,11 +5,21 @@ import type { RenderContext } from "../rendering/createRenderContext";
 import type { RuntimeState, RuntimeStateListener } from "../types/runtime";
 import type { SceneDefinition } from "../types/scene";
 import { SceneCatalogService } from "./sceneCatalogService";
+import { SnapTurnController } from "./snapTurnController";
 import { XrCapabilityService } from "./xrCapabilityService";
+
+const SNAP_TURN_ANGLE_RADIANS = THREE.MathUtils.degToRad(15);
+const SNAP_TURN_ACTIVATION_THRESHOLD = 0.7;
+const SNAP_TURN_RELEASE_THRESHOLD = 0.35;
 
 export class MorphLabRuntime {
   private readonly listeners = new Set<RuntimeStateListener>();
   private readonly sceneCatalogService = new SceneCatalogService();
+  private readonly snapTurnController = new SnapTurnController({
+    turnAngleRadians: SNAP_TURN_ANGLE_RADIANS,
+    activationThreshold: SNAP_TURN_ACTIVATION_THRESHOLD,
+    releaseThreshold: SNAP_TURN_RELEASE_THRESHOLD,
+  });
   private readonly xrCapabilityService = new XrCapabilityService();
   private readonly controls: SparkControls;
   private readonly xr: SparkXr;
@@ -46,6 +56,9 @@ export class MorphLabRuntime {
       },
       onExitXr: () => {
         this.patchState({ statusMessage: "Immersive VR session ended." });
+      },
+      controllers: {
+        getRotate: () => new THREE.Vector3(),
       },
     });
   }
@@ -158,9 +171,51 @@ export class MorphLabRuntime {
       this.lastFrameTime = time;
 
       this.xr.updateControllers(this.renderContext.camera);
+      this.updateSnapTurn();
       this.controls.update(this.renderContext.localFrame);
       this.renderContext.renderer.render(this.renderContext.scene, this.renderContext.camera);
     });
+  }
+
+  private updateSnapTurn(): void {
+    const rightThumbstickAxis = this.readRightThumbstickHorizontalAxis();
+    const turnRadians = this.snapTurnController.consumeThumbstickAxis(rightThumbstickAxis);
+    if (turnRadians === null) {
+      return;
+    }
+
+    this.rotatePlayerFrameAroundHead(turnRadians);
+  }
+
+  private readRightThumbstickHorizontalAxis(): number {
+    const xrSession = this.renderContext.renderer.xr.getSession();
+    if (!xrSession) {
+      return 0;
+    }
+
+    for (const inputSource of xrSession.inputSources) {
+      if (inputSource.handedness !== "right" || inputSource.hand || !inputSource.gamepad) {
+        continue;
+      }
+
+      return inputSource.gamepad.axes[2] ?? 0;
+    }
+
+    return 0;
+  }
+
+  private rotatePlayerFrameAroundHead(turnRadians: number): void {
+    const rotation = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      turnRadians,
+    );
+    const pivot = this.renderContext.camera.getWorldPosition(new THREE.Vector3());
+    this.renderContext.localFrame.parent?.worldToLocal(pivot);
+
+    this.renderContext.localFrame.position.sub(pivot);
+    this.renderContext.localFrame.position.applyQuaternion(rotation);
+    this.renderContext.localFrame.position.add(pivot);
+    this.renderContext.localFrame.quaternion.premultiply(rotation);
   }
 
   private patchState(patch: Partial<RuntimeState>): void {

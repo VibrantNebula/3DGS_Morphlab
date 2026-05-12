@@ -8,7 +8,7 @@ export async function createMorphLabApp(host: HTMLElement): Promise<void> {
   const canvas = document.createElement("canvas");
   const renderContext = createRenderContext(canvas);
   const runtime = new MorphLabRuntime(environment, renderContext);
-  const controlPanel = createControlPanel(runtime, canvas);
+  const controlPanel = createControlPanel(environment, runtime, canvas);
   host.replaceChildren(controlPanel.root);
   await runtime.initialize();
 }
