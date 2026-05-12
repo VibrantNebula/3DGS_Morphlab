@@ -4,6 +4,7 @@ import type { AppEnvironment } from "../config/env";
 import type { RenderContext } from "../rendering/createRenderContext";
 import type { RuntimeState, RuntimeStateListener } from "../types/runtime";
 import type { SceneDefinition } from "../types/scene";
+import { PlayerScaleController } from "./playerScaleController";
 import { SceneCatalogService } from "./sceneCatalogService";
 import { SnapTurnController } from "./snapTurnController";
 import { XrCapabilityService } from "./xrCapabilityService";
@@ -11,10 +12,20 @@ import { XrCapabilityService } from "./xrCapabilityService";
 const SNAP_TURN_ANGLE_RADIANS = THREE.MathUtils.degToRad(15);
 const SNAP_TURN_ACTIVATION_THRESHOLD = 0.7;
 const SNAP_TURN_RELEASE_THRESHOLD = 0.35;
+const PLAYER_SCALE_RATE_PER_SECOND = 1.25;
+const PLAYER_SCALE_MINIMUM = 0.1;
+const PLAYER_SCALE_MAXIMUM = 10;
+const PLAYER_SCALE_DEADZONE = 0.25;
 
 export class MorphLabRuntime {
   private readonly listeners = new Set<RuntimeStateListener>();
   private readonly sceneCatalogService = new SceneCatalogService();
+  private readonly playerScaleController = new PlayerScaleController({
+    scaleRatePerSecond: PLAYER_SCALE_RATE_PER_SECOND,
+    minScale: PLAYER_SCALE_MINIMUM,
+    maxScale: PLAYER_SCALE_MAXIMUM,
+    deadzone: PLAYER_SCALE_DEADZONE,
+  });
   private readonly snapTurnController = new SnapTurnController({
     turnAngleRadians: SNAP_TURN_ANGLE_RADIANS,
     activationThreshold: SNAP_TURN_ACTIVATION_THRESHOLD,
@@ -24,7 +35,9 @@ export class MorphLabRuntime {
   private readonly controls: SparkControls;
   private readonly xr: SparkXr;
   private activeScene: SplatMesh | null = null;
-  private lastFrameTime = 0;
+  private activeSceneBaseScale = 1;
+  private lastAnimationTime = 0;
+  private worldScaleMultiplier = 1;
   private state: RuntimeState = {
     phase: "booting",
     scenes: [],
@@ -157,7 +170,8 @@ export class MorphLabRuntime {
 
     sceneMesh.position.set(...scene.transform.position);
     sceneMesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
-    sceneMesh.scale.setScalar(scene.transform.uniformScale);
+    this.activeSceneBaseScale = scene.transform.uniformScale;
+    sceneMesh.scale.setScalar(this.activeSceneBaseScale * this.worldScaleMultiplier);
     this.renderContext.scene.add(sceneMesh);
     this.activeScene = sceneMesh;
 
@@ -167,11 +181,13 @@ export class MorphLabRuntime {
   }
 
   private startRenderLoop(): void {
-    this.renderContext.renderer.setAnimationLoop((time) => {
-      this.lastFrameTime = time;
+    this.renderContext.renderer.setAnimationLoop((animationTime) => {
+      const deltaSeconds = (animationTime - (this.lastAnimationTime || animationTime)) / 1000;
+      this.lastAnimationTime = animationTime;
 
       this.xr.updateControllers(this.renderContext.camera);
       this.updateSnapTurn();
+      this.updatePlayerScale(deltaSeconds);
       this.controls.update(this.renderContext.localFrame);
       this.renderContext.renderer.render(this.renderContext.scene, this.renderContext.camera);
     });
@@ -188,6 +204,14 @@ export class MorphLabRuntime {
   }
 
   private readRightThumbstickHorizontalAxis(): number {
+    return this.readRightThumbstickAxis(2);
+  }
+
+  private readRightThumbstickVerticalAxis(): number {
+    return this.readRightThumbstickAxis(3);
+  }
+
+  private readRightThumbstickAxis(axisIndex: number): number {
     const xrSession = this.renderContext.renderer.xr.getSession();
     if (!xrSession) {
       return 0;
@@ -198,7 +222,7 @@ export class MorphLabRuntime {
         continue;
       }
 
-      return inputSource.gamepad.axes[2] ?? 0;
+      return inputSource.gamepad.axes[axisIndex] ?? 0;
     }
 
     return 0;
@@ -216,6 +240,30 @@ export class MorphLabRuntime {
     this.renderContext.localFrame.position.applyQuaternion(rotation);
     this.renderContext.localFrame.position.add(pivot);
     this.renderContext.localFrame.quaternion.premultiply(rotation);
+  }
+
+  private updatePlayerScale(deltaSeconds: number): void {
+    const rightThumbstickAxis = this.readRightThumbstickVerticalAxis();
+    const currentScale = this.worldScaleMultiplier;
+    const nextScale = this.playerScaleController.updateScale(
+      rightThumbstickAxis,
+      currentScale,
+      deltaSeconds,
+    );
+    if (nextScale === null || nextScale === currentScale) {
+      return;
+    }
+
+    this.scaleActiveSceneAroundAnchor(nextScale);
+  }
+
+  private scaleActiveSceneAroundAnchor(nextScale: number): void {
+    if (!this.activeScene || this.worldScaleMultiplier <= 0) {
+      return;
+    }
+
+    this.activeScene.scale.setScalar(this.activeSceneBaseScale * nextScale);
+    this.worldScaleMultiplier = nextScale;
   }
 
   private patchState(patch: Partial<RuntimeState>): void {

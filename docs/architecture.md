@@ -28,7 +28,7 @@
 
 ## State Management
 
-v0.1 uses an explicit runtime state object inside `MorphLabRuntime` and a
+Morph Lab uses an explicit runtime state object inside `MorphLabRuntime` and a
 subscription API for UI updates. This keeps state localized and inspectable
 without introducing a framework dependency before the domain warrants it.
 

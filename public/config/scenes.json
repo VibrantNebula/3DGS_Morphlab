@@ -1,16 +1,16 @@
 {
   "scenes": [
     {
-      "id": "cozy-room",
-      "label": "Cozy Room",
-      "sourceUrl": "https://sparkjs.dev/assets/splats/butterfly.spz",
-      "format": "spz",
+      "id": "scene-1-opulent-home-office",
+      "label": "Scene 1 - Opulent Home Office",
+      "sourceUrl": "/assets/scenes/scene-1-opulent-home-office.ply",
+      "format": "ply",
       "paged": false,
       "lod": false,
       "backgroundColor": "#111111",
       "transform": {
         "position": [0, 0, -3],
-        "rotationQuaternion": [1, 0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
       "camera": {

@@ -1,9 +1,45 @@
 {
   "scenes": [
     {
-      "id": "living-room-2026",
-      "label": "Living Room 2026",
-      "sourceUrl": "https://example.invalid/living-room-2026.rad",
+      "id": "scene-1-local-room",
+      "label": "Scene 1 - Local Room",
+      "sourceUrl": "/assets/scenes/scene-1-room.ply",
+      "format": "ply",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#101214",
+      "transform": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 1.6, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-2-remote-room",
+      "label": "Scene 2 - Remote Room",
+      "sourceUrl": "https://example.invalid/scene-2.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
+      "backgroundColor": "#101214",
+      "transform": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 1.6, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-3-remote-room",
+      "label": "Scene 3 - Remote Room",
+      "sourceUrl": "https://example.invalid/scene-3.rad",
       "format": "rad",
       "paged": true,
       "lod": true,

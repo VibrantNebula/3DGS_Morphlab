@@ -1,20 +1,20 @@
-# Morph Lab v0.2
+# Morph Lab
 
 Morph Lab is an XR-first Gaussian Splat scene viewer built around Spark 2.0,
 Three.js, WebXR, and a long-term path toward scene alignment, transitions, and
 3DGS-aware visual effects.
 
-## v0.2 Working Thread
+## Working Thread
 
-`v0.1.0` is preserved as the first Git checkpoint and XR viewer baseline.
-`v0.2.0` is the active working line for multi-scene loading, alignment tooling,
-and the first transition/effects architecture.
+The app title and headset panel version are driven from `VITE_APP_VERSION`.
+Git tags and commits remain the durable source for preserved release checkpoints.
 
 ## Current Implemented Baseline
 
 - View a configured Gaussian Splat environment in a browser and immersive XR.
 - Load scenes from a validated JSON catalog.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
+- Use right thumbstick up/down for continuous scene-scale adjustment in XR.
 - Use an HTTPS tunnel workflow for Quest 3 testing from a laptop-hosted dev server.
 - Establish production-grade project structure, documentation, typing, and tests.
 
@@ -74,6 +74,14 @@ Edit `public/config/scenes.json`. Each scene declares:
 - an initial camera pose
 
 Use `public/config/scenes.example.json` as the contributor-facing template.
+
+For the current development workflow:
+
+- Use local files under `public/assets/scenes` when iterating on known test scenes.
+- Use remote URLs when scenes should be shared without committing larger assets.
+- Keep three explicit scene slots in the catalog so swapping workflows can grow
+  without reshaping the data model later.
+- Scene 1 is currently the local `Opulent Home Office` `.ply` test environment.
 
 ## Scripts
 
