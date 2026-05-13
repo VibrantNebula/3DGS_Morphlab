@@ -1,8 +1,8 @@
 # Morph Lab
 
 Morph Lab is an XR-first Gaussian Splat scene viewer built around Spark 2.0,
-Three.js, WebXR, and a long-term path toward scene alignment, transitions, and
-3DGS-aware visual effects.
+React Three Fiber, `@react-three/xr`, and a long-term path toward scene
+alignment, transitions, and 3DGS-aware visual effects.
 
 ## Working Thread
 
@@ -17,7 +17,8 @@ Git tags and commits remain the durable source for preserved release checkpoints
 - Load scenes from a validated JSON catalog.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
-- Press left controller `Y` to show or dismiss the in-headset XR menu.
+- Use a reusable spatial menu built from `XRPanel`, `XRButton`, `XRSelect`, and `XRMenu`.
+- Press left controller `Y` to show or dismiss the spatial XR menu.
 - Point a controller ray at a scene row and press trigger to activate it.
 - Use an HTTPS tunnel workflow for Quest 3 testing from a laptop-hosted dev server.
 - Establish production-grade project structure, documentation, typing, and tests.
@@ -27,8 +28,8 @@ Git tags and commits remain the durable source for preserved release checkpoints
 - `src/config`: environment and runtime configuration.
 - `src/types`: durable data contracts.
 - `src/services`: scene catalog loading, XR capability detection, runtime orchestration.
-- `src/rendering`: Three.js and Spark renderer setup.
-- `src/ui`: focused DOM controls only.
+- `src/rendering`: Spark scene bridge and XR locomotion/origin control.
+- `src/ui/xr`: reusable spatial menu primitives plus `useXRMenu`.
 - `public/config`: editable scene catalogs.
 - `tests`: unit coverage for validation and config behavior.
 - `docs`: onboarding, architecture, and scripts.
@@ -63,9 +64,9 @@ ngrok http 5173
 Open the printed HTTPS URL in Quest Browser. If Vite rejects the tunnel host,
 set `VITE_ALLOWED_HOSTS` in `.env` to the ngrok hostname and restart the dev server.
 
-Use `VITE_HMD_TEST_ITEMS` to define the short checklist shown in the headset-facing
-control panel. Separate items with `|` so each working version can state what
-changed and what to verify in VR.
+Use `VITE_HMD_TEST_ITEMS` to define the short checklist shown inside the spatial
+menu. Separate items with `|` so each working version can state what changed and
+what to verify in VR.
 
 ## Scene Catalog
 

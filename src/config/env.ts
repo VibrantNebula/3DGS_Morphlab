@@ -7,12 +7,12 @@ export interface AppEnvironment {
 }
 
 const FALLBACK_APP_NAME = "Morph Lab";
-const FALLBACK_APP_VERSION = "0.2.0";
+const FALLBACK_APP_VERSION = "0.3.0";
 const FALLBACK_SCENE_CATALOG_URL = "/config/scenes.json";
 const FALLBACK_HMD_TEST_ITEMS = [
-  "Enter XR and confirm the scene loads in-headset.",
-  "Move with controllers and confirm locomotion feels stable.",
-  "Verify scene selection remains readable and responsive.",
+  "Press left Y to open and dismiss the XR menu.",
+  "Point at the Scene row and press trigger to confirm the menu is interactive.",
+  "Verify snap turn and continuous scene-scale controls still work with the menu hidden.",
 ] as const;
 
 export function readAppEnvironment(env: ImportMetaEnv): AppEnvironment {

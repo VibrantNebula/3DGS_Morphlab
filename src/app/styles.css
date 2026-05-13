@@ -28,73 +28,9 @@ body {
   background: #090b0d;
 }
 
-.viewport {
+canvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
-}
-
-.control-panel {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  width: min(360px, calc(100vw - 40px));
-  padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: rgba(13, 16, 20, 0.88);
-  backdrop-filter: blur(14px);
-}
-
-.control-panel h1 {
-  margin: 0 0 10px;
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-.status {
-  min-height: 42px;
-  margin: 0 0 14px;
-  color: #d4d9df;
-  line-height: 1.4;
-}
-
-.test-checklist {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 18px;
-  padding-left: 18px;
-  color: #d4d9df;
-  line-height: 1.35;
-}
-
-.test-checklist[hidden] {
-  display: none;
-}
-
-.field-label {
-  display: block;
-  margin-bottom: 8px;
-  color: #b9c3cf;
-  font-size: 0.92rem;
-}
-
-.scene-select {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  background: #11161c;
-  color: #f3f5f7;
-}
-
-@media (max-width: 720px) {
-  .control-panel {
-    top: 12px;
-    left: 12px;
-    width: calc(100vw - 24px);
-  }
 }

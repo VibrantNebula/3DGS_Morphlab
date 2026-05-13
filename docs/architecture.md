@@ -5,15 +5,15 @@
 - `public/config`: runtime scene catalogs that can change without rebuilding TypeScript.
 - `src/app`: application bootstrap and shell composition.
 - `src/config`: env parsing and runtime defaults.
-- `src/rendering`: Three.js and Spark setup only.
-- `src/services`: business logic, data loading, XR capability checks, runtime orchestration.
+- `src/rendering`: Spark scene integration and XR locomotion/origin behavior.
+- `src/services`: business logic, data loading, and reusable control math.
 - `src/types`: stable typed interfaces and tuples.
-- `src/ui`: DOM rendering and interaction binding.
+- `src/ui/xr`: reusable spatial menu components and menu state hook.
 - `tests`: unit tests for non-rendering logic.
 
 ## Architectural Boundaries
 
-- UI renders state and dispatches user intent.
+- Spatial UI renders state and dispatches user intent through R3F/XR pointer events.
 - Services own async workflows, validation, and failure handling.
 - Rendering modules create graphics primitives and expose narrow typed handles.
 - Config modules read env values once and return normalized data.
@@ -28,23 +28,23 @@
 
 ## State Management
 
-Morph Lab uses an explicit runtime state object inside `MorphLabRuntime` and a
-subscription API for UI updates. This keeps state localized and inspectable
-without introducing a framework dependency before the domain warrants it.
+Morph Lab uses React hooks for the active UI/session layer. `useXRMenu` owns
+spatial menu open/close state and selected-scene intent, while scene catalog
+loading remains isolated behind a service-backed hook.
 
 ## API and Data Layer
 
 The first data contract is the scene catalog JSON. It is fetched from a
 configurable URL, validated, normalized into typed scene definitions, and only
-then consumed by the runtime. Future persistence APIs for alignment profiles and
+then consumed by the React scene shell. Future persistence APIs for alignment profiles and
 transition presets should follow the same service + typed contract approach.
 
 ## Reusable Components
 
-- `createRenderContext` centralizes graphics setup.
 - `SceneCatalogService` handles validation and fetch errors.
-- `MorphLabRuntime` owns scene lifecycle and future transition hooks.
-- `createControlPanel` binds state to the shell UI without leaking render logic.
+- `SparkScene` isolates Spark renderer and splat mesh lifecycle.
+- `XRLocomotionRig` owns XR origin movement, snap turn, and scaling controls.
+- `XRPanel`, `XRButton`, `XRSelect`, and `XRMenu` form the reusable spatial UI layer.
 
 ## Testing Strategy
 
