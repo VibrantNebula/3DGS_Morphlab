@@ -139,5 +139,6 @@ For the current development workflow:
 
 - [Setup](./docs/setup.md)
 - [Architecture](./docs/architecture.md)
+- [Quest 3 Controller Layout](./docs/controller-layout.md)
 - [Scripts](./docs/scripts.md)
 - [Contributing](./CONTRIBUTING.md)

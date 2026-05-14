@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Morph Lab Quest 3 controller layout</title>
+  <desc id="desc">Annotated Quest 3 controller diagram showing Morph Lab controls.</desc>
+  <style>
+    .bg { fill: #080b0f; }
+    .controller { fill: #d7d7d7; stroke: #111; stroke-width: 4; }
+    .body-line { fill: none; stroke: #111; stroke-width: 4; }
+    .button { fill: #08090b; stroke: #3a3a3a; stroke-width: 3; }
+    .stick { fill: #262626; stroke: #111; stroke-width: 3; }
+    .stick-ring { fill: #6e6e6e; stroke: #111; stroke-width: 3; }
+    .trigger { fill: #2a2a2a; stroke: #111; stroke-width: 3; }
+    .label { fill: #f4f7fa; font: 700 24px Inter, Arial, sans-serif; }
+    .small { fill: #b9c7d6; font: 600 18px Inter, Arial, sans-serif; }
+    .button-text { fill: #d8d8d8; font: 500 34px Inter, Arial, sans-serif; }
+    .callout { fill: none; stroke: #5bb2ff; stroke-width: 3; }
+    .callout-dot { fill: #5bb2ff; }
+    .panel { fill: #101820; stroke: #263545; stroke-width: 2; opacity: 0.95; }
+  </style>
+  <rect class="bg" width="1600" height="900" />
+
+  <g id="left-controller" transform="translate(180 115)">
+    <path class="controller" d="M70 260h365c26 0 49 107 39 178H72c-16 0-28-178-2-178Z" />
+    <circle class="controller" cx="360" cy="382" r="220" />
+    <path class="controller" d="M246 560c26 124 64 250 148 246 46-2 69-70 45-176l-25-94Z" />
+    <path class="body-line" d="M306 560l42 244" />
+    <path class="trigger" d="M450 590c22 2 36 34 28 72-4 19-14 30-31 26-18-4-24-33-20-58 3-20 7-36 23-40Z" />
+    <circle class="stick-ring" cx="270" cy="372" r="58" />
+    <circle class="stick" cx="270" cy="372" r="38" />
+    <circle class="button" cx="458" cy="334" r="36" />
+    <text class="button-text" x="458" y="346" text-anchor="middle">Y</text>
+    <circle class="button" cx="412" cy="448" r="36" />
+    <text class="button-text" x="412" y="460" text-anchor="middle">X</text>
+    <circle class="button" cx="284" cy="500" r="34" />
+    <text class="button-text" x="284" y="511" text-anchor="middle">☰</text>
+  </g>
+
+  <g id="right-controller" transform="translate(895 115)">
+    <path class="controller" d="M70 260h365c26 0 49 107 39 178H72c-16 0-28-178-2-178Z" />
+    <circle class="controller" cx="360" cy="382" r="220" />
+    <path class="controller" d="M246 560c26 124 64 250 148 246 46-2 69-70 45-176l-25-94Z" />
+    <path class="body-line" d="M306 560l42 244" />
+    <path class="trigger" d="M185 590c-22 2-36 34-28 72 4 19 14 30 31 26 18-4 24-33 20-58-3-20-7-36-23-40Z" />
+    <circle class="button" cx="292" cy="334" r="36" />
+    <text class="button-text" x="292" y="346" text-anchor="middle">B</text>
+    <circle class="button" cx="338" cy="448" r="36" />
+    <text class="button-text" x="338" y="460" text-anchor="middle">A</text>
+    <circle class="stick-ring" cx="482" cy="372" r="58" />
+    <circle class="stick" cx="482" cy="372" r="38" />
+    <circle class="button" cx="458" cy="500" r="34" />
+    <text class="button-text" x="458" y="511" text-anchor="middle">◖</text>
+  </g>
+
+  <g id="callouts">
+    <rect class="panel" x="45" y="40" width="420" height="155" rx="12" />
+    <text class="label" x="65" y="78">Left Controller</text>
+    <text class="small" x="65" y="112">Stick: move forward/back + strafe</text>
+    <text class="small" x="65" y="142">Trigger: move up</text>
+    <text class="small" x="65" y="172">Grip: move down</text>
+    <path class="callout" d="M270 372 C220 300 160 235 95 194" />
+    <circle class="callout-dot" cx="270" cy="372" r="7" />
+
+    <rect class="panel" x="545" y="40" width="320" height="95" rx="12" />
+    <text class="label" x="565" y="78">Y Button</text>
+    <text class="small" x="565" y="112">Toggle XR menu</text>
+    <path class="callout" d="M638 226 C620 180 600 146 565 126" />
+    <circle class="callout-dot" cx="638" cy="226" r="7" />
+
+    <rect class="panel" x="1115" y="40" width="420" height="125" rx="12" />
+    <text class="label" x="1135" y="78">Right Controller</text>
+    <text class="small" x="1135" y="112">Stick left/right: 15° snap turn</text>
+    <text class="small" x="1135" y="142">Stick up/down: scale world</text>
+    <path class="callout" d="M1377 372 C1430 286 1470 220 1518 163" />
+    <circle class="callout-dot" cx="1377" cy="372" r="7" />
+
+    <rect class="panel" x="1135" y="650" width="380" height="125" rx="12" />
+    <text class="label" x="1155" y="688">Scene Switching</text>
+    <text class="small" x="1155" y="722">B: next reality</text>
+    <text class="small" x="1155" y="752">A: previous reality</text>
+    <path class="callout" d="M1187 555 C1208 615 1165 640 1155 660" />
+    <circle class="callout-dot" cx="1187" cy="555" r="7" />
+
+    <rect class="panel" x="80" y="650" width="390" height="95" rx="12" />
+    <text class="label" x="100" y="688">Ray Selection</text>
+    <text class="small" x="100" y="722">Point at XR menu + trigger</text>
+    <path class="callout" d="M629 705 C510 730 355 742 245 725" />
+    <circle class="callout-dot" cx="629" cy="705" r="7" />
+  </g>
+</svg>
