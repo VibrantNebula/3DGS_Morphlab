@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useRef } from "react";
-import { type Group, type Matrix4, Quaternion, Vector3 } from "three";
+import { type Group, type Matrix4, type Object3D, Quaternion, Vector3 } from "three";
 import type { SceneAnchorState, SceneViewAnchor } from "../sceneAnchor/sceneAnchorTypes";
 import { PlayerScaleController } from "../services/playerScaleController";
 import { SnapTurnController } from "../services/snapTurnController";
@@ -9,9 +9,12 @@ import type { XRMenuState } from "../ui/xr/useXRMenu";
 
 const MOVE_SPEED = 1.6;
 const SNAP_TURN_RADIANS = Math.PI / 12;
+const INPUT_DEADZONE = 0.12;
 const Y_TOGGLE_COMPONENT = "y-button";
 const RIGHT_A_COMPONENT = "a-button";
 const RIGHT_B_COMPONENT = "b-button";
+const WORLD_FORWARD = new Vector3(0, 0, -1);
+const WORLD_RIGHT = new Vector3(1, 0, 0);
 
 const playerScaleController = new PlayerScaleController({
   deadzone: 0.25,
@@ -117,12 +120,13 @@ export function XRLocomotionRig({
     rightBWasPressed.current = rightBPressed;
 
     if (leftThumbstick && !menu.isOpen) {
-      const move = new Vector3(leftThumbstick.xAxis ?? 0, 0, leftThumbstick.yAxis ?? 0);
-      const upTrigger = leftGamepad?.["xr-standard-trigger"]?.button ?? 0;
-      const downGrip = leftGamepad?.["xr-standard-squeeze"]?.button ?? 0;
-      move.y += upTrigger - downGrip;
+      const move = readControllerRayMoveVector(
+        leftController?.object,
+        camera.quaternion,
+        leftThumbstick.xAxis ?? 0,
+        leftThumbstick.yAxis ?? 0,
+      );
       if (move.lengthSq() > 0.0001) {
-        move.applyQuaternion(flattenCameraQuaternion(camera.quaternion));
         move.multiplyScalar(deltaSeconds * MOVE_SPEED);
         origin.position.add(move);
       }
@@ -153,8 +157,42 @@ export function XRLocomotionRig({
   return <XROrigin ref={originRef} />;
 }
 
-function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
-  const forward = new Vector3(0, 0, -1).applyQuaternion(cameraQuaternion);
+function readControllerRayMoveVector(
+  controllerObject: Object3D | undefined,
+  fallbackCameraQuaternion: Quaternion,
+  rawXAxis: number,
+  rawYAxis: number,
+): Vector3 {
+  const xAxis = applyDeadzone(rawXAxis);
+  const yAxis = applyDeadzone(rawYAxis);
+  if (xAxis === 0 && yAxis === 0) {
+    return new Vector3();
+  }
+
+  const rayQuaternion = readControllerRayQuaternion(controllerObject, fallbackCameraQuaternion);
+  const forward = WORLD_FORWARD.clone().applyQuaternion(rayQuaternion).normalize();
+  const right = WORLD_RIGHT.clone().applyQuaternion(flattenQuaternion(rayQuaternion)).normalize();
+  return forward.multiplyScalar(-yAxis).add(right.multiplyScalar(xAxis));
+}
+
+function readControllerRayQuaternion(
+  controllerObject: Object3D | undefined,
+  fallbackCameraQuaternion: Quaternion,
+): Quaternion {
+  if (!controllerObject) {
+    return flattenQuaternion(fallbackCameraQuaternion);
+  }
+
+  controllerObject.updateWorldMatrix(true, false);
+  return controllerObject.getWorldQuaternion(new Quaternion());
+}
+
+function applyDeadzone(value: number): number {
+  return Math.abs(value) < INPUT_DEADZONE ? 0 : value;
+}
+
+function flattenQuaternion(quaternion: Quaternion): Quaternion {
+  const forward = WORLD_FORWARD.clone().applyQuaternion(quaternion);
   forward.y = 0;
   if (forward.lengthSq() < 0.0001) {
     return new Quaternion();
