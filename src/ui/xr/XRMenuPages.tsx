@@ -196,17 +196,20 @@ export function AnchorMenuPage({
   readonly sceneAnchor: SceneAnchorState;
 }) {
   const offset = sceneAnchor.offset;
+  const viewAnchor = sceneAnchor.viewAnchor;
+  const anchorPosition = viewAnchor?.position ?? [offset.xMeters, offset.yMeters, offset.zMeters];
+  const anchorYawDegrees = viewAnchor?.yawDegrees ?? offset.yawDegrees;
   return (
     <>
       <MetricField
         label="XYZ"
         position={[-0.38, 0.1, 0.03]}
-        value={`${fixed(offset.xMeters)}, ${fixed(offset.yMeters)}, ${fixed(offset.zMeters)}`}
+        value={`${fixed(anchorPosition[0])}, ${fixed(anchorPosition[1])}, ${fixed(anchorPosition[2])}`}
       />
       <MetricField
-        label="YPR"
+        label="Yaw"
         position={[-0.38, 0.01, 0.03]}
-        value={`${fixed(offset.yawDegrees)}, ${fixed(offset.pitchDegrees)}, ${fixed(offset.rollDegrees)}`}
+        value={`${fixed(anchorYawDegrees)} deg`}
       />
       <XRButton
         fontSize={0.019}

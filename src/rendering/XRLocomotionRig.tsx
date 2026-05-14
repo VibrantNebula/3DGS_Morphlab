@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useRef } from "react";
-import { type Group, Matrix4, Quaternion, Vector3 } from "three";
+import { type Group, type Matrix4, Quaternion, Vector3 } from "three";
 import type { SceneAnchorState, SceneViewAnchor } from "../sceneAnchor/sceneAnchorTypes";
 import { PlayerScaleController } from "../services/playerScaleController";
 import { SnapTurnController } from "../services/snapTurnController";
@@ -177,17 +177,35 @@ function applyOriginViewAnchor(
     return;
   }
 
-  const targetCameraMatrix = new Matrix4().compose(
-    new Vector3().fromArray(viewAnchor.position),
-    new Quaternion().fromArray(viewAnchor.quaternion),
-    new Vector3(1, 1, 1),
-  );
   const cameraLocalMatrix = origin.matrixWorld.clone().invert().multiply(cameraMatrixWorld);
-  const targetOriginMatrix = targetCameraMatrix.multiply(cameraLocalMatrix.invert());
-  const position = new Vector3();
-  const quaternion = new Quaternion();
-  const scale = new Vector3();
-  targetOriginMatrix.decompose(position, quaternion, scale);
-  origin.position.copy(position);
-  origin.quaternion.copy(quaternion);
+  const localPosition = new Vector3();
+  const localQuaternion = new Quaternion();
+  const localScale = new Vector3();
+  cameraLocalMatrix.decompose(localPosition, localQuaternion, localScale);
+
+  const targetYawRadians = degreesToRadians(viewAnchor.yawDegrees);
+  const originYawRadians = targetYawRadians - yawRadiansFromQuaternion(localQuaternion);
+  const originQuaternion = new Quaternion().setFromAxisAngle(
+    new Vector3(0, 1, 0),
+    originYawRadians,
+  );
+  const targetPosition = new Vector3().fromArray(viewAnchor.position);
+  const localOffset = localPosition.applyQuaternion(originQuaternion);
+
+  origin.position.copy(targetPosition.sub(localOffset));
+  origin.quaternion.copy(originQuaternion);
+}
+
+function degreesToRadians(value: number): number {
+  return (value * Math.PI) / 180;
+}
+
+function yawRadiansFromQuaternion(quaternion: Quaternion): number {
+  const forward = new Vector3(0, 0, -1).applyQuaternion(quaternion);
+  forward.y = 0;
+  if (forward.lengthSq() < 0.0001) {
+    return 0;
+  }
+  forward.normalize();
+  return Math.atan2(-forward.x, -forward.z);
 }

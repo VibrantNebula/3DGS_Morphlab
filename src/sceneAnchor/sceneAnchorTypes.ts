@@ -9,7 +9,7 @@ export interface SceneAnchorOffset {
 
 export interface SceneViewAnchor {
   readonly position: readonly [number, number, number];
-  readonly quaternion: readonly [number, number, number, number];
+  readonly yawDegrees: number;
 }
 
 export interface SceneAnchorState {

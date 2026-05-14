@@ -20,6 +20,7 @@ export interface SceneAnchorPanelProps {
 }
 
 export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
+  const viewAnchor = sceneAnchor.viewAnchor;
   return (
     <details className="desktop-hud__details">
       <summary>Scene Anchor Offset</summary>
@@ -50,8 +51,14 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
           ))}
         </div>
         <p className="anchor-panel__note">
+          {viewAnchor
+            ? `Saved Scene Anchorpoint: ${viewAnchor.position
+                .map((value) => value.toFixed(2))
+                .join(", ")} at yaw ${viewAnchor.yawDegrees.toFixed(1)} deg. `
+            : "No Scene Anchorpoint saved yet. "}
           Each reality keeps its own manual offset and saved viewpoint. Set Scene Anchorpoint saves
-          the current head or camera pose for that reality. Reset viewpoint / HMD returns to it.
+          the current head or camera position and yaw for that reality. Reset viewpoint / HMD
+          returns to it without preserving HMD pitch or roll.
         </p>
       </div>
     </details>

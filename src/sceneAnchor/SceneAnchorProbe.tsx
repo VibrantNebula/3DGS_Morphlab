@@ -66,7 +66,7 @@ function applyViewAnchor(
   }
 
   camera.position.fromArray(viewAnchor.position);
-  camera.quaternion.fromArray(viewAnchor.quaternion);
+  camera.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), degreesToRadians(viewAnchor.yawDegrees));
   camera.updateMatrixWorld(true);
 }
 
@@ -88,17 +88,26 @@ function readViewAnchor(cameraMatrixWorld: Matrix4): SceneViewAnchor {
 
   return {
     position: [roundOffset(position.x), roundOffset(position.y), roundOffset(position.z)],
-    quaternion: [
-      roundOffset(quaternion.x),
-      roundOffset(quaternion.y),
-      roundOffset(quaternion.z),
-      roundOffset(quaternion.w),
-    ],
+    yawDegrees: radiansToDegrees(yawRadiansFromQuaternion(quaternion)),
   };
 }
 
 function degreesToRadians(value: number): number {
   return (value * Math.PI) / 180;
+}
+
+function radiansToDegrees(value: number): number {
+  return roundOffset((value * 180) / Math.PI);
+}
+
+function yawRadiansFromQuaternion(quaternion: Quaternion): number {
+  const forward = new Vector3(0, 0, -1).applyQuaternion(quaternion);
+  forward.y = 0;
+  if (forward.lengthSq() < 0.0001) {
+    return 0;
+  }
+  forward.normalize();
+  return Math.atan2(-forward.x, -forward.z);
 }
 
 function roundOffset(value: number): number {
