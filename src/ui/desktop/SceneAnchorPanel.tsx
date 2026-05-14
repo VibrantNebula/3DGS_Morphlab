@@ -26,7 +26,7 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
       <div className="anchor-panel">
         <div className="anchor-panel__actions">
           <button type="button" onClick={sceneAnchor.requestSetHomeAnchor}>
-            Set home anchor
+            Set Scene Anchorpoint
           </button>
           <button type="button" onClick={sceneAnchor.requestResetViewToAnchor}>
             Reset viewpoint / HMD
@@ -50,9 +50,8 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
           ))}
         </div>
         <p className="anchor-panel__note">
-          Each reality keeps its own anchor. Set home anchor preserves the current view while
-          rebasing the camera to that reality's origin. Reset viewpoint / HMD returns the desktop
-          camera or XR rig to that saved origin.
+          Each reality keeps its own manual offset and saved viewpoint. Set Scene Anchorpoint saves
+          the current head or camera pose for that reality. Reset viewpoint / HMD returns to it.
         </p>
       </div>
     </details>

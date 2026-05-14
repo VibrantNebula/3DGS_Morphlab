@@ -1,7 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useRef } from "react";
-import { type Group, Quaternion, Vector3 } from "three";
+import { type Group, Matrix4, Quaternion, Vector3 } from "three";
+import type { SceneAnchorState, SceneViewAnchor } from "../sceneAnchor/sceneAnchorTypes";
 import { PlayerScaleController } from "../services/playerScaleController";
 import { SnapTurnController } from "../services/snapTurnController";
 import type { XRMenuState } from "../ui/xr/useXRMenu";
@@ -25,15 +26,15 @@ const snapTurnController = new SnapTurnController({
 });
 
 export interface XRLocomotionRigProps {
-  readonly anchorResetViewRequestId: number;
   readonly menu: XRMenuState;
   readonly onControlsUpdateMeasured: (durationMs: number) => void;
+  readonly sceneAnchor: SceneAnchorState;
 }
 
 export function XRLocomotionRig({
-  anchorResetViewRequestId,
   menu,
   onControlsUpdateMeasured,
+  sceneAnchor,
 }: XRLocomotionRigProps) {
   const resetSignal = menu.resetSignal;
   const originRef = useRef<Group>(null);
@@ -43,31 +44,47 @@ export function XRLocomotionRig({
   const leftYWasPressed = useRef(false);
   const rightAWasPressed = useRef(false);
   const rightBWasPressed = useRef(false);
+  const previousResetViewRequestId = useRef(sceneAnchor.resetViewRequestId);
+  const previousSceneId = useRef(sceneAnchor.activeSceneId);
   const sceneScale = useRef(1);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resetSignal intentionally resets the XR origin after scene load.
   useEffect(() => {
+    void resetSignal;
     const origin = originRef.current;
     if (!origin) {
       return;
     }
 
-    origin.position.set(0, 0, 0);
-    origin.quaternion.identity();
     origin.scale.setScalar(1);
     sceneScale.current = 1;
-  }, [resetSignal]);
+    applyOriginViewAnchor(origin, camera.matrixWorld, sceneAnchor.viewAnchor);
+  }, [camera, resetSignal, sceneAnchor.viewAnchor]);
 
   useEffect(() => {
-    void anchorResetViewRequestId;
+    if (sceneAnchor.activeSceneId === previousSceneId.current) {
+      return;
+    }
+    previousSceneId.current = sceneAnchor.activeSceneId;
+    applyOriginViewAnchor(originRef.current, camera.matrixWorld, sceneAnchor.viewAnchor);
+  }, [camera, sceneAnchor.activeSceneId, sceneAnchor.viewAnchor]);
+
+  useEffect(() => {
+    if (sceneAnchor.resetViewRequestId === previousResetViewRequestId.current) {
+      return;
+    }
+    previousResetViewRequestId.current = sceneAnchor.resetViewRequestId;
+    applyOriginViewAnchor(originRef.current, camera.matrixWorld, sceneAnchor.viewAnchor);
+  }, [camera, sceneAnchor.resetViewRequestId, sceneAnchor.viewAnchor]);
+
+  useEffect(() => {
     const origin = originRef.current;
-    if (!origin) {
+    if (!origin || sceneAnchor.viewAnchor) {
       return;
     }
 
     origin.position.set(0, 0, 0);
     origin.quaternion.identity();
-  }, [anchorResetViewRequestId]);
+  }, [sceneAnchor.viewAnchor]);
 
   useFrame((_, deltaSeconds) => {
     const updateStartedAtMs = performance.now();
@@ -144,4 +161,33 @@ function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
   }
   forward.normalize();
   return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+}
+
+function applyOriginViewAnchor(
+  origin: Group | null,
+  cameraMatrixWorld: Matrix4,
+  viewAnchor: SceneViewAnchor | null,
+) {
+  if (!origin) {
+    return;
+  }
+  if (!viewAnchor) {
+    origin.position.set(0, 0, 0);
+    origin.quaternion.identity();
+    return;
+  }
+
+  const targetCameraMatrix = new Matrix4().compose(
+    new Vector3().fromArray(viewAnchor.position),
+    new Quaternion().fromArray(viewAnchor.quaternion),
+    new Vector3(1, 1, 1),
+  );
+  const cameraLocalMatrix = origin.matrixWorld.clone().invert().multiply(cameraMatrixWorld);
+  const targetOriginMatrix = targetCameraMatrix.multiply(cameraLocalMatrix.invert());
+  const position = new Vector3();
+  const quaternion = new Quaternion();
+  const scale = new Vector3();
+  targetOriginMatrix.decompose(position, quaternion, scale);
+  origin.position.copy(position);
+  origin.quaternion.copy(quaternion);
 }

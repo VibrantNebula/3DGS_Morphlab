@@ -1,7 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import type { SceneAnchorOffset, SceneAnchorState } from "./sceneAnchorTypes";
+import { Euler, type Matrix4, Quaternion, Vector3 } from "three";
+import type { SceneAnchorOffset, SceneAnchorState, SceneViewAnchor } from "./sceneAnchorTypes";
 
 export interface SceneAnchorProbeProps {
   readonly anchor: SceneAnchorState;
@@ -18,25 +18,23 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
       return;
     }
     previousSceneId.current = anchor.activeSceneId;
-    resetCameraToHome(camera);
-  }, [anchor.activeSceneId, camera]);
+    applyViewAnchor(camera, anchor.viewAnchor);
+  }, [anchor.activeSceneId, anchor.viewAnchor, camera]);
 
   useEffect(() => {
     if (anchor.resetViewRequestId === previousResetViewRequestId.current) {
       return;
     }
     previousResetViewRequestId.current = anchor.resetViewRequestId;
-    resetCameraToHome(camera);
-  }, [anchor.resetViewRequestId, camera]);
+    applyViewAnchor(camera, anchor.viewAnchor);
+  }, [anchor.resetViewRequestId, anchor.viewAnchor, camera]);
 
   useEffect(() => {
     if (anchor.setHomeRequestId === previousRequestId.current) {
       return;
     }
     previousRequestId.current = anchor.setHomeRequestId;
-
-    const rebasedAnchor = rebaseAnchorAroundCamera(anchor.offset, camera.matrixWorld);
-    anchor.updateAnchor(rebasedAnchor);
+    anchor.setViewAnchor(readViewAnchor(camera.matrixWorld));
   }, [anchor, camera]);
 
   return null;
@@ -54,7 +52,25 @@ export function anchorOffsetToRadians(offset: SceneAnchorOffset): {
   };
 }
 
-function resetCameraToHome(camera: {
+function applyViewAnchor(
+  camera: {
+    position: Vector3;
+    quaternion: Quaternion;
+    updateMatrixWorld: (force?: boolean) => void;
+  },
+  viewAnchor: SceneViewAnchor | null,
+) {
+  if (!viewAnchor) {
+    resetCameraToOrigin(camera);
+    return;
+  }
+
+  camera.position.fromArray(viewAnchor.position);
+  camera.quaternion.fromArray(viewAnchor.quaternion);
+  camera.updateMatrixWorld(true);
+}
+
+function resetCameraToOrigin(camera: {
   position: Vector3;
   quaternion: Quaternion;
   updateMatrixWorld: (force?: boolean) => void;
@@ -64,45 +80,25 @@ function resetCameraToHome(camera: {
   camera.updateMatrixWorld(true);
 }
 
-function rebaseAnchorAroundCamera(
-  currentOffset: SceneAnchorOffset,
-  cameraMatrixWorld: Matrix4,
-): SceneAnchorOffset {
-  const currentAnchorMatrix = offsetToMatrix(currentOffset);
-  const rebasedMatrix = cameraMatrixWorld.clone().invert().multiply(currentAnchorMatrix);
+function readViewAnchor(cameraMatrixWorld: Matrix4): SceneViewAnchor {
   const position = new Vector3();
   const quaternion = new Quaternion();
   const scale = new Vector3();
-  rebasedMatrix.decompose(position, quaternion, scale);
-  const rotation = new Euler().setFromQuaternion(quaternion, "YXZ");
+  cameraMatrixWorld.decompose(position, quaternion, scale);
 
   return {
-    pitchDegrees: radiansToDegrees(rotation.x),
-    rollDegrees: radiansToDegrees(rotation.z),
-    xMeters: roundOffset(position.x),
-    yMeters: roundOffset(position.y),
-    yawDegrees: radiansToDegrees(rotation.y),
-    zMeters: roundOffset(position.z),
+    position: [roundOffset(position.x), roundOffset(position.y), roundOffset(position.z)],
+    quaternion: [
+      roundOffset(quaternion.x),
+      roundOffset(quaternion.y),
+      roundOffset(quaternion.z),
+      roundOffset(quaternion.w),
+    ],
   };
-}
-
-function offsetToMatrix(offset: SceneAnchorOffset): Matrix4 {
-  const rotation = anchorOffsetToRadians(offset);
-  return new Matrix4().compose(
-    new Vector3(offset.xMeters, offset.yMeters, offset.zMeters),
-    new Quaternion().setFromEuler(
-      new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
-    ),
-    new Vector3(1, 1, 1),
-  );
 }
 
 function degreesToRadians(value: number): number {
   return (value * Math.PI) / 180;
-}
-
-function radiansToDegrees(value: number): number {
-  return roundOffset((value * 180) / Math.PI);
 }
 
 function roundOffset(value: number): number {

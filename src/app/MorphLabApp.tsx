@@ -73,9 +73,9 @@ export function MorphLabApp() {
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />
           <XRLocomotionRig
-            anchorResetViewRequestId={sceneAnchor.resetViewRequestId}
             menu={menu}
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+            sceneAnchor={sceneAnchor}
           />
           <XRFpsOverlay diagnostics={performanceDiagnostics} />
           <XRLoadingOverlay menu={menu} />

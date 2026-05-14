@@ -209,20 +209,20 @@ export function AnchorMenuPage({
         value={`${fixed(offset.yawDegrees)}, ${fixed(offset.pitchDegrees)}, ${fixed(offset.rollDegrees)}`}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.019}
         height={0.075}
-        label="Set Home"
+        label="Set Scene Anchorpoint"
         onActivate={sceneAnchor.requestSetHomeAnchor}
         position={[-0.23, -0.12, 0.025]}
-        width={0.32}
+        width={0.38}
       />
       <XRButton
         fontSize={0.022}
         height={0.075}
         label="Reset View"
         onActivate={sceneAnchor.requestResetViewToAnchor}
-        position={[0.23, -0.12, 0.025]}
-        width={0.32}
+        position={[0.25, -0.12, 0.025]}
+        width={0.28}
       />
       <XRButton
         fontSize={0.022}
