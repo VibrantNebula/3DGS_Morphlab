@@ -19,6 +19,7 @@ export interface PerformanceSnapshot {
   readonly gpuPrimitives: number;
   readonly jsHeapBytes: number | null;
   readonly lastSceneLoadMs: number | null;
+  readonly mountedSplatAssets: number;
   readonly pixelRatio: number;
   readonly points: number;
   readonly renderBoundaryMs: number;

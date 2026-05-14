@@ -53,6 +53,7 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
       gpuPrimitives: renderInfo.triangles,
       jsHeapBytes: readJsHeapBytes(),
       lastSceneLoadMs: null,
+      mountedSplatAssets: nodeCounts.assetNodes,
       pixelRatio: gl.getPixelRatio(),
       points: renderInfo.points,
       renderBoundaryMs: 0,

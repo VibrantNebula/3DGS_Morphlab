@@ -25,6 +25,7 @@ export const INITIAL_PERFORMANCE_SNAPSHOT: PerformanceSnapshot = {
   gpuPrimitives: 0,
   jsHeapBytes: null,
   lastSceneLoadMs: null,
+  mountedSplatAssets: 0,
   pixelRatio: DEFAULT_PERFORMANCE_SETTINGS.rendererPixelRatio,
   points: 0,
   renderBoundaryMs: 0,

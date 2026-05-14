@@ -12,6 +12,7 @@ import { SceneAnchorProbe } from "../sceneAnchor/SceneAnchorProbe";
 import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import type { SceneDefinition } from "../types/scene";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
+import { XRLoadingOverlay } from "../ui/xr/XRLoadingOverlay";
 import { XRMenu } from "../ui/xr/XRMenu";
 import { useXRMenu } from "../ui/xr/useXRMenu";
 import { useSceneCatalog } from "./useSceneCatalog";
@@ -68,6 +69,7 @@ export function MorphLabApp() {
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />
           <XRFpsOverlay diagnostics={performanceDiagnostics} />
+          <XRLoadingOverlay menu={menu} />
           <XRMenu
             catalogError={catalog.errorMessage}
             currentScene={activeScene}

@@ -160,6 +160,7 @@ function PerformanceDiagnosticsPanel({
         />
         <Metric label="Scene Nodes" value={formatCount(snapshot.sceneNodes)} />
         <Metric label="Asset Nodes" value={formatCount(snapshot.assetNodes)} />
+        <Metric label="Mounted Splat Assets" value={formatCount(snapshot.mountedSplatAssets)} />
         <Metric label="XR Active" value={snapshot.xrActive ? "Yes" : "No"} />
         <Metric label="XR Buffer Scale" value={formatOptionalNumber(snapshot.xrBufferScale)} />
         <Metric label="XR Foveation" value={formatOptionalNumber(snapshot.xrFoveation)} />

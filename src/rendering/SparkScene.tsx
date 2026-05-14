@@ -15,6 +15,7 @@ export interface SparkSceneProps {
   readonly onReady: (metrics: {
     readonly fileSizeBytes: number | null;
     readonly message: string;
+    readonly progressPercent: number | null;
     readonly splatCount: number | null;
   }) => void;
   readonly scene: SceneDefinition | null;
@@ -108,6 +109,7 @@ export function SparkScene({
         onReady({
           fileSizeBytes,
           message: `Loaded ${scene.label}.`,
+          progressPercent: 100,
           splatCount: readSplatCount(mesh),
         });
       })
@@ -122,7 +124,7 @@ export function SparkScene({
     return () => {
       active = false;
       anchorGroup.remove(mesh);
-      mesh.dispose();
+      requestAnimationFrame(() => mesh.dispose());
     };
   }, [effectiveLod, onError, onLoadDuration, onLoading, onReady, scene]);
 

@@ -7,6 +7,7 @@ export interface SceneDiagnostics {
   readonly fileSizeBytes: number | null;
   readonly loadStatus: SceneLoadStatus;
   readonly message: string;
+  readonly progressPercent: number | null;
   readonly splatCount: number | null;
 }
 
@@ -40,6 +41,7 @@ const INITIAL_DIAGNOSTICS: SceneDiagnostics = {
   fileSizeBytes: null,
   loadStatus: "idle",
   message: "Select a target reality, then load it.",
+  progressPercent: null,
   splatCount: null,
 };
 
@@ -88,6 +90,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       fileSizeBytes: null,
       loadStatus: "error",
       message,
+      progressPercent: null,
       splatCount: null,
     });
   }, []);
@@ -96,11 +99,12 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       fileSizeBytes: null,
       loadStatus: "loading",
       message: `Loading ${label}...`,
+      progressPercent: 8,
       splatCount: null,
     });
   }, []);
   const markSceneReady = useCallback((metrics: Omit<SceneDiagnostics, "loadStatus">) => {
-    setDiagnostics({ ...metrics, loadStatus: "ready" });
+    setDiagnostics({ ...metrics, loadStatus: "ready", progressPercent: 100 });
     setResetSignal((value) => value + 1);
   }, []);
   const loadScene = useCallback(
