@@ -1,34 +1,19 @@
 # Setup
 
-## Requirements
-
-- Node.js 20+
-- npm 10+
-- A modern WebXR-capable browser for immersive testing
-- Quest 3 Browser for headset validation
-
-## Local Install
-
 ```bash
-npm install
+cd /Users/navi/Documents/Spark2Preview/morph-lab
 cp .env.example .env
+npm install
 npm run dev
 ```
 
-## Quest 3 Tunnel Workflow
+Quest HTTPS:
 
-1. Start the dev server with `npm run dev`.
-2. Read the configured local port from `.env`.
-3. Run `ngrok http <port>`.
-4. Open the HTTPS tunnel URL in Quest Browser.
-5. Enter immersive VR from the page UI/browser controls.
+```bash
+cloudflared tunnel --url http://localhost:5173
+ngrok http 5173
+```
 
-If host filtering blocks the tunnel, set `VITE_ALLOWED_HOSTS` to the ngrok host
-and restart the dev server.
+If blocked: set `VITE_ALLOWED_HOSTS`, restart.
 
-## Scene Setup
-
-1. Copy the structure from `public/config/scenes.example.json`.
-2. Add a real `.rad`, `.spz`, `.ply`, or supported Spark scene URL.
-3. Configure initial transform and camera pose.
-4. Reload the app.
+Scenes: edit `public/config/scenes.json`; local files under `public/assets/scenes`; IDs unique.

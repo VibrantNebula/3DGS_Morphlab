@@ -2,7 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
 import { Euler, Group } from "three";
-import { anchorOffsetToRadians } from "../sceneAnchor/SceneAnchorProbe";
+import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../types/scene";
 

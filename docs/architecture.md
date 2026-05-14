@@ -1,61 +1,38 @@
 # Architecture
 
-## Repository Structure
+## Invariants
 
-- `public/config`: runtime scene catalogs that can change without rebuilding TypeScript.
-- `src/app`: application bootstrap and shell composition.
-- `src/config`: env parsing and runtime defaults.
-- `src/rendering`: Spark scene integration and XR locomotion/origin behavior.
-- `src/services`: business logic, data loading, and reusable control math.
-- `src/types`: stable typed interfaces and tuples.
-- `src/ui/xr`: reusable spatial menu components and menu state hook.
-- `tests`: unit tests for non-rendering logic.
+- XR-first; desktop = debug parity.
+- One active `SplatMesh`; dispose previous on scene change.
+- `SparkScene` owns Spark lifecycle.
+- `XROrigin` = player rig.
+- Anchor = splat offset + saved viewpoint XYZ/yaw; never restore HMD pitch/roll.
+- Perf = cheap app approximations + `renderer.info`; not GPU profiler.
 
-## Architectural Boundaries
+## Modules
 
-- Spatial UI renders state and dispatches user intent through R3F/XR pointer events.
-- Services own async workflows, validation, and failure handling.
-- Rendering modules create graphics primitives and expose narrow typed handles.
-- Config modules read env values once and return normalized data.
-- Types define contracts shared across boundaries.
+- `app`: compose env/catalog/menu/render/ui.
+- `config`: env normalization.
+- `types`: stable contracts.
+- `services`: validation/fetch/control math.
+- `rendering`: Spark, desktop rig, XR rig.
+- `sceneAnchor`: state/math/probe.
+- `performance`: counters/FPS/XR overlay.
+- `ui/desktop`: HUD.
+- `ui/xr`: `XRPanel/Button/Menu/MenuPages/useXRMenu`.
+- `public/config`: scene deck.
 
-## Naming Conventions
+## Flow
 
-- Components and classes use `PascalCase`.
-- Functions and values use `camelCase`.
-- Domain concepts are spelled out: `SceneCatalogService`, not `CatalogSvc`.
-- File names reflect the main export.
+- `env -> useSceneCatalog -> useXRMenu -> activeScene -> SparkScene`
+- `sceneAnchor -> SparkScene(anchorOffset)`
+- `sceneAnchor -> SceneAnchorProbe(save desktop view)`
+- `sceneAnchor -> XRLocomotionRig(restore XROrigin)`
+- `PerformanceMonitor -> diagnostics -> HUD/XR menu/FPS overlay`
 
-## State Management
+## Boundaries
 
-Morph Lab uses React hooks for the active UI/session layer. `useXRMenu` owns
-spatial menu open/close state and selected-scene intent, while scene catalog
-loading remains isolated behind a service-backed hook.
-
-## API and Data Layer
-
-The first data contract is the scene catalog JSON. It is fetched from a
-configurable URL, validated, normalized into typed scene definitions, and only
-then consumed by the React scene shell. Future persistence APIs for alignment profiles and
-transition presets should follow the same service + typed contract approach.
-
-## Reusable Components
-
-- `SceneCatalogService` handles validation and fetch errors.
-- `SparkScene` isolates Spark renderer and splat mesh lifecycle.
-- `XRLocomotionRig` owns XR origin movement, snap turn, and scaling controls.
-- `XRPanel`, `XRButton`, `XRSelect`, and `XRMenu` form the reusable spatial UI layer.
-
-## Testing Strategy
-
-- Unit-test pure parsing and configuration logic first.
-- Add service tests when alignment persistence and presets land.
-- Add browser-level XR smoke checks when local automation becomes practical.
-- Prefer deterministic fixtures and explicit malformed inputs for edge coverage.
-
-## Environment and Config
-
-- `.env.example` documents all supported variables.
-- `VITE_SCENE_CATALOG_URL` decouples code from deployment layouts.
-- `VITE_ALLOWED_HOSTS` supports secure tunnel hosts during Quest testing.
-- `VITE_DEV_SERVER_PORT` avoids hardcoded port assumptions in team setups.
+- UI: render + dispatch.
+- Services/math: no JSX; no Three scene mutation.
+- Rendering: Three/Spark/XR side effects.
+- Config: normalize once.

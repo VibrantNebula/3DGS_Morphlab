@@ -1,7 +1,13 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { Euler, type Matrix4, Quaternion, Vector3 } from "three";
-import type { SceneAnchorOffset, SceneAnchorState, SceneViewAnchor } from "./sceneAnchorTypes";
+import { type Matrix4, Quaternion, Vector3 } from "three";
+import {
+  degreesToRadians,
+  radiansToDegrees,
+  roundAnchorValue,
+  yawRadiansFromQuaternion,
+} from "./sceneAnchorMath";
+import type { SceneAnchorState, SceneViewAnchor } from "./sceneAnchorTypes";
 
 export interface SceneAnchorProbeProps {
   readonly anchor: SceneAnchorState;
@@ -40,18 +46,6 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
   return null;
 }
 
-export function anchorOffsetToRadians(offset: SceneAnchorOffset): {
-  readonly pitchRadians: number;
-  readonly rollRadians: number;
-  readonly yawRadians: number;
-} {
-  return {
-    pitchRadians: degreesToRadians(offset.pitchDegrees),
-    rollRadians: degreesToRadians(offset.rollDegrees),
-    yawRadians: degreesToRadians(offset.yawDegrees),
-  };
-}
-
 function applyViewAnchor(
   camera: {
     position: Vector3;
@@ -87,29 +81,11 @@ function readViewAnchor(cameraMatrixWorld: Matrix4): SceneViewAnchor {
   cameraMatrixWorld.decompose(position, quaternion, scale);
 
   return {
-    position: [roundOffset(position.x), roundOffset(position.y), roundOffset(position.z)],
+    position: [
+      roundAnchorValue(position.x),
+      roundAnchorValue(position.y),
+      roundAnchorValue(position.z),
+    ],
     yawDegrees: radiansToDegrees(yawRadiansFromQuaternion(quaternion)),
   };
-}
-
-function degreesToRadians(value: number): number {
-  return (value * Math.PI) / 180;
-}
-
-function radiansToDegrees(value: number): number {
-  return roundOffset((value * 180) / Math.PI);
-}
-
-function yawRadiansFromQuaternion(quaternion: Quaternion): number {
-  const forward = new Vector3(0, 0, -1).applyQuaternion(quaternion);
-  forward.y = 0;
-  if (forward.lengthSq() < 0.0001) {
-    return 0;
-  }
-  forward.normalize();
-  return Math.atan2(-forward.x, -forward.z);
-}
-
-function roundOffset(value: number): number {
-  return Math.round(value * 1000) / 1000;
 }

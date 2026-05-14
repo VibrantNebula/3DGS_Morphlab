@@ -7,7 +7,7 @@ export interface AppEnvironment {
 }
 
 const FALLBACK_APP_NAME = "Morph Lab";
-const FALLBACK_APP_VERSION = "0.5.4";
+const FALLBACK_APP_VERSION = "0.5.5";
 const FALLBACK_SCENE_CATALOG_URL = "/config/scenes.json";
 const FALLBACK_HMD_TEST_ITEMS = [
   "Load one reality at a time and confirm diagnostics update.",

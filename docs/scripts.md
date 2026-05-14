@@ -1,9 +1,9 @@
 # Scripts
 
-- `npm run dev`: development server for laptop and tunnel workflows.
-- `npm run build`: strict compile validation and optimized app build.
-- `npm run preview`: locally serve the production build.
-- `npm run typecheck`: TypeScript contract validation only.
-- `npm run test`: Vitest unit suite.
-- `npm run lint`: Biome lint/format validation.
-- `npm run lint:fix`: write supported Biome fixes.
+- `npm run dev`: Vite `--host`.
+- `npm run build`: TS + production build.
+- `npm run preview`: serve `dist`.
+- `npm run typecheck`: `tsc --noEmit`.
+- `npm run lint`: Biome.
+- `npm run lint:fix`: Biome write fixes.
+- `npm run test`: Vitest.
