@@ -141,6 +141,87 @@ canvas {
   width: 100%;
 }
 
+.desktop-hud__details {
+  margin-top: 14px;
+  border-top: 1px solid rgb(170 190 210 / 14%);
+  padding-top: 12px;
+}
+
+.desktop-hud__details summary {
+  cursor: pointer;
+  color: #f4f7fa;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.perf-panel {
+  margin-top: 12px;
+}
+
+.perf-panel__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+
+.perf-panel__metric {
+  min-width: 0;
+}
+
+.perf-panel__metric dt {
+  color: #8fa1b4;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.perf-panel__metric dd {
+  margin: 2px 0 0;
+  color: #f3f7fb;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.perf-panel__value--good {
+  color: #8cffb1;
+}
+
+.perf-panel__value--bad {
+  color: #ff6f75;
+}
+
+.perf-panel__settings {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid rgb(170 190 210 / 14%);
+  padding-top: 12px;
+}
+
+.perf-panel__control {
+  display: grid;
+  gap: 6px;
+  color: #c8d2de;
+  font-size: 12px;
+}
+
+.perf-panel__control input[type="range"] {
+  width: 100%;
+  accent-color: #4aa3ff;
+}
+
+.perf-panel__toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #c8d2de;
+  font-size: 12px;
+}
+
+.perf-panel__toggle input {
+  accent-color: #4aa3ff;
+}
+
 @media (max-width: 560px) {
   .desktop-hud {
     top: 12px;
@@ -151,7 +232,8 @@ canvas {
   }
 
   .desktop-hud__fact,
-  .desktop-hud__actions {
+  .desktop-hud__actions,
+  .perf-panel__grid {
     grid-template-columns: 1fr;
   }
 }

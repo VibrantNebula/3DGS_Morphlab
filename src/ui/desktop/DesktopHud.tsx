@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import type { AppEnvironment } from "../../config/env";
+import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
+import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
 
@@ -10,6 +13,7 @@ export interface DesktopHudProps {
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
   readonly onEnterVr: () => void;
+  readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly scenes: readonly SceneDefinition[];
 }
@@ -22,6 +26,7 @@ export function DesktopHud({
   menu,
   nextScene,
   onEnterVr,
+  performance,
   previousScene,
   scenes,
 }: DesktopHudProps) {
@@ -77,6 +82,11 @@ export function DesktopHud({
       <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
         Enter immersive VR
       </button>
+
+      <details className="desktop-hud__details">
+        <summary>Performance Diagnostics</summary>
+        <PerformanceDiagnosticsPanel diagnostics={performance} />
+      </details>
     </aside>
   );
 }
@@ -104,4 +114,139 @@ function formatBytes(value: number | null): string {
 
 function formatCount(value: number | null): string {
   return value === null ? "unknown" : value.toLocaleString();
+}
+
+function PerformanceDiagnosticsPanel({
+  diagnostics,
+}: {
+  readonly diagnostics: PerformanceDiagnosticsState;
+}) {
+  const snapshot = diagnostics.snapshot;
+  const settings = diagnostics.settings;
+  const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
+
+  return (
+    <div className="perf-panel">
+      <dl className="perf-panel__grid">
+        <Metric
+          accent={fpsIsHealthy ? "good" : "bad"}
+          label="Live FPS"
+          value={Math.round(snapshot.fps).toString()}
+        />
+        <Metric label="30s Avg FPS" value={snapshot.fps30sAverage.toFixed(1)} />
+        <Metric label="Frame Time" value={`${snapshot.frameTimeMs.toFixed(1)} ms`} />
+        <Metric label="Controls Update" value={`${snapshot.controlsUpdateMs.toFixed(2)} ms`} />
+        <Metric label="Render" value={`${snapshot.renderBoundaryMs.toFixed(1)} ms approx`} />
+        <Metric label="Draw Calls" value={formatCount(snapshot.drawCalls)} />
+        <Metric label="GPU Primitives" value={formatCount(snapshot.gpuPrimitives)} />
+        <Metric label="Points" value={formatCount(snapshot.points)} />
+        <Metric label="Textures" value={formatCount(snapshot.textures)} />
+        <Metric label="Geometries" value={formatCount(snapshot.geometries)} />
+        <Metric label="Pixel Ratio" value={snapshot.pixelRatio.toFixed(2)} />
+        <Metric label="LoD Enabled" value={settings.lodEnabled ? "On" : "Off"} />
+        <Metric
+          label="Canvas Resolution"
+          value={`${snapshot.canvasWidth} x ${snapshot.canvasHeight}`}
+        />
+        <Metric label="Scene Nodes" value={formatCount(snapshot.sceneNodes)} />
+        <Metric label="Asset Nodes" value={formatCount(snapshot.assetNodes)} />
+        <Metric label="XR Active" value={snapshot.xrActive ? "Yes" : "No"} />
+        <Metric label="XR Buffer Scale" value={formatOptionalNumber(snapshot.xrBufferScale)} />
+        <Metric label="XR Foveation" value={formatOptionalNumber(snapshot.xrFoveation)} />
+        <Metric label="JS Heap" value={formatBytes(snapshot.jsHeapBytes)} />
+        <Metric label="Last Scene Load" value={formatOptionalMs(snapshot.lastSceneLoadMs)} />
+      </dl>
+
+      <div className="perf-panel__settings" aria-label="Performance settings">
+        <ControlRow label={`Renderer Pixel Ratio ${settings.rendererPixelRatio.toFixed(2)}`}>
+          <input
+            max="2"
+            min="0.5"
+            onChange={(event) =>
+              diagnostics.setRendererPixelRatio(event.currentTarget.valueAsNumber)
+            }
+            step="0.05"
+            type="range"
+            value={settings.rendererPixelRatio}
+          />
+        </ControlRow>
+        <label className="perf-panel__toggle">
+          <input
+            checked={settings.lodEnabled}
+            onChange={(event) => diagnostics.setLodEnabled(event.currentTarget.checked)}
+            type="checkbox"
+          />
+          LoD Enabled
+        </label>
+        <ControlRow label={`LoD Trigger Above ${formatCount(settings.lodTriggerAbove)}`}>
+          <input
+            max="5000000"
+            min="10000"
+            onChange={(event) => diagnostics.setLodTriggerAbove(event.currentTarget.valueAsNumber)}
+            step="10000"
+            type="range"
+            value={settings.lodTriggerAbove}
+          />
+        </ControlRow>
+        <ControlRow label={`LoD Base ${settings.lodBase.toFixed(2)}`}>
+          <input
+            max="4"
+            min="0.1"
+            onChange={(event) => diagnostics.setLodBase(event.currentTarget.valueAsNumber)}
+            step="0.05"
+            type="range"
+            value={settings.lodBase}
+          />
+        </ControlRow>
+        <ControlRow label={`LoD Detail Scale ${settings.lodDetailScale.toFixed(2)}`}>
+          <input
+            max="4"
+            min="0.1"
+            onChange={(event) => diagnostics.setLodDetailScale(event.currentTarget.valueAsNumber)}
+            step="0.05"
+            type="range"
+            value={settings.lodDetailScale}
+          />
+        </ControlRow>
+      </div>
+    </div>
+  );
+}
+
+function Metric({
+  accent,
+  label,
+  value,
+}: {
+  readonly accent?: "bad" | "good";
+  readonly label: string;
+  readonly value: string;
+}) {
+  return (
+    <div className="perf-panel__metric">
+      <dt>{label}</dt>
+      <dd
+        className={accent ? `perf-panel__value perf-panel__value--${accent}` : "perf-panel__value"}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function ControlRow({ children, label }: { readonly children: ReactNode; readonly label: string }) {
+  return (
+    <div className="perf-panel__control">
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function formatOptionalMs(value: number | null): string {
+  return value === null ? "unknown" : `${value.toFixed(0)} ms`;
+}
+
+function formatOptionalNumber(value: number | null): string {
+  return value === null ? "unknown" : value.toFixed(2);
 }

@@ -26,9 +26,10 @@ const snapTurnController = new SnapTurnController({
 
 export interface XRLocomotionRigProps {
   readonly menu: XRMenuState;
+  readonly onControlsUpdateMeasured: (durationMs: number) => void;
 }
 
-export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
+export function XRLocomotionRig({ menu, onControlsUpdateMeasured }: XRLocomotionRigProps) {
   const resetSignal = menu.resetSignal;
   const originRef = useRef<Group>(null);
   const leftController = useXRInputSourceState("controller", "left");
@@ -53,6 +54,7 @@ export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
   }, [resetSignal]);
 
   useFrame((_, deltaSeconds) => {
+    const updateStartedAtMs = performance.now();
     const origin = originRef.current;
     if (!origin) {
       return;
@@ -109,6 +111,8 @@ export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
       sceneScale.current = nextScale;
       origin.scale.setScalar(nextScale);
     }
+
+    onControlsUpdateMeasured(performance.now() - updateStartedAtMs);
   });
 
   return <XROrigin ref={originRef} />;

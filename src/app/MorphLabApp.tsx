@@ -2,6 +2,9 @@ import { Canvas } from "@react-three/fiber";
 import { XR, createXRStore } from "@react-three/xr";
 import { useEffect, useMemo } from "react";
 import { readAppEnvironment } from "../config/env";
+import { PerformanceMonitor } from "../performance/PerformanceMonitor";
+import { XRFpsOverlay } from "../performance/XRFpsOverlay";
+import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
 import { SparkScene } from "../rendering/SparkScene";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
 import type { SceneDefinition } from "../types/scene";
@@ -17,6 +20,7 @@ const xrStore = createXRStore({
 export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
+  const performanceDiagnostics = usePerformanceDiagnostics();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
     scenes: catalog.scenes,
@@ -35,17 +39,25 @@ export function MorphLabApp() {
     <main className="app-shell">
       <Canvas
         camera={{ far: 1000, fov: 75, near: 0.01, position: [0, 0, 0] }}
+        dpr={performanceDiagnostics.settings.rendererPixelRatio}
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >
         <XR store={xrStore}>
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
+          <PerformanceMonitor diagnostics={performanceDiagnostics} />
           <SparkScene
+            lodEnabled={performanceDiagnostics.settings.lodEnabled}
             onError={menu.markSceneError}
+            onLoadDuration={performanceDiagnostics.recordSceneLoad}
             onLoading={menu.markSceneLoading}
             onReady={menu.markSceneReady}
             scene={activeScene}
           />
-          <XRLocomotionRig menu={menu} />
+          <XRLocomotionRig
+            menu={menu}
+            onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+          />
+          <XRFpsOverlay diagnostics={performanceDiagnostics} />
           <XRMenu
             catalogError={catalog.errorMessage}
             currentScene={activeScene}
@@ -71,6 +83,7 @@ export function MorphLabApp() {
         onEnterVr={() => {
           void xrStore.enterVR();
         }}
+        performance={performanceDiagnostics}
         previousScene={previousScene}
         scenes={catalog.scenes}
       />

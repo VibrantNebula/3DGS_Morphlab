@@ -17,6 +17,9 @@ Git tags and commits remain the durable source for preserved release checkpoints
 - Load one reality scene at a time from a five-scene deck.
 - Track current, previous, and target reality in the spatial menu.
 - Update load status, file size, and splat count after each scene load.
+- Use a collapsible Performance Diagnostics panel for FPS, renderer counters,
+  scene node counts, XR state, JS heap, scene load timing, pixel ratio, and LoD settings.
+- Show an XR-only lightweight FPS overlay during immersive sessions.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
 - Use right controller `A`/`B` to target previous/next scenes.
@@ -104,7 +107,15 @@ For the current development workflow:
 - Scene IDs must be unique.
 - Unsupported splat formats are rejected early.
 - Runtime surfaces scene-load and init failures in UI state.
+- Performance diagnostics are app-level development approximations, not a GPU profiler.
 - Unit tests cover env parsing and catalog validation.
+
+## Quest TODO
+
+- Verify the XR-only FPS overlay is readable and not distracting in Quest Browser.
+- Compare desktop and Quest values for FPS, draw calls, canvas resolution, and XR buffer scale.
+- Confirm right controller `A`/`B` still load previous/next scenes in XR.
+- Confirm diagnostics stay cheap while moving, scaling, and switching large splat scenes.
 
 ## Roadmap
 
@@ -112,7 +123,7 @@ For the current development workflow:
 2. Alignment workspace for scale, origin, and transform persistence.
 3. Transition engine for splat displacement and shader effects.
 4. 3DGS-aware spatial distortions such as spirals and kaleidoscopic transforms.
-5. Performance telemetry and headset-specific quality profiles.
+5. Headset-specific quality profiles.
 
 ## Contributor Docs
 

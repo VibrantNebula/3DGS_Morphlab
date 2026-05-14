@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 import type { SceneDefinition } from "../types/scene";
 
 export interface SparkSceneProps {
+  readonly lodEnabled: boolean;
   readonly onError: (message: string) => void;
+  readonly onLoadDuration: (durationMs: number) => void;
   readonly onLoading: (label: string) => void;
   readonly onReady: (metrics: {
     readonly fileSizeBytes: number | null;
@@ -14,7 +16,14 @@ export interface SparkSceneProps {
   readonly scene: SceneDefinition | null;
 }
 
-export function SparkScene({ onError, onLoading, onReady, scene }: SparkSceneProps) {
+export function SparkScene({
+  lodEnabled,
+  onError,
+  onLoadDuration,
+  onLoading,
+  onReady,
+  scene,
+}: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
   const rendererRef = useRef<SparkRenderer | null>(null);
 
@@ -44,9 +53,10 @@ export function SparkScene({ onError, onLoading, onReady, scene }: SparkScenePro
     }
 
     onLoading(scene.label);
+    const loadStartedAtMs = performance.now();
     const mesh = new SplatMesh({
       url: scene.sourceUrl,
-      lod: scene.lod,
+      lod: lodEnabled,
       paged: scene.paged,
     });
     mesh.position.set(...scene.transform.position);
@@ -55,6 +65,7 @@ export function SparkScene({ onError, onLoading, onReady, scene }: SparkScenePro
 
     void Promise.all([mesh.initialized, readFileSize(scene.sourceUrl)])
       .then(([, fileSizeBytes]) => {
+        onLoadDuration(performance.now() - loadStartedAtMs);
         if (!active) {
           mesh.dispose();
           return;
@@ -68,6 +79,7 @@ export function SparkScene({ onError, onLoading, onReady, scene }: SparkScenePro
         });
       })
       .catch((error: unknown) => {
+        onLoadDuration(performance.now() - loadStartedAtMs);
         mesh.dispose();
         if (active) {
           onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);
@@ -79,7 +91,7 @@ export function SparkScene({ onError, onLoading, onReady, scene }: SparkScenePro
       threeScene.remove(mesh);
       mesh.dispose();
     };
-  }, [onError, onLoading, onReady, scene, threeScene]);
+  }, [lodEnabled, onError, onLoadDuration, onLoading, onReady, scene, threeScene]);
 
   return null;
 }
