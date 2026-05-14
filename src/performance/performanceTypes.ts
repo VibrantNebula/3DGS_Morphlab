@@ -1,4 +1,5 @@
 export interface PerformanceSettings {
+  readonly forceHighResolution: boolean;
   readonly lodBase: number;
   readonly lodDetailScale: number;
   readonly lodEnabled: boolean;
@@ -38,6 +39,7 @@ export interface PerformanceDiagnosticsState {
   readonly setLodDetailScale: (value: number) => void;
   readonly setLodEnabled: (enabled: boolean) => void;
   readonly setLodTriggerAbove: (value: number) => void;
+  readonly setForceHighResolution: (enabled: boolean) => void;
   readonly setRendererPixelRatio: (value: number) => void;
   readonly snapshot: PerformanceSnapshot;
   readonly updateSnapshot: (snapshot: PerformanceSnapshot) => void;

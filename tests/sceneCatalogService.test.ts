@@ -20,6 +20,14 @@ const validCatalog = {
         position: [0, 1.6, 0],
         rotationQuaternion: [0, 0, 0, 1],
       },
+      assets: {
+        colliderUrl: "https://example.invalid/room-a-collider.glb",
+        highResolutionUrl: "https://example.invalid/room-a-hr.spz",
+        lowResolutionUrl: "https://example.invalid/room-a-lr.spz",
+        panoUrl: "https://example.invalid/room-a-pano.png",
+        promptUrl: "https://example.invalid/room-a-prompt.jpg",
+        sourcePageUrl: "https://worldlabs.ai/",
+      },
     },
   ],
 };

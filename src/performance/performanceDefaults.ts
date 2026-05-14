@@ -5,6 +5,7 @@ export const PERFORMANCE_SAMPLE_INTERVAL_MS = 500;
 export const FPS_WINDOW_MS = 30_000;
 
 export const DEFAULT_PERFORMANCE_SETTINGS: PerformanceSettings = {
+  forceHighResolution: false,
   lodBase: 1,
   lodDetailScale: 1,
   lodEnabled: false,

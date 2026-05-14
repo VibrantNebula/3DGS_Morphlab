@@ -40,6 +40,8 @@ export function usePerformanceDiagnostics(): PerformanceDiagnosticsState {
         setSettings((current) => ({ ...current, lodDetailScale: clamp(value, 0.1, 4) })),
       setLodEnabled: (enabled: boolean) =>
         setSettings((current) => ({ ...current, lodEnabled: enabled })),
+      setForceHighResolution: (enabled: boolean) =>
+        setSettings((current) => ({ ...current, forceHighResolution: enabled })),
       setLodTriggerAbove: (value: number) =>
         setSettings((current) => ({
           ...current,

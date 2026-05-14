@@ -133,10 +133,18 @@ function PerformanceDiagnosticsPanel({
   const settings = diagnostics.settings;
   const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
   const lodIsActive = Boolean(settings.lodEnabled && currentScene?.lod);
+  const activeAssetName = currentScene
+    ? readFileName(
+        settings.forceHighResolution
+          ? currentScene.assets.highResolutionUrl
+          : currentScene.assets.lowResolutionUrl,
+      )
+    : "None";
 
   return (
     <div className="perf-panel">
       <dl className="perf-panel__grid">
+        <Metric label="Loaded Asset" value={activeAssetName} />
         <Metric
           accent={fpsIsHealthy ? "good" : "bad"}
           label="Live FPS"
@@ -152,6 +160,7 @@ function PerformanceDiagnosticsPanel({
         <Metric label="Textures" value={formatCount(snapshot.textures)} />
         <Metric label="Geometries" value={formatCount(snapshot.geometries)} />
         <Metric label="Pixel Ratio" value={snapshot.pixelRatio.toFixed(2)} />
+        <Metric label="Force HR" value={settings.forceHighResolution ? "On" : "Off"} />
         <Metric label="LoD Requested" value={settings.lodEnabled ? "On" : "Off"} />
         <Metric label="LoD Active" value={lodIsActive ? "Yes" : "No"} />
         <Metric
@@ -181,6 +190,14 @@ function PerformanceDiagnosticsPanel({
             value={settings.rendererPixelRatio}
           />
         </ControlRow>
+        <label className="perf-panel__toggle">
+          <input
+            checked={settings.forceHighResolution}
+            onChange={(event) => diagnostics.setForceHighResolution(event.currentTarget.checked)}
+            type="checkbox"
+          />
+          Force HR
+        </label>
         <label className="perf-panel__toggle">
           <input
             checked={settings.lodEnabled}
@@ -263,4 +280,8 @@ function formatOptionalMs(value: number | null): string {
 
 function formatOptionalNumber(value: number | null): string {
   return value === null ? "unknown" : value.toFixed(2);
+}
+
+function readFileName(sourceUrl: string): string {
+  return sourceUrl.split("/").pop() ?? sourceUrl;
 }

@@ -1,28 +1,10 @@
 {
   "scenes": [
     {
-      "id": "scene-1-opulent-home-office",
-      "label": "Office Interior",
-      "sourceUrl": "/assets/scenes/1_OpulentHomeOfficeInterior.ply",
-      "format": "ply",
-      "paged": false,
-      "lod": false,
-      "backgroundColor": "#111111",
-      "transform": {
-        "position": [0, 0, -3],
-        "rotationQuaternion": [0, 0, 0, 1],
-        "uniformScale": 1
-      },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
-      }
-    },
-    {
-      "id": "scene-2-cozy-living-room",
-      "label": "Cozy Living Room Interior",
-      "sourceUrl": "/assets/scenes/2_CozyLivingRoomInterior.ply",
-      "format": "ply",
+      "id": "modern-house-sunset-landscape",
+      "label": "Modern House Sunset Landscape",
+      "sourceUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-lr.spz",
+      "format": "spz",
       "paged": false,
       "lod": false,
       "backgroundColor": "#080b0f",
@@ -31,16 +13,21 @@
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/62440386-5bfc-4d6d-849c-a8f2e784a015"
       }
     },
     {
-      "id": "scene-3-rustic-christmas-room",
-      "label": "Cozy Rustic Christmas Living Room",
-      "sourceUrl": "/assets/scenes/3_CozyRusticChristmasLivingRoom.ply",
-      "format": "ply",
+      "id": "steampunk-city-night-view",
+      "label": "Steampunk City Night View",
+      "sourceUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-lr.spz",
+      "format": "spz",
       "paged": false,
       "lod": false,
       "backgroundColor": "#080b0f",
@@ -49,16 +36,21 @@
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/07e4a49d-ce02-469b-887e-2eef1cd39e5a"
       }
     },
     {
-      "id": "scene-4-anime-room-rain",
-      "label": "Anime Room On A Rainy Day",
-      "sourceUrl": "/assets/scenes/4_AnimeRoomOnARainyDay.ply",
-      "format": "ply",
+      "id": "neon-cyberpunk-study-enclave",
+      "label": "Neon Cyberpunk Study Enclave",
+      "sourceUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-lr.spz",
+      "format": "spz",
       "paged": false,
       "lod": false,
       "backgroundColor": "#080b0f",
@@ -67,16 +59,21 @@
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/b7917109-3af3-4d63-a32a-9c859875e4e6"
       }
     },
     {
-      "id": "scene-5-submarine-red",
-      "label": "Submarine Interior Control Room Red",
-      "sourceUrl": "/assets/scenes/5_SubmarineInteriorControlRoomRed.ply",
-      "format": "ply",
+      "id": "fantasy-meadow-with-distant-portal",
+      "label": "Fantasy Meadow With Distant Portal",
+      "sourceUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-lr.spz",
+      "format": "spz",
       "paged": false,
       "lod": false,
       "backgroundColor": "#080b0f",
@@ -85,9 +82,106 @@
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/f85c5b58-927e-4fe2-8418-3b46c8c599fe"
+      }
+    },
+    {
+      "id": "romantic-floral-empty-room",
+      "label": "Romantic Floral Empty Room",
+      "sourceUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-lr.spz",
+      "format": "spz",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/84117968-752a-49e1-8c1e-0fbb69fe4124"
+      }
+    },
+    {
+      "id": "cozy-medieval-study-with-fireplace",
+      "label": "Cozy Medieval Study With Fireplace",
+      "sourceUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-lr.spz",
+      "format": "spz",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/7f5380ed-37e5-4e01-9cad-47dc7a6d3bc5"
+      }
+    },
+    {
+      "id": "cosmic-pillars-amidst-starfields",
+      "label": "Cosmic Pillars Amidst Starfields",
+      "sourceUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-lr.spz",
+      "format": "spz",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/2e8df867-dc62-43e0-9068-ec2551a475e8"
+      }
+    },
+    {
+      "id": "magical-spiraling-celestial-pathway",
+      "label": "Magical Spiraling Celestial Pathway",
+      "sourceUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-lr.spz",
+      "format": "spz",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "assets": {
+        "lowResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-lr.spz",
+        "highResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-hr.spz",
+        "colliderUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-prompt.jpg",
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/edb3912e-9d91-4da7-b0f6-dba8bb37ce23"
       }
     }
   ]

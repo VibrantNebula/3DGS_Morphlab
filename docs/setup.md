@@ -16,4 +16,4 @@ ngrok http 5173
 
 If blocked: set `VITE_ALLOWED_HOSTS`, restart.
 
-Scenes: edit `public/config/scenes.json`; local files under `public/assets/scenes`; IDs unique.
+Scenes: edit `public/config/scenes.json`; local files under `public/assets/world-labs-scenes`; IDs unique.

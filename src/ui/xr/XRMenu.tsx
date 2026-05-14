@@ -87,7 +87,11 @@ export function XRMenu({
           />
         ) : null}
         {page === "performance" ? (
-          <PerformanceMenuPage onBack={() => setPage("main")} performance={performance} />
+          <PerformanceMenuPage
+            currentScene={currentScene}
+            onBack={() => setPage("main")}
+            performance={performance}
+          />
         ) : null}
         {page === "anchor" ? (
           <AnchorMenuPage onBack={() => setPage("main")} sceneAnchor={sceneAnchor} />

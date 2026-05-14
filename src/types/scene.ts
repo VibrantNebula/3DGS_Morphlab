@@ -14,6 +14,15 @@ export interface SceneCameraPose {
   readonly rotationQuaternion: QuaternionTuple;
 }
 
+export interface SceneAssetSources {
+  readonly colliderUrl: string;
+  readonly highResolutionUrl: string;
+  readonly lowResolutionUrl: string;
+  readonly panoUrl: string;
+  readonly promptUrl: string;
+  readonly sourcePageUrl: string;
+}
+
 export interface SceneDefinition {
   readonly id: string;
   readonly label: string;
@@ -24,6 +33,7 @@ export interface SceneDefinition {
   readonly backgroundColor: string;
   readonly transform: SceneTransform;
   readonly camera: SceneCameraPose;
+  readonly assets: SceneAssetSources;
 }
 
 export interface SceneCatalog {

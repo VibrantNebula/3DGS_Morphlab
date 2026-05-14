@@ -8,6 +8,7 @@ import type { SceneDefinition } from "../types/scene";
 
 export interface SparkSceneProps {
   readonly anchorOffset: SceneAnchorOffset;
+  readonly forceHighResolution: boolean;
   readonly lodEnabled: boolean;
   readonly onError: (message: string) => void;
   readonly onLoadDuration: (durationMs: number) => void;
@@ -23,6 +24,7 @@ export interface SparkSceneProps {
 
 export function SparkScene({
   anchorOffset,
+  forceHighResolution,
   lodEnabled,
   onError,
   onLoadDuration,
@@ -34,6 +36,11 @@ export function SparkScene({
   const anchorGroupRef = useRef<Group | null>(null);
   const rendererRef = useRef<SparkRenderer | null>(null);
   const effectiveLod = Boolean(scene?.lod && lodEnabled);
+  const activeSourceUrl = scene
+    ? forceHighResolution
+      ? scene.assets.highResolutionUrl
+      : scene.assets.lowResolutionUrl
+    : null;
 
   useEffect(() => {
     const anchorGroup = new Group();
@@ -82,14 +89,15 @@ export function SparkScene({
   useEffect(() => {
     let active = true;
     const anchorGroup = anchorGroupRef.current;
-    if (!scene || !anchorGroup) {
+    if (!scene || !anchorGroup || !activeSourceUrl) {
       return;
     }
 
-    onLoading(scene.label);
+    const activeFileName = readFileName(activeSourceUrl);
+    onLoading(`${scene.label} (${activeFileName})`);
     const loadStartedAtMs = performance.now();
     const mesh = new SplatMesh({
-      url: scene.sourceUrl,
+      url: activeSourceUrl,
       lod: effectiveLod,
       paged: scene.paged,
     });
@@ -97,7 +105,7 @@ export function SparkScene({
     mesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
     mesh.scale.setScalar(scene.transform.uniformScale);
 
-    void Promise.all([mesh.initialized, readFileSize(scene.sourceUrl)])
+    void Promise.all([mesh.initialized, readFileSize(activeSourceUrl)])
       .then(([, fileSizeBytes]) => {
         onLoadDuration(performance.now() - loadStartedAtMs);
         if (!active) {
@@ -108,7 +116,7 @@ export function SparkScene({
         anchorGroup.add(mesh);
         onReady({
           fileSizeBytes,
-          message: `Loaded ${scene.label}.`,
+          message: `Loaded ${activeFileName}.`,
           progressPercent: 100,
           splatCount: readSplatCount(mesh),
         });
@@ -126,7 +134,7 @@ export function SparkScene({
       anchorGroup.remove(mesh);
       requestAnimationFrame(() => mesh.dispose());
     };
-  }, [effectiveLod, onError, onLoadDuration, onLoading, onReady, scene]);
+  }, [activeSourceUrl, effectiveLod, onError, onLoadDuration, onLoading, onReady, scene]);
 
   return null;
 }
@@ -155,6 +163,10 @@ function readSplatCount(mesh: SplatMesh): number | null {
   ];
 
   return candidates.find((value) => value !== null) ?? null;
+}
+
+function readFileName(sourceUrl: string): string {
+  return sourceUrl.split("/").pop() ?? sourceUrl;
 }
 
 function readNestedNumber(value: unknown, path: readonly string[]): number | null {

@@ -62,6 +62,7 @@ export function MorphLabApp() {
           <SceneAnchorProbe anchor={sceneAnchor} />
           <SparkScene
             anchorOffset={sceneAnchor.offset}
+            forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
             lodEnabled={performanceDiagnostics.settings.lodEnabled}
             onError={menu.markSceneError}
             onLoadDuration={performanceDiagnostics.recordSceneLoad}

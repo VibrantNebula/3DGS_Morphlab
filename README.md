@@ -61,7 +61,7 @@ If Vite blocks host: set `VITE_ALLOWED_HOSTS`, restart.
 - `sceneAnchor`: calibration
 - `performance`: diagnostics
 - `ui/desktop`, `ui/xr`: HUD/spatial menu
-- `public/config`, `public/assets/scenes`: runtime catalog/assets
+- `public/config`, `public/assets/world-labs-scenes`: runtime catalog/assets
 - `tests`: pure logic
 
 ## Validate

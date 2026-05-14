@@ -1,5 +1,6 @@
 import type {
   QuaternionTuple,
+  SceneAssetSources,
   SceneCatalog,
   SceneDefinition,
   SceneTransform,
@@ -68,6 +69,28 @@ function parseScene(payload: unknown, index: number): SceneDefinition {
     backgroundColor: readString(payload.backgroundColor, `scenes[${index}].backgroundColor`),
     transform: parseTransform(payload.transform, index),
     camera: parseCamera(payload.camera, index),
+    assets: parseAssetSources(payload.assets, index),
+  };
+}
+
+function parseAssetSources(payload: unknown, index: number): SceneAssetSources {
+  if (!isRecord(payload)) {
+    throw new SceneCatalogError(`scenes[${index}].assets must be an object.`);
+  }
+
+  return {
+    colliderUrl: readString(payload.colliderUrl, `scenes[${index}].assets.colliderUrl`),
+    highResolutionUrl: readString(
+      payload.highResolutionUrl,
+      `scenes[${index}].assets.highResolutionUrl`,
+    ),
+    lowResolutionUrl: readString(
+      payload.lowResolutionUrl,
+      `scenes[${index}].assets.lowResolutionUrl`,
+    ),
+    panoUrl: readString(payload.panoUrl, `scenes[${index}].assets.panoUrl`),
+    promptUrl: readString(payload.promptUrl, `scenes[${index}].assets.promptUrl`),
+    sourcePageUrl: readString(payload.sourcePageUrl, `scenes[${index}].assets.sourcePageUrl`),
   };
 }
 

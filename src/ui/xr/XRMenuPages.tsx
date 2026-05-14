@@ -106,15 +106,24 @@ export function MainMenuPage({
 }
 
 export function PerformanceMenuPage({
+  currentScene,
   onBack,
   performance,
 }: {
+  readonly currentScene: SceneDefinition | null;
   readonly onBack: () => void;
   readonly performance: PerformanceDiagnosticsState;
 }) {
   const snapshot = performance.snapshot;
   const settings = performance.settings;
   const fpsColor = snapshot.fps >= QUEST_TARGET_FPS ? "#8cffb1" : "#ff6f75";
+  const activeAssetName = currentScene
+    ? readFileName(
+        settings.forceHighResolution
+          ? currentScene.assets.highResolutionUrl
+          : currentScene.assets.lowResolutionUrl,
+      )
+    : "None";
   const leftMetrics = [
     ["FPS", `${Math.round(snapshot.fps)} / ${snapshot.fps30sAverage.toFixed(1)} avg`, fpsColor],
     ["Frame", `${snapshot.frameTimeMs.toFixed(1)} ms`],
@@ -125,12 +134,13 @@ export function PerformanceMenuPage({
     ["Points", formatCount(snapshot.points)],
   ] as const;
   const rightMetrics = [
+    ["Asset", activeAssetName],
     ["Splats", `${formatCount(snapshot.mountedSplatAssets)} mounted`],
     ["Textures", formatCount(snapshot.textures)],
     ["Geoms", formatCount(snapshot.geometries)],
     ["Pixel", snapshot.pixelRatio.toFixed(2)],
     ["Canvas", `${snapshot.canvasWidth} x ${snapshot.canvasHeight}`],
-    ["LoD", settings.lodEnabled ? "requested" : "off"],
+    ["HR", settings.forceHighResolution ? "forced" : "off"],
     [
       "Load",
       snapshot.lastSceneLoadMs === null ? "unknown" : `${Math.round(snapshot.lastSceneLoadMs)} ms`,
@@ -159,12 +169,12 @@ export function PerformanceMenuPage({
         />
       ))}
       <XRButton
-        fontSize={0.022}
+        fontSize={0.019}
         height={0.075}
-        label="0.75x"
-        onActivate={() => performance.setRendererPixelRatio(0.75)}
+        label="Force HR"
+        onActivate={() => performance.setForceHighResolution(!settings.forceHighResolution)}
         position={[-0.28, -0.31, 0.025]}
-        selected={Math.abs(settings.rendererPixelRatio - 0.75) < 0.01}
+        selected={settings.forceHighResolution}
         width={0.22}
       />
       <XRButton
@@ -287,6 +297,10 @@ function MetricField({
 
 function formatCount(value: number | null): string {
   return value === null ? "unknown" : value.toLocaleString();
+}
+
+function readFileName(sourceUrl: string): string {
+  return sourceUrl.split("/").pop() ?? sourceUrl;
 }
 
 function compactStatus(value: string): string {
