@@ -114,6 +114,9 @@ For the current development workflow:
 
 ## Quest TODO
 
+- Desktop: verify Live FPS turns green at or above 72 FPS and red below 72 FPS.
+- Desktop: verify `W`/`A`/`S`/`D` and `Q`/`E` movement changes Controls Update while diagnostics stay readable.
+- Desktop: verify LoD Requested does not blank non-LoD PLY scenes; LoD Active should remain `No` for the current deck.
 - Verify the XR-only FPS overlay is readable and not distracting in Quest Browser.
 - Compare desktop and Quest values for FPS, draw calls, canvas resolution, and XR buffer scale.
 - Confirm right controller `A`/`B` still load previous/next scenes in XR.

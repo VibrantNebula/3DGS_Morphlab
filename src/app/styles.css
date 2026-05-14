@@ -183,11 +183,11 @@ canvas {
   overflow-wrap: anywhere;
 }
 
-.perf-panel__value--good {
+.perf-panel__metric .perf-panel__value--good {
   color: #8cffb1;
 }
 
-.perf-panel__value--bad {
+.perf-panel__metric .perf-panel__value--bad {
   color: #ff6f75;
 }
 
@@ -220,6 +220,13 @@ canvas {
 
 .perf-panel__toggle input {
   accent-color: #4aa3ff;
+}
+
+.perf-panel__note {
+  margin: -2px 0 0;
+  color: #8fa1b4;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 @media (max-width: 560px) {

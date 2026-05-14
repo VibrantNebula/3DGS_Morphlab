@@ -26,6 +26,7 @@ export function SparkScene({
 }: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
   const rendererRef = useRef<SparkRenderer | null>(null);
+  const effectiveLod = Boolean(scene?.lod && lodEnabled);
 
   useEffect(() => {
     const sparkRenderer = new SparkRenderer({
@@ -56,7 +57,7 @@ export function SparkScene({
     const loadStartedAtMs = performance.now();
     const mesh = new SplatMesh({
       url: scene.sourceUrl,
-      lod: lodEnabled,
+      lod: effectiveLod,
       paged: scene.paged,
     });
     mesh.position.set(...scene.transform.position);
@@ -91,7 +92,7 @@ export function SparkScene({
       threeScene.remove(mesh);
       mesh.dispose();
     };
-  }, [lodEnabled, onError, onLoadDuration, onLoading, onReady, scene, threeScene]);
+  }, [effectiveLod, onError, onLoadDuration, onLoading, onReady, scene, threeScene]);
 
   return null;
 }

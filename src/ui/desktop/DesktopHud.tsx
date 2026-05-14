@@ -85,7 +85,7 @@ export function DesktopHud({
 
       <details className="desktop-hud__details">
         <summary>Performance Diagnostics</summary>
-        <PerformanceDiagnosticsPanel diagnostics={performance} />
+        <PerformanceDiagnosticsPanel currentScene={currentScene} diagnostics={performance} />
       </details>
     </aside>
   );
@@ -117,13 +117,16 @@ function formatCount(value: number | null): string {
 }
 
 function PerformanceDiagnosticsPanel({
+  currentScene,
   diagnostics,
 }: {
+  readonly currentScene: SceneDefinition | null;
   readonly diagnostics: PerformanceDiagnosticsState;
 }) {
   const snapshot = diagnostics.snapshot;
   const settings = diagnostics.settings;
   const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
+  const lodIsActive = Boolean(settings.lodEnabled && currentScene?.lod);
 
   return (
     <div className="perf-panel">
@@ -143,7 +146,8 @@ function PerformanceDiagnosticsPanel({
         <Metric label="Textures" value={formatCount(snapshot.textures)} />
         <Metric label="Geometries" value={formatCount(snapshot.geometries)} />
         <Metric label="Pixel Ratio" value={snapshot.pixelRatio.toFixed(2)} />
-        <Metric label="LoD Enabled" value={settings.lodEnabled ? "On" : "Off"} />
+        <Metric label="LoD Requested" value={settings.lodEnabled ? "On" : "Off"} />
+        <Metric label="LoD Active" value={lodIsActive ? "Yes" : "No"} />
         <Metric
           label="Canvas Resolution"
           value={`${snapshot.canvasWidth} x ${snapshot.canvasHeight}`}
@@ -176,8 +180,11 @@ function PerformanceDiagnosticsPanel({
             onChange={(event) => diagnostics.setLodEnabled(event.currentTarget.checked)}
             type="checkbox"
           />
-          LoD Enabled
+          LoD Requested
         </label>
+        <p className="perf-panel__note">
+          LoD applies only when the loaded scene is marked LoD-capable in the scene catalog.
+        </p>
         <ControlRow label={`LoD Trigger Above ${formatCount(settings.lodTriggerAbove)}`}>
           <input
             max="5000000"
