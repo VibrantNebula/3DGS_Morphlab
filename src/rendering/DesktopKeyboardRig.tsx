@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useXR } from "@react-three/xr";
-import { useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useRef } from "react";
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 
 const MOVE_SPEED_METERS_PER_SECOND = 1.8;
@@ -73,6 +73,7 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
 
       event.preventDefault();
       canvas.focus({ preventScroll: true });
+      syncLookAnglesFromCamera(camera.quaternion, yawRadians, pitchRadians);
       isPointerDragging.current = true;
       canvas.setPointerCapture(event.pointerId);
     };
@@ -160,6 +161,16 @@ function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
   }
   forward.normalize();
   return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+}
+
+function syncLookAnglesFromCamera(
+  cameraQuaternion: Quaternion,
+  yawRadians: MutableRefObject<number>,
+  pitchRadians: MutableRefObject<number>,
+) {
+  const rotation = new Euler().setFromQuaternion(cameraQuaternion, "YXZ");
+  yawRadians.current = rotation.y;
+  pitchRadians.current = rotation.x;
 }
 
 function readMovementKey(event: KeyboardEvent): string | null {

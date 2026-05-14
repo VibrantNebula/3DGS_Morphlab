@@ -48,7 +48,7 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
         </div>
         <p className="anchor-panel__note">
           Offsets move and rotate the loaded splat scene without reloading it. Set home anchor
-          samples the current camera pose as the new scene anchor.
+          preserves the current view while rebasing the camera to the scene origin.
         </p>
       </div>
     </details>

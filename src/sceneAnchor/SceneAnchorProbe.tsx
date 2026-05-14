@@ -1,6 +1,6 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { Euler, Quaternion, Vector3 } from "three";
+import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { SceneAnchorOffset, SceneAnchorState } from "./sceneAnchorTypes";
 
 export interface SceneAnchorProbeProps {
@@ -17,17 +17,11 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
     }
     previousRequestId.current = anchor.setHomeRequestId;
 
-    const position = camera.getWorldPosition(new Vector3());
-    const quaternion = camera.getWorldQuaternion(new Quaternion());
-    const rotation = new Euler().setFromQuaternion(quaternion, "YXZ");
-    anchor.updateAnchor({
-      pitchDegrees: radiansToDegrees(rotation.x),
-      rollDegrees: radiansToDegrees(rotation.z),
-      xMeters: roundOffset(position.x),
-      yMeters: roundOffset(position.y),
-      yawDegrees: radiansToDegrees(rotation.y),
-      zMeters: roundOffset(position.z),
-    });
+    const rebasedAnchor = rebaseAnchorAroundCamera(anchor.offset, camera.matrixWorld);
+    anchor.updateAnchor(rebasedAnchor);
+    camera.position.set(0, 0, 0);
+    camera.quaternion.identity();
+    camera.updateMatrixWorld(true);
   }, [anchor, camera]);
 
   return null;
@@ -43,6 +37,39 @@ export function anchorOffsetToRadians(offset: SceneAnchorOffset): {
     rollRadians: degreesToRadians(offset.rollDegrees),
     yawRadians: degreesToRadians(offset.yawDegrees),
   };
+}
+
+function rebaseAnchorAroundCamera(
+  currentOffset: SceneAnchorOffset,
+  cameraMatrixWorld: Matrix4,
+): SceneAnchorOffset {
+  const currentAnchorMatrix = offsetToMatrix(currentOffset);
+  const rebasedMatrix = cameraMatrixWorld.clone().invert().multiply(currentAnchorMatrix);
+  const position = new Vector3();
+  const quaternion = new Quaternion();
+  const scale = new Vector3();
+  rebasedMatrix.decompose(position, quaternion, scale);
+  const rotation = new Euler().setFromQuaternion(quaternion, "YXZ");
+
+  return {
+    pitchDegrees: radiansToDegrees(rotation.x),
+    rollDegrees: radiansToDegrees(rotation.z),
+    xMeters: roundOffset(position.x),
+    yMeters: roundOffset(position.y),
+    yawDegrees: radiansToDegrees(rotation.y),
+    zMeters: roundOffset(position.z),
+  };
+}
+
+function offsetToMatrix(offset: SceneAnchorOffset): Matrix4 {
+  const rotation = anchorOffsetToRadians(offset);
+  return new Matrix4().compose(
+    new Vector3(offset.xMeters, offset.yMeters, offset.zMeters),
+    new Quaternion().setFromEuler(
+      new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
+    ),
+    new Vector3(1, 1, 1),
+  );
 }
 
 function degreesToRadians(value: number): number {
