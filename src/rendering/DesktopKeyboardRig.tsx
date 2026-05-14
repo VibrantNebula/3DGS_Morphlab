@@ -8,7 +8,7 @@ const FAST_MOVE_MULTIPLIER = 3;
 const MOUSE_LOOK_RADIANS_PER_PIXEL = 0.0025;
 const MAX_LOOK_PITCH_RADIANS = MathUtils.degToRad(86);
 
-const MOVEMENT_KEYS = new Set([
+const MOVEMENT_KEYS = new Set<string>([
   "KeyW",
   "KeyA",
   "KeyS",
@@ -33,31 +33,38 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (shouldIgnoreKeyboardEvent(event) || !MOVEMENT_KEYS.has(event.code)) {
+      const movementKey = readMovementKey(event);
+      if (shouldIgnoreKeyboardEvent(event) || movementKey === null) {
         return;
       }
       event.preventDefault();
-      pressedKeys.current.add(event.code);
+      pressedKeys.current.add(movementKey);
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (!MOVEMENT_KEYS.has(event.code)) {
+      const movementKey = readMovementKey(event);
+      if (movementKey === null) {
         return;
       }
       event.preventDefault();
-      pressedKeys.current.delete(event.code);
+      pressedKeys.current.delete(movementKey);
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
+    const clearPressedKeys = () => pressedKeys.current.clear();
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    document.addEventListener("keyup", handleKeyUp, true);
+    window.addEventListener("blur", clearPressedKeys);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
+      document.removeEventListener("keydown", handleKeyDown, true);
+      document.removeEventListener("keyup", handleKeyUp, true);
+      window.removeEventListener("blur", clearPressedKeys);
     };
   }, []);
 
   useEffect(() => {
     const canvas = gl.domElement;
+    canvas.tabIndex = 0;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || session) {
@@ -65,6 +72,7 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
       }
 
       event.preventDefault();
+      canvas.focus({ preventScroll: true });
       isPointerDragging.current = true;
       canvas.setPointerCapture(event.pointerId);
     };
@@ -152,6 +160,32 @@ function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
   }
   forward.normalize();
   return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+}
+
+function readMovementKey(event: KeyboardEvent): string | null {
+  const code = event.code || readCodeFromKey(event.key);
+  return MOVEMENT_KEYS.has(code) ? code : null;
+}
+
+function readCodeFromKey(key: string): string {
+  switch (key.toLowerCase()) {
+    case "w":
+      return "KeyW";
+    case "a":
+      return "KeyA";
+    case "s":
+      return "KeyS";
+    case "d":
+      return "KeyD";
+    case "q":
+      return "KeyQ";
+    case "e":
+      return "KeyE";
+    case "shift":
+      return "ShiftLeft";
+    default:
+      return "";
+  }
 }
 
 function shouldIgnoreKeyboardEvent(event: KeyboardEvent): boolean {
