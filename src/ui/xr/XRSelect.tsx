@@ -15,7 +15,7 @@ export function XRSelect({ onSelect, scenes, selectedSceneId }: XRSelectProps) {
           key={scene.id}
           label={scene.label}
           onActivate={() => onSelect(scene.id)}
-          position={[0, -index * 0.27, 0]}
+          position={[0, -index * 0.19, 0]}
           selected={scene.id === selectedSceneId}
         />
       ))}

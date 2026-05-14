@@ -14,11 +14,11 @@ export interface XRButtonProps extends Omit<ThreeElements["group"], "children"> 
 
 export function XRButton({
   disabled = false,
-  height = 0.22,
+  height = 0.16,
   label,
   onActivate,
   selected = false,
-  width = 1.72,
+  width = 1.82,
   ...groupProps
 }: XRButtonProps) {
   const [hovered, setHovered] = useState(false);
@@ -48,7 +48,7 @@ export function XRButton({
         anchorX="left"
         anchorY="middle"
         color={disabled ? "#75808c" : "#f3f5f7"}
-        fontSize={0.072}
+        fontSize={0.052}
         maxWidth={width - 0.16}
         position={[-width / 2 + 0.08, 0, 0.01]}
       >

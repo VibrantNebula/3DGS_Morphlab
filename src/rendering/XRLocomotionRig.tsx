@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXRInputSourceState } from "@react-three/xr";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { type Group, Quaternion, Vector3 } from "three";
 import { PlayerScaleController } from "../services/playerScaleController";
 import { SnapTurnController } from "../services/snapTurnController";
@@ -9,6 +9,8 @@ import type { XRMenuState } from "../ui/xr/useXRMenu";
 const MOVE_SPEED = 1.6;
 const SNAP_TURN_RADIANS = Math.PI / 12;
 const Y_TOGGLE_COMPONENT = "y-button";
+const RIGHT_A_COMPONENT = "a-button";
+const RIGHT_B_COMPONENT = "b-button";
 
 const playerScaleController = new PlayerScaleController({
   deadzone: 0.25,
@@ -27,12 +29,28 @@ export interface XRLocomotionRigProps {
 }
 
 export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
+  const resetSignal = menu.resetSignal;
   const originRef = useRef<Group>(null);
   const leftController = useXRInputSourceState("controller", "left");
   const rightController = useXRInputSourceState("controller", "right");
   const { camera } = useThree();
   const leftYWasPressed = useRef(false);
+  const rightAWasPressed = useRef(false);
+  const rightBWasPressed = useRef(false);
   const sceneScale = useRef(1);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resetSignal intentionally resets the XR origin after scene load.
+  useEffect(() => {
+    const origin = originRef.current;
+    if (!origin) {
+      return;
+    }
+
+    origin.position.set(0, 0, 0);
+    origin.quaternion.identity();
+    origin.scale.setScalar(1);
+    sceneScale.current = 1;
+  }, [resetSignal]);
 
   useFrame((_, deltaSeconds) => {
     const origin = originRef.current;
@@ -50,6 +68,18 @@ export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
       menu.toggleOpen();
     }
     leftYWasPressed.current = leftYPressed;
+
+    const rightAPressed = rightGamepad?.[RIGHT_A_COMPONENT]?.state === "pressed";
+    if (rightAPressed && !rightAWasPressed.current) {
+      menu.selectPreviousScene();
+    }
+    rightAWasPressed.current = rightAPressed;
+
+    const rightBPressed = rightGamepad?.[RIGHT_B_COMPONENT]?.state === "pressed";
+    if (rightBPressed && !rightBWasPressed.current) {
+      menu.selectNextScene();
+    }
+    rightBWasPressed.current = rightBPressed;
 
     if (leftThumbstick) {
       const move = new Vector3(leftThumbstick.xAxis ?? 0, 0, leftThumbstick.yAxis ?? 0);

@@ -9,14 +9,17 @@ alignment, transitions, and 3DGS-aware visual effects.
 The app title and headset panel version are driven from `VITE_APP_VERSION`.
 Git tags and commits remain the durable source for preserved release checkpoints.
 `v0.2.0` is preserved at tag `v0.2.0` as the first "scale roughly working" baseline.
-`v0.3.0` is now the active working line.
+`v0.4.0` is now the active working line for a clean one-scene-at-a-time loader.
 
 ## Current Implemented Baseline
 
 - View a configured Gaussian Splat environment in a browser and immersive XR.
-- Load scenes from a validated JSON catalog.
+- Load one reality scene at a time from a five-scene deck.
+- Track current, previous, and target reality in the spatial menu.
+- Update load status, file size, and splat count after each scene load.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
+- Use right controller `A`/`B` to target previous/next scenes.
 - Use a reusable spatial menu built from `XRPanel`, `XRButton`, `XRSelect`, and `XRMenu`.
 - Press left controller `Y` to show or dismiss the spatial XR menu.
 - Point a controller ray at a scene row and press trigger to activate it.
@@ -27,7 +30,7 @@ Git tags and commits remain the durable source for preserved release checkpoints
 
 - `src/config`: environment and runtime configuration.
 - `src/types`: durable data contracts.
-- `src/services`: scene catalog loading, XR capability detection, runtime orchestration.
+- `src/services`: scene catalog loading and reusable control math.
 - `src/rendering`: Spark scene bridge and XR locomotion/origin control.
 - `src/ui/xr`: reusable spatial menu primitives plus `useXRMenu`.
 - `public/config`: editable scene catalogs.
@@ -84,9 +87,7 @@ For the current development workflow:
 
 - Use local files under `public/assets/scenes` when iterating on known test scenes.
 - Use remote URLs when scenes should be shared without committing larger assets.
-- Keep three explicit scene slots in the catalog so swapping workflows can grow
-  without reshaping the data model later.
-- Scene 1 is currently the local `Opulent Home Office` `.ply` test environment.
+- Keep the five-scene deck in catalog order for wraparound previous/next controls.
 
 ## Scripts
 

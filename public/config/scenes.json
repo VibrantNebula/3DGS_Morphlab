@@ -2,12 +2,84 @@
   "scenes": [
     {
       "id": "scene-1-opulent-home-office",
-      "label": "Scene 1 - Opulent Home Office",
-      "sourceUrl": "/assets/scenes/scene-1-opulent-home-office.ply",
+      "label": "Office Interior",
+      "sourceUrl": "/assets/scenes/1_OpulentHomeOfficeInterior.ply",
       "format": "ply",
       "paged": false,
       "lod": false,
       "backgroundColor": "#111111",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-2-cozy-living-room",
+      "label": "Cozy Living Room Interior",
+      "sourceUrl": "/assets/scenes/2_CozyLivingRoomInterior.ply",
+      "format": "ply",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-3-rustic-christmas-room",
+      "label": "Cozy Rustic Christmas Living Room",
+      "sourceUrl": "/assets/scenes/3_CozyRusticChristmasLivingRoom.ply",
+      "format": "ply",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-4-anime-room-rain",
+      "label": "Anime Room On A Rainy Day",
+      "sourceUrl": "/assets/scenes/4_AnimeRoomOnARainyDay.ply",
+      "format": "ply",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      }
+    },
+    {
+      "id": "scene-5-submarine-red",
+      "label": "Submarine Interior Control Room Red",
+      "sourceUrl": "/assets/scenes/5_SubmarineInteriorControlRoomRed.ply",
+      "format": "ply",
+      "paged": false,
+      "lod": false,
+      "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],

@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SceneDefinition } from "../../types/scene";
+
+export type SceneLoadStatus = "idle" | "loading" | "ready" | "error";
+
+export interface SceneDiagnostics {
+  readonly fileSizeBytes: number | null;
+  readonly loadStatus: SceneLoadStatus;
+  readonly message: string;
+  readonly splatCount: number | null;
+}
 
 export interface UseXRMenuOptions {
   readonly defaultSceneId: string | null;
@@ -7,40 +16,144 @@ export interface UseXRMenuOptions {
 }
 
 export interface XRMenuState {
+  readonly currentSceneId: string | null;
+  readonly diagnostics: SceneDiagnostics;
   readonly isOpen: boolean;
+  readonly previousSceneId: string | null;
+  readonly resetSignal: number;
   readonly selectedSceneId: string | null;
   readonly close: () => void;
+  readonly loadSelectedScene: () => void;
+  readonly markSceneError: (message: string) => void;
+  readonly markSceneLoading: (label: string) => void;
+  readonly markSceneReady: (metrics: Omit<SceneDiagnostics, "loadStatus">) => void;
   readonly open: () => void;
+  readonly selectNextScene: () => void;
+  readonly selectPreviousScene: () => void;
   readonly selectScene: (sceneId: string) => void;
   readonly toggleOpen: () => void;
 }
+
+const INITIAL_DIAGNOSTICS: SceneDiagnostics = {
+  fileSizeBytes: null,
+  loadStatus: "idle",
+  message: "Select a target reality, then load it.",
+  splatCount: null,
+};
 
 export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuState {
   const firstSceneId = scenes[0]?.id ?? null;
   const preferredSceneId = scenes.find((scene) => scene.id === defaultSceneId)?.id ?? firstSceneId;
   const [isOpen, setOpen] = useState(true);
+  const [currentSceneId, setCurrentSceneId] = useState<string | null>(preferredSceneId);
+  const [previousSceneId, setPreviousSceneId] = useState<string | null>(null);
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(preferredSceneId);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [diagnostics, setDiagnostics] = useState<SceneDiagnostics>(INITIAL_DIAGNOSTICS);
 
   useEffect(() => {
-    const selectedSceneExists = scenes.some((scene) => scene.id === selectedSceneId);
-    if (!selectedSceneExists) {
+    if (!preferredSceneId) {
+      return;
+    }
+
+    const currentExists = scenes.some((scene) => scene.id === currentSceneId);
+    const targetExists = scenes.some((scene) => scene.id === selectedSceneId);
+    if (!currentExists) {
+      setCurrentSceneId(preferredSceneId);
+    }
+    if (!targetExists) {
       setSelectedSceneId(preferredSceneId);
     }
-  }, [preferredSceneId, scenes, selectedSceneId]);
+  }, [currentSceneId, preferredSceneId, scenes, selectedSceneId]);
+
+  const selectScene = useCallback(
+    (sceneId: string) => {
+      if (scenes.some((scene) => scene.id === sceneId)) {
+        setSelectedSceneId(sceneId);
+      }
+    },
+    [scenes],
+  );
+
+  const selectAdjacentScene = useCallback(
+    (direction: 1 | -1) => {
+      setSelectedSceneId((sceneId) => getAdjacentSceneId(scenes, sceneId, direction));
+    },
+    [scenes],
+  );
+  const markSceneError = useCallback((message: string) => {
+    setDiagnostics({
+      fileSizeBytes: null,
+      loadStatus: "error",
+      message,
+      splatCount: null,
+    });
+  }, []);
+  const markSceneLoading = useCallback((label: string) => {
+    setDiagnostics({
+      fileSizeBytes: null,
+      loadStatus: "loading",
+      message: `Loading ${label}...`,
+      splatCount: null,
+    });
+  }, []);
+  const markSceneReady = useCallback((metrics: Omit<SceneDiagnostics, "loadStatus">) => {
+    setDiagnostics({ ...metrics, loadStatus: "ready" });
+    setResetSignal((value) => value + 1);
+  }, []);
 
   return useMemo(
     () => ({
       close: () => setOpen(false),
+      currentSceneId,
+      diagnostics,
       isOpen,
-      open: () => setOpen(true),
-      selectScene: (sceneId: string) => {
-        if (scenes.some((scene) => scene.id === sceneId)) {
-          setSelectedSceneId(sceneId);
+      loadSelectedScene: () => {
+        if (!selectedSceneId || selectedSceneId === currentSceneId) {
+          return;
         }
+        setPreviousSceneId(currentSceneId);
+        setCurrentSceneId(selectedSceneId);
       },
+      markSceneError,
+      markSceneLoading,
+      markSceneReady,
+      open: () => setOpen(true),
+      previousSceneId,
+      resetSignal,
+      selectNextScene: () => selectAdjacentScene(1),
+      selectPreviousScene: () => selectAdjacentScene(-1),
+      selectScene,
       selectedSceneId,
       toggleOpen: () => setOpen((visible) => !visible),
     }),
-    [isOpen, scenes, selectedSceneId],
+    [
+      currentSceneId,
+      diagnostics,
+      isOpen,
+      markSceneError,
+      markSceneLoading,
+      markSceneReady,
+      previousSceneId,
+      resetSignal,
+      selectAdjacentScene,
+      selectScene,
+      selectedSceneId,
+    ],
   );
+}
+
+function getAdjacentSceneId(
+  scenes: readonly SceneDefinition[],
+  sceneId: string | null,
+  direction: 1 | -1,
+): string | null {
+  if (scenes.length === 0) {
+    return null;
+  }
+
+  const currentIndex = scenes.findIndex((scene) => scene.id === sceneId);
+  const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+  const nextIndex = (safeIndex + direction + scenes.length) % scenes.length;
+  return scenes[nextIndex]?.id ?? scenes[0]?.id ?? null;
 }

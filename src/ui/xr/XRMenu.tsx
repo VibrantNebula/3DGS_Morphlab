@@ -11,25 +11,31 @@ import { XRSelect } from "./XRSelect";
 import type { XRMenuState } from "./useXRMenu";
 
 const MENU_DISTANCE = 1.45;
-const MENU_HEIGHT = 1.78;
-const MENU_WIDTH = 2.18;
+const MENU_HEIGHT = 2.38;
+const MENU_WIDTH = 2.28;
 
 export interface XRMenuProps {
   readonly catalogError: string | null;
+  readonly currentScene: SceneDefinition | null;
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
   readonly onEnterVr: () => void;
+  readonly previousScene: SceneDefinition | null;
   readonly scenes: readonly SceneDefinition[];
+  readonly targetScene: SceneDefinition | null;
 }
 
 export function XRMenu({
   catalogError,
+  currentScene,
   environment,
   isCatalogLoading,
   menu,
   onEnterVr,
+  previousScene,
   scenes,
+  targetScene,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
   const { camera } = useThree();
@@ -57,7 +63,7 @@ export function XRMenu({
     ? catalogError
     : isCatalogLoading
       ? "Loading configured scenes..."
-      : "Point and trigger to change the active scene.";
+      : menu.diagnostics.message;
 
   return (
     <group ref={groupRef} position={[0, 1.38, -MENU_DISTANCE]}>
@@ -79,20 +85,35 @@ export function XRMenu({
           fontSize={0.064}
           lineHeight={1.18}
           maxWidth={1.84}
-          position={[-0.94, 0.52, 0.02]}
+          position={[-0.94, 0.54, 0.02]}
         >
           {statusLabel}
         </Text>
+        <RealityField
+          label="Current Reality Loaded"
+          position={[-0.94, 0.34, 0.03]}
+          value={currentScene?.label ?? "None"}
+        />
+        <RealityField
+          label="Previous Reality"
+          position={[-0.94, 0.2, 0.03]}
+          value={previousScene?.label ?? "None"}
+        />
+        <RealityField
+          label="Next Reality"
+          position={[-0.94, 0.06, 0.03]}
+          value={targetScene?.label ?? "None"}
+        />
         <Text
           anchorX="left"
           anchorY="middle"
           color="#b9c3cf"
           fontSize={0.068}
-          position={[-0.94, 0.23, 0.02]}
+          position={[-0.94, -0.11, 0.02]}
         >
-          Scene
+          Load a Reality
         </Text>
-        <group position={[0, 0.04, 0.025]}>
+        <group position={[0, -0.26, 0.025]}>
           <XRSelect
             onSelect={menu.selectScene}
             scenes={scenes}
@@ -100,10 +121,28 @@ export function XRMenu({
           />
         </group>
         <XRButton
+          label="Previous"
+          onActivate={menu.selectPreviousScene}
+          position={[-0.6, -0.84, 0.025]}
+          width={0.52}
+        />
+        <XRButton
+          label="Load"
+          onActivate={menu.loadSelectedScene}
+          position={[0, -0.84, 0.025]}
+          width={0.52}
+        />
+        <XRButton
+          label="Next"
+          onActivate={menu.selectNextScene}
+          position={[0.6, -0.84, 0.025]}
+          width={0.52}
+        />
+        <XRButton
           disabled={Boolean(session)}
           label={session ? "Immersive VR active" : "Enter immersive VR"}
           onActivate={onEnterVr}
-          position={[0, -0.56, 0.025]}
+          position={[0, -1.08, 0.025]}
         />
         <Text
           anchorX="left"
@@ -111,11 +150,50 @@ export function XRMenu({
           color="#9fb2c4"
           fontSize={0.052}
           maxWidth={1.9}
-          position={[-0.94, -0.74, 0.02]}
+          position={[-0.94, -1.26, 0.02]}
         >
-          {environment.hmdTestItems.join("   |   ")}
+          {`File ${formatBytes(menu.diagnostics.fileSizeBytes)} | Splats ${formatCount(
+            menu.diagnostics.splatCount,
+          )} | ${environment.hmdTestItems.join(" / ")}`}
         </Text>
       </XRPanel>
     </group>
   );
+}
+
+interface RealityFieldProps {
+  readonly label: string;
+  readonly position: [number, number, number];
+  readonly value: string;
+}
+
+function RealityField({ label, position, value }: RealityFieldProps) {
+  return (
+    <group position={position}>
+      <Text anchorX="left" anchorY="middle" color="#90a1b2" fontSize={0.046} maxWidth={0.48}>
+        {label}
+      </Text>
+      <Text
+        anchorX="left"
+        anchorY="middle"
+        color="#f3f5f7"
+        fontSize={0.052}
+        maxWidth={1.24}
+        position={[0.52, 0, 0]}
+      >
+        {value}
+      </Text>
+    </group>
+  );
+}
+
+function formatBytes(value: number | null): string {
+  if (value === null) {
+    return "unknown";
+  }
+  return `${(value / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatCount(value: number | null): string {
+  return value === null ? "unknown" : value.toLocaleString();
 }

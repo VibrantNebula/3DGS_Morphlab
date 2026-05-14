@@ -4,10 +4,17 @@ import { useEffect, useRef } from "react";
 import type { SceneDefinition } from "../types/scene";
 
 export interface SparkSceneProps {
+  readonly onError: (message: string) => void;
+  readonly onLoading: (label: string) => void;
+  readonly onReady: (metrics: {
+    readonly fileSizeBytes: number | null;
+    readonly message: string;
+    readonly splatCount: number | null;
+  }) => void;
   readonly scene: SceneDefinition | null;
 }
 
-export function SparkScene({ scene }: SparkSceneProps) {
+export function SparkScene({ onError, onLoading, onReady, scene }: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
   const rendererRef = useRef<SparkRenderer | null>(null);
 
@@ -36,6 +43,7 @@ export function SparkScene({ scene }: SparkSceneProps) {
       return;
     }
 
+    onLoading(scene.label);
     const mesh = new SplatMesh({
       url: scene.sourceUrl,
       lod: scene.lod,
@@ -45,20 +53,75 @@ export function SparkScene({ scene }: SparkSceneProps) {
     mesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
     mesh.scale.setScalar(scene.transform.uniformScale);
 
-    void mesh.initialized.then(() => {
-      if (active) {
+    void Promise.all([mesh.initialized, readFileSize(scene.sourceUrl)])
+      .then(([, fileSizeBytes]) => {
+        if (!active) {
+          mesh.dispose();
+          return;
+        }
+
         threeScene.add(mesh);
-      } else {
+        onReady({
+          fileSizeBytes,
+          message: `Loaded ${scene.label}.`,
+          splatCount: readSplatCount(mesh),
+        });
+      })
+      .catch((error: unknown) => {
         mesh.dispose();
-      }
-    });
+        if (active) {
+          onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);
+        }
+      });
 
     return () => {
       active = false;
       threeScene.remove(mesh);
       mesh.dispose();
     };
-  }, [scene, threeScene]);
+  }, [onError, onLoading, onReady, scene, threeScene]);
 
   return null;
+}
+
+async function readFileSize(sourceUrl: string): Promise<number | null> {
+  const response = await fetch(sourceUrl, { method: "HEAD" });
+  if (!response.ok) {
+    return null;
+  }
+
+  const contentLength = response.headers.get("content-length");
+  if (!contentLength) {
+    return null;
+  }
+
+  const fileSizeBytes = Number(contentLength);
+  return Number.isFinite(fileSizeBytes) ? fileSizeBytes : null;
+}
+
+function readSplatCount(mesh: SplatMesh): number | null {
+  const candidates = [
+    readNestedNumber(mesh, ["splats", "lodSplats", "numSplats"]),
+    readNestedNumber(mesh, ["splats", "numSplats"]),
+    readNestedNumber(mesh, ["packedSplats", "numSplats"]),
+    readNestedNumber(mesh, ["extSplats", "numSplats"]),
+  ];
+
+  return candidates.find((value) => value !== null) ?? null;
+}
+
+function readNestedNumber(value: unknown, path: readonly string[]): number | null {
+  let cursor = value;
+  for (const key of path) {
+    if (!isRecord(cursor)) {
+      return null;
+    }
+    cursor = cursor[key];
+  }
+
+  return typeof cursor === "number" && Number.isFinite(cursor) ? cursor : null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }

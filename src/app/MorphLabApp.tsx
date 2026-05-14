@@ -25,7 +25,10 @@ export function MorphLabApp() {
   }, [environment.appName, environment.appVersion]);
 
   const activeScene =
+    catalog.scenes.find((scene) => scene.id === menu.currentSceneId) ?? catalog.scenes[0] ?? null;
+  const targetScene =
     catalog.scenes.find((scene) => scene.id === menu.selectedSceneId) ?? catalog.scenes[0] ?? null;
+  const previousScene = catalog.scenes.find((scene) => scene.id === menu.previousSceneId) ?? null;
 
   return (
     <main className="app-shell">
@@ -35,17 +38,25 @@ export function MorphLabApp() {
       >
         <XR store={xrStore}>
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
-          <SparkScene scene={activeScene} />
+          <SparkScene
+            onError={menu.markSceneError}
+            onLoading={menu.markSceneLoading}
+            onReady={menu.markSceneReady}
+            scene={activeScene}
+          />
           <XRLocomotionRig menu={menu} />
           <XRMenu
             catalogError={catalog.errorMessage}
+            currentScene={activeScene}
             environment={environment}
             isCatalogLoading={catalog.isLoading}
             menu={menu}
             onEnterVr={() => {
               void xrStore.enterVR();
             }}
+            previousScene={previousScene}
             scenes={catalog.scenes}
+            targetScene={targetScene}
           />
         </XR>
       </Canvas>

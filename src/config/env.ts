@@ -7,12 +7,12 @@ export interface AppEnvironment {
 }
 
 const FALLBACK_APP_NAME = "Morph Lab";
-const FALLBACK_APP_VERSION = "0.3.0";
+const FALLBACK_APP_VERSION = "0.4.0";
 const FALLBACK_SCENE_CATALOG_URL = "/config/scenes.json";
 const FALLBACK_HMD_TEST_ITEMS = [
-  "Press left Y to open and dismiss the XR menu.",
-  "Point at the Scene row and press trigger to confirm the menu is interactive.",
-  "Verify snap turn and continuous scene-scale controls still work with the menu hidden.",
+  "Load one reality at a time and confirm diagnostics update.",
+  "Use Previous/Next in browser and XR menu to wrap through the deck.",
+  "Use right A/B to target previous/next realities in Quest.",
 ] as const;
 
 export function readAppEnvironment(env: ImportMetaEnv): AppEnvironment {
