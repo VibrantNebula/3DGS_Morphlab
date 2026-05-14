@@ -20,10 +20,10 @@ export interface XRMenuProps {
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
+  readonly nextScene: SceneDefinition | null;
   readonly onEnterVr: () => void;
   readonly previousScene: SceneDefinition | null;
   readonly scenes: readonly SceneDefinition[];
-  readonly targetScene: SceneDefinition | null;
 }
 
 export function XRMenu({
@@ -32,10 +32,10 @@ export function XRMenu({
   environment,
   isCatalogLoading,
   menu,
+  nextScene,
   onEnterVr,
   previousScene,
   scenes,
-  targetScene,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
   const { camera } = useThree();
@@ -55,7 +55,7 @@ export function XRMenu({
     group.quaternion.slerp(targetQuaternion, 0.22);
   });
 
-  if (!menu.isOpen) {
+  if (!session || !menu.isOpen) {
     return null;
   }
 
@@ -102,7 +102,7 @@ export function XRMenu({
         <RealityField
           label="Next Reality"
           position={[-0.94, 0.06, 0.03]}
-          value={targetScene?.label ?? "None"}
+          value={nextScene?.label ?? "None"}
         />
         <Text
           anchorX="left"
@@ -122,7 +122,7 @@ export function XRMenu({
         </group>
         <XRButton
           label="Previous"
-          onActivate={menu.selectPreviousScene}
+          onActivate={menu.loadPreviousScene}
           position={[-0.6, -0.84, 0.025]}
           width={0.52}
         />
@@ -134,7 +134,7 @@ export function XRMenu({
         />
         <XRButton
           label="Next"
-          onActivate={menu.selectNextScene}
+          onActivate={menu.loadNextScene}
           position={[0.6, -0.84, 0.025]}
           width={0.52}
         />

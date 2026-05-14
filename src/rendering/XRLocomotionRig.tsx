@@ -71,13 +71,13 @@ export function XRLocomotionRig({ menu }: XRLocomotionRigProps) {
 
     const rightAPressed = rightGamepad?.[RIGHT_A_COMPONENT]?.state === "pressed";
     if (rightAPressed && !rightAWasPressed.current) {
-      menu.selectPreviousScene();
+      menu.loadPreviousScene();
     }
     rightAWasPressed.current = rightAPressed;
 
     const rightBPressed = rightGamepad?.[RIGHT_B_COMPONENT]?.state === "pressed";
     if (rightBPressed && !rightBWasPressed.current) {
-      menu.selectNextScene();
+      menu.loadNextScene();
     }
     rightBWasPressed.current = rightBPressed;
 

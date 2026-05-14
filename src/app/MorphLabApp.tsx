@@ -4,6 +4,8 @@ import { useEffect, useMemo } from "react";
 import { readAppEnvironment } from "../config/env";
 import { SparkScene } from "../rendering/SparkScene";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
+import type { SceneDefinition } from "../types/scene";
+import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { XRMenu } from "../ui/xr/XRMenu";
 import { useXRMenu } from "../ui/xr/useXRMenu";
 import { useSceneCatalog } from "./useSceneCatalog";
@@ -26,9 +28,8 @@ export function MorphLabApp() {
 
   const activeScene =
     catalog.scenes.find((scene) => scene.id === menu.currentSceneId) ?? catalog.scenes[0] ?? null;
-  const targetScene =
-    catalog.scenes.find((scene) => scene.id === menu.selectedSceneId) ?? catalog.scenes[0] ?? null;
-  const previousScene = catalog.scenes.find((scene) => scene.id === menu.previousSceneId) ?? null;
+  const previousScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, -1);
+  const nextScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, 1);
 
   return (
     <main className="app-shell">
@@ -54,12 +55,39 @@ export function MorphLabApp() {
             onEnterVr={() => {
               void xrStore.enterVR();
             }}
+            nextScene={nextScene}
             previousScene={previousScene}
             scenes={catalog.scenes}
-            targetScene={targetScene}
           />
         </XR>
       </Canvas>
+      <DesktopHud
+        catalogError={catalog.errorMessage}
+        currentScene={activeScene}
+        environment={environment}
+        isCatalogLoading={catalog.isLoading}
+        menu={menu}
+        nextScene={nextScene}
+        onEnterVr={() => {
+          void xrStore.enterVR();
+        }}
+        previousScene={previousScene}
+        scenes={catalog.scenes}
+      />
     </main>
   );
+}
+
+function getAdjacentScene(
+  scenes: readonly SceneDefinition[],
+  sceneId: string | null,
+  direction: 1 | -1,
+): SceneDefinition | null {
+  if (scenes.length === 0) {
+    return null;
+  }
+
+  const currentIndex = scenes.findIndex((scene) => scene.id === sceneId);
+  const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+  return scenes[(safeIndex + direction + scenes.length) % scenes.length] ?? null;
 }

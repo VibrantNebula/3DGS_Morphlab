@@ -23,6 +23,8 @@ export interface XRMenuState {
   readonly resetSignal: number;
   readonly selectedSceneId: string | null;
   readonly close: () => void;
+  readonly loadNextScene: () => void;
+  readonly loadPreviousScene: () => void;
   readonly loadSelectedScene: () => void;
   readonly markSceneError: (message: string) => void;
   readonly markSceneLoading: (label: string) => void;
@@ -101,6 +103,18 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
     setDiagnostics({ ...metrics, loadStatus: "ready" });
     setResetSignal((value) => value + 1);
   }, []);
+  const loadScene = useCallback(
+    (sceneId: string | null) => {
+      if (!sceneId || sceneId === currentSceneId || !scenes.some((scene) => scene.id === sceneId)) {
+        return;
+      }
+
+      setPreviousSceneId(currentSceneId);
+      setCurrentSceneId(sceneId);
+      setSelectedSceneId(sceneId);
+    },
+    [currentSceneId, scenes],
+  );
 
   return useMemo(
     () => ({
@@ -108,13 +122,9 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       currentSceneId,
       diagnostics,
       isOpen,
-      loadSelectedScene: () => {
-        if (!selectedSceneId || selectedSceneId === currentSceneId) {
-          return;
-        }
-        setPreviousSceneId(currentSceneId);
-        setCurrentSceneId(selectedSceneId);
-      },
+      loadNextScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, 1)),
+      loadPreviousScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, -1)),
+      loadSelectedScene: () => loadScene(selectedSceneId),
       markSceneError,
       markSceneLoading,
       markSceneReady,
@@ -131,6 +141,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       currentSceneId,
       diagnostics,
       isOpen,
+      loadScene,
       markSceneError,
       markSceneLoading,
       markSceneReady,
@@ -139,6 +150,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       selectAdjacentScene,
       selectScene,
       selectedSceneId,
+      scenes,
     ],
   );
 }
