@@ -21,6 +21,15 @@ const xrStore = createXRStore({
   emulate: false,
 });
 
+function exitVrSession() {
+  void xrStore
+    .getState()
+    .session?.end()
+    .catch((error: unknown) => {
+      console.warn("Morph Lab could not exit the active XR session.", error);
+    });
+}
+
 export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
@@ -77,6 +86,7 @@ export function MorphLabApp() {
             isCatalogLoading={catalog.isLoading}
             menu={menu}
             nextScene={nextScene}
+            onExitVr={exitVrSession}
             performance={performanceDiagnostics}
             previousScene={previousScene}
             sceneAnchor={sceneAnchor}

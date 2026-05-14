@@ -11,6 +11,7 @@ export function MainMenuPage({
   menu,
   nextScene,
   onAnchor,
+  onExitVr,
   onPerformance,
   previousScene,
   statusLabel,
@@ -19,6 +20,7 @@ export function MainMenuPage({
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
   readonly onAnchor: () => void;
+  readonly onExitVr: () => void;
   readonly onPerformance: () => void;
   readonly previousScene: SceneDefinition | null;
   readonly statusLabel: string;
@@ -76,20 +78,28 @@ export function MainMenuPage({
         width={0.25}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.02}
         height={0.075}
         label="Perf"
         onActivate={onPerformance}
-        position={[-0.17, -0.32, 0.025]}
-        width={0.28}
+        position={[-0.27, -0.32, 0.025]}
+        width={0.2}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.02}
         height={0.075}
         label="Anchor"
         onActivate={onAnchor}
-        position={[0.17, -0.32, 0.025]}
-        width={0.28}
+        position={[0, -0.32, 0.025]}
+        width={0.22}
+      />
+      <XRButton
+        fontSize={0.02}
+        height={0.075}
+        label="Exit VR"
+        onActivate={onExitVr}
+        position={[0.27, -0.32, 0.025]}
+        width={0.2}
       />
     </>
   );

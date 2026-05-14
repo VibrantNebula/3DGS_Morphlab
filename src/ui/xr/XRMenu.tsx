@@ -4,7 +4,6 @@ import { useXR } from "@react-three/xr";
 import { useRef, useState } from "react";
 import { type Group, Quaternion, Vector3 } from "three";
 import type { AppEnvironment } from "../../config/env";
-import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../../types/scene";
@@ -24,6 +23,7 @@ export interface XRMenuProps {
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
+  readonly onExitVr: () => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
@@ -36,6 +36,7 @@ export function XRMenu({
   isCatalogLoading,
   menu,
   nextScene,
+  onExitVr,
   performance,
   previousScene,
   sceneAnchor,
@@ -79,6 +80,7 @@ export function XRMenu({
             menu={menu}
             nextScene={nextScene}
             onAnchor={() => setPage("anchor")}
+            onExitVr={onExitVr}
             onPerformance={() => setPage("performance")}
             previousScene={previousScene}
             statusLabel={statusLabel}
