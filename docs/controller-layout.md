@@ -29,4 +29,7 @@
 
 - The XR pawn/player rig is `XROrigin`.
 - `Reset viewpoint / HMD` resets the `XROrigin` to the current scene's saved anchor.
+- The headset menu is intentionally compact: use right `A`/`B` or the menu's
+  Previous/Next buttons for scene switching, and use the desktop HUD for deeper
+  diagnostics/calibration controls.
 - The diagram should be updated whenever `src/rendering/XRLocomotionRig.tsx` changes.

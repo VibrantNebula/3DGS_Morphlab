@@ -5,6 +5,7 @@ import { createRoundedPanelGeometry } from "./roundedPanelGeometry";
 
 export interface XRButtonProps extends Omit<ThreeElements["group"], "children"> {
   readonly disabled?: boolean;
+  readonly fontSize?: number;
   readonly height?: number;
   readonly label: string;
   readonly onActivate: () => void;
@@ -14,6 +15,7 @@ export interface XRButtonProps extends Omit<ThreeElements["group"], "children"> 
 
 export function XRButton({
   disabled = false,
+  fontSize = 0.052,
   height = 0.16,
   label,
   onActivate,
@@ -24,6 +26,7 @@ export function XRButton({
   const [hovered, setHovered] = useState(false);
   const geometry = useMemo(() => createRoundedPanelGeometry(width, height, 0.045), [height, width]);
   const fill = disabled ? "#141920" : selected ? "#173249" : hovered ? "#19242e" : "#111820";
+  const textInset = Math.min(0.08, width * 0.18);
 
   return (
     <group {...groupProps}>
@@ -48,9 +51,9 @@ export function XRButton({
         anchorX="left"
         anchorY="middle"
         color={disabled ? "#75808c" : "#f3f5f7"}
-        fontSize={0.052}
-        maxWidth={width - 0.16}
-        position={[-width / 2 + 0.08, 0, 0.01]}
+        fontSize={fontSize}
+        maxWidth={width - textInset * 2}
+        position={[-width / 2 + textInset, 0, 0.01]}
       >
         {label}
       </Text>

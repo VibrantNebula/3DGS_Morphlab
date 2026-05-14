@@ -7,12 +7,11 @@ import type { AppEnvironment } from "../../config/env";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import { XRPanel } from "./XRPanel";
-import { XRSelect } from "./XRSelect";
 import type { XRMenuState } from "./useXRMenu";
 
-const MENU_DISTANCE = 1.45;
-const MENU_HEIGHT = 2.38;
-const MENU_WIDTH = 2.28;
+const MENU_DISTANCE = 1.25;
+const MENU_HEIGHT = 0.74;
+const MENU_WIDTH = 0.92;
 
 export interface XRMenuProps {
   readonly catalogError: string | null;
@@ -21,9 +20,7 @@ export interface XRMenuProps {
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
-  readonly onEnterVr: () => void;
   readonly previousScene: SceneDefinition | null;
-  readonly scenes: readonly SceneDefinition[];
 }
 
 export function XRMenu({
@@ -33,9 +30,7 @@ export function XRMenu({
   isCatalogLoading,
   menu,
   nextScene,
-  onEnterVr,
   previousScene,
-  scenes,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
   const { camera } = useThree();
@@ -66,15 +61,15 @@ export function XRMenu({
       : menu.diagnostics.message;
 
   return (
-    <group ref={groupRef} position={[0, 1.38, -MENU_DISTANCE]}>
+    <group ref={groupRef} position={[0, 1.42, -MENU_DISTANCE]}>
       <XRPanel height={MENU_HEIGHT} width={MENU_WIDTH}>
         <Text
           anchorX="left"
           anchorY="middle"
           color="#f4f7fa"
-          fontSize={0.12}
-          maxWidth={1.9}
-          position={[-0.94, 0.68, 0.02]}
+          fontSize={0.044}
+          maxWidth={0.72}
+          position={[-0.38, 0.25, 0.02]}
         >
           {`${environment.appName} v${environment.appVersion}`}
         </Text>
@@ -82,79 +77,63 @@ export function XRMenu({
           anchorX="left"
           anchorY="top"
           color="#d7dfe6"
-          fontSize={0.064}
-          lineHeight={1.18}
-          maxWidth={1.84}
-          position={[-0.94, 0.54, 0.02]}
+          fontSize={0.026}
+          lineHeight={1.15}
+          maxWidth={0.72}
+          position={[-0.38, 0.19, 0.02]}
         >
-          {statusLabel}
+          {compactStatus(statusLabel)}
         </Text>
         <RealityField
-          label="Current Reality Loaded"
-          position={[-0.94, 0.34, 0.03]}
+          label="Current"
+          position={[-0.38, 0.06, 0.03]}
           value={currentScene?.label ?? "None"}
         />
         <RealityField
-          label="Previous Reality"
-          position={[-0.94, 0.2, 0.03]}
+          label="Prev"
+          position={[-0.38, -0.03, 0.03]}
           value={previousScene?.label ?? "None"}
         />
         <RealityField
-          label="Next Reality"
-          position={[-0.94, 0.06, 0.03]}
+          label="Next"
+          position={[-0.38, -0.12, 0.03]}
           value={nextScene?.label ?? "None"}
         />
-        <Text
-          anchorX="left"
-          anchorY="middle"
-          color="#b9c3cf"
-          fontSize={0.068}
-          position={[-0.94, -0.11, 0.02]}
-        >
-          Load a Reality
-        </Text>
-        <group position={[0, -0.26, 0.025]}>
-          <XRSelect
-            onSelect={menu.selectScene}
-            scenes={scenes}
-            selectedSceneId={menu.selectedSceneId}
-          />
-        </group>
         <XRButton
+          fontSize={0.026}
+          height={0.1}
           label="Previous"
           onActivate={menu.loadPreviousScene}
-          position={[-0.6, -0.84, 0.025]}
-          width={0.52}
+          position={[-0.28, -0.25, 0.025]}
+          width={0.25}
         />
         <XRButton
-          label="Load"
-          onActivate={menu.loadSelectedScene}
-          position={[0, -0.84, 0.025]}
-          width={0.52}
+          fontSize={0.026}
+          height={0.1}
+          label="Hide"
+          onActivate={menu.close}
+          position={[0, -0.25, 0.025]}
+          width={0.22}
         />
         <XRButton
+          fontSize={0.026}
+          height={0.1}
           label="Next"
           onActivate={menu.loadNextScene}
-          position={[0.6, -0.84, 0.025]}
-          width={0.52}
-        />
-        <XRButton
-          disabled={Boolean(session)}
-          label={session ? "Immersive VR active" : "Enter immersive VR"}
-          onActivate={onEnterVr}
-          position={[0, -1.08, 0.025]}
+          position={[0.28, -0.25, 0.025]}
+          width={0.25}
         />
         <Text
           anchorX="left"
           anchorY="middle"
           color="#9fb2c4"
-          fontSize={0.052}
-          maxWidth={1.9}
-          position={[-0.94, -1.26, 0.02]}
+          fontSize={0.02}
+          maxWidth={0.72}
+          position={[-0.38, -0.34, 0.02]}
         >
-          {`File ${formatBytes(menu.diagnostics.fileSizeBytes)} | Splats ${formatCount(
+          {`A/B scenes | Y hide | ${formatBytes(menu.diagnostics.fileSizeBytes)} | ${formatCount(
             menu.diagnostics.splatCount,
-          )} | ${environment.hmdTestItems.join(" / ")}`}
+          )} splats`}
         </Text>
       </XRPanel>
     </group>
@@ -170,16 +149,16 @@ interface RealityFieldProps {
 function RealityField({ label, position, value }: RealityFieldProps) {
   return (
     <group position={position}>
-      <Text anchorX="left" anchorY="middle" color="#90a1b2" fontSize={0.046} maxWidth={0.48}>
+      <Text anchorX="left" anchorY="middle" color="#90a1b2" fontSize={0.021} maxWidth={0.16}>
         {label}
       </Text>
       <Text
         anchorX="left"
         anchorY="middle"
         color="#f3f5f7"
-        fontSize={0.052}
-        maxWidth={1.24}
-        position={[0.52, 0, 0]}
+        fontSize={0.025}
+        maxWidth={0.5}
+        position={[0.18, 0, 0]}
       >
         {value}
       </Text>
@@ -196,4 +175,8 @@ function formatBytes(value: number | null): string {
 
 function formatCount(value: number | null): string {
   return value === null ? "unknown" : value.toLocaleString();
+}
+
+function compactStatus(value: string): string {
+  return value.length > 58 ? `${value.slice(0, 55)}...` : value;
 }

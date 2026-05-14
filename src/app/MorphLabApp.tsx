@@ -74,12 +74,8 @@ export function MorphLabApp() {
             environment={environment}
             isCatalogLoading={catalog.isLoading}
             menu={menu}
-            onEnterVr={() => {
-              void xrStore.enterVR();
-            }}
             nextScene={nextScene}
             previousScene={previousScene}
-            scenes={catalog.scenes}
           />
         </XR>
       </Canvas>
