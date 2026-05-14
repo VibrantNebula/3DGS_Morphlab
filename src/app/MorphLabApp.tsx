@@ -77,7 +77,9 @@ export function MorphLabApp() {
             isCatalogLoading={catalog.isLoading}
             menu={menu}
             nextScene={nextScene}
+            performance={performanceDiagnostics}
             previousScene={previousScene}
+            sceneAnchor={sceneAnchor}
           />
         </XR>
       </Canvas>
