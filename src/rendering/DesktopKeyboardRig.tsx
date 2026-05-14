@@ -1,0 +1,113 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useXR } from "@react-three/xr";
+import { useEffect, useRef } from "react";
+import { Quaternion, Vector3 } from "three";
+
+const MOVE_SPEED_METERS_PER_SECOND = 1.8;
+const FAST_MOVE_MULTIPLIER = 3;
+
+const MOVEMENT_KEYS = new Set([
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "KeyQ",
+  "KeyE",
+  "ShiftLeft",
+  "ShiftRight",
+]);
+
+export interface DesktopKeyboardRigProps {
+  readonly onControlsUpdateMeasured: (durationMs: number) => void;
+}
+
+export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboardRigProps) {
+  const { camera } = useThree();
+  const session = useXR((state) => state.session);
+  const pressedKeys = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (shouldIgnoreKeyboardEvent(event) || !MOVEMENT_KEYS.has(event.code)) {
+        return;
+      }
+      event.preventDefault();
+      pressedKeys.current.add(event.code);
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (!MOVEMENT_KEYS.has(event.code)) {
+        return;
+      }
+      event.preventDefault();
+      pressedKeys.current.delete(event.code);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, []);
+
+  useFrame((_, deltaSeconds) => {
+    if (session) {
+      pressedKeys.current.clear();
+      return;
+    }
+
+    const updateStartedAtMs = performance.now();
+    const move = readMovementVector(pressedKeys.current);
+    if (move.lengthSq() > 0) {
+      const speed = readMoveSpeed(pressedKeys.current);
+      move.normalize();
+      move.applyQuaternion(flattenCameraQuaternion(camera.quaternion));
+      move.multiplyScalar(deltaSeconds * speed);
+      camera.position.add(move);
+    }
+
+    onControlsUpdateMeasured(performance.now() - updateStartedAtMs);
+  });
+
+  return null;
+}
+
+function readMovementVector(pressedKeys: ReadonlySet<string>): Vector3 {
+  return new Vector3(
+    Number(pressedKeys.has("KeyD")) - Number(pressedKeys.has("KeyA")),
+    Number(pressedKeys.has("KeyE")) - Number(pressedKeys.has("KeyQ")),
+    Number(pressedKeys.has("KeyS")) - Number(pressedKeys.has("KeyW")),
+  );
+}
+
+function readMoveSpeed(pressedKeys: ReadonlySet<string>): number {
+  return pressedKeys.has("ShiftLeft") || pressedKeys.has("ShiftRight")
+    ? MOVE_SPEED_METERS_PER_SECOND * FAST_MOVE_MULTIPLIER
+    : MOVE_SPEED_METERS_PER_SECOND;
+}
+
+function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
+  const forward = new Vector3(0, 0, -1).applyQuaternion(cameraQuaternion);
+  forward.y = 0;
+  if (forward.lengthSq() < 0.0001) {
+    return new Quaternion();
+  }
+  forward.normalize();
+  return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+}
+
+function shouldIgnoreKeyboardEvent(event: KeyboardEvent): boolean {
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    return true;
+  }
+
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return (
+    target.isContentEditable || ["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)
+  );
+}

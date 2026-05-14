@@ -5,6 +5,7 @@ import { readAppEnvironment } from "../config/env";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
+import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
 import { SparkScene } from "../rendering/SparkScene";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
 import type { SceneDefinition } from "../types/scene";
@@ -52,6 +53,9 @@ export function MorphLabApp() {
             onLoading={menu.markSceneLoading}
             onReady={menu.markSceneReady}
             scene={activeScene}
+          />
+          <DesktopKeyboardRig
+            onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />
           <XRLocomotionRig
             menu={menu}
