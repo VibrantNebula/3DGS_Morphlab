@@ -24,8 +24,9 @@ Git tags and commits remain the durable source for preserved release checkpoints
   move horizontally, `Q`/`E` move down/up, `Shift` moves faster, and left
   mouse drag looks around.
 - Use Scene Anchor Offset to reposition the loaded splat without reloading:
-  `Set home anchor` samples the current camera pose, and X/Y/Z/yaw/pitch/roll
-  fields can be edited manually.
+  each reality keeps its own X/Y/Z/yaw/pitch/roll anchor, and `Set home anchor`
+  rebases the current camera pose as that reality's origin. `Reset viewpoint / HMD`
+  returns the desktop camera or XR rig to that saved origin.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
 - Use right controller `A`/`B` to target previous/next scenes.

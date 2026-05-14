@@ -8,8 +8,11 @@ export interface SceneAnchorOffset {
 }
 
 export interface SceneAnchorState {
+  readonly activeSceneId: string | null;
   readonly offset: SceneAnchorOffset;
   readonly resetAnchor: () => void;
+  readonly resetViewRequestId: number;
+  readonly requestResetViewToAnchor: () => void;
   readonly setAnchorValue: (field: keyof SceneAnchorOffset, value: number) => void;
   readonly setHomeRequestId: number;
   readonly updateAnchor: (offset: SceneAnchorOffset) => void;

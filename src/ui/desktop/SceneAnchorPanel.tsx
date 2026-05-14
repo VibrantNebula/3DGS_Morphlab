@@ -28,6 +28,9 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
           <button type="button" onClick={sceneAnchor.requestSetHomeAnchor}>
             Set home anchor
           </button>
+          <button type="button" onClick={sceneAnchor.requestResetViewToAnchor}>
+            Reset viewpoint / HMD
+          </button>
           <button type="button" onClick={sceneAnchor.resetAnchor}>
             Reset anchor
           </button>
@@ -47,8 +50,9 @@ export function SceneAnchorPanel({ sceneAnchor }: SceneAnchorPanelProps) {
           ))}
         </div>
         <p className="anchor-panel__note">
-          Offsets move and rotate the loaded splat scene without reloading it. Set home anchor
-          preserves the current view while rebasing the camera to the scene origin.
+          Each reality keeps its own anchor. Set home anchor preserves the current view while
+          rebasing the camera to that reality's origin. Reset viewpoint / HMD returns the desktop
+          camera or XR rig to that saved origin.
         </p>
       </div>
     </details>

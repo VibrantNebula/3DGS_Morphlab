@@ -10,30 +10,64 @@ export const DEFAULT_SCENE_ANCHOR_OFFSET: SceneAnchorOffset = {
   zMeters: 0,
 };
 
-export function useSceneAnchor(): SceneAnchorState {
-  const [offset, setOffset] = useState<SceneAnchorOffset>(DEFAULT_SCENE_ANCHOR_OFFSET);
+export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
+  const [offsetsBySceneId, setOffsetsBySceneId] = useState<Record<string, SceneAnchorOffset>>({});
+  const [resetViewRequestId, setResetViewRequestId] = useState(0);
   const [setHomeRequestId, setSetHomeRequestId] = useState(0);
+  const offset = activeSceneId
+    ? (offsetsBySceneId[activeSceneId] ?? DEFAULT_SCENE_ANCHOR_OFFSET)
+    : DEFAULT_SCENE_ANCHOR_OFFSET;
 
-  const setAnchorValue = useCallback((field: keyof SceneAnchorOffset, value: number) => {
-    if (!Number.isFinite(value)) {
-      return;
-    }
-    setOffset((current) => ({ ...current, [field]: value }));
-  }, []);
+  const setOffsetForActiveScene = useCallback(
+    (readNextOffset: (current: SceneAnchorOffset) => SceneAnchorOffset) => {
+      if (!activeSceneId) {
+        return;
+      }
+      setOffsetsBySceneId((current) => ({
+        ...current,
+        [activeSceneId]: readNextOffset(current[activeSceneId] ?? DEFAULT_SCENE_ANCHOR_OFFSET),
+      }));
+    },
+    [activeSceneId],
+  );
 
-  const updateAnchor = useCallback((nextOffset: SceneAnchorOffset) => {
-    setOffset(nextOffset);
-  }, []);
+  const setAnchorValue = useCallback(
+    (field: keyof SceneAnchorOffset, value: number) => {
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      setOffsetForActiveScene((current) => ({ ...current, [field]: value }));
+    },
+    [setOffsetForActiveScene],
+  );
+
+  const updateAnchor = useCallback(
+    (nextOffset: SceneAnchorOffset) => {
+      setOffsetForActiveScene(() => nextOffset);
+    },
+    [setOffsetForActiveScene],
+  );
 
   return useMemo(
     () => ({
+      activeSceneId,
       offset,
       requestSetHomeAnchor: () => setSetHomeRequestId((value) => value + 1),
-      resetAnchor: () => setOffset(DEFAULT_SCENE_ANCHOR_OFFSET),
+      requestResetViewToAnchor: () => setResetViewRequestId((value) => value + 1),
+      resetAnchor: () => setOffsetForActiveScene(() => DEFAULT_SCENE_ANCHOR_OFFSET),
+      resetViewRequestId,
       setAnchorValue,
       setHomeRequestId,
       updateAnchor,
     }),
-    [offset, setAnchorValue, setHomeRequestId, updateAnchor],
+    [
+      activeSceneId,
+      offset,
+      resetViewRequestId,
+      setAnchorValue,
+      setHomeRequestId,
+      setOffsetForActiveScene,
+      updateAnchor,
+    ],
   );
 }

@@ -24,7 +24,6 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const performanceDiagnostics = usePerformanceDiagnostics();
-  const sceneAnchor = useSceneAnchor();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
     scenes: catalog.scenes,
@@ -36,6 +35,7 @@ export function MorphLabApp() {
 
   const activeScene =
     catalog.scenes.find((scene) => scene.id === menu.currentSceneId) ?? catalog.scenes[0] ?? null;
+  const sceneAnchor = useSceneAnchor(activeScene?.id ?? null);
   const previousScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, -1);
   const nextScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, 1);
 
@@ -63,6 +63,7 @@ export function MorphLabApp() {
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />
           <XRLocomotionRig
+            anchorResetViewRequestId={sceneAnchor.resetViewRequestId}
             menu={menu}
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />

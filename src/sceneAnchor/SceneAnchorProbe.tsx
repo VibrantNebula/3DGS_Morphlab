@@ -9,7 +9,25 @@ export interface SceneAnchorProbeProps {
 
 export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
   const { camera } = useThree();
+  const previousSceneId = useRef(anchor.activeSceneId);
   const previousRequestId = useRef(anchor.setHomeRequestId);
+  const previousResetViewRequestId = useRef(anchor.resetViewRequestId);
+
+  useEffect(() => {
+    if (anchor.activeSceneId === previousSceneId.current) {
+      return;
+    }
+    previousSceneId.current = anchor.activeSceneId;
+    resetCameraToHome(camera);
+  }, [anchor.activeSceneId, camera]);
+
+  useEffect(() => {
+    if (anchor.resetViewRequestId === previousResetViewRequestId.current) {
+      return;
+    }
+    previousResetViewRequestId.current = anchor.resetViewRequestId;
+    resetCameraToHome(camera);
+  }, [anchor.resetViewRequestId, camera]);
 
   useEffect(() => {
     if (anchor.setHomeRequestId === previousRequestId.current) {
@@ -19,9 +37,7 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
 
     const rebasedAnchor = rebaseAnchorAroundCamera(anchor.offset, camera.matrixWorld);
     anchor.updateAnchor(rebasedAnchor);
-    camera.position.set(0, 0, 0);
-    camera.quaternion.identity();
-    camera.updateMatrixWorld(true);
+    resetCameraToHome(camera);
   }, [anchor, camera]);
 
   return null;
@@ -37,6 +53,16 @@ export function anchorOffsetToRadians(offset: SceneAnchorOffset): {
     rollRadians: degreesToRadians(offset.rollDegrees),
     yawRadians: degreesToRadians(offset.yawDegrees),
   };
+}
+
+function resetCameraToHome(camera: {
+  position: Vector3;
+  quaternion: Quaternion;
+  updateMatrixWorld: (force?: boolean) => void;
+}) {
+  camera.position.set(0, 0, 0);
+  camera.quaternion.identity();
+  camera.updateMatrixWorld(true);
 }
 
 function rebaseAnchorAroundCamera(
