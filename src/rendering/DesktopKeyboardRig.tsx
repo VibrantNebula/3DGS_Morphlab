@@ -1,10 +1,12 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useXR } from "@react-three/xr";
 import { useEffect, useRef } from "react";
-import { Quaternion, Vector3 } from "three";
+import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 
 const MOVE_SPEED_METERS_PER_SECOND = 1.8;
 const FAST_MOVE_MULTIPLIER = 3;
+const MOUSE_LOOK_RADIANS_PER_PIXEL = 0.0025;
+const MAX_LOOK_PITCH_RADIANS = MathUtils.degToRad(86);
 
 const MOVEMENT_KEYS = new Set([
   "KeyW",
@@ -22,9 +24,12 @@ export interface DesktopKeyboardRigProps {
 }
 
 export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboardRigProps) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const session = useXR((state) => state.session);
+  const isPointerDragging = useRef(false);
+  const pitchRadians = useRef(camera.rotation.x);
   const pressedKeys = useRef<Set<string>>(new Set());
+  const yawRadians = useRef(camera.rotation.y);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -51,8 +56,60 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
     };
   }, []);
 
+  useEffect(() => {
+    const canvas = gl.domElement;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || session) {
+        return;
+      }
+
+      event.preventDefault();
+      isPointerDragging.current = true;
+      canvas.setPointerCapture(event.pointerId);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!isPointerDragging.current || session) {
+        return;
+      }
+
+      event.preventDefault();
+      yawRadians.current -= event.movementX * MOUSE_LOOK_RADIANS_PER_PIXEL;
+      pitchRadians.current = MathUtils.clamp(
+        pitchRadians.current - event.movementY * MOUSE_LOOK_RADIANS_PER_PIXEL,
+        -MAX_LOOK_PITCH_RADIANS,
+        MAX_LOOK_PITCH_RADIANS,
+      );
+      camera.quaternion.setFromEuler(new Euler(pitchRadians.current, yawRadians.current, 0, "YXZ"));
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (!isPointerDragging.current) {
+        return;
+      }
+
+      isPointerDragging.current = false;
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    canvas.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      canvas.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [camera, gl.domElement, session]);
+
   useFrame((_, deltaSeconds) => {
     if (session) {
+      isPointerDragging.current = false;
       pressedKeys.current.clear();
       return;
     }
