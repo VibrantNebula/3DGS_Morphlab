@@ -23,6 +23,9 @@ Git tags and commits remain the durable source for preserved release checkpoints
 - Use desktop keyboard movement for browser performance testing: `W`/`A`/`S`/`D`
   move horizontally, `Q`/`E` move down/up, `Shift` moves faster, and left
   mouse drag looks around.
+- Use Scene Anchor Offset to reposition the loaded splat without reloading:
+  `Set home anchor` samples the current camera pose, and X/Y/Z/yaw/pitch/roll
+  fields can be edited manually.
 - Use 15 degree comfort snap turns from the right controller thumbstick in XR.
 - Use right thumbstick up/down for continuous scene-scale adjustment in XR.
 - Use right controller `A`/`B` to target previous/next scenes.

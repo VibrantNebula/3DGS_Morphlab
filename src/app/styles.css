@@ -154,6 +154,49 @@ canvas {
   font-weight: 700;
 }
 
+.anchor-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.anchor-panel__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.anchor-panel__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.anchor-panel__field {
+  display: grid;
+  gap: 6px;
+  color: #c8d2de;
+  font-size: 12px;
+}
+
+.anchor-panel__field input {
+  min-height: 36px;
+  width: 100%;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  padding: 0 10px;
+}
+
+.anchor-panel__note {
+  margin: 0;
+  color: #8fa1b4;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .perf-panel {
   margin-top: 12px;
 }
@@ -240,6 +283,8 @@ canvas {
 
   .desktop-hud__fact,
   .desktop-hud__actions,
+  .anchor-panel__actions,
+  .anchor-panel__grid,
   .perf-panel__grid {
     grid-template-columns: 1fr;
   }

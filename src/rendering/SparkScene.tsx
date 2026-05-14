@@ -1,9 +1,13 @@
 import { useThree } from "@react-three/fiber";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
+import { Euler, Group } from "three";
+import { anchorOffsetToRadians } from "../sceneAnchor/SceneAnchorProbe";
+import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../types/scene";
 
 export interface SparkSceneProps {
+  readonly anchorOffset: SceneAnchorOffset;
   readonly lodEnabled: boolean;
   readonly onError: (message: string) => void;
   readonly onLoadDuration: (durationMs: number) => void;
@@ -17,6 +21,7 @@ export interface SparkSceneProps {
 }
 
 export function SparkScene({
+  anchorOffset,
   lodEnabled,
   onError,
   onLoadDuration,
@@ -25,8 +30,34 @@ export function SparkScene({
   scene,
 }: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
+  const anchorGroupRef = useRef<Group | null>(null);
   const rendererRef = useRef<SparkRenderer | null>(null);
   const effectiveLod = Boolean(scene?.lod && lodEnabled);
+
+  useEffect(() => {
+    const anchorGroup = new Group();
+    anchorGroup.name = "MorphLab.SceneAnchor";
+    anchorGroupRef.current = anchorGroup;
+    threeScene.add(anchorGroup);
+
+    return () => {
+      threeScene.remove(anchorGroup);
+      anchorGroupRef.current = null;
+    };
+  }, [threeScene]);
+
+  useEffect(() => {
+    const anchorGroup = anchorGroupRef.current;
+    if (!anchorGroup) {
+      return;
+    }
+
+    const rotation = anchorOffsetToRadians(anchorOffset);
+    anchorGroup.position.set(anchorOffset.xMeters, anchorOffset.yMeters, anchorOffset.zMeters);
+    anchorGroup.quaternion.setFromEuler(
+      new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
+    );
+  }, [anchorOffset]);
 
   useEffect(() => {
     const sparkRenderer = new SparkRenderer({
@@ -49,7 +80,8 @@ export function SparkScene({
 
   useEffect(() => {
     let active = true;
-    if (!scene) {
+    const anchorGroup = anchorGroupRef.current;
+    if (!scene || !anchorGroup) {
       return;
     }
 
@@ -72,7 +104,7 @@ export function SparkScene({
           return;
         }
 
-        threeScene.add(mesh);
+        anchorGroup.add(mesh);
         onReady({
           fileSizeBytes,
           message: `Loaded ${scene.label}.`,
@@ -89,10 +121,10 @@ export function SparkScene({
 
     return () => {
       active = false;
-      threeScene.remove(mesh);
+      anchorGroup.remove(mesh);
       mesh.dispose();
     };
-  }, [effectiveLod, onError, onLoadDuration, onLoading, onReady, scene, threeScene]);
+  }, [effectiveLod, onError, onLoadDuration, onLoading, onReady, scene]);
 
   return null;
 }

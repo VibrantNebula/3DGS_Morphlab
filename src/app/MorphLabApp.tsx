@@ -8,6 +8,8 @@ import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnost
 import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
 import { SparkScene } from "../rendering/SparkScene";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
+import { SceneAnchorProbe } from "../sceneAnchor/SceneAnchorProbe";
+import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import type { SceneDefinition } from "../types/scene";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { XRMenu } from "../ui/xr/XRMenu";
@@ -22,6 +24,7 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const performanceDiagnostics = usePerformanceDiagnostics();
+  const sceneAnchor = useSceneAnchor();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
     scenes: catalog.scenes,
@@ -46,7 +49,9 @@ export function MorphLabApp() {
         <XR store={xrStore}>
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
+          <SceneAnchorProbe anchor={sceneAnchor} />
           <SparkScene
+            anchorOffset={sceneAnchor.offset}
             lodEnabled={performanceDiagnostics.settings.lodEnabled}
             onError={menu.markSceneError}
             onLoadDuration={performanceDiagnostics.recordSceneLoad}
@@ -89,6 +94,7 @@ export function MorphLabApp() {
         }}
         performance={performanceDiagnostics}
         previousScene={previousScene}
+        sceneAnchor={sceneAnchor}
         scenes={catalog.scenes}
       />
     </main>

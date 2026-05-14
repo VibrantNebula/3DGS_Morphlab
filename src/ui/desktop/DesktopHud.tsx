@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import type { AppEnvironment } from "../../config/env";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
+import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
+import { SceneAnchorPanel } from "./SceneAnchorPanel";
 
 export interface DesktopHudProps {
   readonly catalogError: string | null;
@@ -15,6 +17,7 @@ export interface DesktopHudProps {
   readonly onEnterVr: () => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
+  readonly sceneAnchor: SceneAnchorState;
   readonly scenes: readonly SceneDefinition[];
 }
 
@@ -28,6 +31,7 @@ export function DesktopHud({
   onEnterVr,
   performance,
   previousScene,
+  sceneAnchor,
   scenes,
 }: DesktopHudProps) {
   const statusLabel = catalogError
@@ -82,6 +86,8 @@ export function DesktopHud({
       <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
         Enter immersive VR
       </button>
+
+      <SceneAnchorPanel sceneAnchor={sceneAnchor} />
 
       <details className="desktop-hud__details">
         <summary>Performance Diagnostics</summary>
