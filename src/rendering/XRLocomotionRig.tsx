@@ -99,7 +99,7 @@ export function XRLocomotionRig({
     }
     rightBWasPressed.current = rightBPressed;
 
-    if (leftThumbstick) {
+    if (leftThumbstick && !menu.isOpen) {
       const move = new Vector3(leftThumbstick.xAxis ?? 0, 0, leftThumbstick.yAxis ?? 0);
       const upTrigger = leftGamepad?.["xr-standard-trigger"]?.button ?? 0;
       const downGrip = leftGamepad?.["xr-standard-squeeze"]?.button ?? 0;
@@ -111,7 +111,9 @@ export function XRLocomotionRig({
       }
     }
 
-    const snapRadians = snapTurnController.consumeThumbstickAxis(rightThumbstick?.xAxis ?? 0);
+    const snapRadians = menu.isOpen
+      ? null
+      : snapTurnController.consumeThumbstickAxis(rightThumbstick?.xAxis ?? 0);
     if (snapRadians !== null) {
       origin.quaternion.premultiply(
         new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), snapRadians),
@@ -119,7 +121,7 @@ export function XRLocomotionRig({
     }
 
     const nextScale = playerScaleController.updateScale(
-      rightThumbstick?.yAxis ?? 0,
+      menu.isOpen ? 0 : (rightThumbstick?.yAxis ?? 0),
       sceneScale.current,
       deltaSeconds,
     );

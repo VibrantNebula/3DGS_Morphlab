@@ -37,7 +37,6 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
 
     const rebasedAnchor = rebaseAnchorAroundCamera(anchor.offset, camera.matrixWorld);
     anchor.updateAnchor(rebasedAnchor);
-    resetCameraToHome(camera);
   }, [anchor, camera]);
 
   return null;

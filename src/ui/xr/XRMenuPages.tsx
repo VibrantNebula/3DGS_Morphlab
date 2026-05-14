@@ -113,41 +113,58 @@ export function PerformanceMenuPage({
   readonly performance: PerformanceDiagnosticsState;
 }) {
   const snapshot = performance.snapshot;
+  const settings = performance.settings;
   const fpsColor = snapshot.fps >= QUEST_TARGET_FPS ? "#8cffb1" : "#ff6f75";
+  const leftMetrics = [
+    ["FPS", `${Math.round(snapshot.fps)} / ${snapshot.fps30sAverage.toFixed(1)} avg`, fpsColor],
+    ["Frame", `${snapshot.frameTimeMs.toFixed(1)} ms`],
+    ["Controls", `${snapshot.controlsUpdateMs.toFixed(2)} ms`],
+    ["Render", `${snapshot.renderBoundaryMs.toFixed(1)} ms`],
+    ["Draw", `${formatCount(snapshot.drawCalls)} calls`],
+    ["Prims", formatCount(snapshot.gpuPrimitives)],
+    ["Points", formatCount(snapshot.points)],
+  ] as const;
+  const rightMetrics = [
+    ["Splats", `${formatCount(snapshot.mountedSplatAssets)} mounted`],
+    ["Textures", formatCount(snapshot.textures)],
+    ["Geoms", formatCount(snapshot.geometries)],
+    ["Pixel", snapshot.pixelRatio.toFixed(2)],
+    ["Canvas", `${snapshot.canvasWidth} x ${snapshot.canvasHeight}`],
+    ["LoD", settings.lodEnabled ? "requested" : "off"],
+    [
+      "Load",
+      snapshot.lastSceneLoadMs === null ? "unknown" : `${Math.round(snapshot.lastSceneLoadMs)} ms`,
+    ],
+  ] as const;
+
   return (
     <>
-      <MetricField
-        color={fpsColor}
-        label="FPS"
-        position={[-0.38, 0.12, 0.03]}
-        value={`${Math.round(snapshot.fps)} / ${snapshot.fps30sAverage.toFixed(1)} avg`}
-      />
-      <MetricField
-        label="Frame"
-        position={[-0.38, 0.04, 0.03]}
-        value={`${snapshot.frameTimeMs.toFixed(1)} ms`}
-      />
-      <MetricField
-        label="Draw"
-        position={[-0.38, -0.04, 0.03]}
-        value={`${formatCount(snapshot.drawCalls)} calls`}
-      />
-      <MetricField
-        label="Splats"
-        position={[-0.38, -0.12, 0.03]}
-        value={`${formatCount(snapshot.mountedSplatAssets)} mounted`}
-      />
-      <MetricField
-        label="Canvas"
-        position={[-0.38, -0.2, 0.03]}
-        value={`${snapshot.canvasWidth} x ${snapshot.canvasHeight}`}
-      />
+      {leftMetrics.map(([label, value, color], index) => (
+        <MetricField
+          compact
+          key={label}
+          label={label}
+          position={[-0.39, 0.14 - index * 0.05, 0.03]}
+          value={value}
+          {...(color ? { color } : {})}
+        />
+      ))}
+      {rightMetrics.map(([label, value], index) => (
+        <MetricField
+          compact
+          key={label}
+          label={label}
+          position={[0.04, 0.14 - index * 0.05, 0.03]}
+          value={value}
+        />
+      ))}
       <XRButton
         fontSize={0.022}
         height={0.075}
         label="0.75x"
         onActivate={() => performance.setRendererPixelRatio(0.75)}
         position={[-0.28, -0.31, 0.025]}
+        selected={Math.abs(settings.rendererPixelRatio - 0.75) < 0.01}
         width={0.22}
       />
       <XRButton
@@ -156,6 +173,7 @@ export function PerformanceMenuPage({
         label="1.0x"
         onActivate={() => performance.setRendererPixelRatio(1)}
         position={[0, -0.31, 0.025]}
+        selected={Math.abs(settings.rendererPixelRatio - 1) < 0.01}
         width={0.2}
       />
       <XRButton
@@ -228,27 +246,35 @@ export function AnchorMenuPage({
 
 function MetricField({
   color = "#f3f5f7",
+  compact = false,
   label,
   position,
   value,
 }: {
   readonly color?: string;
+  readonly compact?: boolean;
   readonly label: string;
   readonly position: [number, number, number];
   readonly value: string;
 }) {
   return (
     <group position={position}>
-      <Text anchorX="left" anchorY="middle" color="#90a1b2" fontSize={0.021} maxWidth={0.16}>
+      <Text
+        anchorX="left"
+        anchorY="middle"
+        color="#90a1b2"
+        fontSize={compact ? 0.016 : 0.021}
+        maxWidth={compact ? 0.1 : 0.16}
+      >
         {label}
       </Text>
       <Text
         anchorX="left"
         anchorY="middle"
         color={color}
-        fontSize={0.025}
-        maxWidth={0.5}
-        position={[0.18, 0, 0]}
+        fontSize={compact ? 0.018 : 0.025}
+        maxWidth={compact ? 0.28 : 0.5}
+        position={[compact ? 0.105 : 0.18, 0, 0]}
       >
         {value}
       </Text>
