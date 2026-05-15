@@ -1,7 +1,9 @@
 import { Text } from "@react-three/drei";
+import { useState } from "react";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
+import { loadSceneSettings, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import type { XRMenuState } from "./useXRMenu";
@@ -199,34 +201,69 @@ export function PerformanceMenuPage({
 }
 
 export function AnchorMenuPage({
+  currentScene,
   onBack,
   sceneAnchor,
 }: {
+  readonly currentScene: SceneDefinition | null;
   readonly onBack: () => void;
   readonly sceneAnchor: SceneAnchorState;
 }) {
+  const [status, setStatus] = useState<string | null>(null);
   const offset = sceneAnchor.offset;
   const viewAnchor = sceneAnchor.viewAnchor;
   const anchorPosition = viewAnchor?.position ?? [offset.xMeters, offset.yMeters, offset.zMeters];
   const anchorYawDegrees = viewAnchor?.yawDegrees ?? offset.yawDegrees;
+
+  async function handleSaveSettings() {
+    if (!currentScene) {
+      setStatus("No scene");
+      return;
+    }
+
+    try {
+      await saveSceneSettings(currentScene, { offset, viewAnchor });
+      setStatus("Saved");
+    } catch (error) {
+      setStatus(readErrorLabel(error));
+    }
+  }
+
+  async function handleLoadSettings() {
+    if (!currentScene) {
+      setStatus("No scene");
+      return;
+    }
+
+    try {
+      const settings = await loadSceneSettings(currentScene);
+      sceneAnchor.updateAnchor(settings.offset);
+      sceneAnchor.setViewAnchor(settings.viewAnchor);
+      setStatus("Loaded");
+    } catch (error) {
+      setStatus(readErrorLabel(error));
+    }
+  }
+
   return (
     <>
       <MetricField
         label="XYZ"
-        position={[-0.38, 0.1, 0.03]}
+        position={[-0.38, 0.12, 0.03]}
         value={`${fixed(anchorPosition[0])}, ${fixed(anchorPosition[1])}, ${fixed(anchorPosition[2])}`}
       />
       <MetricField
         label="Yaw"
-        position={[-0.38, 0.01, 0.03]}
+        position={[-0.38, 0.04, 0.03]}
         value={`${fixed(anchorYawDegrees)} deg`}
       />
+      <MetricField label="Settings" position={[-0.38, -0.04, 0.03]} value={status ?? "unsaved"} />
       <XRButton
         fontSize={0.019}
         height={0.075}
         label="Set Scene Anchorpoint"
         onActivate={sceneAnchor.requestSetHomeAnchor}
-        position={[-0.23, -0.12, 0.025]}
+        position={[-0.23, -0.15, 0.025]}
         width={0.38}
       />
       <XRButton
@@ -234,24 +271,32 @@ export function AnchorMenuPage({
         height={0.075}
         label="Reset View"
         onActivate={sceneAnchor.requestResetViewToAnchor}
-        position={[0.25, -0.12, 0.025]}
+        position={[0.25, -0.15, 0.025]}
         width={0.28}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.019}
         height={0.075}
-        label="Reset Anchor"
-        onActivate={sceneAnchor.resetAnchor}
-        position={[-0.2, -0.25, 0.025]}
-        width={0.34}
+        label="Change Settings"
+        onActivate={handleSaveSettings}
+        position={[-0.27, -0.27, 0.025]}
+        width={0.28}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.019}
+        height={0.075}
+        label="Load Saved"
+        onActivate={handleLoadSettings}
+        position={[0.05, -0.27, 0.025]}
+        width={0.25}
+      />
+      <XRButton
+        fontSize={0.019}
         height={0.075}
         label="Back"
         onActivate={onBack}
-        position={[0.2, -0.25, 0.025]}
-        width={0.25}
+        position={[0.34, -0.27, 0.025]}
+        width={0.2}
       />
     </>
   );
@@ -309,4 +354,11 @@ function compactStatus(value: string): string {
 
 function fixed(value: number): string {
   return value.toFixed(2);
+}
+
+function readErrorLabel(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message.slice(0, 24);
+  }
+  return "Error";
 }

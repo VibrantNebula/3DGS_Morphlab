@@ -87,7 +87,7 @@ export function DesktopHud({
         Enter immersive VR
       </button>
 
-      <SceneAnchorPanel sceneAnchor={sceneAnchor} />
+      <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} />
 
       <details className="desktop-hud__details">
         <summary>Performance Diagnostics</summary>

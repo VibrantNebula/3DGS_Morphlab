@@ -1,4 +1,6 @@
-import { defineConfig, loadEnv } from "vite";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { type Plugin, defineConfig, loadEnv } from "vite";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, max-age=0, must-revalidate",
@@ -27,5 +29,66 @@ export default defineConfig(({ mode }) => {
       port: Number.isFinite(configuredPort) ? configuredPort : 5173,
       ...tunnelHostConfig,
     },
+    plugins: [sceneSettingsPlugin()],
   };
 });
+
+function sceneSettingsPlugin(): Plugin {
+  return {
+    configureServer(server) {
+      server.middlewares.use("/api/scene-settings", async (request, response) => {
+        const sceneId = decodeURIComponent(request.url?.replace(/^\/+/, "") ?? "");
+        if (!/^[a-z0-9-]+$/.test(sceneId)) {
+          response.writeHead(400, { "Content-Type": "application/json" });
+          response.end(JSON.stringify({ error: "Invalid scene id." }));
+          return;
+        }
+
+        const settingsPath = join(
+          server.config.root,
+          "public",
+          "assets",
+          "world-labs-scenes",
+          sceneId,
+          "scene.json",
+        );
+
+        if (request.method === "GET") {
+          try {
+            response.writeHead(200, { "Content-Type": "application/json" });
+            response.end(await readFile(settingsPath, "utf8"));
+          } catch {
+            response.writeHead(404, { "Content-Type": "application/json" });
+            response.end(JSON.stringify({ error: "Scene settings not found." }));
+          }
+          return;
+        }
+
+        if (request.method === "PUT") {
+          try {
+            const body = await readRequestBody(request);
+            await writeFile(settingsPath, `${JSON.stringify(JSON.parse(body), null, 2)}\n`, "utf8");
+            response.writeHead(204);
+            response.end();
+          } catch {
+            response.writeHead(400, { "Content-Type": "application/json" });
+            response.end(JSON.stringify({ error: "Invalid scene settings payload." }));
+          }
+          return;
+        }
+
+        response.writeHead(405, { Allow: "GET, PUT" });
+        response.end();
+      });
+    },
+    name: "morph-lab-scene-settings",
+  };
+}
+
+async function readRequestBody(request: import("node:http").IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}

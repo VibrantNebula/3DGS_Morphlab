@@ -94,7 +94,11 @@ export function XRMenu({
           />
         ) : null}
         {page === "anchor" ? (
-          <AnchorMenuPage onBack={() => setPage("main")} sceneAnchor={sceneAnchor} />
+          <AnchorMenuPage
+            currentScene={currentScene}
+            onBack={() => setPage("main")}
+            sceneAnchor={sceneAnchor}
+          />
         ) : null}
       </XRPanel>
     </group>
