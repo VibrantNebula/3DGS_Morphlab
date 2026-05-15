@@ -9,7 +9,8 @@
 - Structure: `app/ config/ types/ services/ rendering/ sceneAnchor/ performance/ ui/{desktop,xr}/ tests/`.
 - Boundaries: UI renders/dispatches; services validate/fetch/math; rendering owns Three/Spark/XROrigin; config normalizes env.
 - XR UI: `XRPanel`, `XRButton`, `XRMenu`, `XRMenuPages`, `useXRMenu`; controller rays + desktop pointer.
-- XR controls: left stick flies along left-controller ray; left `Y` menu; right stick X snap-turn; right stick Y scale; right `A/B` prev/next.
+- XR controls: left stick Y flies along left-controller ray; left stick X snap-turn; left `Y` menu; right stick Y scale; right `A/B` prev/next.
+- Deploy: Vercel app + Vercel Blob splats; run `assets:upload-vercel` only when LR/HR `.spz` changes; frontend deploys should not re-upload splats.
 - Anchor: per-scene manual offset + saved viewpoint XYZ/yaw only; no HMD pitch/roll restore.
 - Code: semantic names; files ≲300 LOC; no hidden state/magic constants; avoid `any`.
 - Validate before checkpoint: `typecheck`, `lint`, `test`, `build`.
