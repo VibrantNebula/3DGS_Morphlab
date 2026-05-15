@@ -2,10 +2,12 @@ import { Text } from "@react-three/drei";
 import { useState } from "react";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
+import { SCENE_ANCHOR_FIELDS, clampAnchorFieldValue } from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import { loadSceneSettings, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
+import { XRSlider } from "./XRSlider";
 import type { XRMenuState } from "./useXRMenu";
 
 export function MainMenuPage({
@@ -212,8 +214,6 @@ export function AnchorMenuPage({
   const [status, setStatus] = useState<string | null>(null);
   const offset = sceneAnchor.offset;
   const viewAnchor = sceneAnchor.viewAnchor;
-  const anchorPosition = viewAnchor?.position ?? [offset.xMeters, offset.yMeters, offset.zMeters];
-  const anchorYawDegrees = viewAnchor?.yawDegrees ?? offset.yawDegrees;
 
   async function handleSaveSettings() {
     if (!currentScene) {
@@ -247,56 +247,61 @@ export function AnchorMenuPage({
 
   return (
     <>
-      <MetricField
-        label="XYZ"
-        position={[-0.38, 0.12, 0.03]}
-        value={`${fixed(anchorPosition[0])}, ${fixed(anchorPosition[1])}, ${fixed(anchorPosition[2])}`}
-      />
-      <MetricField
-        label="Yaw"
-        position={[-0.38, 0.04, 0.03]}
-        value={`${fixed(anchorYawDegrees)} deg`}
-      />
-      <MetricField label="Settings" position={[-0.38, -0.04, 0.03]} value={status ?? "unsaved"} />
+      <MetricField label="Settings" position={[-0.38, 0.16, 0.03]} value={status ?? "unsaved"} />
+      {SCENE_ANCHOR_FIELDS.map((definition, index) => (
+        <XRSlider
+          key={definition.field}
+          label={definition.label}
+          max={definition.max}
+          min={definition.min}
+          onChange={(value) =>
+            sceneAnchor.setAnchorValue(definition.field, clampAnchorFieldValue(value, definition))
+          }
+          position={[0, 0.1 - index * 0.06, 0.03]}
+          step={definition.step}
+          value={offset[definition.field]}
+          width={0.72}
+        />
+      ))}
       <XRButton
         fontSize={0.019}
-        height={0.075}
+        height={0.055}
         label="Set Scene Anchorpoint"
         onActivate={sceneAnchor.requestSetHomeAnchor}
-        position={[-0.23, -0.15, 0.025]}
-        width={0.38}
+        position={[-0.25, -0.27, 0.025]}
+        width={0.32}
       />
       <XRButton
-        fontSize={0.022}
-        height={0.075}
+        fontSize={0.019}
+        height={0.055}
         label="Reset View"
         onActivate={sceneAnchor.requestResetViewToAnchor}
-        position={[0.25, -0.15, 0.025]}
-        width={0.28}
+        position={[0.1, -0.27, 0.025]}
+        width={0.22}
       />
       <XRButton
         fontSize={0.019}
-        height={0.075}
+        height={0.055}
         label="Change Settings"
         onActivate={handleSaveSettings}
-        position={[-0.27, -0.27, 0.025]}
+        position={[-0.27, -0.34, 0.025]}
         width={0.28}
       />
       <XRButton
         fontSize={0.019}
-        height={0.075}
+        height={0.055}
         label="Load Saved"
         onActivate={handleLoadSettings}
-        position={[0.05, -0.27, 0.025]}
+        position={[0.04, -0.34, 0.025]}
         width={0.25}
       />
       <XRButton
         fontSize={0.019}
-        height={0.075}
+        height={0.055}
         label="Back"
         onActivate={onBack}
-        position={[0.34, -0.27, 0.025]}
-        width={0.2}
+        position={[0.32, -0.34, 0.025]}
+        width={0.19}
       />
     </>
   );

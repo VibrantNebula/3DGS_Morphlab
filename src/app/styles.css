@@ -190,6 +190,19 @@ canvas {
   padding: 0 10px;
 }
 
+.anchor-panel__field input[type="range"] {
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  accent-color: #4aa3ff;
+}
+
+.anchor-panel__field strong {
+  float: right;
+  color: #f4f7fa;
+  font-weight: 700;
+}
+
 .anchor-panel__note {
   margin: 0;
   color: #8fa1b4;

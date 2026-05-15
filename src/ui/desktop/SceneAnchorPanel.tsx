@@ -1,22 +1,12 @@
 import { useState } from "react";
+import {
+  SCENE_ANCHOR_FIELDS,
+  type SceneAnchorFieldDefinition,
+  clampAnchorFieldValue,
+} from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorOffset, SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import { loadSceneSettings, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
-
-const ANCHOR_FIELDS: readonly {
-  readonly field: keyof SceneAnchorOffset;
-  readonly label: string;
-  readonly max: number;
-  readonly min: number;
-  readonly step: number;
-}[] = [
-  { field: "xMeters", label: "X", max: 20, min: -20, step: 0.01 },
-  { field: "yMeters", label: "Y", max: 20, min: -20, step: 0.01 },
-  { field: "zMeters", label: "Z", max: 20, min: -20, step: 0.01 },
-  { field: "yawDegrees", label: "Yaw", max: 180, min: -180, step: 0.1 },
-  { field: "pitchDegrees", label: "Pitch", max: 180, min: -180, step: 0.1 },
-  { field: "rollDegrees", label: "Roll", max: 180, min: -180, step: 0.1 },
-];
 
 export interface SceneAnchorPanelProps {
   readonly currentScene: SceneDefinition | null;
@@ -82,16 +72,12 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
           </button>
         </div>
         <div className="anchor-panel__grid">
-          {ANCHOR_FIELDS.map((item) => (
-            <AnchorNumberInput
+          {SCENE_ANCHOR_FIELDS.map((item) => (
+            <AnchorSlider
+              definition={item}
               key={item.field}
-              field={item.field}
-              label={item.label}
-              max={item.max}
-              min={item.min}
               offset={sceneAnchor.offset}
               onChange={sceneAnchor.setAnchorValue}
-              step={item.step}
             />
           ))}
         </div>
@@ -118,36 +104,44 @@ function readErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-interface AnchorNumberInputProps {
-  readonly field: keyof SceneAnchorOffset;
-  readonly label: string;
-  readonly max: number;
-  readonly min: number;
+interface AnchorSliderProps {
+  readonly definition: SceneAnchorFieldDefinition;
   readonly offset: SceneAnchorOffset;
   readonly onChange: (field: keyof SceneAnchorOffset, value: number) => void;
-  readonly step: number;
 }
 
-function AnchorNumberInput({
-  field,
-  label,
-  max,
-  min,
-  offset,
-  onChange,
-  step,
-}: AnchorNumberInputProps) {
+function AnchorSlider({ definition, offset, onChange }: AnchorSliderProps) {
+  const value = offset[definition.field];
+
+  function updateValue(rawValue: number) {
+    onChange(definition.field, clampAnchorFieldValue(rawValue, definition));
+  }
+
   return (
     <label className="anchor-panel__field">
-      <span>{label}</span>
+      <span>
+        {definition.label} <strong>{formatAnchorValue(value)}</strong>
+      </span>
       <input
-        max={max}
-        min={min}
-        onChange={(event) => onChange(field, event.currentTarget.valueAsNumber)}
-        step={step}
+        max={definition.max}
+        min={definition.min}
+        onChange={(event) => updateValue(event.currentTarget.valueAsNumber)}
+        step={definition.step}
+        type="range"
+        value={value}
+      />
+      <input
+        max={definition.max}
+        min={definition.min}
+        onChange={(event) => updateValue(event.currentTarget.valueAsNumber)}
+        step={definition.step}
         type="number"
-        value={offset[field]}
+        value={value}
       />
     </label>
   );
+}
+
+function formatAnchorValue(value: number): string {
+  return value.toFixed(2);
 }
