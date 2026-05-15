@@ -14,7 +14,7 @@ Quest 3 + desktop WebXR Gaussian Splat viewer. Stack: Spark 2.0, React Three Fib
 - Browser HUD + compact XR spatial menu.
 - XR menu: prev/next, perf, anchor, exit VR.
 - Perf: FPS, frame/render, draw, primitives, mounted splats, textures/geoms, pixel, canvas, LoD, load.
-- XR move: left stick flies along left-controller ray; right stick snap-turn/scale; right `A/B` prev/next.
+- XR move: left stick flies along left-controller ray and snap-turns; right stick scales; right `A/B` prev/next.
 - Anchor: per-scene manual offset + saved viewpoint XYZ/yaw.
 - Desktop test: `W/A/S/D`, `Q/E`, `Shift`, left mouse drag.
 
@@ -27,25 +27,15 @@ npm install
 npm run dev
 ```
 
-Quest WebXR needs HTTPS:
+Quest WebXR HTTPS:
 
 ```bash
-cloudflared tunnel --url http://localhost:5173
-# or
-ngrok http 5173
-```
-
-If Vite blocks host: set `VITE_ALLOWED_HOSTS`, restart.
-
-Vercel Quest testing:
-
-```bash
-npm run catalog:vercel-lr
+npm run assets:upload-vercel
 npm run build:vercel
-vercel
+npx vercel --archive=tgz --prod --yes
 ```
 
-Vercel profile ships LR `.spz` assets only; full HR/pano/collider assets stay local until moved to asset storage.
+Vercel profile serves LR + HR `.spz` assets from Vercel Blob; pano/prompt/collider assets stay local until moved to asset storage.
 
 ## Env
 
@@ -53,13 +43,12 @@ Vercel profile ships LR `.spz` assets only; full HR/pano/collider assets stay lo
 - `VITE_APP_VERSION`
 - `VITE_SCENE_CATALOG_URL`
 - `VITE_DEV_SERVER_PORT`
-- `VITE_ALLOWED_HOSTS`
 - `VITE_DEFAULT_SCENE_ID`
 - `VITE_HMD_TEST_ITEMS` pipe-separated
 
 ## Scripts
 
-- `dev`, `build`, `build:vercel`, `catalog:vercel-lr`, `preview`, `typecheck`, `lint`, `lint:fix`, `test`
+- `dev`, `build`, `build:vercel`, `catalog:vercel`, `assets:upload-vercel`, `preview`, `typecheck`, `lint`, `lint:fix`, `test`
 
 ## Layout
 

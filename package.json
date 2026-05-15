@@ -1,14 +1,15 @@
 {
   "name": "morph-lab",
-  "version": "0.5.21",
+  "version": "0.5.22",
   "private": true,
   "type": "module",
   "description": "Morph Lab: production-minded XR Gaussian Splat scene exploration with Spark 2.0.",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "build:vercel": "VITE_SCENE_CATALOG_URL=/config/scenes.vercel-lr.json npm run build",
-    "catalog:vercel-lr": "node scripts/create-vercel-lr-catalog.mjs",
+    "build:vercel": "VITE_SCENE_CATALOG_URL=/config/scenes.vercel.json npm run build",
+    "catalog:vercel": "node scripts/create-vercel-catalog.mjs",
+    "assets:upload-vercel": "node scripts/upload-vercel-blob-splats.mjs",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

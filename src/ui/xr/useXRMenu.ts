@@ -21,6 +21,7 @@ export interface XRMenuState {
   readonly diagnostics: SceneDiagnostics;
   readonly isOpen: boolean;
   readonly previousSceneId: string | null;
+  readonly recenterSignal: number;
   readonly resetSignal: number;
   readonly selectedSceneId: string | null;
   readonly close: () => void;
@@ -52,6 +53,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
   const [currentSceneId, setCurrentSceneId] = useState<string | null>(preferredSceneId);
   const [previousSceneId, setPreviousSceneId] = useState<string | null>(null);
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(preferredSceneId);
+  const [recenterSignal, setRecenterSignal] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
   const [diagnostics, setDiagnostics] = useState<SceneDiagnostics>(INITIAL_DIAGNOSTICS);
 
@@ -132,14 +134,24 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       markSceneError,
       markSceneLoading,
       markSceneReady,
-      open: () => setOpen(true),
+      open: () => {
+        setOpen(true);
+        setRecenterSignal((value) => value + 1);
+      },
       previousSceneId,
+      recenterSignal,
       resetSignal,
       selectNextScene: () => selectAdjacentScene(1),
       selectPreviousScene: () => selectAdjacentScene(-1),
       selectScene,
       selectedSceneId,
-      toggleOpen: () => setOpen((visible) => !visible),
+      toggleOpen: () =>
+        setOpen((visible) => {
+          if (!visible) {
+            setRecenterSignal((value) => value + 1);
+          }
+          return !visible;
+        }),
     }),
     [
       currentSceneId,
@@ -150,6 +162,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       markSceneLoading,
       markSceneReady,
       previousSceneId,
+      recenterSignal,
       resetSignal,
       selectAdjacentScene,
       selectScene,

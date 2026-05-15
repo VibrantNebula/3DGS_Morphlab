@@ -3,7 +3,7 @@ node_modules
 .vercel
 .DS_Store
 
-public/assets/world-labs-scenes/**/*-hr.spz
 public/assets/world-labs-scenes/**/*-collider.glb
 public/assets/world-labs-scenes/**/*-pano.png
 public/assets/world-labs-scenes/**/*-prompt.jpg
+public/assets/world-labs-scenes/**/*.spz

@@ -9,6 +9,7 @@ import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
 import type { XRMenuState } from "./useXRMenu";
+import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
 
 export function MainMenuPage({
   currentScene,
@@ -37,8 +38,10 @@ export function MainMenuPage({
         color="#d7dfe6"
         fontSize={0.024}
         lineHeight={1.1}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={0.72}
         position={[-0.38, 0.17, 0.02]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {compactStatus(statusLabel)}
       </Text>
@@ -84,26 +87,26 @@ export function MainMenuPage({
       <XRButton
         fontSize={0.02}
         height={0.075}
-        label="Perf"
+        label="Rendering & Perf"
         onActivate={onPerformance}
-        position={[-0.27, -0.32, 0.025]}
-        width={0.2}
+        position={[-0.23, -0.32, 0.025]}
+        width={0.3}
       />
       <XRButton
         fontSize={0.02}
         height={0.075}
-        label="Anchor"
+        label="Scene Alignment"
         onActivate={onAnchor}
-        position={[0, -0.32, 0.025]}
-        width={0.22}
+        position={[0.1, -0.32, 0.025]}
+        width={0.3}
       />
       <XRButton
         fontSize={0.02}
         height={0.075}
         label="Exit VR"
         onActivate={onExitVr}
-        position={[0.27, -0.32, 0.025]}
-        width={0.2}
+        position={[0.35, -0.32, 0.025]}
+        width={0.18}
       />
     </>
   );
@@ -359,7 +362,9 @@ function MetricField({
         anchorY="middle"
         color="#90a1b2"
         fontSize={compact ? 0.016 : 0.021}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={compact ? 0.1 : 0.16}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {label}
       </Text>
@@ -368,8 +373,10 @@ function MetricField({
         anchorY="middle"
         color={color}
         fontSize={compact ? 0.018 : 0.025}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={compact ? 0.28 : 0.5}
         position={[compact ? 0.105 : 0.18, 0, 0]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {value}
       </Text>

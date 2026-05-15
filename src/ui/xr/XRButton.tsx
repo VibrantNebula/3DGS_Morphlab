@@ -2,6 +2,7 @@ import { Text } from "@react-three/drei";
 import type { ThreeElements } from "@react-three/fiber";
 import { useMemo, useState } from "react";
 import { createRoundedPanelGeometry } from "./roundedPanelGeometry";
+import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
 
 export interface XRButtonProps extends Omit<ThreeElements["group"], "children"> {
   readonly disabled?: boolean;
@@ -44,16 +45,25 @@ export function XRButton({
           setHovered(true);
         }}
         onPointerLeave={() => setHovered(false)}
+        renderOrder={XR_UI_RENDER_ORDER + 2}
       >
-        <meshBasicMaterial color={fill} opacity={0.98} transparent />
+        <meshBasicMaterial
+          color={fill}
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.98}
+          transparent
+        />
       </mesh>
       <Text
         anchorX="left"
         anchorY="middle"
         color={disabled ? "#75808c" : "#f3f5f7"}
         fontSize={fontSize}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={width - textInset * 2}
         position={[-width / 2 + textInset, 0, 0.01]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {label}
       </Text>

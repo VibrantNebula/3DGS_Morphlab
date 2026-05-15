@@ -5,10 +5,9 @@
 | Input | Action |
 | --- | --- |
 | Left stick Y | Fly along left-controller ray |
-| Left stick X | Strafe |
+| Left stick X | Snap turn |
 | Left `Y` | Menu |
 | Ray + trigger | UI select |
-| Right stick X | Snap turn |
 | Right stick Y | Scale |
 | Right `A/B` | Prev/next scene |
 | `Exit VR` | End session |

@@ -7,26 +7,17 @@ npm install
 npm run dev
 ```
 
-Quest HTTPS:
-
-```bash
-cloudflared tunnel --url http://localhost:5173
-ngrok http 5173
-```
-
-If blocked: set `VITE_ALLOWED_HOSTS`, restart.
-
 Scenes: edit `public/config/scenes.json`; local files under `public/assets/world-labs-scenes`; IDs unique.
 
 ## Vercel Quest HTTPS
 
-Use Vercel when tunnels block XR testing.
+Use Vercel for Quest XR testing.
 
 ```bash
 cd /Users/navi/Documents/Spark2Preview/morph-lab
-npm run catalog:vercel-lr
+npm run assets:upload-vercel
 npm run build:vercel
-vercel
+npx vercel --archive=tgz --prod --yes
 ```
 
 First deploy prompts:
@@ -35,13 +26,13 @@ First deploy prompts:
 - link existing project: `N`
 - project name: `morph-lab`
 - framework: Vite
-- build command: keep `npm run catalog:vercel-lr && npm run build:vercel`
+- build command: keep `npm run catalog:vercel && npm run build:vercel`
 - output directory: keep `dist`
 
 Production deploy:
 
 ```bash
-vercel --prod
+npx vercel --archive=tgz --prod --yes
 ```
 
-This repo's Vercel profile intentionally excludes HR `.spz`, collider `.glb`, pano `.png`, and prompt `.jpg` files via `.vercelignore`; it deploys the LR catalog at `public/config/scenes.vercel-lr.json`.
+This repo's Vercel profile serves LR + HR `.spz` files from Vercel Blob so the Force HR toggle can load real HR assets on Quest. It intentionally excludes local splats, collider `.glb`, pano `.png`, and prompt `.jpg` files from app deploys via `.vercelignore`; it deploys the Vercel catalog at `public/config/scenes.vercel.json`.

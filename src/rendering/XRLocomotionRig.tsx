@@ -14,7 +14,6 @@ const Y_TOGGLE_COMPONENT = "y-button";
 const RIGHT_A_COMPONENT = "a-button";
 const RIGHT_B_COMPONENT = "b-button";
 const WORLD_FORWARD = new Vector3(0, 0, -1);
-const WORLD_RIGHT = new Vector3(1, 0, 0);
 
 const playerScaleController = new PlayerScaleController({
   deadzone: 0.25,
@@ -123,7 +122,6 @@ export function XRLocomotionRig({
       const move = readControllerRayMoveVector(
         leftController?.object,
         camera.quaternion,
-        leftThumbstick.xAxis ?? 0,
         leftThumbstick.yAxis ?? 0,
       );
       if (move.lengthSq() > 0.0001) {
@@ -134,7 +132,7 @@ export function XRLocomotionRig({
 
     const snapRadians = menu.isOpen
       ? null
-      : snapTurnController.consumeThumbstickAxis(rightThumbstick?.xAxis ?? 0);
+      : snapTurnController.consumeThumbstickAxis(leftThumbstick?.xAxis ?? 0);
     if (snapRadians !== null) {
       origin.quaternion.premultiply(
         new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), snapRadians),
@@ -160,19 +158,16 @@ export function XRLocomotionRig({
 function readControllerRayMoveVector(
   controllerObject: Object3D | undefined,
   fallbackCameraQuaternion: Quaternion,
-  rawXAxis: number,
   rawYAxis: number,
 ): Vector3 {
-  const xAxis = applyDeadzone(rawXAxis);
   const yAxis = applyDeadzone(rawYAxis);
-  if (xAxis === 0 && yAxis === 0) {
+  if (yAxis === 0) {
     return new Vector3();
   }
 
   const rayQuaternion = readControllerRayQuaternion(controllerObject, fallbackCameraQuaternion);
   const forward = WORLD_FORWARD.clone().applyQuaternion(rayQuaternion).normalize();
-  const right = WORLD_RIGHT.clone().applyQuaternion(flattenQuaternion(rayQuaternion)).normalize();
-  return forward.multiplyScalar(-yAxis).add(right.multiplyScalar(xAxis));
+  return forward.multiplyScalar(-yAxis);
 }
 
 function readControllerRayQuaternion(

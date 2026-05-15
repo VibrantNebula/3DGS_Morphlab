@@ -1,0 +1,77 @@
+import { existsSync, readFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+
+const SOURCE_CATALOG_PATH = new URL("../public/config/scenes.json", import.meta.url);
+const VERCEL_CATALOG_PATH = new URL("../public/config/scenes.vercel.json", import.meta.url);
+const blobAssetBaseUrl = readEnvValue("VERCEL_BLOB_PUBLIC_BASE_URL")?.replace(/\/$/, "");
+
+const catalog = JSON.parse(await readFile(SOURCE_CATALOG_PATH, "utf8"));
+
+const vercelCatalog = {
+  scenes: catalog.scenes.map((scene) => {
+    const assets = {
+      ...scene.assets,
+      highResolutionUrl: readDeployedAssetUrl(scene.assets.highResolutionUrl),
+      lowResolutionUrl: readDeployedAssetUrl(scene.assets.lowResolutionUrl),
+    };
+
+    return {
+      ...scene,
+      sourceUrl: assets.lowResolutionUrl,
+      assets,
+    };
+  }),
+};
+
+await writeFile(VERCEL_CATALOG_PATH, `${JSON.stringify(vercelCatalog, null, 2)}\n`);
+
+function readDeployedAssetUrl(localUrl) {
+  if (!blobAssetBaseUrl) {
+    return localUrl;
+  }
+
+  return `${blobAssetBaseUrl}${localUrl.replace(/^\/assets/, "")}`;
+}
+
+function readEnvValue(name) {
+  if (process.env[name]) {
+    return process.env[name];
+  }
+
+  for (const envFileName of [".env.local", ".env"]) {
+    const envFileUrl = new URL(`../${envFileName}`, import.meta.url);
+    if (!existsSync(envFileUrl)) {
+      continue;
+    }
+
+    const value = readEnvFileValue(envFileUrl, name);
+    if (value) {
+      return value;
+    }
+  }
+
+  return undefined;
+}
+
+function readEnvFileValue(envFileUrl, name) {
+  const lines = awaitableReadFile(envFileUrl).split(/\r?\n/);
+  for (const line of lines) {
+    const trimmedLine = line.trim();
+    if (!trimmedLine || trimmedLine.startsWith("#")) {
+      continue;
+    }
+
+    const separatorIndex = trimmedLine.indexOf("=");
+    if (separatorIndex < 0 || trimmedLine.slice(0, separatorIndex) !== name) {
+      continue;
+    }
+
+    return trimmedLine.slice(separatorIndex + 1).replace(/^["']|["']$/g, "");
+  }
+
+  return undefined;
+}
+
+function awaitableReadFile(fileUrl) {
+  return existsSync(fileUrl) ? readFileSync(fileUrl, "utf8") : "";
+}

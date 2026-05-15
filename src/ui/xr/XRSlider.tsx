@@ -3,6 +3,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import { type Mesh, PlaneGeometry } from "three";
 import { createRoundedPanelGeometry } from "./roundedPanelGeometry";
+import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
 
 export interface XRSliderProps {
   readonly label: string;
@@ -71,7 +72,9 @@ export function XRSlider({
         anchorY="middle"
         color="#90a1b2"
         fontSize={0.017}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         position={[labelX, 0.02, 0]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {label}
       </Text>
@@ -80,7 +83,9 @@ export function XRSlider({
         anchorY="middle"
         color="#f3f5f7"
         fontSize={0.018}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         position={[valueX, 0.02, 0]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {value.toFixed(2)}
       </Text>
@@ -101,17 +106,46 @@ export function XRSlider({
           }
         }}
         ref={hitTargetRef}
+        renderOrder={XR_UI_RENDER_ORDER + 2}
       >
-        <meshBasicMaterial opacity={0} transparent />
+        <meshBasicMaterial depthTest={false} depthWrite={false} opacity={0} transparent />
       </mesh>
-      <mesh geometry={trackGeometry} position={[0, -0.02, 0.002]}>
-        <meshBasicMaterial color={hovered ? "#233341" : "#121a22"} opacity={0.98} transparent />
+      <mesh
+        geometry={trackGeometry}
+        position={[0, -0.02, 0.002]}
+        renderOrder={XR_UI_RENDER_ORDER + 2}
+      >
+        <meshBasicMaterial
+          color={hovered ? "#233341" : "#121a22"}
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.98}
+          transparent
+        />
       </mesh>
-      <mesh geometry={activeGeometry} position={[-width / 2 + activeWidth / 2, -0.02, 0.004]}>
-        <meshBasicMaterial color="#1f75bb" opacity={0.94} transparent />
+      <mesh
+        geometry={activeGeometry}
+        position={[-width / 2 + activeWidth / 2, -0.02, 0.004]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
+      >
+        <meshBasicMaterial
+          color="#1f75bb"
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.94}
+          transparent
+        />
       </mesh>
-      <mesh geometry={knobGeometry} position={[knobX, -0.02, 0.01]}>
-        <meshBasicMaterial color={hovered ? "#f4f7fa" : "#b8c5d1"} />
+      <mesh
+        geometry={knobGeometry}
+        position={[knobX, -0.02, 0.01]}
+        renderOrder={XR_UI_RENDER_ORDER + 4}
+      >
+        <meshBasicMaterial
+          color={hovered ? "#f4f7fa" : "#b8c5d1"}
+          depthTest={false}
+          depthWrite={false}
+        />
       </mesh>
     </group>
   );

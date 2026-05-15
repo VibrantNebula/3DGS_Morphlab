@@ -2,7 +2,7 @@ import { Text } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useXR } from "@react-three/xr";
 import { useRef, useState } from "react";
-import { type Group, Quaternion, Vector3 } from "three";
+import { Euler, type Group, Quaternion, Vector3 } from "three";
 import type { AppEnvironment } from "../../config/env";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
@@ -10,10 +10,12 @@ import type { SceneDefinition } from "../../types/scene";
 import { AnchorMenuPage, MainMenuPage, PerformanceMenuPage } from "./XRMenuPages";
 import { XRPanel } from "./XRPanel";
 import type { XRMenuState } from "./useXRMenu";
+import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
 
 const MENU_DISTANCE = 1.25;
 const MENU_HEIGHT = 0.74;
 const MENU_TALL_HEIGHT = 0.96;
+const MENU_VERTICAL_OFFSET = -0.08;
 const MENU_WIDTH = 0.92;
 type XRMenuPage = "anchor" | "main" | "performance";
 
@@ -45,25 +47,36 @@ export function XRMenu({
   scenes,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
+  const previousRecenterSignalRef = useRef(menu.recenterSignal);
+  const menuPoseRef = useRef({
+    direction: new Vector3(),
+    position: new Vector3(),
+    quaternion: new Quaternion(),
+  });
   const [page, setPage] = useState<XRMenuPage>("main");
   const { camera } = useThree();
   const session = useXR((state) => state.session);
+  const { isOpen, recenterSignal } = menu;
 
   useFrame(() => {
     const group = groupRef.current;
-    if (!group || !menu.isOpen) {
+    if (!group || !isOpen) {
       return;
     }
 
-    const targetPosition = camera
-      .getWorldPosition(new Vector3())
-      .add(new Vector3(0, 0, -MENU_DISTANCE).applyQuaternion(camera.quaternion));
-    const targetQuaternion = camera.getWorldQuaternion(new Quaternion());
-    group.position.lerp(targetPosition, 0.22);
-    group.quaternion.slerp(targetQuaternion, 0.22);
+    const target = readMenuPose(camera, menuPoseRef.current);
+    if (previousRecenterSignalRef.current !== recenterSignal) {
+      previousRecenterSignalRef.current = recenterSignal;
+      group.position.copy(target.position);
+      group.quaternion.copy(target.quaternion);
+      return;
+    }
+
+    group.position.lerp(target.position, 0.18);
+    group.quaternion.slerp(target.quaternion, 0.18);
   });
 
-  if (!session || !menu.isOpen) {
+  if (!session || !isOpen) {
     return null;
   }
 
@@ -123,8 +136,10 @@ function MenuHeader({
         anchorY="middle"
         color="#f4f7fa"
         fontSize={0.04}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={0.72}
         position={[-0.38, 0.25, 0.02]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {`${environment.appName} ${title}`}
       </Text>
@@ -133,8 +148,10 @@ function MenuHeader({
         anchorY="middle"
         color="#9fb2c4"
         fontSize={0.018}
+        {...XR_UI_TEXT_MATERIAL_PROPS}
         maxWidth={0.72}
         position={[-0.38, 0.205, 0.02]}
+        renderOrder={XR_UI_RENDER_ORDER + 3}
       >
         {`v${environment.appVersion}`}
       </Text>
@@ -145,10 +162,39 @@ function MenuHeader({
 function pageTitle(page: XRMenuPage): string {
   switch (page) {
     case "anchor":
-      return "Alignment";
+      return "Scene Alignment";
     case "performance":
-      return "Performance";
+      return "Rendering & Perf";
     case "main":
       return "Menu";
   }
+}
+
+function readMenuPose(
+  camera: {
+    getWorldDirection: (target: Vector3) => Vector3;
+    getWorldPosition: (target: Vector3) => Vector3;
+  },
+  target: {
+    direction: Vector3;
+    position: Vector3;
+    quaternion: Quaternion;
+  },
+) {
+  camera.getWorldDirection(target.direction);
+  target.direction.y = 0;
+
+  if (target.direction.lengthSq() < 0.0001) {
+    target.direction.set(0, 0, -1);
+  } else {
+    target.direction.normalize();
+  }
+
+  camera.getWorldPosition(target.position);
+  target.position.addScaledVector(target.direction, MENU_DISTANCE);
+  target.position.y += MENU_VERTICAL_OFFSET;
+
+  const yawRadians = Math.atan2(-target.direction.x, -target.direction.z);
+  target.quaternion.setFromEuler(new Euler(0, yawRadians, 0, "YXZ"));
+  return target;
 }

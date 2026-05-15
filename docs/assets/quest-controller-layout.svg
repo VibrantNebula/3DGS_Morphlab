@@ -53,7 +53,8 @@
   <g id="callouts">
     <rect class="panel" x="45" y="40" width="420" height="155" rx="12" />
     <text class="label" x="65" y="78">Left Controller</text>
-    <text class="small" x="65" y="112">Stick: move forward/back + strafe</text>
+    <text class="small" x="65" y="112">Stick Y: fly forward/back</text>
+    <text class="small" x="65" y="142">Stick X: 15° snap turn</text>
     <text class="small" x="65" y="142">Trigger: move up</text>
     <text class="small" x="65" y="172">Grip: move down</text>
     <path class="callout" d="M270 372 C220 300 160 235 95 194" />
@@ -67,8 +68,7 @@
 
     <rect class="panel" x="1115" y="40" width="420" height="125" rx="12" />
     <text class="label" x="1135" y="78">Right Controller</text>
-    <text class="small" x="1135" y="112">Stick left/right: 15° snap turn</text>
-    <text class="small" x="1135" y="142">Stick up/down: scale world</text>
+    <text class="small" x="1135" y="112">Stick Y: scale world</text>
     <path class="callout" d="M1377 372 C1430 286 1470 220 1518 163" />
     <circle class="callout-dot" cx="1377" cy="372" r="7" />
 
