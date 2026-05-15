@@ -30,12 +30,11 @@ npm run dev
 Quest WebXR HTTPS:
 
 ```bash
-npm run assets:upload-vercel
 npm run build:vercel
 npx vercel --archive=tgz --prod --yes
 ```
 
-Vercel profile serves LR + HR `.spz` assets from Vercel Blob; pano/prompt/collider assets stay local until moved to asset storage.
+Vercel profile serves LR + HR `.spz` assets from Vercel Blob; normal frontend deploys do not re-upload splats. Run `npm run assets:upload-vercel` only when LR/HR scene files change. Pano/prompt/collider assets stay local until moved to asset storage.
 
 ## Env
 

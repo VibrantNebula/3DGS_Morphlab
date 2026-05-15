@@ -15,10 +15,11 @@ Use Vercel for Quest XR testing.
 
 ```bash
 cd /Users/navi/Documents/Spark2Preview/morph-lab
-npm run assets:upload-vercel
 npm run build:vercel
 npx vercel --archive=tgz --prod --yes
 ```
+
+Run `npm run assets:upload-vercel` only when LR/HR `.spz` files change. Frontend-only deploys reuse existing Vercel Blob assets and should not spend bandwidth re-uploading scenes.
 
 First deploy prompts:
 
