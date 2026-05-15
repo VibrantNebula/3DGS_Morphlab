@@ -5,16 +5,17 @@ import {
   clampAnchorFieldValue,
 } from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorOffset, SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
-import { loadSceneSettings, saveSceneSettings } from "../../services/sceneSettingsService";
+import { loadSceneSettingsDeck, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
 
 export interface SceneAnchorPanelProps {
   readonly currentScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
+  readonly scenes: readonly SceneDefinition[];
 }
 
-export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanelProps) {
-  const viewAnchor = sceneAnchor.viewAnchor;
+export function SceneAnchorPanel({ currentScene, sceneAnchor, scenes }: SceneAnchorPanelProps) {
+  const anchorPoint = sceneAnchor.anchorPoint;
   const [settingsStatus, setSettingsStatus] = useState<string | null>(null);
 
   async function handleSaveSettings() {
@@ -25,8 +26,9 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
 
     try {
       await saveSceneSettings(currentScene, {
+        anchorPoint,
         offset: sceneAnchor.offset,
-        viewAnchor,
+        viewAnchor: sceneAnchor.viewAnchor,
       });
       setSettingsStatus(`Saved ${currentScene.id}/scene.json.`);
     } catch (error) {
@@ -35,16 +37,17 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
   }
 
   async function handleLoadSettings() {
-    if (!currentScene) {
-      setSettingsStatus("No active scene to load.");
+    if (scenes.length === 0) {
+      setSettingsStatus("No configured scenes to load.");
       return;
     }
 
     try {
-      const settings = await loadSceneSettings(currentScene);
-      sceneAnchor.updateAnchor(settings.offset);
-      sceneAnchor.setViewAnchor(settings.viewAnchor);
-      setSettingsStatus(`Loaded ${currentScene.id}/scene.json.`);
+      const result = await loadSceneSettingsDeck(scenes);
+      sceneAnchor.applySceneSettings(result.settingsBySceneId);
+      setSettingsStatus(
+        `Loaded ${result.loadedCount} alignment .JSON file(s); ${result.missingCount} missing.`,
+      );
     } catch (error) {
       setSettingsStatus(readErrorMessage(error, "Could not load scene settings."));
     }
@@ -111,10 +114,10 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
           </label>
         </div>
         <p className="anchor-panel__note">
-          {viewAnchor
-            ? `Saved Anchor Point: ${viewAnchor.position
+          {anchorPoint
+            ? `Saved Anchor Point: ${anchorPoint.position
                 .map((value) => value.toFixed(2))
-                .join(", ")} at yaw ${viewAnchor.yawDegrees.toFixed(1)} deg. `
+                .join(", ")} at yaw ${anchorPoint.yawDegrees.toFixed(1)} deg. `
             : "No Anchor Point saved yet. "}
           Alignment controls move, rotate, and scale the current reality. Set Current View as Anchor
           Point saves the current head or camera position and yaw. Reset Viewport / HMD returns to

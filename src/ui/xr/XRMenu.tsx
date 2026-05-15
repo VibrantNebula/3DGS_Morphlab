@@ -28,6 +28,7 @@ export interface XRMenuProps {
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
+  readonly scenes: readonly SceneDefinition[];
 }
 
 export function XRMenu({
@@ -41,6 +42,7 @@ export function XRMenu({
   performance,
   previousScene,
   sceneAnchor,
+  scenes,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
   const [page, setPage] = useState<XRMenuPage>("main");
@@ -99,6 +101,7 @@ export function XRMenu({
             currentScene={currentScene}
             onBack={() => setPage("main")}
             sceneAnchor={sceneAnchor}
+            scenes={scenes}
           />
         ) : null}
       </XRPanel>

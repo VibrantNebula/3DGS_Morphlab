@@ -7,8 +7,8 @@ export interface SceneAlignmentDebugProps {
   readonly sceneAnchor: SceneAnchorState;
 }
 
-const GRID_SIZE_METERS = 12;
-const GRID_DIVISIONS = 24;
+const GRID_SIZE_METERS = 60;
+const GRID_DIVISIONS = 60;
 
 export function SceneAlignmentDebug({ sceneAnchor }: SceneAlignmentDebugProps) {
   const offset = sceneAnchor.offset;

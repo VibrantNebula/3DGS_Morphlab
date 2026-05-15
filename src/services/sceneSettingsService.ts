@@ -1,9 +1,16 @@
-import type { SceneAnchorOffset, SceneViewAnchor } from "../sceneAnchor/sceneAnchorTypes";
+import type {
+  SceneAlignmentSettings,
+  SceneAnchorOffset,
+  SceneViewAnchor,
+} from "../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../types/scene";
 
-export interface SceneCalibrationSettings {
-  readonly offset: SceneAnchorOffset;
-  readonly viewAnchor: SceneViewAnchor | null;
+export type SceneCalibrationSettings = SceneAlignmentSettings;
+
+export interface SceneSettingsDeckLoadResult {
+  readonly loadedCount: number;
+  readonly missingCount: number;
+  readonly settingsBySceneId: Record<string, SceneCalibrationSettings>;
 }
 
 export interface SceneSettingsDocument {
@@ -21,13 +28,47 @@ export class SceneSettingsError extends Error {
 }
 
 export async function loadSceneSettings(scene: SceneDefinition): Promise<SceneCalibrationSettings> {
+  const settings = await loadSceneSettingsOptional(scene);
+  if (!settings) {
+    throw new SceneSettingsError(`No saved settings found for ${scene.label}.`);
+  }
+  return settings;
+}
+
+export async function loadSceneSettingsDeck(
+  scenes: readonly SceneDefinition[],
+): Promise<SceneSettingsDeckLoadResult> {
+  const loaded = await Promise.all(
+    scenes.map(async (scene) => ({
+      scene,
+      settings: await loadSceneSettingsOptional(scene),
+    })),
+  );
+  const settingsBySceneId: Record<string, SceneCalibrationSettings> = {};
+
+  for (const item of loaded) {
+    if (item.settings) {
+      settingsBySceneId[item.scene.id] = item.settings;
+    }
+  }
+
+  return {
+    loadedCount: Object.keys(settingsBySceneId).length,
+    missingCount: scenes.length - Object.keys(settingsBySceneId).length,
+    settingsBySceneId,
+  };
+}
+
+async function loadSceneSettingsOptional(
+  scene: SceneDefinition,
+): Promise<SceneCalibrationSettings | null> {
   const response = await fetch(readSceneSettingsApiUrl(scene), {
     cache: "no-store",
     method: "GET",
   });
 
   if (response.status === 404) {
-    throw new SceneSettingsError(`No saved settings found for ${scene.label}.`);
+    return null;
   }
 
   if (!response.ok) {
@@ -81,8 +122,12 @@ function parseCalibration(payload: unknown): SceneCalibrationSettings {
   }
 
   return {
+    anchorPoint:
+      payload.anchorPoint === undefined
+        ? parseOptionalViewAnchor(payload.viewAnchor)
+        : parseOptionalViewAnchor(payload.anchorPoint),
     offset: parseOffset(payload.offset),
-    viewAnchor: payload.viewAnchor === null ? null : parseViewAnchor(payload.viewAnchor),
+    viewAnchor: parseOptionalViewAnchor(payload.viewAnchor),
   };
 }
 
@@ -114,6 +159,13 @@ function parseViewAnchor(payload: unknown): SceneViewAnchor {
     position: readVector3(payload.position, "calibration.viewAnchor.position"),
     yawDegrees: readFiniteNumber(payload.yawDegrees, "calibration.viewAnchor.yawDegrees"),
   };
+}
+
+function parseOptionalViewAnchor(payload: unknown): SceneViewAnchor | null {
+  if (payload === null || payload === undefined) {
+    return null;
+  }
+  return parseViewAnchor(payload);
 }
 
 function readVector3(value: unknown, path: string): readonly [number, number, number] {

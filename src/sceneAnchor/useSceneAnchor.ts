@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
-import type { SceneAnchorOffset, SceneAnchorState, SceneViewAnchor } from "./sceneAnchorTypes";
+import type {
+  SceneAlignmentSettings,
+  SceneAnchorOffset,
+  SceneAnchorState,
+  SceneViewAnchor,
+} from "./sceneAnchorTypes";
 
 export const DEFAULT_SCENE_ANCHOR_OFFSET: SceneAnchorOffset = {
   pitchDegrees: 0,
@@ -18,12 +23,16 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
   const [viewAnchorsBySceneId, setViewAnchorsBySceneId] = useState<
     Record<string, SceneViewAnchor | null>
   >({});
+  const [anchorPointsBySceneId, setAnchorPointsBySceneId] = useState<
+    Record<string, SceneViewAnchor | null>
+  >({});
   const [resetViewRequestId, setResetViewRequestId] = useState(0);
   const [setAlignmentFromViewRequestId, setSetAlignmentFromViewRequestId] = useState(0);
   const offset = activeSceneId
     ? (offsetsBySceneId[activeSceneId] ?? DEFAULT_SCENE_ANCHOR_OFFSET)
     : DEFAULT_SCENE_ANCHOR_OFFSET;
   const viewAnchor = activeSceneId ? (viewAnchorsBySceneId[activeSceneId] ?? null) : null;
+  const anchorPoint = activeSceneId ? (anchorPointsBySceneId[activeSceneId] ?? null) : null;
 
   const setOffsetForActiveScene = useCallback(
     (readNextOffset: (current: SceneAnchorOffset) => SceneAnchorOffset) => {
@@ -65,11 +74,54 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     [activeSceneId],
   );
 
+  const setAnchorPoint = useCallback(
+    (anchor: SceneViewAnchor | null) => {
+      if (!activeSceneId) {
+        return;
+      }
+      setAnchorPointsBySceneId((current) => ({ ...current, [activeSceneId]: anchor }));
+    },
+    [activeSceneId],
+  );
+
+  const applySceneSettings = useCallback(
+    (settingsBySceneId: Record<string, SceneAlignmentSettings>) => {
+      const entries = Object.entries(settingsBySceneId);
+      if (entries.length === 0) {
+        return;
+      }
+
+      setOffsetsBySceneId((current) => {
+        const next = { ...current };
+        for (const [sceneId, settings] of entries) {
+          next[sceneId] = settings.offset;
+        }
+        return next;
+      });
+      setViewAnchorsBySceneId((current) => {
+        const next = { ...current };
+        for (const [sceneId, settings] of entries) {
+          next[sceneId] = settings.viewAnchor;
+        }
+        return next;
+      });
+      setAnchorPointsBySceneId((current) => {
+        const next = { ...current };
+        for (const [sceneId, settings] of entries) {
+          next[sceneId] = settings.anchorPoint;
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
   const resetAnchor = useCallback(() => {
     setOffsetForActiveScene(() => DEFAULT_SCENE_ANCHOR_OFFSET);
     setViewAnchor(null);
+    setAnchorPoint(null);
     setResetViewRequestId((value) => value + 1);
-  }, [setOffsetForActiveScene, setViewAnchor]);
+  }, [setAnchorPoint, setOffsetForActiveScene, setViewAnchor]);
 
   const setMrOpacityPreview = useCallback((value: number) => {
     if (!Number.isFinite(value)) {
@@ -81,6 +133,8 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
   return useMemo(
     () => ({
       activeSceneId,
+      anchorPoint,
+      applySceneSettings,
       debugEnabled,
       mrOpacityPreview,
       offset,
@@ -89,6 +143,7 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
       resetAnchor,
       resetViewRequestId,
       setAnchorValue,
+      setAnchorPoint,
       setAlignmentFromViewRequestId,
       setDebugEnabled,
       setMrOpacityPreview,
@@ -98,11 +153,14 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     }),
     [
       activeSceneId,
+      anchorPoint,
+      applySceneSettings,
       debugEnabled,
       mrOpacityPreview,
       offset,
       resetAnchor,
       resetViewRequestId,
+      setAnchorPoint,
       setAlignmentFromViewRequestId,
       setAnchorValue,
       setMrOpacityPreview,

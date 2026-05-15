@@ -93,6 +93,7 @@ export function MorphLabApp() {
             performance={performanceDiagnostics}
             previousScene={previousScene}
             sceneAnchor={sceneAnchor}
+            scenes={catalog.scenes}
           />
         </XR>
       </Canvas>

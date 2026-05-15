@@ -4,7 +4,7 @@ import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import { SCENE_ANCHOR_FIELDS, clampAnchorFieldValue } from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
-import { loadSceneSettings, saveSceneSettings } from "../../services/sceneSettingsService";
+import { loadSceneSettingsDeck, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
@@ -215,14 +215,15 @@ export function AnchorMenuPage({
   currentScene,
   onBack,
   sceneAnchor,
+  scenes,
 }: {
   readonly currentScene: SceneDefinition | null;
   readonly onBack: () => void;
   readonly sceneAnchor: SceneAnchorState;
+  readonly scenes: readonly SceneDefinition[];
 }) {
   const [status, setStatus] = useState<string | null>(null);
   const offset = sceneAnchor.offset;
-  const viewAnchor = sceneAnchor.viewAnchor;
 
   async function handleSaveSettings() {
     if (!currentScene) {
@@ -231,7 +232,11 @@ export function AnchorMenuPage({
     }
 
     try {
-      await saveSceneSettings(currentScene, { offset, viewAnchor });
+      await saveSceneSettings(currentScene, {
+        anchorPoint: sceneAnchor.anchorPoint,
+        offset,
+        viewAnchor: sceneAnchor.viewAnchor,
+      });
       setStatus("Saved");
     } catch (error) {
       setStatus(readErrorLabel(error));
@@ -239,16 +244,15 @@ export function AnchorMenuPage({
   }
 
   async function handleLoadSettings() {
-    if (!currentScene) {
-      setStatus("No scene");
+    if (scenes.length === 0) {
+      setStatus("No scenes");
       return;
     }
 
     try {
-      const settings = await loadSceneSettings(currentScene);
-      sceneAnchor.updateAnchor(settings.offset);
-      sceneAnchor.setViewAnchor(settings.viewAnchor);
-      setStatus("Loaded");
+      const result = await loadSceneSettingsDeck(scenes);
+      sceneAnchor.applySceneSettings(result.settingsBySceneId);
+      setStatus(`Loaded ${result.loadedCount}`);
     } catch (error) {
       setStatus(readErrorLabel(error));
     }
@@ -318,7 +322,7 @@ export function AnchorMenuPage({
       <XRButton
         fontSize={0.012}
         height={0.055}
-        label="Load Alignment"
+        label="Load .JSON"
         onActivate={handleLoadSettings}
         position={[0.12, -0.41, 0.025]}
         width={0.34}

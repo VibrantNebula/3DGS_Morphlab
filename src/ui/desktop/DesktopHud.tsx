@@ -89,11 +89,11 @@ export function DesktopHud({
           Launch XR
         </button>
 
-        <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} />
+        <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} scenes={scenes} />
 
         <details className="desktop-hud__details">
           <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Performance Diagnostics</span>
+            <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
             <button
               aria-pressed={performance.settings.showFpsOverlay}
               className="desktop-hud__summary-button"

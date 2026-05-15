@@ -42,6 +42,7 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
     }
     previousRequestId.current = anchor.setAlignmentFromViewRequestId;
     const viewAnchor = readViewAnchor(camera.matrixWorld);
+    anchor.setAnchorPoint(viewAnchor);
     anchor.setViewAnchor(null);
     anchor.updateAnchor(readViewPreservingOffset(anchor.offset, camera.matrixWorld));
     resetCameraToOrigin(camera);
