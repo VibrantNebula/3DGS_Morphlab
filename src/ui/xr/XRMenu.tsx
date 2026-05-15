@@ -13,6 +13,7 @@ import type { XRMenuState } from "./useXRMenu";
 
 const MENU_DISTANCE = 1.25;
 const MENU_HEIGHT = 0.74;
+const MENU_TALL_HEIGHT = 0.96;
 const MENU_WIDTH = 0.92;
 type XRMenuPage = "anchor" | "main" | "performance";
 
@@ -72,7 +73,7 @@ export function XRMenu({
 
   return (
     <group ref={groupRef} position={[0, 1.42, -MENU_DISTANCE]}>
-      <XRPanel height={MENU_HEIGHT} width={MENU_WIDTH}>
+      <XRPanel height={page === "anchor" ? MENU_TALL_HEIGHT : MENU_HEIGHT} width={MENU_WIDTH}>
         <MenuHeader environment={environment} title={pageTitle(page)} />
         {page === "main" ? (
           <MainMenuPage

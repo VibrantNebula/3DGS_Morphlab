@@ -70,6 +70,12 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
           <button type="button" onClick={handleLoadSettings}>
             Load Alignment from .JSON
           </button>
+          <button
+            type="button"
+            onClick={() => sceneAnchor.setDebugEnabled(!sceneAnchor.debugEnabled)}
+          >
+            {sceneAnchor.debugEnabled ? "Scene Debug On" : "Scene Debug Off"}
+          </button>
         </div>
         <div className="anchor-panel__grid">
           {SCENE_ANCHOR_FIELDS.map((item) => (
@@ -80,6 +86,29 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
               onChange={sceneAnchor.setAnchorValue}
             />
           ))}
+          <label className="anchor-panel__field">
+            <span>
+              VR → MR Opacity <strong>{sceneAnchor.mrOpacityPreview.toFixed(2)}</strong>
+            </span>
+            <input
+              max={1}
+              min={0}
+              onChange={(event) =>
+                sceneAnchor.setMrOpacityPreview(event.currentTarget.valueAsNumber)
+              }
+              step={0.01}
+              type="range"
+              value={sceneAnchor.mrOpacityPreview}
+            />
+            <input
+              disabled
+              max={1}
+              min={0}
+              step={0.01}
+              type="number"
+              value={sceneAnchor.mrOpacityPreview}
+            />
+          </label>
         </div>
         <p className="anchor-panel__note">
           {viewAnchor

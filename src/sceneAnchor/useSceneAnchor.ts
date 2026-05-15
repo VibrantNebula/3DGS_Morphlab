@@ -12,6 +12,8 @@ export const DEFAULT_SCENE_ANCHOR_OFFSET: SceneAnchorOffset = {
 };
 
 export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
+  const [debugEnabled, setDebugEnabled] = useState(false);
+  const [mrOpacityPreview, setMrOpacityPreviewState] = useState(1);
   const [offsetsBySceneId, setOffsetsBySceneId] = useState<Record<string, SceneAnchorOffset>>({});
   const [viewAnchorsBySceneId, setViewAnchorsBySceneId] = useState<
     Record<string, SceneViewAnchor | null>
@@ -69,9 +71,18 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     setResetViewRequestId((value) => value + 1);
   }, [setOffsetForActiveScene, setViewAnchor]);
 
+  const setMrOpacityPreview = useCallback((value: number) => {
+    if (!Number.isFinite(value)) {
+      return;
+    }
+    setMrOpacityPreviewState(Math.min(1, Math.max(0, value)));
+  }, []);
+
   return useMemo(
     () => ({
       activeSceneId,
+      debugEnabled,
+      mrOpacityPreview,
       offset,
       requestSetAlignmentFromView: () => setSetAlignmentFromViewRequestId((value) => value + 1),
       requestResetViewToAnchor: () => setResetViewRequestId((value) => value + 1),
@@ -79,17 +90,22 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
       resetViewRequestId,
       setAnchorValue,
       setAlignmentFromViewRequestId,
+      setDebugEnabled,
+      setMrOpacityPreview,
       setViewAnchor,
       updateAnchor,
       viewAnchor,
     }),
     [
       activeSceneId,
+      debugEnabled,
+      mrOpacityPreview,
       offset,
       resetAnchor,
       resetViewRequestId,
       setAlignmentFromViewRequestId,
       setAnchorValue,
+      setMrOpacityPreview,
       setViewAnchor,
       updateAnchor,
       viewAnchor,

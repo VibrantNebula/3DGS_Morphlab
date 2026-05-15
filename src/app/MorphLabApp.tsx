@@ -6,6 +6,7 @@ import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
 import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
+import { SceneAlignmentDebug } from "../rendering/SceneAlignmentDebug";
 import { SparkScene } from "../rendering/SparkScene";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
 import { SceneAnchorProbe } from "../sceneAnchor/SceneAnchorProbe";
@@ -60,6 +61,7 @@ export function MorphLabApp() {
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
           <SceneAnchorProbe anchor={sceneAnchor} />
+          <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
           <SparkScene
             anchorOffset={sceneAnchor.offset}
             forceHighResolution={performanceDiagnostics.settings.forceHighResolution}

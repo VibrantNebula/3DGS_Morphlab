@@ -266,12 +266,22 @@ export function AnchorMenuPage({
           onChange={(value) =>
             sceneAnchor.setAnchorValue(definition.field, clampAnchorFieldValue(value, definition))
           }
-          position={[0, 0.1 - index * 0.047, 0.03]}
+          position={[0, 0.1 - index * 0.04, 0.03]}
           step={definition.step}
           value={offset[definition.field]}
           width={0.72}
         />
       ))}
+      <XRSlider
+        label="VR → MR Opacity"
+        max={1}
+        min={0}
+        onChange={sceneAnchor.setMrOpacityPreview}
+        position={[0, -0.18, 0.03]}
+        step={0.01}
+        value={sceneAnchor.mrOpacityPreview}
+        width={0.72}
+      />
       <XRButton
         fontSize={0.012}
         height={0.055}
@@ -291,9 +301,18 @@ export function AnchorMenuPage({
       <XRButton
         fontSize={0.012}
         height={0.055}
+        label={sceneAnchor.debugEnabled ? "Scene Debug On" : "Scene Debug Off"}
+        onActivate={() => sceneAnchor.setDebugEnabled(!sceneAnchor.debugEnabled)}
+        position={[0, -0.34, 0.025]}
+        selected={sceneAnchor.debugEnabled}
+        width={0.36}
+      />
+      <XRButton
+        fontSize={0.012}
+        height={0.055}
         label="Save Alignment"
         onActivate={handleSaveSettings}
-        position={[-0.24, -0.34, 0.025]}
+        position={[-0.25, -0.41, 0.025]}
         width={0.34}
       />
       <XRButton
@@ -301,7 +320,7 @@ export function AnchorMenuPage({
         height={0.055}
         label="Load Alignment"
         onActivate={handleLoadSettings}
-        position={[0.13, -0.34, 0.025]}
+        position={[0.12, -0.41, 0.025]}
         width={0.34}
       />
       <XRButton
@@ -309,7 +328,7 @@ export function AnchorMenuPage({
         height={0.055}
         label="Back"
         onActivate={onBack}
-        position={[0.38, -0.34, 0.025]}
+        position={[0.38, -0.41, 0.025]}
         width={0.15}
       />
     </>
