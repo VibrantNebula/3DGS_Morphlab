@@ -5,6 +5,7 @@ export interface PerformanceSettings {
   readonly lodEnabled: boolean;
   readonly lodTriggerAbove: number;
   readonly rendererPixelRatio: number;
+  readonly showFpsOverlay: boolean;
 }
 
 export interface PerformanceSnapshot {
@@ -41,6 +42,7 @@ export interface PerformanceDiagnosticsState {
   readonly setLodTriggerAbove: (value: number) => void;
   readonly setForceHighResolution: (enabled: boolean) => void;
   readonly setRendererPixelRatio: (value: number) => void;
+  readonly setShowFpsOverlay: (enabled: boolean) => void;
   readonly snapshot: PerformanceSnapshot;
   readonly updateSnapshot: (snapshot: PerformanceSnapshot) => void;
 }

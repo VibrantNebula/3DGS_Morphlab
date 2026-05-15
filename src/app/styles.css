@@ -154,6 +154,46 @@ canvas {
   font-weight: 700;
 }
 
+.desktop-hud__details-summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.desktop-hud .desktop-hud__summary-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.desktop-fps-overlay {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 12;
+  min-width: 110px;
+  padding: 10px 14px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 10px;
+  background: rgb(5 8 12 / 70%);
+  color: #f4f7fa;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.7;
+  text-align: center;
+}
+
+.desktop-fps-overlay--good {
+  color: #8cffb1;
+}
+
+.desktop-fps-overlay--bad {
+  color: #ff6f75;
+}
+
 .anchor-panel {
   display: grid;
   gap: 12px;

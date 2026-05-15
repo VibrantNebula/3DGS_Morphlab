@@ -11,6 +11,7 @@ export const DEFAULT_PERFORMANCE_SETTINGS: PerformanceSettings = {
   lodEnabled: false,
   lodTriggerAbove: 750_000,
   rendererPixelRatio: 1,
+  showFpsOverlay: false,
 };
 
 export const INITIAL_PERFORMANCE_SNAPSHOT: PerformanceSnapshot = {

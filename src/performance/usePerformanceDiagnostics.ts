@@ -49,6 +49,8 @@ export function usePerformanceDiagnostics(): PerformanceDiagnosticsState {
         })),
       setRendererPixelRatio: (value: number) =>
         setSettings((current) => ({ ...current, rendererPixelRatio: clamp(value, 0.5, 2) })),
+      setShowFpsOverlay: (enabled: boolean) =>
+        setSettings((current) => ({ ...current, showFpsOverlay: enabled })),
       snapshot,
       updateSnapshot,
     }),

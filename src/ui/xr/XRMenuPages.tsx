@@ -173,30 +173,39 @@ export function PerformanceMenuPage({
         />
       ))}
       <XRButton
-        fontSize={0.019}
+        fontSize={0.017}
         height={0.075}
         label="Force HR"
         onActivate={() => performance.setForceHighResolution(!settings.forceHighResolution)}
-        position={[-0.28, -0.31, 0.025]}
+        position={[-0.33, -0.31, 0.025]}
         selected={settings.forceHighResolution}
-        width={0.22}
+        width={0.18}
+      />
+      <XRButton
+        fontSize={0.017}
+        height={0.075}
+        label="FPS"
+        onActivate={() => performance.setShowFpsOverlay(!settings.showFpsOverlay)}
+        position={[-0.11, -0.31, 0.025]}
+        selected={settings.showFpsOverlay}
+        width={0.16}
       />
       <XRButton
         fontSize={0.022}
         height={0.075}
         label="1.0x"
         onActivate={() => performance.setRendererPixelRatio(1)}
-        position={[0, -0.31, 0.025]}
+        position={[0.1, -0.31, 0.025]}
         selected={Math.abs(settings.rendererPixelRatio - 1) < 0.01}
-        width={0.2}
+        width={0.16}
       />
       <XRButton
         fontSize={0.022}
         height={0.075}
         label="Back"
         onActivate={onBack}
-        position={[0.28, -0.31, 0.025]}
-        width={0.22}
+        position={[0.31, -0.31, 0.025]}
+        width={0.18}
       />
     </>
   );

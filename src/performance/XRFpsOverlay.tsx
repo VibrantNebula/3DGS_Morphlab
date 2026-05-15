@@ -19,7 +19,7 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
 
   useFrame(() => {
     const group = groupRef.current;
-    if (!group || !session) {
+    if (!group || !session || !diagnostics.settings.showFpsOverlay) {
       return;
     }
 
@@ -30,7 +30,7 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
     group.quaternion.copy(cameraQuaternion);
   });
 
-  if (!session) {
+  if (!session || !diagnostics.settings.showFpsOverlay) {
     return null;
   }
 
@@ -41,9 +41,9 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
     <group ref={groupRef}>
       <mesh position={[0, 0, -0.005]}>
         <planeGeometry args={[0.38, 0.1]} />
-        <meshBasicMaterial color="#05080c" opacity={0.72} transparent />
+        <meshBasicMaterial color="#05080c" opacity={0.7} transparent />
       </mesh>
-      <Text anchorX="center" anchorY="middle" color={color} fontSize={0.045}>
+      <Text anchorX="center" anchorY="middle" color={color} fillOpacity={0.7} fontSize={0.045}>
         {`FPS ${fps}`}
       </Text>
     </group>
