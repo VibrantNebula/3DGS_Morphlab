@@ -94,6 +94,10 @@ function parseOffset(payload: unknown): SceneAnchorOffset {
   return {
     pitchDegrees: readFiniteNumber(payload.pitchDegrees, "calibration.offset.pitchDegrees"),
     rollDegrees: readFiniteNumber(payload.rollDegrees, "calibration.offset.rollDegrees"),
+    sceneScale:
+      payload.sceneScale === undefined
+        ? 1
+        : readFiniteNumber(payload.sceneScale, "calibration.offset.sceneScale"),
     xMeters: readFiniteNumber(payload.xMeters, "calibration.offset.xMeters"),
     yMeters: readFiniteNumber(payload.yMeters, "calibration.offset.yMeters"),
     yawDegrees: readFiniteNumber(payload.yawDegrees, "calibration.offset.yawDegrees"),

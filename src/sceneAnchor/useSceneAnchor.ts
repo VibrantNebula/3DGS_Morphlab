@@ -4,6 +4,7 @@ import type { SceneAnchorOffset, SceneAnchorState, SceneViewAnchor } from "./sce
 export const DEFAULT_SCENE_ANCHOR_OFFSET: SceneAnchorOffset = {
   pitchDegrees: 0,
   rollDegrees: 0,
+  sceneScale: 1,
   xMeters: 0,
   yMeters: 0,
   yawDegrees: 0,
@@ -62,13 +63,19 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     [activeSceneId],
   );
 
+  const resetAnchor = useCallback(() => {
+    setOffsetForActiveScene(() => DEFAULT_SCENE_ANCHOR_OFFSET);
+    setViewAnchor(null);
+    setResetViewRequestId((value) => value + 1);
+  }, [setOffsetForActiveScene, setViewAnchor]);
+
   return useMemo(
     () => ({
       activeSceneId,
       offset,
       requestSetHomeAnchor: () => setSetHomeRequestId((value) => value + 1),
       requestResetViewToAnchor: () => setResetViewRequestId((value) => value + 1),
-      resetAnchor: () => setOffsetForActiveScene(() => DEFAULT_SCENE_ANCHOR_OFFSET),
+      resetAnchor,
       resetViewRequestId,
       setAnchorValue,
       setHomeRequestId,
@@ -79,11 +86,11 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     [
       activeSceneId,
       offset,
+      resetAnchor,
       resetViewRequestId,
       setAnchorValue,
       setHomeRequestId,
       setViewAnchor,
-      setOffsetForActiveScene,
       updateAnchor,
       viewAnchor,
     ],

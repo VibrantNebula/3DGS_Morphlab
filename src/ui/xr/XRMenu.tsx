@@ -141,7 +141,7 @@ function MenuHeader({
 function pageTitle(page: XRMenuPage): string {
   switch (page) {
     case "anchor":
-      return "Anchor";
+      return "Alignment";
     case "performance":
       return "Performance";
     case "main":

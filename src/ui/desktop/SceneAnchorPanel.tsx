@@ -52,17 +52,17 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
 
   return (
     <details className="desktop-hud__details">
-      <summary>Scene Anchor Offset</summary>
+      <summary>Scene Alignment</summary>
       <div className="anchor-panel">
         <div className="anchor-panel__actions">
           <button type="button" onClick={sceneAnchor.requestSetHomeAnchor}>
-            Set Scene Anchorpoint
+            Set Current View as Anchor Point
           </button>
           <button type="button" onClick={sceneAnchor.requestResetViewToAnchor}>
-            Reset viewpoint / HMD
+            Reset Viewport / HMD to Anchor Point
           </button>
           <button type="button" onClick={sceneAnchor.resetAnchor}>
-            Reset anchor
+            Reset Anchor to Scene Default
           </button>
           <button type="button" onClick={handleSaveSettings}>
             Save Scene Alignment to .JSON
@@ -83,13 +83,14 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
         </div>
         <p className="anchor-panel__note">
           {viewAnchor
-            ? `Saved Scene Anchorpoint: ${viewAnchor.position
+            ? `Saved Anchor Point: ${viewAnchor.position
                 .map((value) => value.toFixed(2))
                 .join(", ")} at yaw ${viewAnchor.yawDegrees.toFixed(1)} deg. `
-            : "No Scene Anchorpoint saved yet. "}
-          Each reality keeps its own manual offset and saved viewpoint. Set Scene Anchorpoint saves
-          the current head or camera position and yaw for that reality. Reset viewpoint / HMD
-          returns to it without preserving HMD pitch or roll.
+            : "No Anchor Point saved yet. "}
+          Alignment controls move, rotate, and scale the current reality. Set Current View as Anchor
+          Point saves the current head or camera position and yaw. Reset Viewport / HMD returns to
+          that point; Reset Anchor to Scene Default clears alignment and returns the camera to scene
+          origin.
         </p>
         {settingsStatus ? <p className="anchor-panel__note">{settingsStatus}</p> : null}
       </div>

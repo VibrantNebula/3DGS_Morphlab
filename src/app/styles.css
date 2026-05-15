@@ -254,6 +254,24 @@ canvas {
   padding-top: 12px;
 }
 
+.perf-panel__subdetails {
+  border-top: 1px solid rgb(170 190 210 / 12%);
+  padding-top: 10px;
+}
+
+.perf-panel__subdetails summary {
+  cursor: pointer;
+  color: #c8d2de;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.perf-panel__subsettings {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .perf-panel__control {
   display: grid;
   gap: 6px;

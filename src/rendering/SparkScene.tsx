@@ -65,6 +65,7 @@ export function SparkScene({
     anchorGroup.quaternion.setFromEuler(
       new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
     );
+    anchorGroup.scale.setScalar(anchorOffset.sceneScale);
   }, [anchorOffset]);
 
   useEffect(() => {

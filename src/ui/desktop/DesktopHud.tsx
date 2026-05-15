@@ -198,47 +198,56 @@ function PerformanceDiagnosticsPanel({
           />
           Force HR
         </label>
-        <label className="perf-panel__toggle">
-          <input
-            checked={settings.lodEnabled}
-            onChange={(event) => diagnostics.setLodEnabled(event.currentTarget.checked)}
-            type="checkbox"
-          />
-          LoD Requested
-        </label>
-        <p className="perf-panel__note">
-          LoD applies only when the loaded scene is marked LoD-capable in the scene catalog.
-        </p>
-        <ControlRow label={`LoD Trigger Above ${formatCount(settings.lodTriggerAbove)}`}>
-          <input
-            max="5000000"
-            min="10000"
-            onChange={(event) => diagnostics.setLodTriggerAbove(event.currentTarget.valueAsNumber)}
-            step="10000"
-            type="range"
-            value={settings.lodTriggerAbove}
-          />
-        </ControlRow>
-        <ControlRow label={`LoD Base ${settings.lodBase.toFixed(2)}`}>
-          <input
-            max="4"
-            min="0.1"
-            onChange={(event) => diagnostics.setLodBase(event.currentTarget.valueAsNumber)}
-            step="0.05"
-            type="range"
-            value={settings.lodBase}
-          />
-        </ControlRow>
-        <ControlRow label={`LoD Detail Scale ${settings.lodDetailScale.toFixed(2)}`}>
-          <input
-            max="4"
-            min="0.1"
-            onChange={(event) => diagnostics.setLodDetailScale(event.currentTarget.valueAsNumber)}
-            step="0.05"
-            type="range"
-            value={settings.lodDetailScale}
-          />
-        </ControlRow>
+        <details className="perf-panel__subdetails">
+          <summary>{`LoD Settings (${settings.lodEnabled ? "requested" : "off"})`}</summary>
+          <div className="perf-panel__subsettings">
+            <label className="perf-panel__toggle">
+              <input
+                checked={settings.lodEnabled}
+                onChange={(event) => diagnostics.setLodEnabled(event.currentTarget.checked)}
+                type="checkbox"
+              />
+              LoD Requested
+            </label>
+            <p className="perf-panel__note">
+              LoD applies only when the loaded scene is marked LoD-capable in the scene catalog.
+            </p>
+            <ControlRow label={`LoD Trigger Above ${formatCount(settings.lodTriggerAbove)}`}>
+              <input
+                max="5000000"
+                min="10000"
+                onChange={(event) =>
+                  diagnostics.setLodTriggerAbove(event.currentTarget.valueAsNumber)
+                }
+                step="10000"
+                type="range"
+                value={settings.lodTriggerAbove}
+              />
+            </ControlRow>
+            <ControlRow label={`LoD Base ${settings.lodBase.toFixed(2)}`}>
+              <input
+                max="4"
+                min="0.1"
+                onChange={(event) => diagnostics.setLodBase(event.currentTarget.valueAsNumber)}
+                step="0.05"
+                type="range"
+                value={settings.lodBase}
+              />
+            </ControlRow>
+            <ControlRow label={`LoD Detail Scale ${settings.lodDetailScale.toFixed(2)}`}>
+              <input
+                max="4"
+                min="0.1"
+                onChange={(event) =>
+                  diagnostics.setLodDetailScale(event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={settings.lodDetailScale}
+              />
+            </ControlRow>
+          </div>
+        </details>
       </div>
     </div>
   );

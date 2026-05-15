@@ -257,27 +257,27 @@ export function AnchorMenuPage({
           onChange={(value) =>
             sceneAnchor.setAnchorValue(definition.field, clampAnchorFieldValue(value, definition))
           }
-          position={[0, 0.1 - index * 0.06, 0.03]}
+          position={[0, 0.1 - index * 0.047, 0.03]}
           step={definition.step}
           value={offset[definition.field]}
           width={0.72}
         />
       ))}
       <XRButton
-        fontSize={0.019}
+        fontSize={0.012}
         height={0.055}
-        label="Set Scene Anchorpoint"
+        label="Set View as Anchor Point"
         onActivate={sceneAnchor.requestSetHomeAnchor}
         position={[-0.25, -0.27, 0.025]}
-        width={0.32}
+        width={0.36}
       />
       <XRButton
-        fontSize={0.019}
+        fontSize={0.012}
         height={0.055}
-        label="Reset View"
+        label="Reset View to Anchor"
         onActivate={sceneAnchor.requestResetViewToAnchor}
-        position={[0.1, -0.27, 0.025]}
-        width={0.22}
+        position={[0.13, -0.27, 0.025]}
+        width={0.32}
       />
       <XRButton
         fontSize={0.012}

@@ -1,6 +1,7 @@
 export interface SceneAnchorOffset {
   readonly pitchDegrees: number;
   readonly rollDegrees: number;
+  readonly sceneScale: number;
   readonly xMeters: number;
   readonly yMeters: number;
   readonly yawDegrees: number;

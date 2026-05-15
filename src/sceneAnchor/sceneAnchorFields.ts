@@ -12,6 +12,7 @@ export const SCENE_ANCHOR_FIELDS: readonly SceneAnchorFieldDefinition[] = [
   { field: "xMeters", label: "X", max: 20, min: -20, step: 0.01 },
   { field: "yMeters", label: "Y", max: 20, min: -20, step: 0.01 },
   { field: "zMeters", label: "Z", max: 20, min: -20, step: 0.01 },
+  { field: "sceneScale", label: "Scale", max: 5, min: 0.05, step: 0.01 },
   { field: "yawDegrees", label: "Yaw", max: 180, min: -180, step: 0.1 },
   { field: "pitchDegrees", label: "Pitch", max: 180, min: -180, step: 0.1 },
   { field: "rollDegrees", label: "Roll", max: 180, min: -180, step: 0.1 },
