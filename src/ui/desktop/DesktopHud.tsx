@@ -58,7 +58,7 @@ export function DesktopHud({
         </dl>
 
         <label className="desktop-hud__select-label" htmlFor="scene-select">
-          Load a Reality
+          Reality Selector
         </label>
         <select
           className="desktop-hud__select"
@@ -75,18 +75,18 @@ export function DesktopHud({
 
         <div className="desktop-hud__actions">
           <button type="button" onClick={menu.loadPreviousScene}>
-            Previous
+            ←
           </button>
           <button type="button" onClick={menu.loadSelectedScene}>
-            Load Selected
+            Initialize Selected
           </button>
           <button type="button" onClick={menu.loadNextScene}>
-            Next
+            →
           </button>
         </div>
 
         <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
-          Enter immersive VR
+          Launch XR
         </button>
 
         <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} />
