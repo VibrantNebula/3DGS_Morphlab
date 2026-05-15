@@ -16,7 +16,7 @@ export interface SceneAnchorProbeProps {
 export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
   const { camera } = useThree();
   const previousSceneId = useRef(anchor.activeSceneId);
-  const previousRequestId = useRef(anchor.setHomeRequestId);
+  const previousRequestId = useRef(anchor.setAlignmentFromViewRequestId);
   const previousResetViewRequestId = useRef(anchor.resetViewRequestId);
 
   useEffect(() => {
@@ -36,11 +36,19 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
   }, [anchor.resetViewRequestId, anchor.viewAnchor, camera]);
 
   useEffect(() => {
-    if (anchor.setHomeRequestId === previousRequestId.current) {
+    if (anchor.setAlignmentFromViewRequestId === previousRequestId.current) {
       return;
     }
-    previousRequestId.current = anchor.setHomeRequestId;
-    anchor.setViewAnchor(readViewAnchor(camera.matrixWorld));
+    previousRequestId.current = anchor.setAlignmentFromViewRequestId;
+    const viewAnchor = readViewAnchor(camera.matrixWorld);
+    anchor.setViewAnchor(viewAnchor);
+    anchor.updateAnchor({
+      ...anchor.offset,
+      xMeters: -viewAnchor.position[0],
+      yMeters: -viewAnchor.position[1],
+      yawDegrees: -viewAnchor.yawDegrees,
+      zMeters: -viewAnchor.position[2],
+    });
   }, [anchor, camera]);
 
   return null;

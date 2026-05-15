@@ -17,7 +17,7 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     Record<string, SceneViewAnchor | null>
   >({});
   const [resetViewRequestId, setResetViewRequestId] = useState(0);
-  const [setHomeRequestId, setSetHomeRequestId] = useState(0);
+  const [setAlignmentFromViewRequestId, setSetAlignmentFromViewRequestId] = useState(0);
   const offset = activeSceneId
     ? (offsetsBySceneId[activeSceneId] ?? DEFAULT_SCENE_ANCHOR_OFFSET)
     : DEFAULT_SCENE_ANCHOR_OFFSET;
@@ -73,12 +73,12 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
     () => ({
       activeSceneId,
       offset,
-      requestSetHomeAnchor: () => setSetHomeRequestId((value) => value + 1),
+      requestSetAlignmentFromView: () => setSetAlignmentFromViewRequestId((value) => value + 1),
       requestResetViewToAnchor: () => setResetViewRequestId((value) => value + 1),
       resetAnchor,
       resetViewRequestId,
       setAnchorValue,
-      setHomeRequestId,
+      setAlignmentFromViewRequestId,
       setViewAnchor,
       updateAnchor,
       viewAnchor,
@@ -88,8 +88,8 @@ export function useSceneAnchor(activeSceneId: string | null): SceneAnchorState {
       offset,
       resetAnchor,
       resetViewRequestId,
+      setAlignmentFromViewRequestId,
       setAnchorValue,
-      setHomeRequestId,
       setViewAnchor,
       updateAnchor,
       viewAnchor,

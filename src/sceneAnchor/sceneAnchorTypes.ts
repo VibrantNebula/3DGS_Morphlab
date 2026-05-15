@@ -20,9 +20,9 @@ export interface SceneAnchorState {
   readonly resetViewRequestId: number;
   readonly requestResetViewToAnchor: () => void;
   readonly setAnchorValue: (field: keyof SceneAnchorOffset, value: number) => void;
-  readonly setHomeRequestId: number;
+  readonly setAlignmentFromViewRequestId: number;
   readonly setViewAnchor: (anchor: SceneViewAnchor | null) => void;
   readonly updateAnchor: (offset: SceneAnchorOffset) => void;
   readonly viewAnchor: SceneViewAnchor | null;
-  readonly requestSetHomeAnchor: () => void;
+  readonly requestSetAlignmentFromView: () => void;
 }

@@ -267,7 +267,7 @@ export function AnchorMenuPage({
         fontSize={0.012}
         height={0.055}
         label="Set View as Anchor Point"
-        onActivate={sceneAnchor.requestSetHomeAnchor}
+        onActivate={sceneAnchor.requestSetAlignmentFromView}
         position={[-0.25, -0.27, 0.025]}
         width={0.36}
       />

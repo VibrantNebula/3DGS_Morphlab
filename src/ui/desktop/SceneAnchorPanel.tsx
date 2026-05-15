@@ -55,7 +55,7 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
       <summary>Scene Alignment</summary>
       <div className="anchor-panel">
         <div className="anchor-panel__actions">
-          <button type="button" onClick={sceneAnchor.requestSetHomeAnchor}>
+          <button type="button" onClick={sceneAnchor.requestSetAlignmentFromView}>
             Set Current View as Anchor Point
           </button>
           <button type="button" onClick={sceneAnchor.requestResetViewToAnchor}>
