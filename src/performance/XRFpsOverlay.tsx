@@ -44,7 +44,7 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
         <meshBasicMaterial color="#05080c" opacity={0.7} transparent />
       </mesh>
       <Text anchorX="center" anchorY="middle" color={color} fillOpacity={0.7} fontSize={0.045}>
-        {`FPS ${fps}`}
+        {fps}
       </Text>
     </group>
   );

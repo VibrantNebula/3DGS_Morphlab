@@ -152,7 +152,7 @@ function DesktopFpsOverlay({ diagnostics }: { readonly diagnostics: PerformanceD
       className={`desktop-fps-overlay desktop-fps-overlay--${fpsIsHealthy ? "good" : "bad"}`}
       aria-live="polite"
     >
-      FPS {fps}
+      {fps}
     </div>
   );
 }
