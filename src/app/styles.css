@@ -155,17 +155,25 @@ canvas {
 }
 
 .desktop-hud__details-summary {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
+  display: list-item;
+  position: relative;
+  min-height: 32px;
+  padding-right: 118px;
 }
 
 .desktop-hud .desktop-hud__summary-button {
+  position: absolute;
+  top: 50%;
+  right: 0;
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
   font-size: 11px;
+  transform: translateY(-50%);
+}
+
+.desktop-hud .desktop-hud__summary-button:active {
+  transform: translateY(calc(-50% + 1px));
 }
 
 .desktop-fps-overlay {
