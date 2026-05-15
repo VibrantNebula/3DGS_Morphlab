@@ -37,6 +37,16 @@ ngrok http 5173
 
 If Vite blocks host: set `VITE_ALLOWED_HOSTS`, restart.
 
+Vercel Quest testing:
+
+```bash
+npm run catalog:vercel-lr
+npm run build:vercel
+vercel
+```
+
+Vercel profile ships LR `.spz` assets only; full HR/pano/collider assets stay local until moved to asset storage.
+
 ## Env
 
 - `VITE_APP_NAME`
@@ -49,7 +59,7 @@ If Vite blocks host: set `VITE_ALLOWED_HOSTS`, restart.
 
 ## Scripts
 
-- `dev`, `build`, `preview`, `typecheck`, `lint`, `lint:fix`, `test`
+- `dev`, `build`, `build:vercel`, `catalog:vercel-lr`, `preview`, `typecheck`, `lint`, `lint:fix`, `test`
 
 ## Layout
 
@@ -76,5 +86,7 @@ npm run build
 ## Perf Note
 
 Quest target 72 FPS. Current PLY scenes vary by asset density; prior captures showed `Splats 1 mounted`, so low FPS is likely heavy active asset cost, not leaked scenes.
+
+At major checkpoints (`v0.6.0`, `v0.7.0`): review Vite chunk warnings before public deploy hardening.
 
 Docs: [Architecture](./docs/architecture.md), [Setup](./docs/setup.md), [Scripts](./docs/scripts.md), [Controls](./docs/controller-layout.md), [Contributing](./CONTRIBUTING.md).

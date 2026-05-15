@@ -13,6 +13,6 @@
     }
   },
   "files": {
-    "ignore": ["dist", "node_modules", "public/assets/world-labs-scenes/*/scene.json"]
+    "ignore": ["dist", "node_modules", ".vercel", "public/assets/world-labs-scenes/*/scene.json"]
   }
 }

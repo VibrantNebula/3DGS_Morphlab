@@ -1,0 +1,30 @@
+{
+  "buildCommand": "npm run catalog:vercel-lr && npm run build:vercel",
+  "framework": "vite",
+  "headers": [
+    {
+      "source": "/assets/world-labs-scenes/(.*).spz",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        }
+      ]
+    },
+    {
+      "source": "/config/(.*).json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60"
+        }
+      ]
+    }
+  ],
+  "installCommand": "npm install",
+  "outputDirectory": "dist"
+}
