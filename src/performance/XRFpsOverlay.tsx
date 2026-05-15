@@ -40,7 +40,7 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
   return (
     <group ref={groupRef}>
       <mesh position={[0, 0, -0.005]}>
-        <planeGeometry args={[0.38, 0.1]} />
+        <planeGeometry args={[0.2, 0.1]} />
         <meshBasicMaterial color="#05080c" opacity={0.7} transparent />
       </mesh>
       <Text anchorX="center" anchorY="middle" color={color} fillOpacity={0.7} fontSize={0.045}>
