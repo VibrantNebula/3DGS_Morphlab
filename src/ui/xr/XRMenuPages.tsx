@@ -280,28 +280,28 @@ export function AnchorMenuPage({
         width={0.22}
       />
       <XRButton
-        fontSize={0.019}
+        fontSize={0.012}
         height={0.055}
-        label="Change Settings"
+        label="Save Alignment"
         onActivate={handleSaveSettings}
-        position={[-0.27, -0.34, 0.025]}
-        width={0.28}
+        position={[-0.24, -0.34, 0.025]}
+        width={0.34}
       />
       <XRButton
-        fontSize={0.019}
+        fontSize={0.012}
         height={0.055}
-        label="Load Saved"
+        label="Load Alignment"
         onActivate={handleLoadSettings}
-        position={[0.04, -0.34, 0.025]}
-        width={0.25}
+        position={[0.13, -0.34, 0.025]}
+        width={0.34}
       />
       <XRButton
         fontSize={0.019}
         height={0.055}
         label="Back"
         onActivate={onBack}
-        position={[0.32, -0.34, 0.025]}
-        width={0.19}
+        position={[0.38, -0.34, 0.025]}
+        width={0.15}
       />
     </>
   );

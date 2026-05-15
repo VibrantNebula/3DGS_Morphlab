@@ -65,10 +65,10 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor }: SceneAnchorPanel
             Reset anchor
           </button>
           <button type="button" onClick={handleSaveSettings}>
-            Change settings
+            Save Scene Alignment to .JSON
           </button>
           <button type="button" onClick={handleLoadSettings}>
-            Load saved settings
+            Load Alignment from .JSON
           </button>
         </div>
         <div className="anchor-panel__grid">
