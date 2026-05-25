@@ -1,21 +1,27 @@
-import { useMemo } from "react";
-import { Euler, Quaternion } from "three";
+import type { ThreeEvent } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import { Euler, Quaternion, Vector3 } from "three";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
-import type { SplatEffectAxis, SplatEffectSettings } from "../splatEffects/splatEffectTypes";
+import type {
+  SplatEffectAxis,
+  SplatEffectMode,
+  SplatEffectsState,
+} from "../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../types/scene";
 
 export interface SplatEffectDebugProps {
   readonly anchorOffset: SceneAnchorOffset;
   readonly scene: SceneDefinition | null;
-  readonly settings: SplatEffectSettings;
+  readonly splatEffects: SplatEffectsState;
 }
 
 const AXIS_LENGTH_METERS = 1.4;
 const CENTER_RADIUS_METERS = 0.05;
 const ROD_RADIUS_METERS = 0.006;
 
-export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectDebugProps) {
+export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEffectDebugProps) {
+  const settings = splatEffects.settings;
   const twist = settings.twist;
   const fractal = settings.fractalBreathing;
   const volumetric = settings.volumetricKaleidoscope;
@@ -35,6 +41,19 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
     return new Quaternion(x, y, z, w).normalize();
   }, [scene?.transform.rotationQuaternion]);
   const ringRotation = readRingRotation(twist.axis);
+  const updateCenterAxis = (axis: Exclude<SplatEffectAxis, "xyz">, value: number) => {
+    if (isPsychedelicTessellationMode(settings.mode)) {
+      splatEffects.setFractalBreathingValue(readCenterField(axis), value);
+      return;
+    }
+    if (settings.mode === "twist") {
+      splatEffects.setTwistValue(readCenterField(axis), value);
+      return;
+    }
+    if (settings.mode === "volumetricKaleidoscope") {
+      splatEffects.setVolumetricKaleidoscopeValue(readCenterField(axis), value);
+    }
+  };
 
   if (
     !scene ||
@@ -61,7 +80,22 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
       >
         {isPsychedelicTessellationMode(settings.mode) && fractal.debugField ? (
           <group position={[fractal.centerX, fractal.centerY, fractal.centerZ]}>
-            <EffectCenterGizmo color="#8cff9b" radius={fractal.radiusMeters} />
+            <EffectCenterGizmo
+              centerValues={[fractal.centerX, fractal.centerY, fractal.centerZ]}
+              color="#8cff9b"
+              onAxisDrag={updateCenterAxis}
+              radius={fractal.radiusMeters}
+            />
+          </group>
+        ) : null}
+        {settings.mode === "twist" && twist.debugField ? (
+          <group position={[twist.centerX, twist.centerY, twist.centerZ]}>
+            <EffectCenterGizmo
+              centerValues={[twist.centerX, twist.centerY, twist.centerZ]}
+              color="#6df7ff"
+              onAxisDrag={updateCenterAxis}
+              radius={twist.influenceRadius}
+            />
           </group>
         ) : null}
         {settings.mode === "twist"
@@ -89,7 +123,9 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
           <group position={[volumetric.centerX, volumetric.centerY, volumetric.centerZ]}>
             <KaleidoscopeGizmo
               axis={volumetric.axis}
+              centerValues={[volumetric.centerX, volumetric.centerY, volumetric.centerZ]}
               instanceCount={volumetric.instanceCount}
+              onAxisDrag={updateCenterAxis}
               phaseDegrees={volumetric.phaseDegrees}
             />
           </group>
@@ -99,12 +135,37 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
   );
 }
 
-function EffectCenterGizmo({ color, radius }: { readonly color: string; readonly radius: number }) {
+function EffectCenterGizmo({
+  centerValues,
+  color,
+  onAxisDrag,
+  radius,
+}: {
+  readonly centerValues: readonly [number, number, number];
+  readonly color: string;
+  readonly onAxisDrag: (axis: Exclude<SplatEffectAxis, "xyz">, value: number) => void;
+  readonly radius: number;
+}) {
   return (
     <>
-      <AxisArrow axis="x" color="#ff5d73" />
-      <AxisArrow axis="y" color="#8cff9b" />
-      <AxisArrow axis="z" color="#5da8ff" />
+      <DraggableAxisArrow
+        axis="x"
+        color="#ff5d73"
+        onAxisDrag={onAxisDrag}
+        startValue={centerValues[0]}
+      />
+      <DraggableAxisArrow
+        axis="y"
+        color="#8cff9b"
+        onAxisDrag={onAxisDrag}
+        startValue={centerValues[1]}
+      />
+      <DraggableAxisArrow
+        axis="z"
+        color="#5da8ff"
+        onAxisDrag={onAxisDrag}
+        startValue={centerValues[2]}
+      />
       <mesh>
         <sphereGeometry args={[CENTER_RADIUS_METERS * 1.25, 12, 8]} />
         <meshBasicMaterial color="#ffffff" depthTest={false} depthWrite={false} transparent />
@@ -125,11 +186,15 @@ function EffectCenterGizmo({ color, radius }: { readonly color: string; readonly
 
 function KaleidoscopeGizmo({
   axis,
+  centerValues,
   instanceCount,
+  onAxisDrag,
   phaseDegrees,
 }: {
   readonly axis: SplatEffectAxis;
+  readonly centerValues: readonly [number, number, number];
   readonly instanceCount: number;
+  readonly onAxisDrag: (axis: Exclude<SplatEffectAxis, "xyz">, value: number) => void;
   readonly phaseDegrees: number;
 }) {
   const count = Math.max(1, Math.min(6, Math.round(instanceCount)));
@@ -140,13 +205,33 @@ function KaleidoscopeGizmo({
     <>
       {axis === "xyz" ? (
         <>
-          <DebugRod axis="x" color="#d77dff" length={AXIS_LENGTH_METERS * 0.78} />
-          <DebugRod axis="y" color="#d77dff" length={AXIS_LENGTH_METERS * 0.78} />
-          <DebugRod axis="z" color="#d77dff" length={AXIS_LENGTH_METERS * 0.78} />
+          <DraggableAxisArrow
+            axis="x"
+            color="#ff5d73"
+            onAxisDrag={onAxisDrag}
+            startValue={centerValues[0]}
+          />
+          <DraggableAxisArrow
+            axis="y"
+            color="#8cff9b"
+            onAxisDrag={onAxisDrag}
+            startValue={centerValues[1]}
+          />
+          <DraggableAxisArrow
+            axis="z"
+            color="#5da8ff"
+            onAxisDrag={onAxisDrag}
+            startValue={centerValues[2]}
+          />
         </>
       ) : (
         <>
-          <DebugRod axis={axis} color="#d77dff" length={AXIS_LENGTH_METERS} />
+          <DraggableAxisArrow
+            axis={axis}
+            color="#d77dff"
+            onAxisDrag={onAxisDrag}
+            startValue={readAxisTupleValue(axis, centerValues)}
+          />
           <CrossRods axis={axis} />
         </>
       )}
@@ -281,15 +366,50 @@ function CrossRods({ axis }: { readonly axis: Exclude<SplatEffectAxis, "xyz"> })
   );
 }
 
-function AxisArrow({
+function DraggableAxisArrow({
   axis,
   color,
+  onAxisDrag,
+  startValue,
 }: {
   readonly axis: Exclude<SplatEffectAxis, "xyz">;
   readonly color: string;
+  readonly onAxisDrag: (axis: Exclude<SplatEffectAxis, "xyz">, value: number) => void;
+  readonly startValue: number;
 }) {
+  const dragRef = useRef<AxisDragState | null>(null);
+  const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    dragRef.current = {
+      axis,
+      startPoint: event.point.clone(),
+      startValue,
+    };
+  };
+  const handlePointerMove = (event: ThreeEvent<PointerEvent>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.axis !== axis) {
+      return;
+    }
+
+    event.stopPropagation();
+    const deltaMeters = event.point.clone().sub(drag.startPoint).dot(readWorldAxis(axis));
+    onAxisDrag(axis, drag.startValue + deltaMeters);
+  };
+  const handlePointerEnd = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    dragRef.current = null;
+  };
+
   return (
-    <group rotation={readRodRotation(axis)}>
+    <group
+      onPointerCancel={handlePointerEnd}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerOut={handlePointerEnd}
+      onPointerUp={handlePointerEnd}
+      rotation={readRodRotation(axis)}
+    >
       <mesh position={[0, 0.28, 0]}>
         <cylinderGeometry args={[ROD_RADIUS_METERS, ROD_RADIUS_METERS, 0.56, 8]} />
         <meshBasicMaterial
@@ -394,11 +514,52 @@ function readEmitterOffsets(
   });
 }
 
-function isPsychedelicTessellationMode(mode: SplatEffectSettings["mode"]): boolean {
+function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
   return (
     mode !== "off" &&
     mode !== "screenKaleidoscope" &&
     mode !== "twist" &&
     mode !== "volumetricKaleidoscope"
   );
+}
+
+type CenterFieldName = "centerX" | "centerY" | "centerZ";
+
+interface AxisDragState {
+  readonly axis: Exclude<SplatEffectAxis, "xyz">;
+  readonly startPoint: Vector3;
+  readonly startValue: number;
+}
+
+function readCenterField(axis: Exclude<SplatEffectAxis, "xyz">): CenterFieldName {
+  if (axis === "x") {
+    return "centerX";
+  }
+  if (axis === "y") {
+    return "centerY";
+  }
+  return "centerZ";
+}
+
+function readAxisTupleValue(
+  axis: Exclude<SplatEffectAxis, "xyz">,
+  values: readonly [number, number, number],
+): number {
+  if (axis === "x") {
+    return values[0];
+  }
+  if (axis === "y") {
+    return values[1];
+  }
+  return values[2];
+}
+
+function readWorldAxis(axis: Exclude<SplatEffectAxis, "xyz">): Vector3 {
+  if (axis === "x") {
+    return new Vector3(1, 0, 0);
+  }
+  if (axis === "y") {
+    return new Vector3(0, 1, 0);
+  }
+  return new Vector3(0, 0, 1);
 }

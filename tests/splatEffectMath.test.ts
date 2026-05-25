@@ -72,7 +72,7 @@ describe("splatEffectMath", () => {
         colorIntensity: 1,
         debugField: true,
         displacementMeters: 4.5,
-        frequency: 8,
+        frequency: 16,
         radiusMeters: 80,
       },
       mode: "volumetricKaleidoscope",

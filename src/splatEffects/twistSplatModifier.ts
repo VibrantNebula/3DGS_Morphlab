@@ -726,7 +726,7 @@ export function createTwistModifierControls(): TwistModifierControls {
       debugVisualsUniform.value = twist.debugTint ? 1 : 0;
       fractalCenterUniform.value.set(fractal.centerX, fractal.centerY, fractal.centerZ);
       fractalColorIntensityUniform.value = fractal.colorIntensity;
-      fractalDebugFieldUniform.value = fractal.debugField ? 1 : 0;
+      fractalDebugFieldUniform.value = 0;
       fractalDisplacementUniform.value = fractal.displacementMeters;
       fractalFrequencyUniform.value = fractal.frequency;
       fractalProgressUniform.value = settings.timeline.progress;

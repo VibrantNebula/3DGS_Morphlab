@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import type { MorphEffectsState, MorphShaderStyle } from "../../morphEffects/morphEffectTypes";
+import type {
+  MorphEffectsState,
+  MorphMaskMode,
+  MorphShaderStyle,
+} from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 
 export function MorphEffectsPanel({
@@ -59,6 +63,33 @@ export function MorphEffectsPanel({
         <option value="clean">Clean Fade</option>
         <option value="fire">Fire Edge</option>
         <option value="plasma">Plasma Edge</option>
+      </select>
+      <label className="desktop-hud__select-label" htmlFor="experimental-morph-mode">
+        Experimental Morph Effect
+      </label>
+      <select
+        className="desktop-hud__select"
+        id="experimental-morph-mode"
+        onChange={(event) =>
+          morphEffects.setValue("maskMode", readMorphMaskMode(event.currentTarget.value))
+        }
+        value={settings.maskMode}
+      >
+        <option value="radial">Radial Reveal (WIP)</option>
+        <option value="squareIfs">Square IFS Reveal (WIP)</option>
+        <option value="hexIfs">Hex IFS Reveal (WIP)</option>
+        <option value="truchetMaze">Truchet Maze Reveal (WIP)</option>
+        <option value="domainWarp">Domain Warp Reveal (WIP)</option>
+        <option value="flowerOfLife">Flower of Life Reveal (WIP)</option>
+        <option value="chrysanthemumTunnel">Chrysanthemum Tunnel Reveal (WIP)</option>
+        <option value="serpentLattice">Serpent Lattice Reveal (WIP)</option>
+        <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
+        <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
+        <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
+        <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
+        <option value="arabicStarTwelve">Arabic 12 Point Star Reveal (WIP)</option>
+        <option value="arabicStarSixteen">Arabic 16 Point Star Reveal (WIP)</option>
+        <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal (WIP)</option>
       </select>
       <div className="splat-effect-transport">
         <button
@@ -160,6 +191,28 @@ function readMorphShaderStyle(value: string): MorphShaderStyle {
     return value;
   }
   return "clean";
+}
+
+function readMorphMaskMode(value: string): MorphMaskMode {
+  switch (value) {
+    case "squareIfs":
+    case "hexIfs":
+    case "truchetMaze":
+    case "domainWarp":
+    case "flowerOfLife":
+    case "chrysanthemumTunnel":
+    case "serpentLattice":
+    case "girihTiles":
+    case "breathingGrid":
+    case "arabicStarEight":
+    case "arabicStarTen":
+    case "arabicStarTwelve":
+    case "arabicStarSixteen":
+    case "arabicRosetteCeiling":
+      return value;
+    default:
+      return "radial";
+  }
 }
 
 function VectorNumberFields({

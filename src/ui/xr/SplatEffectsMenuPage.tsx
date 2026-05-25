@@ -97,7 +97,7 @@ export function SplatEffectsMenuPage({
       <XRButton
         fontSize={0.012}
         height={0.052}
-        label={timeline.playbackMode}
+        label={playbackModeLabel(timeline.playbackMode)}
         onActivate={() =>
           splatEffects.setTimelineValue("playbackMode", nextPlaybackMode(timeline.playbackMode))
         }
@@ -573,15 +573,30 @@ function nextPsychedelicMode(mode: SplatEffectMode): SplatEffectMode {
 
 function nextPlaybackMode(mode: SplatEffectPlaybackMode): SplatEffectPlaybackMode {
   switch (mode) {
+    case "cosineLoop":
+      return "boomerang";
     case "boomerang":
       return "seamlessLoop";
     case "seamlessLoop":
-      return "cosineLoop";
-    case "cosineLoop":
       return "loop";
     case "loop":
       return "once";
     case "once":
-      return "boomerang";
+      return "cosineLoop";
+  }
+}
+
+function playbackModeLabel(mode: SplatEffectPlaybackMode): string {
+  switch (mode) {
+    case "cosineLoop":
+      return "Cosine (WIP)";
+    case "boomerang":
+      return "Boomerang (WIP)";
+    case "seamlessLoop":
+      return "Seam (WIP)";
+    case "loop":
+      return "Loop (WIP)";
+    case "once":
+      return "Once (WIP)";
   }
 }

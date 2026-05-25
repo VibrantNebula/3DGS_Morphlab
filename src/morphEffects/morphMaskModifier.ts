@@ -13,6 +13,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
   const centerUniform = dyno.dynoVec3(new Vector3());
   const debugUniform = dyno.dynoFloat(0);
   const invertUniform = dyno.dynoFloat(0);
+  const maskModeUniform = dyno.dynoFloat(0);
   const progressUniform = dyno.dynoFloat(0);
   const radiusUniform = dyno.dynoFloat(2.5);
   const roleUniform = dyno.dynoFloat(role === "target" ? 1 : 0);
@@ -35,6 +36,17 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               float revealRadius = mix(-softness, radius, progress);
               float distanceToPivot = distance(center, pivot);
               return smoothstep(revealRadius - softness, revealRadius + softness, distanceToPivot);
+            }
+
+            vec2 morphLabFoldSquare(vec2 p) {
+              return abs(fract(p + 0.5) - 0.5);
+            }
+
+            vec2 morphLabFoldHex(vec2 p) {
+              const vec2 k = vec2(-0.8660254, 0.5);
+              p = abs(p);
+              p -= 2.0 * min(dot(k, p), 0.0) * k;
+              return abs(fract(p + 0.5) - 0.5);
             }
 
             float morphLabRand(vec2 n) {
@@ -62,6 +74,65 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return total;
             }
 
+            float morphLabLine(float value, float width) {
+              return 1.0 - smoothstep(width, width * 2.2, abs(value));
+            }
+
+            float morphLabCircleStroke(vec2 p, float radius, float width) {
+              return 1.0 - smoothstep(width, width * 2.2, abs(length(p) - radius));
+            }
+
+            float morphLabExperimentalField(float mode, vec3 center, vec3 pivot, float time) {
+              vec3 p = center - pivot;
+              float frequency = 2.5;
+              if (mode < 1.5) {
+                vec2 q = morphLabFoldSquare(p.xz * frequency + time * 0.05);
+                return clamp(1.0 - length(q) * 2.2 + 0.2 * sin(p.y * 3.0 + time), 0.0, 1.0);
+              }
+              if (mode < 2.5) {
+                vec2 q = morphLabFoldHex(p.xz * frequency + time * 0.04);
+                return clamp(1.0 - length(q) * 2.6 + 0.2 * cos(p.y * 3.0 - time), 0.0, 1.0);
+              }
+              if (mode < 3.5) {
+                vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+                float maze = max(morphLabLine(length(q - 0.24) - 0.24, 0.045), morphLabLine(length(q + 0.24) - 0.24, 0.045));
+                return clamp(maze + 0.2 * sin(p.y * 2.0 + time), 0.0, 1.0);
+              }
+              if (mode < 4.5) {
+                vec2 q = p.xz * frequency;
+                q += vec2(morphLabFbm(q + time * 0.12), morphLabFbm(q.yx - time * 0.1)) * 0.75;
+                return clamp(0.5 + 0.5 * sin(q.x * 2.0 + cos(q.y * 1.7 + time)), 0.0, 1.0);
+              }
+              if (mode < 5.5) {
+                vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+                float field = 0.0;
+                for (int i = 0; i < 6; i++) {
+                  float angle = 6.28318 * float(i) / 6.0;
+                  field = max(field, morphLabCircleStroke(q - vec2(cos(angle), sin(angle)) * 0.24, 0.24, 0.035));
+                }
+                return clamp(field + 0.18 * sin(p.y * 2.5 + time), 0.0, 1.0);
+              }
+              if (mode < 6.5) {
+                float radius = max(length(p.xz), 0.001);
+                float angle = atan(p.z, p.x);
+                return clamp(0.5 + 0.5 * sin(log(radius + 0.05) * 6.0 + angle * 12.0 - time * 1.5), 0.0, 1.0);
+              }
+              if (mode < 7.5) {
+                vec2 q = morphLabFoldHex(p.xz * frequency);
+                return clamp(0.5 + 0.5 * sin((q.x + q.y) * 18.0 + sin(p.y * 2.0 + time)), 0.0, 1.0);
+              }
+              if (mode < 8.5) {
+                vec2 q = p.xz * frequency;
+                return clamp(0.5 + 0.5 * sin(q.x * 3.0 + sin(q.y * 2.0 + time) + morphLabFbm(q) * 4.0), 0.0, 1.0);
+              }
+              float points = mix(8.0, 16.0, step(11.5, mode));
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float radius = max(length(q), 0.001);
+              float angle = atan(q.y, q.x);
+              float starRadius = 0.25 + 0.1 * abs(cos(angle * points * 0.5 + time * 0.15));
+              return clamp(max(morphLabCircleStroke(q, starRadius, 0.04), morphLabLine(sin(angle * points) * radius, 0.035)), 0.0, 1.0);
+            }
+
             vec3 morphLabFireColor(vec3 center, vec3 pivot, float time, float edge) {
               vec3 p3 = center - pivot;
               vec2 p = vec2(length(p3.xz), p3.y) * 1.85;
@@ -86,6 +157,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
           debugField: "float",
           gsplat: dyno.Gsplat,
           invert: "float",
+          maskMode: "float",
           progress: "float",
           radius: "float",
           role: "float",
@@ -106,6 +178,20 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               ${inputs.progress}
             );
             float targetMask = 1.0 - outsideMask;
+            if (${inputs.maskMode} > 0.5) {
+              float field = morphLabExperimentalField(
+                ${inputs.maskMode},
+                ${inputs.gsplat}.center,
+                ${inputs.center},
+                ${inputs.time}
+              );
+              float threshold = smoothstep(0.0, 1.0, ${inputs.progress});
+              targetMask = smoothstep(
+                threshold - max(${inputs.softness}, 0.0001),
+                threshold + max(${inputs.softness}, 0.0001),
+                field
+              );
+            }
             targetMask = mix(targetMask, 1.0, step(0.999, ${inputs.progress}));
             if (${inputs.invert} > 0.5) {
               targetMask = 1.0 - targetMask;
@@ -149,6 +235,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
         debugField: debugUniform,
         gsplat,
         invert: invertUniform,
+        maskMode: maskModeUniform,
         progress: progressUniform,
         radius: radiusUniform,
         role: roleUniform,
@@ -165,6 +252,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       centerUniform.value.set(settings.centerX, settings.centerY, settings.centerZ);
       debugUniform.value = settings.debugField ? 1 : 0;
       invertUniform.value = settings.invert ? 1 : 0;
+      maskModeUniform.value = readMaskModeIndex(settings.maskMode);
       progressUniform.value = settings.progress;
       radiusUniform.value = settings.radiusMeters;
       shaderStyleUniform.value = readShaderStyleIndex(settings.shaderStyle);
@@ -172,6 +260,41 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       timeUniform.value = performance.now() / 1000;
     },
   };
+}
+
+function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
+  switch (maskMode) {
+    case "radial":
+      return 0;
+    case "squareIfs":
+      return 1;
+    case "hexIfs":
+      return 2;
+    case "truchetMaze":
+      return 3;
+    case "domainWarp":
+      return 4;
+    case "flowerOfLife":
+      return 5;
+    case "chrysanthemumTunnel":
+      return 6;
+    case "serpentLattice":
+      return 7;
+    case "girihTiles":
+      return 8;
+    case "breathingGrid":
+      return 9;
+    case "arabicStarEight":
+      return 10;
+    case "arabicStarTen":
+      return 11;
+    case "arabicStarTwelve":
+      return 12;
+    case "arabicStarSixteen":
+      return 13;
+    case "arabicRosetteCeiling":
+      return 14;
+  }
 }
 
 function readShaderStyleIndex(style: MorphEffectSettings["shaderStyle"]): number {

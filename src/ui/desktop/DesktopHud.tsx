@@ -134,6 +134,18 @@ export function DesktopHud({
 
         <details className="desktop-hud__details">
           <summary className="desktop-hud__details-summary">
+            <span className="desktop-hud__summary-label">Experimental Morph Effects</span>
+          </summary>
+          <MorphEffectsPanel
+            currentScene={currentScene}
+            morphEffects={morphEffects}
+            onImportScene={onImportScene}
+            scenes={scenes}
+          />
+        </details>
+
+        <details className="desktop-hud__details">
+          <summary className="desktop-hud__details-summary">
             <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
             <button
               aria-pressed={performance.settings.showFpsOverlay}

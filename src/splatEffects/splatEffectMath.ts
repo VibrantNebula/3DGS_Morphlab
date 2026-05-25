@@ -26,7 +26,7 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       colorIntensity: clamp(settings.fractalBreathing.colorIntensity, 0, 1),
       debugField: settings.fractalBreathing.debugField,
       displacementMeters: clamp(settings.fractalBreathing.displacementMeters, 0, 4.5),
-      frequency: clamp(settings.fractalBreathing.frequency, 0.1, 8),
+      frequency: clamp(settings.fractalBreathing.frequency, -1, 16),
       radiusMeters: clamp(settings.fractalBreathing.radiusMeters, 0.1, 80),
     },
     mode: settings.mode,

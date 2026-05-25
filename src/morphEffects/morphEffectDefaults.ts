@@ -9,7 +9,7 @@ export const DEFAULT_MORPH_EFFECT_SETTINGS: MorphEffectSettings = {
   durationSeconds: 4,
   enabled: false,
   invert: false,
-  maskMode: "sphere",
+  maskMode: "radial",
   playbackMode: "manual",
   progress: 0,
   radiusMeters: 8,

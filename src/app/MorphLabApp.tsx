@@ -163,7 +163,7 @@ export function MorphLabApp() {
           <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
             scene={activeScene}
-            settings={splatEffects.settings}
+            splatEffects={splatEffects}
           />
           <MorphEffectDebug
             anchorOffset={sceneAnchor.offset}

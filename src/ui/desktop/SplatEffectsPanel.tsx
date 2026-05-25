@@ -137,11 +137,11 @@ export function SplatEffectsPanel({
               }
               value={timeline.playbackMode}
             >
-              <option value="boomerang">Boomerang</option>
-              <option value="seamlessLoop">Seamless Loop</option>
-              <option value="cosineLoop">Cosine Loop</option>
-              <option value="loop">Loop</option>
-              <option value="once">Once</option>
+              <option value="cosineLoop">Cosine Loop (WIP)</option>
+              <option value="boomerang">Boomerang (WIP)</option>
+              <option value="seamlessLoop">Seamless Loop (WIP)</option>
+              <option value="loop">Loop (WIP)</option>
+              <option value="once">Once (WIP)</option>
             </select>
           </label>
         </div>
@@ -188,8 +188,8 @@ export function SplatEffectsPanel({
           </ControlRow>
           <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
             <input
-              max="8"
-              min="0.1"
+              max="16"
+              min="-1"
               onChange={(event) =>
                 splatEffects.setFractalBreathingValue(
                   "frequency",

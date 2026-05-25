@@ -1,5 +1,20 @@
 export type MorphAssetMode = "forceLR" | "performance";
-export type MorphMaskMode = "sphere";
+export type MorphMaskMode =
+  | "arabicRosetteCeiling"
+  | "arabicStarEight"
+  | "arabicStarSixteen"
+  | "arabicStarTen"
+  | "arabicStarTwelve"
+  | "breathingGrid"
+  | "chrysanthemumTunnel"
+  | "domainWarp"
+  | "flowerOfLife"
+  | "girihTiles"
+  | "hexIfs"
+  | "radial"
+  | "serpentLattice"
+  | "squareIfs"
+  | "truchetMaze";
 export type MorphPlaybackMode = "manual" | "play";
 export type MorphShaderStyle = "clean" | "fire" | "plasma";
 
