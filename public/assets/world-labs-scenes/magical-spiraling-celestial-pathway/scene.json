@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": -9.845,
+      "rollDegrees": 0.872,
+      "sceneScale": 1,
+      "xMeters": -0.249,
+      "yMeters": -2.116,
+      "yawDegrees": -5.089,
+      "zMeters": 2.981
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "magical-spiraling-celestial-pathway",
+  "updatedAt": "2026-05-15T05:32:08.775Z",
+  "version": 1
+}

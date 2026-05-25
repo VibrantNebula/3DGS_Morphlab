@@ -24,6 +24,10 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
     gl.setPixelRatio(diagnostics.settings.rendererPixelRatio);
   }, [diagnostics.settings.rendererPixelRatio, gl]);
 
+  useEffect(() => {
+    gl.xr.setFoveation(diagnostics.settings.xrFoveationEnabled ? 1 : 0);
+  }, [diagnostics.settings.xrFoveationEnabled, gl]);
+
   useFrame((_, deltaSeconds) => {
     const nowMs = performance.now();
     const fps = deltaSeconds > 0 ? 1 / deltaSeconds : 0;
@@ -61,7 +65,8 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
       textures: memoryInfo.textures,
       xrActive: Boolean(session),
       xrBufferScale: readXrBufferScale(session ?? null, gl),
-      xrFoveation: readXrFoveation(session ?? null),
+      xrFoveation: readXrFoveation(session ?? null, gl),
+      xrFoveationActive: readXrFoveationActive(session ?? null, gl),
     });
   });
 
@@ -116,10 +121,20 @@ function readXrBufferScale(session: XRSession | null, gl: WebGLRenderer): number
   return baseLayer.framebufferWidth / gl.domElement.width;
 }
 
-function readXrFoveation(session: XRSession | null): number | null {
+function readXrFoveation(session: XRSession | null, gl: WebGLRenderer): number | null {
   const baseLayer = session?.renderState.baseLayer as
     | (XRWebGLLayer & { readonly fixedFoveation?: number | null })
     | null
     | undefined;
-  return typeof baseLayer?.fixedFoveation === "number" ? baseLayer.fixedFoveation : null;
+  if (typeof baseLayer?.fixedFoveation === "number") {
+    return baseLayer.fixedFoveation;
+  }
+
+  const rendererFoveation = gl.xr.getFoveation();
+  return typeof rendererFoveation === "number" ? rendererFoveation : null;
+}
+
+function readXrFoveationActive(session: XRSession | null, gl: WebGLRenderer): boolean | null {
+  const foveation = readXrFoveation(session, gl);
+  return foveation === null ? null : foveation > 0;
 }

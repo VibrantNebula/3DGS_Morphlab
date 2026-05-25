@@ -1,14 +1,20 @@
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
-import { Euler, Group } from "three";
+import { Euler, Group, type Object3D } from "three";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
+import { selectSceneAssetUrl } from "../services/sceneAssetSelection";
+import { MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES } from "../splatEffects/splatEffectDefaults";
+import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
+import { createTwistModifierControls } from "../splatEffects/twistSplatModifier";
+import { applyVolumetricKaleidoscopeLayout } from "../splatEffects/volumetricKaleidoscopeLayout";
 import type { SceneDefinition } from "../types/scene";
 
 export interface SparkSceneProps {
   readonly anchorOffset: SceneAnchorOffset;
   readonly forceHighResolution: boolean;
+  readonly forceLowResolution: boolean;
   readonly lodEnabled: boolean;
   readonly onError: (message: string) => void;
   readonly onLoadDuration: (durationMs: number) => void;
@@ -20,27 +26,69 @@ export interface SparkSceneProps {
     readonly splatCount: number | null;
   }) => void;
   readonly scene: SceneDefinition | null;
+  readonly splatEffects: SplatEffectsState;
 }
 
 export function SparkScene({
   anchorOffset,
   forceHighResolution,
+  forceLowResolution,
   lodEnabled,
   onError,
   onLoadDuration,
   onLoading,
   onReady,
   scene,
+  splatEffects,
 }: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
   const anchorGroupRef = useRef<Group | null>(null);
+  const effectInstanceRootsRef = useRef<Object3D[]>([]);
+  const splatMeshesRef = useRef<SplatMesh[]>([]);
+  const splatEffectsRef = useRef(splatEffects.settings);
+  const twistControlsRef = useRef<ReturnType<typeof createTwistModifierControls> | null>(null);
   const rendererRef = useRef<SparkRenderer | null>(null);
-  const effectiveLod = Boolean(scene?.lod && lodEnabled);
+  const effectiveLod = Boolean(scene?.lod && lodEnabled && !forceLowResolution);
+  const splatModifierEnabled = splatEffects.settings.mode !== "off";
+  const volumetricEnabled = splatEffects.settings.mode === "volumetricKaleidoscope";
+  const volumetricInstanceCount = volumetricEnabled
+    ? Math.min(
+        splatEffects.settings.volumetricKaleidoscope.instanceCount,
+        MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
+      )
+    : 1;
   const activeSourceUrl = scene
-    ? forceHighResolution
-      ? scene.assets.highResolutionUrl
-      : scene.assets.lowResolutionUrl
+    ? selectSceneAssetUrl(scene, { forceHighResolution, forceLowResolution })
     : null;
+  const effectivePaged = Boolean(scene?.paged && !forceLowResolution);
+
+  useEffect(() => {
+    const animatedSettings = splatEffects.getAnimatedSettings();
+    splatEffectsRef.current = animatedSettings;
+    twistControlsRef.current?.update(animatedSettings);
+    markSplatMeshesDirty(splatMeshesRef.current);
+    if (animatedSettings.mode === "volumetricKaleidoscope") {
+      applyVolumetricKaleidoscopeLayout(
+        effectInstanceRootsRef.current,
+        animatedSettings.volumetricKaleidoscope,
+      );
+    }
+  }, [splatEffects]);
+
+  useFrame(() => {
+    const animatedSettings = splatEffects.getAnimatedSettings();
+    splatEffectsRef.current = animatedSettings;
+    twistControlsRef.current?.update(animatedSettings);
+    if (animatedSettings.timeline.isPlaying) {
+      markSplatMeshesDirty(splatMeshesRef.current);
+    }
+    if (animatedSettings.mode === "volumetricKaleidoscope") {
+      applyVolumetricKaleidoscopeLayout(
+        effectInstanceRootsRef.current,
+        animatedSettings.volumetricKaleidoscope,
+      );
+    }
+  });
 
   useEffect(() => {
     const anchorGroup = new Group();
@@ -97,34 +145,57 @@ export function SparkScene({
     const activeFileName = readFileName(activeSourceUrl);
     onLoading(`${scene.label} (${activeFileName})`);
     const loadStartedAtMs = performance.now();
-    const mesh = new SplatMesh({
-      url: activeSourceUrl,
-      lod: effectiveLod,
-      paged: scene.paged,
-    });
-    mesh.position.set(...scene.transform.position);
-    mesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
-    mesh.scale.setScalar(scene.transform.uniformScale);
+    const container = new Group();
+    container.name = "MorphLab.SplatEffectRoot";
+    const twistControls = createTwistModifierControls();
+    twistControls.update(splatEffectsRef.current);
+    twistControlsRef.current = twistControls;
 
-    void Promise.all([mesh.initialized, readFileSize(activeSourceUrl)])
-      .then(([, fileSizeBytes]) => {
+    const meshes = Array.from({ length: volumetricInstanceCount }, (_, index) =>
+      createSplatMesh({
+        activeSourceUrl,
+        effectiveLod,
+        effectivePaged,
+        index,
+        scene,
+        splatModifierEnabled,
+        twistControls,
+        volumetricEnabled,
+      }),
+    );
+    effectInstanceRootsRef.current = meshes.map(({ instanceRoot }) => instanceRoot);
+    splatMeshesRef.current = meshes.map(({ mesh }) => mesh);
+    if (volumetricEnabled) {
+      applyVolumetricKaleidoscopeLayout(
+        effectInstanceRootsRef.current,
+        splatEffectsRef.current.volumetricKaleidoscope,
+      );
+    }
+    for (const { instanceRoot } of meshes) {
+      container.add(instanceRoot);
+    }
+
+    void Promise.all([...meshes.map(({ mesh }) => mesh.initialized), readFileSize(activeSourceUrl)])
+      .then((results) => {
         onLoadDuration(performance.now() - loadStartedAtMs);
+        const fileSizeBytes = results.at(-1) as number | null;
         if (!active) {
-          mesh.dispose();
+          disposeMeshes(meshes.map(({ mesh }) => mesh));
           return;
         }
 
-        anchorGroup.add(mesh);
+        anchorGroup.add(container);
+        const splatCount = readSplatCount(meshes[0]?.mesh ?? null);
         onReady({
           fileSizeBytes,
           message: `Loaded ${activeFileName}.`,
           progressPercent: 100,
-          splatCount: readSplatCount(mesh),
+          splatCount: splatCount === null ? null : splatCount * meshes.length,
         });
       })
       .catch((error: unknown) => {
         onLoadDuration(performance.now() - loadStartedAtMs);
-        mesh.dispose();
+        disposeMeshes(meshes.map(({ mesh }) => mesh));
         if (active) {
           onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);
         }
@@ -132,17 +203,87 @@ export function SparkScene({
 
     return () => {
       active = false;
-      anchorGroup.remove(mesh);
-      requestAnimationFrame(() => mesh.dispose());
+      anchorGroup.remove(container);
+      effectInstanceRootsRef.current = [];
+      splatMeshesRef.current = [];
+      twistControlsRef.current = null;
+      disposeMeshes(meshes.map(({ mesh }) => mesh));
     };
-  }, [activeSourceUrl, effectiveLod, onError, onLoadDuration, onLoading, onReady, scene]);
+  }, [
+    activeSourceUrl,
+    effectiveLod,
+    effectivePaged,
+    onError,
+    onLoadDuration,
+    onLoading,
+    onReady,
+    scene,
+    splatModifierEnabled,
+    volumetricEnabled,
+    volumetricInstanceCount,
+  ]);
 
   return null;
 }
 
+function createSplatMesh({
+  activeSourceUrl,
+  effectiveLod,
+  effectivePaged,
+  index,
+  scene,
+  splatModifierEnabled,
+  twistControls,
+  volumetricEnabled,
+}: {
+  readonly activeSourceUrl: string;
+  readonly effectiveLod: boolean;
+  readonly effectivePaged: boolean;
+  readonly index: number;
+  readonly scene: SceneDefinition;
+  readonly splatModifierEnabled: boolean;
+  readonly twistControls: ReturnType<typeof createTwistModifierControls>;
+  readonly volumetricEnabled: boolean;
+}) {
+  const mesh = new SplatMesh({
+    lod: effectiveLod,
+    ...(splatModifierEnabled ? { objectModifier: twistControls.modifier } : {}),
+    paged: effectivePaged,
+    url: activeSourceUrl,
+  });
+  mesh.name = `MorphLab.SplatMesh.${index + 1}`;
+  mesh.position.set(...scene.transform.position);
+  mesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
+  mesh.scale.setScalar(scene.transform.uniformScale);
+
+  if (!volumetricEnabled) {
+    return { instanceRoot: mesh, mesh };
+  }
+
+  const instanceRoot = new Group();
+  instanceRoot.name = `MorphLab.VolumetricKaleidoscope.Instance.${index + 1}`;
+  const subjectRoot = new Group();
+  subjectRoot.name = `MorphLab.VolumetricKaleidoscope.Subject.${index + 1}`;
+  subjectRoot.add(mesh);
+  instanceRoot.add(subjectRoot);
+  return { instanceRoot, mesh };
+}
+
+function disposeMeshes(meshes: readonly SplatMesh[]) {
+  for (const mesh of meshes) {
+    mesh.dispose();
+  }
+}
+
+function markSplatMeshesDirty(meshes: readonly SplatMesh[]) {
+  for (const mesh of meshes) {
+    mesh.updateVersion();
+  }
+}
+
 async function readFileSize(sourceUrl: string): Promise<number | null> {
-  const response = await fetch(sourceUrl, { method: "HEAD" });
-  if (!response.ok) {
+  const response = await fetch(sourceUrl, { method: "HEAD" }).catch(() => null);
+  if (!response?.ok) {
     return null;
   }
 
@@ -155,7 +296,11 @@ async function readFileSize(sourceUrl: string): Promise<number | null> {
   return Number.isFinite(fileSizeBytes) ? fileSizeBytes : null;
 }
 
-function readSplatCount(mesh: SplatMesh): number | null {
+function readSplatCount(mesh: SplatMesh | null): number | null {
+  if (!mesh) {
+    return null;
+  }
+
   const candidates = [
     readNestedNumber(mesh, ["splats", "lodSplats", "numSplats"]),
     readNestedNumber(mesh, ["splats", "numSplats"]),

@@ -6,12 +6,14 @@ export const FPS_WINDOW_MS = 30_000;
 
 export const DEFAULT_PERFORMANCE_SETTINGS: PerformanceSettings = {
   forceHighResolution: false,
+  forceLowResolution: false,
   lodBase: 1,
   lodDetailScale: 1,
-  lodEnabled: false,
+  lodEnabled: true,
   lodTriggerAbove: 750_000,
   rendererPixelRatio: 1,
   showFpsOverlay: false,
+  xrFoveationEnabled: true,
 };
 
 export const INITIAL_PERFORMANCE_SNAPSHOT: PerformanceSnapshot = {
@@ -35,5 +37,6 @@ export const INITIAL_PERFORMANCE_SNAPSHOT: PerformanceSnapshot = {
   textures: 0,
   xrActive: false,
   xrBufferScale: null,
+  xrFoveationActive: null,
   xrFoveation: null,
 };

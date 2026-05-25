@@ -1,0 +1,262 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SPLAT_EFFECT_SETTINGS } from "../src/splatEffects/splatEffectDefaults";
+import {
+  clampSplatEffectSettings,
+  createAnimatedSplatEffectSettings,
+  readAnimatedTimelineProgress,
+  readTimelineEffectIntensity,
+  readTimelineProgress,
+} from "../src/splatEffects/splatEffectMath";
+import type { SplatEffectSettings } from "../src/splatEffects/splatEffectTypes";
+
+describe("splatEffectMath", () => {
+  it("clamps effect settings to safe runtime ranges", () => {
+    const settings: SplatEffectSettings = {
+      ...DEFAULT_SPLAT_EFFECT_SETTINGS,
+      fractalBreathing: {
+        centerX: 20,
+        centerY: -20,
+        centerZ: 0,
+        colorIntensity: 2,
+        debugField: true,
+        displacementMeters: 99,
+        frequency: 99,
+        radiusMeters: 99,
+      },
+      mode: "volumetricKaleidoscope",
+      screenKaleidoscope: {
+        angleDegrees: 500,
+        centerX: -1,
+        centerY: 2,
+        sides: 99,
+      },
+      timeline: {
+        durationSeconds: 100,
+        elapsedSeconds: 0,
+        isPlaying: true,
+        playbackMode: "boomerang",
+        progress: 2,
+      },
+      twist: {
+        axis: "xyz",
+        centerX: 20,
+        centerY: -20,
+        centerZ: 0,
+        debugField: true,
+        debugTint: true,
+        emitterCount: 99,
+        emitterRadius: 99,
+        effectScale: 99,
+        falloff: 99,
+        influenceRadius: 99,
+        strengthEnd: 10,
+        strengthStart: -10,
+      },
+      volumetricKaleidoscope: {
+        axis: "y",
+        centerX: 15,
+        centerY: -15,
+        centerZ: 0,
+        debugField: true,
+        instanceCount: 99,
+        mirrorAlternateInstances: true,
+        phaseDegrees: 400,
+      },
+    };
+
+    expect(clampSplatEffectSettings(settings)).toEqual({
+      fractalBreathing: {
+        centerX: 10,
+        centerY: -10,
+        centerZ: 0,
+        colorIntensity: 1,
+        debugField: true,
+        displacementMeters: 4.5,
+        frequency: 8,
+        radiusMeters: 80,
+      },
+      mode: "volumetricKaleidoscope",
+      screenKaleidoscope: {
+        angleDegrees: 180,
+        centerX: 0,
+        centerY: 1,
+        sides: 16,
+      },
+      timeline: {
+        durationSeconds: 60,
+        elapsedSeconds: 0,
+        isPlaying: true,
+        playbackMode: "boomerang",
+        progress: 1,
+      },
+      twist: {
+        axis: "xyz",
+        centerX: 10,
+        centerY: -10,
+        centerZ: 0,
+        debugField: true,
+        debugTint: true,
+        emitterCount: 6,
+        emitterRadius: 3,
+        effectScale: 4,
+        falloff: 8,
+        influenceRadius: 4,
+        strengthEnd: 0.12,
+        strengthStart: -0.12,
+      },
+      volumetricKaleidoscope: {
+        axis: "y",
+        centerX: 10,
+        centerY: -10,
+        centerZ: 0,
+        debugField: true,
+        instanceCount: 6,
+        mirrorAlternateInstances: true,
+        phaseDegrees: 180,
+      },
+    });
+  });
+
+  it("calculates loop and boomerang timeline progress", () => {
+    expect(
+      readTimelineProgress({
+        durationSeconds: 4,
+        elapsedSeconds: 5,
+        playbackMode: "loop",
+      }),
+    ).toBe(0.25);
+    expect(
+      readTimelineProgress({
+        durationSeconds: 4,
+        elapsedSeconds: 5,
+        playbackMode: "seamlessLoop",
+      }),
+    ).toBe(0.25);
+    expect(
+      readTimelineProgress({
+        durationSeconds: 4,
+        elapsedSeconds: 5,
+        playbackMode: "cosineLoop",
+      }),
+    ).toBe(0.25);
+    expect(
+      readTimelineProgress({
+        durationSeconds: 4,
+        elapsedSeconds: 5,
+        playbackMode: "boomerang",
+      }),
+    ).toBe(0.75);
+  });
+
+  it("maps cosine loop progress to a seamless periodic wave", () => {
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0 })).toBe(0);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0.5 })).toBe(1);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 1 })).toBe(0);
+    expect(readAnimatedTimelineProgress({ playbackMode: "loop", progress: 0.5 })).toBe(0.5);
+  });
+
+  it("dips seamless loop intensity at cycle seams without stopping", () => {
+    expect(readTimelineEffectIntensity({ playbackMode: "seamlessLoop", progress: 0 })).toBe(0.35);
+    expect(readTimelineEffectIntensity({ playbackMode: "seamlessLoop", progress: 0.5 })).toBe(1);
+    expect(readTimelineEffectIntensity({ playbackMode: "seamlessLoop", progress: 1 })).toBe(0.35);
+    expect(readTimelineEffectIntensity({ playbackMode: "loop", progress: 0 })).toBe(1);
+  });
+
+  it("animates target effect settings from timeline progress", () => {
+    const settings: SplatEffectSettings = {
+      ...DEFAULT_SPLAT_EFFECT_SETTINGS,
+      mode: "twist",
+      screenKaleidoscope: {
+        angleDegrees: 90,
+        centerX: 0.5,
+        centerY: 0.5,
+        sides: 6,
+      },
+      timeline: {
+        durationSeconds: 4,
+        elapsedSeconds: 2,
+        isPlaying: true,
+        playbackMode: "once",
+        progress: 0.5,
+      },
+      twist: {
+        axis: "y",
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        debugField: false,
+        debugTint: false,
+        emitterCount: 1,
+        emitterRadius: 1,
+        effectScale: 0.5,
+        falloff: 2,
+        influenceRadius: 0.75,
+        strengthEnd: 0.1,
+        strengthStart: -0.1,
+      },
+      volumetricKaleidoscope: {
+        axis: "y",
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        debugField: false,
+        instanceCount: 3,
+        mirrorAlternateInstances: true,
+        phaseDegrees: 180,
+      },
+    };
+
+    const animated = createAnimatedSplatEffectSettings(settings);
+
+    expect(animated.twist.strengthEnd).toBe(0);
+    expect(animated.volumetricKaleidoscope.phaseDegrees).toBe(90);
+    expect(animated.screenKaleidoscope.angleDegrees).toBe(45);
+  });
+
+  it("previews default static effects at full target strength", () => {
+    const settings: SplatEffectSettings = {
+      ...DEFAULT_SPLAT_EFFECT_SETTINGS,
+      mode: "twist",
+      screenKaleidoscope: {
+        angleDegrees: 90,
+        centerX: 0.5,
+        centerY: 0.5,
+        sides: 6,
+      },
+      timeline: {
+        durationSeconds: 4,
+        elapsedSeconds: 4,
+        isPlaying: false,
+        playbackMode: "boomerang",
+        progress: 1,
+      },
+      twist: {
+        axis: "y",
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        debugField: false,
+        debugTint: false,
+        emitterCount: 1,
+        emitterRadius: 1,
+        effectScale: 0.5,
+        falloff: 2,
+        influenceRadius: 0.75,
+        strengthEnd: 0.1,
+        strengthStart: -0.1,
+      },
+      volumetricKaleidoscope: {
+        axis: "y",
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        debugField: false,
+        instanceCount: 3,
+        mirrorAlternateInstances: true,
+        phaseDegrees: 180,
+      },
+    };
+
+    expect(createAnimatedSplatEffectSettings(settings).twist.strengthEnd).toBe(0.05);
+  });
+});

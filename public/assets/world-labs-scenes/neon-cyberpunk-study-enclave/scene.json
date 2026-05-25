@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": 3.003,
+      "rollDegrees": -1.835,
+      "sceneScale": 1,
+      "xMeters": 0.107,
+      "yMeters": -1.633,
+      "yawDegrees": 0.628,
+      "zMeters": 5.306
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "neon-cyberpunk-study-enclave",
+  "updatedAt": "2026-05-15T05:27:02.731Z",
+  "version": 1
+}

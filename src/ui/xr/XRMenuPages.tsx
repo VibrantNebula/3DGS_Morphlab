@@ -4,6 +4,7 @@ import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import { SCENE_ANCHOR_FIELDS, clampAnchorFieldValue } from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
+import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAssetSelection";
 import { loadSceneSettingsDeck, saveSceneSettings } from "../../services/sceneSettingsService";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
@@ -16,7 +17,10 @@ export function MainMenuPage({
   menu,
   nextScene,
   onAnchor,
+  onEffects,
   onExitVr,
+  onImportScene,
+  onMorph,
   onPerformance,
   previousScene,
   statusLabel,
@@ -25,7 +29,10 @@ export function MainMenuPage({
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
   readonly onAnchor: () => void;
+  readonly onEffects: () => void;
   readonly onExitVr: () => void;
+  readonly onImportScene: () => void;
+  readonly onMorph: () => void;
   readonly onPerformance: () => void;
   readonly previousScene: SceneDefinition | null;
   readonly statusLabel: string;
@@ -85,27 +92,51 @@ export function MainMenuPage({
         width={0.25}
       />
       <XRButton
-        fontSize={0.02}
+        fontSize={0.018}
         height={0.075}
         label="Rendering & Perf"
         onActivate={onPerformance}
-        position={[-0.23, -0.32, 0.025]}
-        width={0.3}
+        position={[-0.24, -0.325, 0.025]}
+        width={0.31}
       />
       <XRButton
-        fontSize={0.02}
+        fontSize={0.018}
         height={0.075}
         label="Scene Alignment"
         onActivate={onAnchor}
-        position={[0.1, -0.32, 0.025]}
-        width={0.3}
+        position={[0.13, -0.325, 0.025]}
+        width={0.31}
       />
       <XRButton
-        fontSize={0.02}
+        fontSize={0.019}
+        height={0.075}
+        label="Splat-Effects"
+        onActivate={onEffects}
+        position={[-0.24, -0.415, 0.025]}
+        width={0.28}
+      />
+      <XRButton
+        fontSize={0.019}
+        height={0.075}
+        label="Morph"
+        onActivate={onMorph}
+        position={[0.08, -0.415, 0.025]}
+        width={0.18}
+      />
+      <XRButton
+        fontSize={0.019}
         height={0.075}
         label="Exit VR"
         onActivate={onExitVr}
-        position={[0.35, -0.32, 0.025]}
+        position={[0.31, -0.495, 0.025]}
+        width={0.18}
+      />
+      <XRButton
+        fontSize={0.019}
+        height={0.075}
+        label="Import"
+        onActivate={onImportScene}
+        position={[0.31, -0.415, 0.025]}
         width={0.18}
       />
     </>
@@ -124,12 +155,18 @@ export function PerformanceMenuPage({
   const snapshot = performance.snapshot;
   const settings = performance.settings;
   const fpsColor = snapshot.fps >= QUEST_TARGET_FPS ? "#8cffb1" : "#ff6f75";
+  const lodIsActive = Boolean(
+    settings.lodEnabled && currentScene?.lod && !settings.forceLowResolution,
+  );
+  const lodColor = lodIsActive ? "#8cffb1" : "#ff6f75";
+  const foveationColor =
+    snapshot.xrFoveationActive === null
+      ? "#f3f5f7"
+      : snapshot.xrFoveationActive
+        ? "#8cffb1"
+        : "#ff6f75";
   const activeAssetName = currentScene
-    ? readFileName(
-        settings.forceHighResolution
-          ? currentScene.assets.highResolutionUrl
-          : currentScene.assets.lowResolutionUrl,
-      )
+    ? readFileName(selectSceneAssetUrl(currentScene, settings))
     : "None";
   const leftMetrics = [
     ["FPS", `${Math.round(snapshot.fps)} / ${snapshot.fps30sAverage.toFixed(1)} avg`, fpsColor],
@@ -146,8 +183,18 @@ export function PerformanceMenuPage({
     ["Textures", formatCount(snapshot.textures)],
     ["Geoms", formatCount(snapshot.geometries)],
     ["Pixel", snapshot.pixelRatio.toFixed(2)],
+    ["Mode", readSceneAssetMode(settings)],
     ["Canvas", `${snapshot.canvasWidth} x ${snapshot.canvasHeight}`],
-    ["HR", settings.forceHighResolution ? "forced" : "off"],
+    ["LoD", lodIsActive ? "active" : "off", lodColor],
+    [
+      "Foveation",
+      snapshot.xrFoveationActive === null
+        ? "unknown"
+        : `${snapshot.xrFoveationActive ? "on" : "off"} ${
+            snapshot.xrFoveation === null ? "" : snapshot.xrFoveation.toFixed(2)
+          }`,
+      foveationColor,
+    ],
     [
       "Load",
       snapshot.lastSceneLoadMs === null ? "unknown" : `${Math.round(snapshot.lastSceneLoadMs)} ms`,
@@ -166,13 +213,14 @@ export function PerformanceMenuPage({
           {...(color ? { color } : {})}
         />
       ))}
-      {rightMetrics.map(([label, value], index) => (
+      {rightMetrics.map(([label, value, color], index) => (
         <MetricField
           compact
           key={label}
           label={label}
           position={[0.04, 0.14 - index * 0.05, 0.03]}
           value={value}
+          {...(color ? { color } : {})}
         />
       ))}
       <XRButton
@@ -187,28 +235,37 @@ export function PerformanceMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.075}
-        label="FPS"
-        onActivate={() => performance.setShowFpsOverlay(!settings.showFpsOverlay)}
-        position={[-0.11, -0.31, 0.025]}
-        selected={settings.showFpsOverlay}
-        width={0.16}
+        label="LoD"
+        onActivate={() => performance.setLodEnabled(!settings.lodEnabled)}
+        position={[-0.13, -0.31, 0.025]}
+        selected={settings.lodEnabled}
+        width={0.14}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.017}
         height={0.075}
-        label="1.0x"
-        onActivate={() => performance.setRendererPixelRatio(1)}
-        position={[0.1, -0.31, 0.025]}
-        selected={Math.abs(settings.rendererPixelRatio - 1) < 0.01}
-        width={0.16}
+        label="Force LR"
+        onActivate={() => performance.setForceLowResolution(!settings.forceLowResolution)}
+        position={[0.05, -0.31, 0.025]}
+        selected={settings.forceLowResolution}
+        width={0.18}
       />
       <XRButton
-        fontSize={0.022}
+        fontSize={0.015}
+        height={0.075}
+        label="Foveation"
+        onActivate={() => performance.setXrFoveationEnabled(!settings.xrFoveationEnabled)}
+        position={[0.25, -0.31, 0.025]}
+        selected={settings.xrFoveationEnabled}
+        width={0.18}
+      />
+      <XRButton
+        fontSize={0.018}
         height={0.075}
         label="Back"
         onActivate={onBack}
-        position={[0.31, -0.31, 0.025]}
-        width={0.18}
+        position={[0.43, -0.31, 0.025]}
+        width={0.12}
       />
     </>
   );

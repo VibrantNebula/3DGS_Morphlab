@@ -7,3 +7,5 @@ public/assets/world-labs-scenes/**/*-collider.glb
 public/assets/world-labs-scenes/**/*-pano.png
 public/assets/world-labs-scenes/**/*-prompt.jpg
 public/assets/world-labs-scenes/**/*.spz
+public/assets/world-labs-scenes/**/*.rad
+public/assets/world-labs-scenes/**/*.radc

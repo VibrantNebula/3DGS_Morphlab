@@ -3,20 +3,23 @@
     {
       "id": "modern-house-sunset-landscape",
       "label": "Modern House Sunset Landscape",
-      "sourceUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/rad/modern-house-sunset-landscape-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/rad/modern-house-sunset-landscape-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/rad/modern-house-sunset-landscape-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-pano.png",
         "promptUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-prompt.jpg",
@@ -26,20 +29,23 @@
     {
       "id": "steampunk-city-night-view",
       "label": "Steampunk City Night View",
-      "sourceUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/steampunk-city-night-view/rad/steampunk-city-night-view-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/rad/steampunk-city-night-view-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/rad/steampunk-city-night-view-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-pano.png",
         "promptUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-prompt.jpg",
@@ -49,20 +55,23 @@
     {
       "id": "neon-cyberpunk-study-enclave",
       "label": "Neon Cyberpunk Study Enclave",
-      "sourceUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/rad/neon-cyberpunk-study-enclave-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/rad/neon-cyberpunk-study-enclave-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/rad/neon-cyberpunk-study-enclave-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-pano.png",
         "promptUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-prompt.jpg",
@@ -72,20 +81,23 @@
     {
       "id": "fantasy-meadow-with-distant-portal",
       "label": "Fantasy Meadow With Distant Portal",
-      "sourceUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/rad/fantasy-meadow-with-distant-portal-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/rad/fantasy-meadow-with-distant-portal-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/rad/fantasy-meadow-with-distant-portal-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-pano.png",
         "promptUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-prompt.jpg",
@@ -95,20 +107,23 @@
     {
       "id": "romantic-floral-empty-room",
       "label": "Romantic Floral Empty Room",
-      "sourceUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/rad/romantic-floral-empty-room-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/rad/romantic-floral-empty-room-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/rad/romantic-floral-empty-room-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-pano.png",
         "promptUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-prompt.jpg",
@@ -118,20 +133,23 @@
     {
       "id": "cozy-medieval-study-with-fireplace",
       "label": "Cozy Medieval Study With Fireplace",
-      "sourceUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/rad/cozy-medieval-study-with-fireplace-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/rad/cozy-medieval-study-with-fireplace-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/rad/cozy-medieval-study-with-fireplace-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-pano.png",
         "promptUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-prompt.jpg",
@@ -151,7 +169,10 @@
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
         "lowResolutionUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-lr.spz",
         "highResolutionUrl": "/assets/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-hr.spz",
@@ -164,20 +185,23 @@
     {
       "id": "magical-spiraling-celestial-pathway",
       "label": "Magical Spiraling Celestial Pathway",
-      "sourceUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
+      "sourceUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/rad/magical-spiraling-celestial-pathway-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
       "backgroundColor": "#080b0f",
       "transform": {
         "position": [0, 0, -3],
         "rotationQuaternion": [0, 0, 0, 1],
         "uniformScale": 1
       },
-      "camera": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1] },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
       "assets": {
-        "lowResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-lr.spz",
-        "highResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-hr.spz",
+        "lowResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/rad/magical-spiraling-celestial-pathway-hr-lod.rad",
+        "highResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/rad/magical-spiraling-celestial-pathway-hr-lod.rad",
         "colliderUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-pano.png",
         "promptUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-prompt.jpg",

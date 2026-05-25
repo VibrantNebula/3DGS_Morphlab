@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": 0,
+      "rollDegrees": 0,
+      "sceneScale": 1,
+      "xMeters": 0,
+      "yMeters": -1.021,
+      "yawDegrees": 0,
+      "zMeters": 0
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "steampunk-city-night-view",
+  "updatedAt": "2026-05-15T05:27:04.864Z",
+  "version": 1
+}

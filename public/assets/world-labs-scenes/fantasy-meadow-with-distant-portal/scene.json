@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": 1.251,
+      "rollDegrees": -4.816,
+      "sceneScale": 1,
+      "xMeters": 2.45,
+      "yMeters": -1.511,
+      "yawDegrees": 106.112,
+      "zMeters": -1.427
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "fantasy-meadow-with-distant-portal",
+  "updatedAt": "2026-05-15T05:27:51.787Z",
+  "version": 1
+}

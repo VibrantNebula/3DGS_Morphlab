@@ -1,11 +1,13 @@
 export interface PerformanceSettings {
   readonly forceHighResolution: boolean;
+  readonly forceLowResolution: boolean;
   readonly lodBase: number;
   readonly lodDetailScale: number;
   readonly lodEnabled: boolean;
   readonly lodTriggerAbove: number;
   readonly rendererPixelRatio: number;
   readonly showFpsOverlay: boolean;
+  readonly xrFoveationEnabled: boolean;
 }
 
 export interface PerformanceSnapshot {
@@ -29,6 +31,7 @@ export interface PerformanceSnapshot {
   readonly textures: number;
   readonly xrActive: boolean;
   readonly xrBufferScale: number | null;
+  readonly xrFoveationActive: boolean | null;
   readonly xrFoveation: number | null;
 }
 
@@ -41,8 +44,10 @@ export interface PerformanceDiagnosticsState {
   readonly setLodEnabled: (enabled: boolean) => void;
   readonly setLodTriggerAbove: (value: number) => void;
   readonly setForceHighResolution: (enabled: boolean) => void;
+  readonly setForceLowResolution: (enabled: boolean) => void;
   readonly setRendererPixelRatio: (value: number) => void;
   readonly setShowFpsOverlay: (enabled: boolean) => void;
+  readonly setXrFoveationEnabled: (enabled: boolean) => void;
   readonly snapshot: PerformanceSnapshot;
   readonly updateSnapshot: (snapshot: PerformanceSnapshot) => void;
 }

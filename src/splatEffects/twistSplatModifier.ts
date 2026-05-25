@@ -1,0 +1,806 @@
+import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
+import { Vector3 } from "three";
+import { axisToIndex } from "./splatEffectMath";
+import type { SplatEffectSettings } from "./splatEffectTypes";
+
+export interface TwistModifierControls {
+  readonly modifier: GsplatModifier;
+  readonly update: (settings: SplatEffectSettings) => void;
+}
+
+export function createTwistModifierControls(): TwistModifierControls {
+  const modeUniform = dyno.dynoInt(0);
+  const twistAxisUniform = dyno.dynoInt(1);
+  const twistEmitterCountUniform = dyno.dynoFloat(1);
+  const twistEmitterRadiusUniform = dyno.dynoFloat(1);
+  const twistFalloffUniform = dyno.dynoFloat(2);
+  const twistInfluenceRadiusUniform = dyno.dynoFloat(0.75);
+  const twistStrengthUniform = dyno.dynoFloat(0);
+  const twistCenterUniform = dyno.dynoVec3(new Vector3());
+  const debugVisualsUniform = dyno.dynoFloat(0);
+  const debugOpacityUniform = dyno.dynoFloat(0.5);
+  const debugColorUniform = dyno.dynoVec3(new Vector3(0.15, 0.95, 1));
+  const fractalCenterUniform = dyno.dynoVec3(new Vector3());
+  const fractalColorIntensityUniform = dyno.dynoFloat(0.7);
+  const fractalDebugFieldUniform = dyno.dynoFloat(0);
+  const fractalDisplacementUniform = dyno.dynoFloat(0.18);
+  const fractalFrequencyUniform = dyno.dynoFloat(1.8);
+  const fractalProgressUniform = dyno.dynoFloat(1);
+  const fractalRadiusUniform = dyno.dynoFloat(2.5);
+  const fractalTimeUniform = dyno.dynoFloat(0);
+
+  const modifier = dyno.dynoBlock(
+    { gsplat: dyno.Gsplat },
+    { gsplat: dyno.Gsplat },
+    ({ gsplat }) => {
+      if (!gsplat) {
+        throw new Error("Spark did not provide a gsplat input for the twist modifier.");
+      }
+
+      const deformDyno = new dyno.Dyno({
+        globals: () => [
+          dyno.unindent(`
+            vec2 morphLabTwistPlane(vec2 plane, float longitudinal, float strength) {
+              float radius = length(plane);
+              if (radius <= 0.00001) {
+                return plane;
+              }
+
+              float theta = atan(plane.y, plane.x);
+              theta = theta + longitudinal * strength * 6.28318530718;
+              return vec2(cos(theta), sin(theta)) * radius;
+            }
+
+            float morphLabTwistFalloff(vec3 center, vec3 pivot, float influenceRadius, float falloffPower) {
+              float safeRadius = max(influenceRadius, 0.0001);
+              float distanceToPivot = distance(center, pivot);
+              float normalizedDistance = distanceToPivot / safeRadius;
+              float softFalloff = 1.0 / (1.0 + pow(normalizedDistance, max(falloffPower, 0.0001)));
+              return clamp(softFalloff, 0.0, 1.0);
+            }
+
+            vec3 morphLabApplySingleAxisTwist(vec3 center, vec3 pivot, int axis, float strength, float influenceRadius, float falloffPower) {
+              float fieldWeight = morphLabTwistFalloff(center, pivot, influenceRadius, falloffPower);
+              if (abs(strength) <= 0.00001) {
+                return center;
+              }
+
+              vec3 p = center - pivot;
+              float weightedStrength = strength * fieldWeight;
+              if (axis == 0) {
+                p.yz = morphLabTwistPlane(p.yz, p.x, weightedStrength);
+              } else if (axis == 1) {
+                p.xz = morphLabTwistPlane(p.xz, p.y, weightedStrength);
+              } else {
+                p.xy = morphLabTwistPlane(p.xy, p.z, weightedStrength);
+              }
+              return p + pivot;
+            }
+
+            vec3 morphLabApplyAxisTwist(vec3 center, vec3 pivot, int axis, float strength, float influenceRadius, float falloffPower) {
+              if (axis == 3) {
+                vec3 p = morphLabApplySingleAxisTwist(center, pivot, 0, strength * 0.32, influenceRadius, falloffPower);
+                p = morphLabApplySingleAxisTwist(p, pivot, 1, strength * 0.32, influenceRadius, falloffPower);
+                return morphLabApplySingleAxisTwist(p, pivot, 2, strength * 0.32, influenceRadius, falloffPower);
+              }
+              return morphLabApplySingleAxisTwist(center, pivot, axis, strength, influenceRadius, falloffPower);
+            }
+
+            vec3 morphLabEmitterOffset(int axis, float index, float count, float radius) {
+              if (count <= 1.0 || radius <= 0.00001) {
+                return vec3(0.0);
+              }
+
+              float angle = 6.28318530718 * index / count;
+              vec2 offset = vec2(cos(angle), sin(angle)) * radius;
+              if (axis == 0) {
+                return vec3(0.0, offset.x, offset.y);
+              }
+              if (axis == 1) {
+                return vec3(offset.x, 0.0, offset.y);
+              }
+              return vec3(offset.x, offset.y, 0.0);
+            }
+
+            vec3 morphLabNearestEmitterPivot(vec3 center, vec3 pivot, int axis, float count, float radius) {
+              vec3 nearestPivot = pivot;
+              float nearestDistance = 340282346638528859811704183484516925440.0;
+
+              for (int index = 0; index < 6; index++) {
+                if (float(index) >= count) {
+                  break;
+                }
+                vec3 candidate = pivot + morphLabEmitterOffset(axis, float(index), count, radius);
+                float distanceToCandidate = distance(center, candidate);
+                if (distanceToCandidate < nearestDistance) {
+                  nearestDistance = distanceToCandidate;
+                  nearestPivot = candidate;
+                }
+              }
+              return nearestPivot;
+            }
+
+            vec3 morphLabPalette(float t) {
+              vec3 a = vec3(0.5);
+              vec3 b = vec3(0.5);
+              vec3 c = vec3(1.0);
+              vec3 d = vec3(0.263, 0.416, 0.557);
+              return a + b * cos(6.28318530718 * (c * t + d));
+            }
+
+            float morphLabFractalBreathField(vec3 p, float time, float frequency) {
+              vec3 q = p * frequency;
+              float total = 0.0;
+              float amplitude = 0.58;
+
+              for (int index = 0; index < 4; index++) {
+                q = fract(q * 1.55) - 0.5;
+                float d = length(q) * exp(-length(p) * 0.18);
+                d = abs(sin(d * 8.0 + time));
+                total += pow(0.018 / max(d, 0.025), 1.08) * amplitude;
+                amplitude *= 0.48;
+              }
+
+              return clamp(total, 0.0, 1.0);
+            }
+
+            vec3 morphLabFractalBreathOffset(vec3 p, float field, float phase, float displacement, float frequency) {
+              vec3 radialDirection = normalize(p + vec3(0.0001, 0.0002, 0.0003));
+              float breath = sin(phase);
+              vec3 ripple = vec3(
+                sin(p.y * frequency * 2.7 + phase),
+                sin(p.z * frequency * 2.1 + phase * 1.17),
+                sin(p.x * frequency * 2.4 - phase * 0.91)
+              );
+              return (radialDirection * breath + ripple * 0.38) * displacement * field;
+            }
+
+            vec2 morphLabFoldSquare(vec2 p) {
+              for (int index = 0; index < 3; index++) {
+                p = abs(fract(p * 1.42) - 0.5);
+                p = p.yx * vec2(1.0, -1.0) + vec2(0.08);
+              }
+              return p;
+            }
+
+            vec2 morphLabFoldHex(vec2 p) {
+              const vec2 k = vec2(-0.8660254, 0.5);
+              for (int index = 0; index < 3; index++) {
+                p = abs(fract(p * 1.36) - 0.5);
+                p -= 2.0 * min(dot(k, p), 0.0) * k;
+                p -= 2.0 * min(p.x, 0.0) * vec2(1.0, 0.0);
+              }
+              return p;
+            }
+
+            float morphLabTruchetField(vec3 p, float phase, float frequency) {
+              vec2 cell = floor(p.xz * frequency);
+              vec2 uv = fract(p.xz * frequency) - 0.5;
+              float flip = step(0.5, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
+              uv.x *= mix(1.0, -1.0, flip);
+              float arcA = abs(length(uv + vec2(0.5, 0.5)) - 0.5);
+              float arcB = abs(length(uv - vec2(0.5, 0.5)) - 0.5);
+              float maze = 1.0 - smoothstep(0.025, 0.12, min(arcA, arcB));
+              return clamp(maze + 0.25 * sin(p.y * frequency * 2.0 + phase), 0.0, 1.0);
+            }
+
+            float morphLabDomainWarpField(vec3 p, float phase, float frequency) {
+              vec3 q = p * frequency;
+              for (int index = 0; index < 3; index++) {
+                q += 0.45 * sin(q.yzx * 1.7 + phase + float(index));
+              }
+              return 0.5 + 0.5 * sin(q.x + sin(q.y) + cos(q.z) + phase);
+            }
+
+            float morphLabTunnelField(vec3 p, float phase, float frequency) {
+              float radius = max(length(p.xz), 0.0001);
+              float angle = atan(p.z, p.x);
+              vec2 tunnel = vec2(log(radius) * frequency - phase * 0.22, angle * 3.0 + p.y * 0.35);
+              vec2 cell = abs(fract(tunnel) - 0.5);
+              float rings = 1.0 - smoothstep(0.08, 0.24, min(cell.x, cell.y));
+              return clamp(rings, 0.0, 1.0);
+            }
+
+            float morphLabCircleStroke(vec2 p, vec2 center, float radius, float width) {
+              return 1.0 - smoothstep(width, width * 2.2, abs(length(p - center) - radius));
+            }
+
+            float morphLabBoxStroke(vec2 p, vec2 halfSize, float width) {
+              vec2 d = abs(p) - halfSize;
+              float outsideDistance = length(max(d, 0.0));
+              float insideDistance = min(max(d.x, d.y), 0.0);
+              return 1.0 - smoothstep(width, width * 2.2, abs(outsideDistance + insideDistance));
+            }
+
+            float morphLabFlowerOfLifeField(vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float field = morphLabCircleStroke(q, vec2(0.0), 0.31, 0.025);
+              for (int index = 0; index < 6; index++) {
+                float angle = 6.28318530718 * float(index) / 6.0 + phase * 0.04;
+                vec2 center = vec2(cos(angle), sin(angle)) * 0.31;
+                field = max(field, morphLabCircleStroke(q, center, 0.31, 0.02));
+                field = max(field, 0.62 * morphLabCircleStroke(q, center * 0.5, 0.155, 0.016));
+              }
+              return clamp(field + 0.18 * sin(p.y * frequency * 1.7 + phase), 0.0, 1.0);
+            }
+
+            float morphLabSierpinskiField(vec3 p, float phase, float frequency) {
+              vec2 q = p.xz * frequency;
+              q.x += 0.35 * p.y;
+              for (int index = 0; index < 5; index++) {
+                q = abs(fract(q) - 0.5) * 2.0;
+                if (q.x + q.y > 1.0) {
+                  q = 1.0 - q.yx;
+                }
+                q *= 1.55;
+              }
+              float mirror = abs(sin(atan(p.z, p.x) * 6.0 + phase * 0.35));
+              return clamp((1.0 - length(q - 0.5) * 1.7) * mirror, 0.0, 1.0);
+            }
+
+            float morphLabApollonianField(vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float field = morphLabCircleStroke(q, vec2(0.0), 0.38, 0.018);
+              float scale = 0.5;
+              for (int index = 0; index < 4; index++) {
+                vec2 offset = vec2(cos(float(index) * 1.57079632679), sin(float(index) * 1.57079632679)) * 0.19;
+                field = max(field, morphLabCircleStroke(q, offset, 0.19 * scale + 0.06, 0.014));
+                scale *= 0.62;
+              }
+              field = max(field, morphLabCircleStroke(q, vec2(0.0), 0.12 + 0.02 * sin(phase), 0.012));
+              return clamp(field, 0.0, 1.0);
+            }
+
+            float morphLabKochHexField(vec3 p, float phase, float frequency) {
+              vec2 q = morphLabFoldHex(p.xz * frequency + phase * 0.03);
+              float edgeA = abs(q.y - 0.29);
+              float edgeB = abs(q.x * 0.8660254 + q.y * 0.5 - 0.29);
+              float edgeC = abs(q.x * 0.8660254 - q.y * 0.5 - 0.12);
+              float snow = 1.0 - smoothstep(0.015, 0.07, min(edgeA, min(edgeB, edgeC)));
+              return clamp(snow + 0.35 * morphLabFractalBreathField(vec3(q, p.y * 0.1), phase, 2.0), 0.0, 1.0);
+            }
+
+            float morphLabSquareTempleField(vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float field = 0.0;
+              float scale = 0.42;
+              for (int index = 0; index < 5; index++) {
+                vec2 rotated = vec2(q.x + q.y, q.x - q.y) * 0.70710678;
+                field = max(field, morphLabBoxStroke(mix(q, rotated, mod(float(index), 2.0)), vec2(scale), 0.012));
+                q = abs(q) * 1.45 - 0.23;
+                scale *= 0.68;
+              }
+              return clamp(field + 0.18 * sin((p.x + p.y + p.z) * frequency + phase), 0.0, 1.0);
+            }
+
+            float morphLabApollonianFlowerField(vec3 p, float phase, float frequency) {
+              float flower = morphLabFlowerOfLifeField(p, phase, frequency);
+              float apollonian = morphLabApollonianField(p * 1.18, phase, frequency * 1.35);
+              return clamp(max(flower, apollonian * 0.9), 0.0, 1.0);
+            }
+
+            float morphLabAlexGreyNetField(vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float breath = 0.08 * sin(phase + length(p) * 3.0);
+              float eye = 1.0 - smoothstep(0.035, 0.09, abs(length(q / vec2(1.0, 0.48 + breath)) - 0.28));
+              float pupil = 1.0 - smoothstep(0.035, 0.1, length(q));
+              float veins = 1.0 - smoothstep(0.015, 0.055, abs(sin((q.x + q.y) * 28.0 + phase)));
+              float nodes = 1.0 - smoothstep(0.02, 0.075, length(abs(q) - vec2(0.28, 0.12)));
+              return clamp(max(max(eye, pupil * 0.8), max(veins * 0.35, nodes)), 0.0, 1.0);
+            }
+
+            float morphLabChrysanthemumField(vec3 p, float phase, float frequency) {
+              float radius = max(length(p.xz), 0.0001);
+              float angle = atan(p.z, p.x);
+              float zoom = log(radius + 0.02) * frequency - phase * 0.22;
+              float petals = abs(sin(angle * 18.0 + sin(zoom * 2.0) + phase));
+              float rings = abs(sin(zoom * 8.0 + phase));
+              return clamp(pow(1.0 - petals * rings, 2.2), 0.0, 1.0);
+            }
+
+            float morphLabSerpentLatticeField(vec3 p, float phase, float frequency) {
+              vec2 q = morphLabFoldHex(p.xz * frequency + phase * 0.04);
+              float serpent = 1.0 - smoothstep(0.035, 0.12, abs(q.y - 0.16 * sin(q.x * 18.0 + phase)));
+              float scales = 1.0 - smoothstep(0.025, 0.08, abs(sin((q.x + q.y) * 20.0 - phase)));
+              float vines = 1.0 - smoothstep(0.025, 0.11, abs(q.x + 0.22 * sin(q.y * 12.0 + phase)));
+              return clamp(max(serpent, max(scales * 0.45, vines * 0.55)), 0.0, 1.0);
+            }
+
+            float morphLabPersianCarpetField(vec3 p, float phase, float frequency) {
+              vec2 q = p.xz * frequency;
+              q += 0.16 * sin(q.yx * 2.7 + phase);
+              vec2 tile = abs(fract(q + 0.5) - 0.5);
+              float border = 1.0 - smoothstep(0.015, 0.075, min(tile.x, tile.y));
+              float medallion = morphLabCircleStroke(tile, vec2(0.25), 0.19 + 0.03 * sin(phase), 0.018);
+              float arabesque = 1.0 - smoothstep(0.025, 0.08, abs(sin((tile.x * tile.y) * 95.0 + phase)));
+              return clamp(max(border, max(medallion, arabesque * 0.55)), 0.0, 1.0);
+            }
+
+            float morphLabEntityGlyphField(vec3 p, float phase, float frequency) {
+              vec2 q = abs(fract(p.xz * frequency + 0.5) - 0.5);
+              float mask = morphLabBoxStroke(q - vec2(0.18, 0.05), vec2(0.18, 0.28), 0.02);
+              float eyes = morphLabCircleStroke(q, vec2(0.16, 0.12), 0.07, 0.018);
+              float halo = morphLabCircleStroke(q, vec2(0.0, 0.0), 0.42, 0.018);
+              float glyph = 1.0 - smoothstep(0.02, 0.08, abs(q.x - 0.28 * sin(q.y * 9.0 + phase)));
+              return clamp(max(max(mask, eyes), max(halo * 0.7, glyph * 0.55)), 0.0, 1.0);
+            }
+
+            float morphLabChrysanthemumSerpentCarpetField(vec3 p, float phase, float frequency) {
+              float chrysanthemum = morphLabChrysanthemumField(p, phase, frequency);
+              float serpent = morphLabSerpentLatticeField(p * 1.18, phase, frequency * 1.15);
+              float carpet = morphLabPersianCarpetField(p * 0.9, phase, frequency * 0.85);
+              return clamp(max(chrysanthemum * 0.85, max(serpent * 0.75, carpet * 0.7)), 0.0, 1.0);
+            }
+
+            float morphLabRegularPolygonStroke(vec2 p, int sides, float radius, float width, float rotation) {
+              float angle = atan(p.y, p.x) + rotation;
+              float sector = 6.28318530718 / float(sides);
+              float distanceToEdge = cos(floor(0.5 + angle / sector) * sector - angle) * length(p);
+              return 1.0 - smoothstep(width, width * 2.2, abs(distanceToEdge - radius));
+            }
+
+            float morphLabRhombusStroke(vec2 p, float width) {
+              p = abs(p);
+              float edgeA = abs(p.x * 0.80901699 + p.y * 0.58778525 - 0.34);
+              float edgeB = abs(p.x * 0.80901699 - p.y * 0.58778525 - 0.1);
+              return 1.0 - smoothstep(width, width * 2.2, min(edgeA, edgeB));
+            }
+
+            float morphLabBowTieStroke(vec2 p, float width) {
+              vec2 q = abs(p);
+              float crossingA = abs(q.y - q.x * 0.72);
+              float crossingB = abs(q.y + q.x * 0.72 - 0.38);
+              float waist = morphLabCircleStroke(q, vec2(0.0), 0.14, width);
+              return clamp(max(1.0 - smoothstep(width, width * 2.2, min(crossingA, crossingB)), waist), 0.0, 1.0);
+            }
+
+            float morphLabElongatedHexStroke(vec2 p, float width) {
+              p.x *= 0.72;
+              float hex = morphLabRegularPolygonStroke(p, 6, 0.34, width, 0.52359878);
+              float spine = 1.0 - smoothstep(width, width * 2.2, abs(p.y));
+              return clamp(max(hex, spine * 0.42), 0.0, 1.0);
+            }
+
+            float morphLabGirihField(int mode, vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              q += 0.08 * sin(q.yx * 5.0 + phase);
+              float line = 0.018;
+              if (mode == 22) {
+                return morphLabRegularPolygonStroke(q, 10, 0.38, line, phase * 0.03);
+              }
+              if (mode == 23) {
+                return morphLabRegularPolygonStroke(q, 5, 0.34, line, phase * 0.05);
+              }
+              if (mode == 24) {
+                return morphLabRhombusStroke(q, line);
+              }
+              if (mode == 25) {
+                return morphLabBowTieStroke(q, line);
+              }
+              if (mode == 26) {
+                return morphLabElongatedHexStroke(q, line);
+              }
+              float selector = mod(floor((p.x + p.z) * frequency), 5.0);
+              float decagon = morphLabRegularPolygonStroke(q, 10, 0.38, line, phase * 0.03);
+              float pentagon = morphLabRegularPolygonStroke(q, 5, 0.34, line, phase * 0.05);
+              float rhombus = morphLabRhombusStroke(q, line);
+              float bowTie = morphLabBowTieStroke(q, line);
+              float elongatedHex = morphLabElongatedHexStroke(q, line);
+              return selector < 1.0 ? decagon : selector < 2.0 ? pentagon : selector < 3.0 ? rhombus : selector < 4.0 ? bowTie : elongatedHex;
+            }
+
+            float morphLabWallpaperField(int mode, vec3 p, float phase, float frequency) {
+              vec2 q = p.xz * frequency;
+              vec2 cell = fract(q + 0.5) - 0.5;
+              vec2 mirrorCell = abs(cell);
+              float line = 0.018;
+
+              float p4m = max(
+                morphLabBoxStroke(mirrorCell, vec2(0.34), line),
+                1.0 - smoothstep(line, line * 2.2, min(abs(mirrorCell.x - mirrorCell.y), abs(mirrorCell.x + mirrorCell.y - 0.5)))
+              );
+              float p6m = max(
+                morphLabRegularPolygonStroke(morphLabFoldHex(q * 0.58 + phase * 0.02), 6, 0.32, line, 0.52359878),
+                morphLabFlowerOfLifeField(p * 0.78, phase, frequency)
+              );
+              float pmm = max(
+                1.0 - smoothstep(line, line * 2.2, min(abs(cell.x), abs(cell.y))),
+                morphLabBoxStroke(cell, vec2(0.42, 0.24), line)
+              );
+              float cmm = max(
+                morphLabRhombusStroke(vec2(cell.x + cell.y, cell.x - cell.y) * 0.70710678, line),
+                morphLabCircleStroke(mirrorCell, vec2(0.25), 0.18, line)
+              );
+              float p4g = max(
+                morphLabBoxStroke(cell + 0.12 * sin(cell.yx * 8.0 + phase), vec2(0.36), line),
+                1.0 - smoothstep(line, line * 2.2, abs(cell.x + cell.y + 0.22 * sin(phase)))
+              );
+              float p3m1 = max(
+                morphLabSierpinskiField(p * 0.95, phase, frequency),
+                morphLabRegularPolygonStroke(morphLabFoldHex(q * 0.5), 3, 0.31, line, phase * 0.03)
+              );
+
+              if (mode == 28) {
+                return clamp(p4m, 0.0, 1.0);
+              }
+              if (mode == 29) {
+                return clamp(p6m, 0.0, 1.0);
+              }
+              if (mode == 30) {
+                return clamp(pmm, 0.0, 1.0);
+              }
+              if (mode == 31) {
+                return clamp(cmm, 0.0, 1.0);
+              }
+              if (mode == 32) {
+                return clamp(p4g, 0.0, 1.0);
+              }
+              if (mode == 33) {
+                return clamp(p3m1, 0.0, 1.0);
+              }
+              return clamp(max(p6m * 0.85, max(p4m * 0.75, max(cmm * 0.65, p3m1 * 0.55))), 0.0, 1.0);
+            }
+
+            float morphLabArabicStarField(int mode, vec3 p, float phase, float frequency) {
+              vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+              float radius = max(length(q), 0.0001);
+              float angle = atan(q.y, q.x);
+              float points = 8.0;
+              if (mode == 36) {
+                points = 10.0;
+              } else if (mode == 37) {
+                points = 12.0;
+              } else if (mode == 38) {
+                points = 16.0;
+              }
+
+              float starRadius = 0.27 + 0.11 * abs(cos(angle * points * 0.5 + phase * 0.06));
+              float star = 1.0 - smoothstep(0.018, 0.06, abs(radius - starRadius));
+              float rosette = morphLabCircleStroke(q, vec2(0.0), 0.36, 0.018);
+              float spokes = 1.0 - smoothstep(0.018, 0.07, abs(sin(angle * points + phase * 0.08)) * radius);
+              float polygon = morphLabRegularPolygonStroke(q, int(points), 0.33, 0.016, phase * 0.02);
+              float recursive = morphLabRegularPolygonStroke(q * 1.75, int(points * 0.5), 0.33, 0.014, -phase * 0.025);
+
+              if (mode == 39) {
+                float eight = morphLabArabicStarField(35, p, phase, frequency);
+                float twelve = morphLabArabicStarField(37, p * 1.12, phase, frequency * 0.92);
+                float sixteen = morphLabArabicStarField(38, p * 0.88, phase, frequency * 1.18);
+                return clamp(max(eight * 0.72, max(twelve * 0.85, sixteen * 0.62)), 0.0, 1.0);
+              }
+              return clamp(max(max(star, rosette * 0.7), max(spokes * 0.5, max(polygon, recursive * 0.5))), 0.0, 1.0);
+            }
+
+            float morphLabTessellationField(int mode, vec3 p, float phase, float frequency) {
+              if (mode == 5) {
+                vec2 folded = morphLabFoldSquare(p.xz * frequency + phase * 0.08);
+                return clamp(1.0 - length(folded) * 2.1 + 0.25 * sin(p.y * frequency + phase), 0.0, 1.0);
+              }
+              if (mode == 6) {
+                vec2 folded = morphLabFoldHex(p.xz * frequency + phase * 0.07);
+                return clamp(1.0 - length(folded) * 2.4 + 0.22 * cos(p.y * frequency - phase), 0.0, 1.0);
+              }
+              if (mode == 7) {
+                return morphLabTruchetField(p, phase, frequency);
+              }
+              if (mode == 8) {
+                return morphLabDomainWarpField(p, phase, frequency);
+              }
+              if (mode == 9) {
+                return morphLabTunnelField(p, phase, frequency);
+              }
+              if (mode == 10) {
+                return morphLabFlowerOfLifeField(p, phase, frequency);
+              }
+              if (mode == 11) {
+                return morphLabSierpinskiField(p, phase, frequency);
+              }
+              if (mode == 12) {
+                return morphLabApollonianField(p, phase, frequency);
+              }
+              if (mode == 13) {
+                return morphLabKochHexField(p, phase, frequency);
+              }
+              if (mode == 14) {
+                return morphLabSquareTempleField(p, phase, frequency);
+              }
+              if (mode == 15) {
+                return morphLabApollonianFlowerField(p, phase, frequency);
+              }
+              if (mode == 16) {
+                return morphLabAlexGreyNetField(p, phase, frequency);
+              }
+              if (mode == 17) {
+                return morphLabChrysanthemumField(p, phase, frequency);
+              }
+              if (mode == 18) {
+                return morphLabSerpentLatticeField(p, phase, frequency);
+              }
+              if (mode == 19) {
+                return morphLabPersianCarpetField(p, phase, frequency);
+              }
+              if (mode == 20) {
+                return morphLabEntityGlyphField(p, phase, frequency);
+              }
+              if (mode == 21) {
+                return morphLabChrysanthemumSerpentCarpetField(p, phase, frequency);
+              }
+              if (mode >= 22 && mode <= 27) {
+                return morphLabGirihField(mode, p, phase, frequency);
+              }
+              if (mode >= 28 && mode <= 34) {
+                return morphLabWallpaperField(mode, p, phase, frequency);
+              }
+              if (mode >= 35 && mode <= 39) {
+                return morphLabArabicStarField(mode, p, phase, frequency);
+              }
+              return morphLabTunnelField(p, phase, frequency);
+            }
+
+            vec3 morphLabTessellationOffset(vec3 p, float field, float phase, float displacement, float frequency) {
+              vec3 direction = normalize(vec3(
+                sin(p.y * frequency + phase),
+                cos(p.z * frequency * 1.3 - phase),
+                sin(p.x * frequency * 1.1 + phase * 0.7)
+              ) + normalize(p + vec3(0.0001)) * 0.7);
+              return direction * displacement * field;
+            }
+          `),
+        ],
+        inTypes: {
+          debugColor: "vec3",
+          debugOpacity: "float",
+          debugVisuals: "float",
+          fractalCenter: "vec3",
+          fractalColorIntensity: "float",
+          fractalDebugField: "float",
+          fractalDisplacement: "float",
+          fractalFrequency: "float",
+          fractalProgress: "float",
+          fractalRadius: "float",
+          fractalTime: "float",
+          gsplat: dyno.Gsplat,
+          mode: "int",
+          twistAxis: "int",
+          twistCenter: "vec3",
+          twistEmitterCount: "float",
+          twistEmitterRadius: "float",
+          twistFalloff: "float",
+          twistInfluenceRadius: "float",
+          twistStrength: "float",
+        },
+        outTypes: { gsplat: dyno.Gsplat },
+        statements: ({ inputs, outputs }) =>
+          dyno.unindentLines(`
+          ${outputs.gsplat} = ${inputs.gsplat};
+
+          if (${inputs.mode} == 1) {
+            vec3 originalColor = ${inputs.gsplat}.rgba.rgb;
+            vec3 twistPivot = morphLabNearestEmitterPivot(
+              ${inputs.gsplat}.center,
+              ${inputs.twistCenter},
+              ${inputs.twistAxis},
+              ${inputs.twistEmitterCount},
+              ${inputs.twistEmitterRadius}
+            );
+            float fieldWeight = morphLabTwistFalloff(
+              ${inputs.gsplat}.center,
+              twistPivot,
+              ${inputs.twistInfluenceRadius},
+              ${inputs.twistFalloff}
+            );
+            ${outputs.gsplat}.center = morphLabApplyAxisTwist(
+              ${inputs.gsplat}.center,
+              twistPivot,
+              ${inputs.twistAxis},
+              ${inputs.twistStrength},
+              ${inputs.twistInfluenceRadius},
+              ${inputs.twistFalloff}
+            );
+
+            ${outputs.gsplat}.rgba.rgb = mix(
+              originalColor,
+              ${inputs.debugColor},
+              ${inputs.debugVisuals} * ${inputs.debugOpacity} * 0.85 * fieldWeight
+            );
+            ${outputs.gsplat}.rgba.a = mix(
+              ${inputs.gsplat}.rgba.a,
+              ${inputs.gsplat}.rgba.a * 0.45,
+              ${inputs.debugVisuals} * ${inputs.debugOpacity} * 0.6 * fieldWeight
+            );
+          } else if (${inputs.mode} == 4) {
+            vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
+            float safeRadius = max(${inputs.fractalRadius}, 0.0001);
+            float radialFalloff = 1.0 - smoothstep(safeRadius * 0.35, safeRadius, length(p));
+            float phase = ${inputs.fractalProgress} * 6.28318530718 + ${inputs.fractalTime} * 0.45;
+            float field = morphLabFractalBreathField(p / safeRadius, phase, ${inputs.fractalFrequency});
+            float weightedField = field * radialFalloff;
+
+            ${outputs.gsplat}.center = ${inputs.gsplat}.center + morphLabFractalBreathOffset(
+              p,
+              weightedField,
+              phase,
+              ${inputs.fractalDisplacement},
+              ${inputs.fractalFrequency}
+            );
+
+            vec3 fractalColor = morphLabPalette(
+              field + length(p) * 0.13 + ${inputs.fractalProgress} * 0.75
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${inputs.gsplat}.rgba.rgb,
+              fractalColor,
+              ${inputs.fractalColorIntensity} * weightedField
+            );
+
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              vec3(0.1, 1.0, 0.75),
+              ${inputs.fractalDebugField} * 0.45 * radialFalloff
+            );
+          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 39) {
+            vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
+            float safeRadius = max(${inputs.fractalRadius}, 0.0001);
+            float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
+            float phase = ${inputs.fractalProgress} * 6.28318530718 + ${inputs.fractalTime} * 0.35;
+            float field = morphLabTessellationField(
+              ${inputs.mode},
+              p / safeRadius,
+              phase,
+              ${inputs.fractalFrequency}
+            );
+            float weightedField = field * radialFalloff;
+
+            ${outputs.gsplat}.center = ${inputs.gsplat}.center + morphLabTessellationOffset(
+              p,
+              weightedField,
+              phase,
+              ${inputs.fractalDisplacement},
+              ${inputs.fractalFrequency}
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${inputs.gsplat}.rgba.rgb,
+              morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
+              ${inputs.fractalColorIntensity} * weightedField
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              vec3(1.0, 0.2, 0.85),
+              ${inputs.fractalDebugField} * 0.45 * radialFalloff
+            );
+          }
+        `),
+      });
+
+      return deformDyno.apply({
+        debugColor: debugColorUniform,
+        debugOpacity: debugOpacityUniform,
+        debugVisuals: debugVisualsUniform,
+        fractalCenter: fractalCenterUniform,
+        fractalColorIntensity: fractalColorIntensityUniform,
+        fractalDebugField: fractalDebugFieldUniform,
+        fractalDisplacement: fractalDisplacementUniform,
+        fractalFrequency: fractalFrequencyUniform,
+        fractalProgress: fractalProgressUniform,
+        fractalRadius: fractalRadiusUniform,
+        fractalTime: fractalTimeUniform,
+        gsplat,
+        mode: modeUniform,
+        twistAxis: twistAxisUniform,
+        twistCenter: twistCenterUniform,
+        twistEmitterCount: twistEmitterCountUniform,
+        twistEmitterRadius: twistEmitterRadiusUniform,
+        twistFalloff: twistFalloffUniform,
+        twistInfluenceRadius: twistInfluenceRadiusUniform,
+        twistStrength: twistStrengthUniform,
+      });
+    },
+  );
+
+  return {
+    modifier,
+    update: (settings) => {
+      const twist = settings.twist;
+      const fractal = settings.fractalBreathing;
+      modeUniform.value = readModifierMode(settings.mode);
+      twistAxisUniform.value = axisToIndex(twist.axis);
+      twistEmitterCountUniform.value = twist.emitterCount;
+      twistEmitterRadiusUniform.value = twist.emitterRadius;
+      twistFalloffUniform.value = twist.falloff;
+      twistInfluenceRadiusUniform.value = twist.influenceRadius;
+      twistStrengthUniform.value = twist.strengthEnd;
+      twistCenterUniform.value.set(twist.centerX, twist.centerY, twist.centerZ);
+      debugVisualsUniform.value = twist.debugTint ? 1 : 0;
+      fractalCenterUniform.value.set(fractal.centerX, fractal.centerY, fractal.centerZ);
+      fractalColorIntensityUniform.value = fractal.colorIntensity;
+      fractalDebugFieldUniform.value = fractal.debugField ? 1 : 0;
+      fractalDisplacementUniform.value = fractal.displacementMeters;
+      fractalFrequencyUniform.value = fractal.frequency;
+      fractalProgressUniform.value = settings.timeline.progress;
+      fractalRadiusUniform.value = fractal.radiusMeters;
+      fractalTimeUniform.value = settings.timeline.elapsedSeconds;
+    },
+  };
+}
+
+function readModifierMode(mode: SplatEffectSettings["mode"]): number {
+  switch (mode) {
+    case "twist":
+      return 1;
+    case "fractalBreathing":
+      return 4;
+    case "squareKaleidoscopicIfs":
+      return 5;
+    case "hexKaleidoscopicIfs":
+      return 6;
+    case "fractalTruchetMaze":
+      return 7;
+    case "periodicDomainWarpedTessellation":
+      return 8;
+    case "polarLogRadialTunnel":
+      return 9;
+    case "flowerOfLifeLattice":
+      return 10;
+    case "sierpinskiMirrorMandala":
+      return 11;
+    case "apollonianCirclePackingTessellation":
+      return 12;
+    case "kochSnowflakeHexTiling":
+      return 13;
+    case "recursiveSquareTempleTessellation":
+      return 14;
+    case "apollonianFlowerOfLife":
+      return 15;
+    case "breathingAlexGreyNet":
+      return 16;
+    case "dmtChrysanthemumTunnel":
+      return 17;
+    case "ayahuascaSerpentLattice":
+      return 18;
+    case "lsdPersianCarpetWarp":
+      return 19;
+    case "entityGlyphCathedral":
+      return 20;
+    case "breathingChrysanthemumSerpentCarpet":
+      return 21;
+    case "girihDecagon":
+      return 22;
+    case "girihPentagon":
+      return 23;
+    case "girihRhombus":
+      return 24;
+    case "girihBowTie":
+      return 25;
+    case "girihElongatedHexagon":
+      return 26;
+    case "girihTileSet":
+      return 27;
+    case "wallpaperP4m":
+      return 28;
+    case "wallpaperP6m":
+      return 29;
+    case "wallpaperPmm":
+      return 30;
+    case "wallpaperCmm":
+      return 31;
+    case "wallpaperP4g":
+      return 32;
+    case "wallpaperP3m1":
+      return 33;
+    case "wallpaperMosqueHybrid":
+      return 34;
+    case "arabicStarEight":
+      return 35;
+    case "arabicStarTen":
+      return 36;
+    case "arabicStarTwelve":
+      return 37;
+    case "arabicStarSixteen":
+      return 38;
+    case "arabicRosetteCeiling":
+      return 39;
+    case "off":
+    case "screenKaleidoscope":
+    case "volumetricKaleidoscope":
+      return 0;
+  }
+}

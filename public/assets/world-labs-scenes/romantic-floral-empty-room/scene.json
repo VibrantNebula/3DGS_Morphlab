@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": 6.591,
+      "rollDegrees": 0.147,
+      "sceneScale": 1,
+      "xMeters": -0.134,
+      "yMeters": -1.471,
+      "yawDegrees": -3.424,
+      "zMeters": 1.705
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "romantic-floral-empty-room",
+  "updatedAt": "2026-05-15T05:26:59.814Z",
+  "version": 1
+}

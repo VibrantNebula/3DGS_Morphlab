@@ -1,0 +1,25 @@
+{
+  "calibration": {
+    "anchorPoint": {
+      "position": [
+        -0.345,
+        1.858,
+        -0.399
+      ],
+      "yawDegrees": -9.167
+    },
+    "offset": {
+      "pitchDegrees": 1.373,
+      "rollDegrees": -0.57,
+      "sceneScale": 1,
+      "xMeters": 1.235,
+      "yMeters": -1.509,
+      "yawDegrees": -1.877,
+      "zMeters": 10.764
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "modern-house-sunset-landscape",
+  "updatedAt": "2026-05-15T13:31:08.895Z",
+  "version": 1
+}

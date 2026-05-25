@@ -332,6 +332,34 @@ canvas {
   accent-color: #4aa3ff;
 }
 
+.perf-panel__control select,
+.perf-panel__vector input {
+  min-height: 36px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  padding: 0 10px;
+}
+
+.perf-panel__vector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.perf-panel__vector label {
+  display: grid;
+  gap: 6px;
+  color: #c8d2de;
+  font-size: 12px;
+}
+
+.perf-panel__vector input {
+  width: 100%;
+}
+
 .perf-panel__toggle {
   display: flex;
   gap: 8px;
@@ -349,6 +377,12 @@ canvas {
   color: #8fa1b4;
   font-size: 11px;
   line-height: 1.35;
+}
+
+.splat-effect-transport {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 @media (max-width: 560px) {

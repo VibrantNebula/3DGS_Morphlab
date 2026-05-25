@@ -1,0 +1,715 @@
+import type { ReactNode } from "react";
+import type {
+  SplatEffectAxis,
+  SplatEffectMode,
+  SplatEffectPlaybackMode,
+  SplatEffectsState,
+} from "../../splatEffects/splatEffectTypes";
+
+export function SplatEffectsPanel({
+  splatEffects,
+}: {
+  readonly splatEffects: SplatEffectsState;
+}) {
+  const settings = splatEffects.settings;
+  const timeline = settings.timeline;
+  const fractal = settings.fractalBreathing;
+  const twist = settings.twist;
+  const volumetric = settings.volumetricKaleidoscope;
+  const screen = settings.screenKaleidoscope;
+
+  return (
+    <div className="perf-panel__settings" aria-label="Splat effect settings">
+      <details className="perf-panel__subdetails" open>
+        <summary>Effect Mode</summary>
+        <div className="perf-panel__subsettings">
+          <select
+            aria-label="Effect Mode"
+            className="desktop-hud__select"
+            id="splat-effect-mode"
+            onChange={(event) =>
+              splatEffects.setMode(readSplatEffectMode(event.currentTarget.value))
+            }
+            value={settings.mode}
+          >
+            <option value="off">Off</option>
+            <option value="fractalBreathing">Fractal Breathing (prototype)</option>
+            <option value="squareKaleidoscopicIfs">Square tiled kaleidoscopic IFS</option>
+            <option value="hexKaleidoscopicIfs">Hex tiled kaleidoscopic IFS</option>
+            <option value="fractalTruchetMaze">Fractal Truchet maze</option>
+            <option value="periodicDomainWarpedTessellation">
+              Periodic domain warped tessellation
+            </option>
+            <option value="polarLogRadialTunnel">
+              Polar/log radial infinite tessellation tunnel
+            </option>
+            <option value="flowerOfLifeLattice">Recursive Flower of Life Lattice</option>
+            <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala</option>
+            <option value="apollonianCirclePackingTessellation">
+              Apollonian Circle Packing Tessellation
+            </option>
+            <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling</option>
+            <option value="recursiveSquareTempleTessellation">
+              Recursive Square Temple Tessellation
+            </option>
+            <option value="apollonianFlowerOfLife">Apollonian Flower of Life</option>
+            <option value="breathingAlexGreyNet">Breathing Alex Grey Net</option>
+            <option value="dmtChrysanthemumTunnel">DMT Chrysanthemum Tunnel</option>
+            <option value="ayahuascaSerpentLattice">Ayahuasca Serpent Lattice</option>
+            <option value="lsdPersianCarpetWarp">LSD Persian Carpet Warp</option>
+            <option value="entityGlyphCathedral">Entity Glyph Cathedral</option>
+            <option value="breathingChrysanthemumSerpentCarpet">
+              Breathing Chrysanthemum Serpent Carpet
+            </option>
+            <option value="girihDecagon">Girih Decagon</option>
+            <option value="girihPentagon">Girih Pentagon</option>
+            <option value="girihRhombus">Girih Rhombus</option>
+            <option value="girihBowTie">Girih Bow Tie</option>
+            <option value="girihElongatedHexagon">Girih Elongated Hexagon</option>
+            <option value="girihTileSet">Girih Tile Set</option>
+            <option value="wallpaperP4m">Wallpaper p4m</option>
+            <option value="wallpaperP6m">Wallpaper p6m</option>
+            <option value="wallpaperPmm">Wallpaper pmm</option>
+            <option value="wallpaperCmm">Wallpaper cmm</option>
+            <option value="wallpaperP4g">Wallpaper p4g</option>
+            <option value="wallpaperP3m1">Wallpaper p3m1</option>
+            <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid</option>
+            <option value="arabicStarEight">Arabic 8 Point Star</option>
+            <option value="arabicStarTen">Arabic 10 Point Star</option>
+            <option value="arabicStarTwelve">Arabic 12 Point Star</option>
+            <option value="arabicStarSixteen">Arabic 16 Point Star</option>
+            <option value="arabicRosetteCeiling">Arabic Rosette Ceiling</option>
+            <option value="twist">Volumetric Twist</option>
+            <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope</option>
+            <option value="screenKaleidoscope">2D Kaleidoscope Placeholder</option>
+          </select>
+        </div>
+      </details>
+
+      <details className="perf-panel__subdetails" open>
+        <summary>Timeline</summary>
+        <div className="perf-panel__subsettings">
+          <div className="splat-effect-transport">
+            <button
+              type="button"
+              onClick={timeline.isPlaying ? splatEffects.pause : splatEffects.play}
+            >
+              {timeline.isPlaying ? "Pause" : "Play"}
+            </button>
+            <button type="button" onClick={splatEffects.restart}>
+              Restart
+            </button>
+          </div>
+          <ControlRow label={`Progress ${(timeline.progress * 100).toFixed(0)}%`}>
+            <input
+              max="1"
+              min="0"
+              onChange={(event) => splatEffects.seekProgress(event.currentTarget.valueAsNumber)}
+              step="0.01"
+              type="range"
+              value={timeline.progress}
+            />
+          </ControlRow>
+          <ControlRow label={`Duration ${timeline.durationSeconds.toFixed(1)}s`}>
+            <input
+              max="60"
+              min="0.25"
+              onChange={(event) =>
+                splatEffects.setTimelineValue("durationSeconds", event.currentTarget.valueAsNumber)
+              }
+              step="0.25"
+              type="range"
+              value={timeline.durationSeconds}
+            />
+          </ControlRow>
+          <label className="perf-panel__control">
+            <span>Playback</span>
+            <select
+              onChange={(event) =>
+                splatEffects.setTimelineValue(
+                  "playbackMode",
+                  readPlaybackMode(event.currentTarget.value),
+                )
+              }
+              value={timeline.playbackMode}
+            >
+              <option value="boomerang">Boomerang</option>
+              <option value="seamlessLoop">Seamless Loop</option>
+              <option value="cosineLoop">Cosine Loop</option>
+              <option value="loop">Loop</option>
+              <option value="once">Once</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <details
+        className="perf-panel__subdetails"
+        open={isPsychedelicTessellationMode(settings.mode)}
+      >
+        <summary>{readPsychedelicTessellationLabel(settings.mode)}</summary>
+        <div className="perf-panel__subsettings">
+          <p className="perf-panel__note">
+            True splat-space displacement and color. Uses the shared timeline; no screen overlay.
+          </p>
+          <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
+            <input
+              max="80"
+              min="0.1"
+              onChange={(event) =>
+                splatEffects.setFractalBreathingValue(
+                  "radiusMeters",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="0.05"
+              type="range"
+              value={fractal.radiusMeters}
+            />
+          </ControlRow>
+          <ControlRow label={`Displacement ${fractal.displacementMeters.toFixed(2)}m`}>
+            <input
+              max="4.5"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setFractalBreathingValue(
+                  "displacementMeters",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="0.01"
+              type="range"
+              value={fractal.displacementMeters}
+            />
+          </ControlRow>
+          <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
+            <input
+              max="8"
+              min="0.1"
+              onChange={(event) =>
+                splatEffects.setFractalBreathingValue(
+                  "frequency",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="0.05"
+              type="range"
+              value={fractal.frequency}
+            />
+          </ControlRow>
+          <ControlRow label={`Color ${fractal.colorIntensity.toFixed(2)}`}>
+            <input
+              max="1"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setFractalBreathingValue(
+                  "colorIntensity",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="0.01"
+              type="range"
+              value={fractal.colorIntensity}
+            />
+          </ControlRow>
+          <VectorNumberFields
+            labels={["Center X", "Center Y", "Center Z"]}
+            onChange={(field, value) => splatEffects.setFractalBreathingValue(field, value)}
+            values={fractal}
+          />
+          <label className="perf-panel__toggle">
+            <input
+              checked={fractal.debugField}
+              onChange={(event) =>
+                splatEffects.setFractalBreathingValue("debugField", event.currentTarget.checked)
+              }
+              type="checkbox"
+            />
+            Debug field
+          </label>
+        </div>
+      </details>
+
+      <details className="perf-panel__subdetails" open={settings.mode === "twist"}>
+        <summary>Volumetric Twist</summary>
+        <div className="perf-panel__subsettings">
+          <AxisSelect
+            includeXyz
+            label="Axis"
+            onChange={(axis) => splatEffects.setTwistValue("axis", axis)}
+            value={twist.axis}
+          />
+          <ControlRow label={`Ramp Start ${twist.strengthStart.toFixed(3)}`}>
+            <input
+              max="0.12"
+              min="-0.12"
+              onChange={(event) =>
+                splatEffects.setTwistValue("strengthStart", event.currentTarget.valueAsNumber)
+              }
+              step="0.001"
+              type="range"
+              value={twist.strengthStart}
+            />
+          </ControlRow>
+          <ControlRow label={`Ramp End ${twist.strengthEnd.toFixed(3)}`}>
+            <input
+              max="0.12"
+              min="-0.12"
+              onChange={(event) =>
+                splatEffects.setTwistValue("strengthEnd", event.currentTarget.valueAsNumber)
+              }
+              step="0.001"
+              type="range"
+              value={twist.strengthEnd}
+            />
+          </ControlRow>
+          <ControlRow label={`Effect Scale ${twist.effectScale.toFixed(2)}x`}>
+            <input
+              max="4"
+              min="0.05"
+              onChange={(event) =>
+                splatEffects.setTwistValue("effectScale", event.currentTarget.valueAsNumber)
+              }
+              step="0.05"
+              type="range"
+              value={twist.effectScale}
+            />
+          </ControlRow>
+          <ControlRow label={`Emitters ${twist.emitterCount}`}>
+            <input
+              max="6"
+              min="1"
+              onChange={(event) =>
+                splatEffects.setTwistValue("emitterCount", event.currentTarget.valueAsNumber)
+              }
+              step="1"
+              type="range"
+              value={twist.emitterCount}
+            />
+          </ControlRow>
+          <ControlRow label={`Emitter Radius ${twist.emitterRadius.toFixed(2)}m`}>
+            <input
+              max="3"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setTwistValue("emitterRadius", event.currentTarget.valueAsNumber)
+              }
+              step="0.05"
+              type="range"
+              value={twist.emitterRadius}
+            />
+          </ControlRow>
+          <ControlRow label={`Influence Radius ${twist.influenceRadius.toFixed(2)}m`}>
+            <input
+              max="4"
+              min="0.05"
+              onChange={(event) =>
+                splatEffects.setTwistValue("influenceRadius", event.currentTarget.valueAsNumber)
+              }
+              step="0.05"
+              type="range"
+              value={twist.influenceRadius}
+            />
+          </ControlRow>
+          <ControlRow label={`Falloff ${twist.falloff.toFixed(2)}`}>
+            <input
+              max="8"
+              min="0.25"
+              onChange={(event) =>
+                splatEffects.setTwistValue("falloff", event.currentTarget.valueAsNumber)
+              }
+              step="0.25"
+              type="range"
+              value={twist.falloff}
+            />
+          </ControlRow>
+          <VectorNumberFields
+            labels={["Center X", "Center Y", "Center Z"]}
+            onChange={(field, value) => splatEffects.setTwistValue(field, value)}
+            values={twist}
+          />
+          <label className="perf-panel__toggle">
+            <input
+              checked={twist.debugField}
+              onChange={(event) =>
+                splatEffects.setTwistValue("debugField", event.currentTarget.checked)
+              }
+              type="checkbox"
+            />
+            Debug field
+          </label>
+          <label className="perf-panel__toggle">
+            <input
+              checked={twist.debugTint}
+              onChange={(event) =>
+                splatEffects.setTwistValue("debugTint", event.currentTarget.checked)
+              }
+              type="checkbox"
+            />
+            Debug tint
+          </label>
+        </div>
+      </details>
+
+      <details className="perf-panel__subdetails" open={settings.mode === "volumetricKaleidoscope"}>
+        <summary>3DGS-Aware Kaleidoscope</summary>
+        <div className="perf-panel__subsettings">
+          <p className="perf-panel__note">
+            Duplicates the active splat volume into real 3D sectors. Expect extra draw and memory
+            cost.
+          </p>
+          <AxisSelect
+            includeXyz
+            label="Axis"
+            onChange={(axis) => splatEffects.setVolumetricKaleidoscopeValue("axis", axis)}
+            preferYFirst
+            value={volumetric.axis}
+          />
+          <label className="perf-panel__toggle">
+            <input
+              checked={volumetric.mirrorAlternateInstances}
+              onChange={(event) =>
+                splatEffects.setVolumetricKaleidoscopeValue(
+                  "mirrorAlternateInstances",
+                  event.currentTarget.checked,
+                )
+              }
+              type="checkbox"
+            />
+            Mirror alternate sectors
+          </label>
+          <ControlRow label={`Instances ${volumetric.instanceCount}`}>
+            <input
+              max="6"
+              min="1"
+              onChange={(event) =>
+                splatEffects.setVolumetricKaleidoscopeValue(
+                  "instanceCount",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="1"
+              type="range"
+              value={volumetric.instanceCount}
+            />
+          </ControlRow>
+          <ControlRow label={`Phase ${volumetric.phaseDegrees.toFixed(0)} deg`}>
+            <input
+              max="180"
+              min="-180"
+              onChange={(event) =>
+                splatEffects.setVolumetricKaleidoscopeValue(
+                  "phaseDegrees",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="1"
+              type="range"
+              value={volumetric.phaseDegrees}
+            />
+          </ControlRow>
+          <VectorNumberFields
+            labels={["Pivot X", "Pivot Y", "Pivot Z"]}
+            onChange={(field, value) => splatEffects.setVolumetricKaleidoscopeValue(field, value)}
+            values={volumetric}
+          />
+          <label className="perf-panel__toggle">
+            <input
+              checked={volumetric.debugField}
+              onChange={(event) =>
+                splatEffects.setVolumetricKaleidoscopeValue(
+                  "debugField",
+                  event.currentTarget.checked,
+                )
+              }
+              type="checkbox"
+            />
+            Debug field
+          </label>
+        </div>
+      </details>
+
+      <details className="perf-panel__subdetails" open={settings.mode === "screenKaleidoscope"}>
+        <summary>2D Kaleidoscope Placeholder</summary>
+        <div className="perf-panel__subsettings">
+          <p className="perf-panel__note">
+            Reserved for a future stereo-safe postprocess pass. It is intentionally not active yet.
+          </p>
+          <Metric label="Sides" value={screen.sides.toString()} />
+          <Metric
+            label="Center"
+            value={`${screen.centerX.toFixed(2)}, ${screen.centerY.toFixed(2)}`}
+          />
+          <Metric label="Angle" value={`${screen.angleDegrees.toFixed(0)} deg`} />
+        </div>
+      </details>
+
+      <button type="button" onClick={splatEffects.resetEffects}>
+        Reset Splat Effects
+      </button>
+    </div>
+  );
+}
+
+function AxisSelect({
+  includeXyz = false,
+  label,
+  onChange,
+  preferYFirst = false,
+  value,
+}: {
+  readonly includeXyz?: boolean;
+  readonly label: string;
+  readonly onChange: (axis: SplatEffectAxis) => void;
+  readonly preferYFirst?: boolean;
+  readonly value: SplatEffectAxis;
+}) {
+  const axes = preferYFirst ? (["y", "x", "z"] as const) : (["x", "y", "z"] as const);
+  return (
+    <label className="perf-panel__control">
+      <span>{label}</span>
+      <select
+        onChange={(event) => onChange(readSplatEffectAxis(event.currentTarget.value))}
+        value={value}
+      >
+        {axes.map((axis) => (
+          <option key={axis} value={axis}>
+            {axis.toUpperCase()}
+          </option>
+        ))}
+        {includeXyz ? <option value="xyz">XYZ</option> : null}
+      </select>
+    </label>
+  );
+}
+
+function VectorNumberFields({
+  labels,
+  onChange,
+  values,
+}: {
+  readonly labels: readonly [string, string, string];
+  readonly onChange: (field: "centerX" | "centerY" | "centerZ", value: number) => void;
+  readonly values: {
+    readonly centerX: number;
+    readonly centerY: number;
+    readonly centerZ: number;
+  };
+}) {
+  return (
+    <div className="perf-panel__vector">
+      {(["centerX", "centerY", "centerZ"] as const).map((field, index) => (
+        <label key={field}>
+          <span>{labels[index]}</span>
+          <input
+            max="10"
+            min="-10"
+            onChange={(event) => onChange(field, event.currentTarget.valueAsNumber)}
+            step="0.05"
+            type="number"
+            value={values[field]}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function Metric({ label, value }: { readonly label: string; readonly value: string }) {
+  return (
+    <div className="perf-panel__metric">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function ControlRow({ children, label }: { readonly children: ReactNode; readonly label: string }) {
+  return (
+    <div className="perf-panel__control">
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function readSplatEffectAxis(value: string): SplatEffectAxis {
+  return value === "x" || value === "z" || value === "xyz" ? value : "y";
+}
+
+function readSplatEffectMode(value: string): SplatEffectMode {
+  if (
+    value === "fractalBreathing" ||
+    value === "squareKaleidoscopicIfs" ||
+    value === "hexKaleidoscopicIfs" ||
+    value === "fractalTruchetMaze" ||
+    value === "periodicDomainWarpedTessellation" ||
+    value === "polarLogRadialTunnel" ||
+    value === "flowerOfLifeLattice" ||
+    value === "sierpinskiMirrorMandala" ||
+    value === "apollonianCirclePackingTessellation" ||
+    value === "kochSnowflakeHexTiling" ||
+    value === "recursiveSquareTempleTessellation" ||
+    value === "apollonianFlowerOfLife" ||
+    value === "breathingAlexGreyNet" ||
+    value === "dmtChrysanthemumTunnel" ||
+    value === "ayahuascaSerpentLattice" ||
+    value === "lsdPersianCarpetWarp" ||
+    value === "entityGlyphCathedral" ||
+    value === "breathingChrysanthemumSerpentCarpet" ||
+    value === "girihDecagon" ||
+    value === "girihPentagon" ||
+    value === "girihRhombus" ||
+    value === "girihBowTie" ||
+    value === "girihElongatedHexagon" ||
+    value === "girihTileSet" ||
+    value === "wallpaperP4m" ||
+    value === "wallpaperP6m" ||
+    value === "wallpaperPmm" ||
+    value === "wallpaperCmm" ||
+    value === "wallpaperP4g" ||
+    value === "wallpaperP3m1" ||
+    value === "wallpaperMosqueHybrid" ||
+    value === "arabicStarEight" ||
+    value === "arabicStarTen" ||
+    value === "arabicStarTwelve" ||
+    value === "arabicStarSixteen" ||
+    value === "arabicRosetteCeiling" ||
+    value === "twist" ||
+    value === "screenKaleidoscope" ||
+    value === "volumetricKaleidoscope"
+  ) {
+    return value;
+  }
+  return "off";
+}
+
+function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
+  return (
+    mode === "fractalBreathing" ||
+    mode === "squareKaleidoscopicIfs" ||
+    mode === "hexKaleidoscopicIfs" ||
+    mode === "fractalTruchetMaze" ||
+    mode === "periodicDomainWarpedTessellation" ||
+    mode === "polarLogRadialTunnel" ||
+    mode === "flowerOfLifeLattice" ||
+    mode === "sierpinskiMirrorMandala" ||
+    mode === "apollonianCirclePackingTessellation" ||
+    mode === "kochSnowflakeHexTiling" ||
+    mode === "recursiveSquareTempleTessellation" ||
+    mode === "apollonianFlowerOfLife" ||
+    mode === "breathingAlexGreyNet" ||
+    mode === "dmtChrysanthemumTunnel" ||
+    mode === "ayahuascaSerpentLattice" ||
+    mode === "lsdPersianCarpetWarp" ||
+    mode === "entityGlyphCathedral" ||
+    mode === "breathingChrysanthemumSerpentCarpet" ||
+    mode === "girihDecagon" ||
+    mode === "girihPentagon" ||
+    mode === "girihRhombus" ||
+    mode === "girihBowTie" ||
+    mode === "girihElongatedHexagon" ||
+    mode === "girihTileSet" ||
+    mode === "wallpaperP4m" ||
+    mode === "wallpaperP6m" ||
+    mode === "wallpaperPmm" ||
+    mode === "wallpaperCmm" ||
+    mode === "wallpaperP4g" ||
+    mode === "wallpaperP3m1" ||
+    mode === "wallpaperMosqueHybrid" ||
+    mode === "arabicStarEight" ||
+    mode === "arabicStarTen" ||
+    mode === "arabicStarTwelve" ||
+    mode === "arabicStarSixteen" ||
+    mode === "arabicRosetteCeiling"
+  );
+}
+
+function readPsychedelicTessellationLabel(mode: SplatEffectMode): string {
+  switch (mode) {
+    case "squareKaleidoscopicIfs":
+      return "Square tiled kaleidoscopic IFS";
+    case "hexKaleidoscopicIfs":
+      return "Hex tiled kaleidoscopic IFS";
+    case "fractalTruchetMaze":
+      return "Fractal Truchet maze";
+    case "periodicDomainWarpedTessellation":
+      return "Periodic domain warped tessellation";
+    case "polarLogRadialTunnel":
+      return "Polar/log radial infinite tessellation tunnel";
+    case "fractalBreathing":
+      return "Fractal Breathing (prototype)";
+    case "flowerOfLifeLattice":
+      return "Recursive Flower of Life Lattice";
+    case "sierpinskiMirrorMandala":
+      return "Sierpinski Mirror Mandala";
+    case "apollonianCirclePackingTessellation":
+      return "Apollonian Circle Packing Tessellation";
+    case "kochSnowflakeHexTiling":
+      return "Koch Snowflake Hex Tiling";
+    case "recursiveSquareTempleTessellation":
+      return "Recursive Square Temple Tessellation";
+    case "apollonianFlowerOfLife":
+      return "Apollonian Flower of Life";
+    case "breathingAlexGreyNet":
+      return "Breathing Alex Grey Net";
+    case "dmtChrysanthemumTunnel":
+      return "DMT Chrysanthemum Tunnel";
+    case "ayahuascaSerpentLattice":
+      return "Ayahuasca Serpent Lattice";
+    case "lsdPersianCarpetWarp":
+      return "LSD Persian Carpet Warp";
+    case "entityGlyphCathedral":
+      return "Entity Glyph Cathedral";
+    case "breathingChrysanthemumSerpentCarpet":
+      return "Breathing Chrysanthemum Serpent Carpet";
+    case "girihDecagon":
+      return "Girih Decagon";
+    case "girihPentagon":
+      return "Girih Pentagon";
+    case "girihRhombus":
+      return "Girih Rhombus";
+    case "girihBowTie":
+      return "Girih Bow Tie";
+    case "girihElongatedHexagon":
+      return "Girih Elongated Hexagon";
+    case "girihTileSet":
+      return "Girih Tile Set";
+    case "wallpaperP4m":
+      return "Wallpaper p4m";
+    case "wallpaperP6m":
+      return "Wallpaper p6m";
+    case "wallpaperPmm":
+      return "Wallpaper pmm";
+    case "wallpaperCmm":
+      return "Wallpaper cmm";
+    case "wallpaperP4g":
+      return "Wallpaper p4g";
+    case "wallpaperP3m1":
+      return "Wallpaper p3m1";
+    case "wallpaperMosqueHybrid":
+      return "Wallpaper Mosque Hybrid";
+    case "arabicStarEight":
+      return "Arabic 8 Point Star";
+    case "arabicStarTen":
+      return "Arabic 10 Point Star";
+    case "arabicStarTwelve":
+      return "Arabic 12 Point Star";
+    case "arabicStarSixteen":
+      return "Arabic 16 Point Star";
+    case "arabicRosetteCeiling":
+      return "Arabic Rosette Ceiling";
+    case "off":
+    case "screenKaleidoscope":
+    case "twist":
+    case "volumetricKaleidoscope":
+      return "Psychedelic tessellation controls";
+  }
+}
+
+function readPlaybackMode(value: string): SplatEffectPlaybackMode {
+  if (value === "loop" || value === "once" || value === "seamlessLoop" || value === "cosineLoop") {
+    return value;
+  }
+  return "boomerang";
+}

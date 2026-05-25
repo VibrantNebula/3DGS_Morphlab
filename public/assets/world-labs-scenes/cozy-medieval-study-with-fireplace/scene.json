@@ -1,0 +1,17 @@
+{
+  "calibration": {
+    "offset": {
+      "pitchDegrees": 0,
+      "rollDegrees": 0,
+      "sceneScale": 1,
+      "xMeters": 0,
+      "yMeters": -1.401,
+      "yawDegrees": 0,
+      "zMeters": 4.001
+    },
+    "viewAnchor": null
+  },
+  "sceneId": "cozy-medieval-study-with-fireplace",
+  "updatedAt": "2026-05-15T05:26:57.056Z",
+  "version": 1
+}

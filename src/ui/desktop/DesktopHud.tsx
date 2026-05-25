@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 import type { AppEnvironment } from "../../config/env";
+import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
+import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAssetSelection";
+import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
+import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
+import { SplatEffectsPanel } from "./SplatEffectsPanel";
 
 export interface DesktopHudProps {
   readonly catalogError: string | null;
@@ -13,12 +18,15 @@ export interface DesktopHudProps {
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
+  readonly morphEffects: MorphEffectsState;
   readonly nextScene: SceneDefinition | null;
   readonly onEnterVr: () => void;
+  readonly onImportScene: () => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
   readonly scenes: readonly SceneDefinition[];
+  readonly splatEffects: SplatEffectsState;
 }
 
 export function DesktopHud({
@@ -27,12 +35,15 @@ export function DesktopHud({
   environment,
   isCatalogLoading,
   menu,
+  morphEffects,
   nextScene,
   onEnterVr,
+  onImportScene,
   performance,
   previousScene,
   sceneAnchor,
   scenes,
+  splatEffects,
 }: DesktopHudProps) {
   const statusLabel = catalogError
     ? catalogError
@@ -85,11 +96,34 @@ export function DesktopHud({
           </button>
         </div>
 
+        <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
+          Import Scene
+        </button>
+
         <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
           Launch XR
         </button>
 
         <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} scenes={scenes} />
+
+        <details className="desktop-hud__details">
+          <summary className="desktop-hud__details-summary">
+            <span className="desktop-hud__summary-label">Splat-Effects</span>
+          </summary>
+          <SplatEffectsPanel splatEffects={splatEffects} />
+        </details>
+
+        <details className="desktop-hud__details">
+          <summary className="desktop-hud__details-summary">
+            <span className="desktop-hud__summary-label">Morph Effects</span>
+          </summary>
+          <MorphEffectsPanel
+            currentScene={currentScene}
+            morphEffects={morphEffects}
+            onImportScene={onImportScene}
+            scenes={scenes}
+          />
+        </details>
 
         <details className="desktop-hud__details">
           <summary className="desktop-hud__details-summary">
@@ -167,13 +201,12 @@ function PerformanceDiagnosticsPanel({
   const snapshot = diagnostics.snapshot;
   const settings = diagnostics.settings;
   const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
-  const lodIsActive = Boolean(settings.lodEnabled && currentScene?.lod);
+  const lodIsActive = Boolean(
+    settings.lodEnabled && currentScene?.lod && !settings.forceLowResolution,
+  );
+  const foveationIsActive = snapshot.xrFoveationActive;
   const activeAssetName = currentScene
-    ? readFileName(
-        settings.forceHighResolution
-          ? currentScene.assets.highResolutionUrl
-          : currentScene.assets.lowResolutionUrl,
-      )
+    ? readFileName(selectSceneAssetUrl(currentScene, settings))
     : "None";
 
   return (
@@ -195,9 +228,15 @@ function PerformanceDiagnosticsPanel({
         <Metric label="Textures" value={formatCount(snapshot.textures)} />
         <Metric label="Geometries" value={formatCount(snapshot.geometries)} />
         <Metric label="Pixel Ratio" value={snapshot.pixelRatio.toFixed(2)} />
+        <Metric label="Asset Mode" value={readSceneAssetMode(settings)} />
         <Metric label="Force HR" value={settings.forceHighResolution ? "On" : "Off"} />
+        <Metric label="Force LR" value={settings.forceLowResolution ? "On" : "Off"} />
         <Metric label="LoD Requested" value={settings.lodEnabled ? "On" : "Off"} />
-        <Metric label="LoD Active" value={lodIsActive ? "Yes" : "No"} />
+        <Metric
+          accent={lodIsActive ? "good" : "bad"}
+          label="LoD Active"
+          value={lodIsActive ? "Yes" : "No"}
+        />
         <Metric
           label="Canvas Resolution"
           value={`${snapshot.canvasWidth} x ${snapshot.canvasHeight}`}
@@ -207,6 +246,11 @@ function PerformanceDiagnosticsPanel({
         <Metric label="Mounted Splat Assets" value={formatCount(snapshot.mountedSplatAssets)} />
         <Metric label="XR Active" value={snapshot.xrActive ? "Yes" : "No"} />
         <Metric label="XR Buffer Scale" value={formatOptionalNumber(snapshot.xrBufferScale)} />
+        <Metric
+          accent={foveationIsActive === null ? undefined : foveationIsActive ? "good" : "bad"}
+          label="XR Foveation Active"
+          value={foveationIsActive === null ? "unknown" : foveationIsActive ? "Yes" : "No"}
+        />
         <Metric label="XR Foveation" value={formatOptionalNumber(snapshot.xrFoveation)} />
         <Metric label="JS Heap" value={formatBytes(snapshot.jsHeapBytes)} />
         <Metric label="Last Scene Load" value={formatOptionalMs(snapshot.lastSceneLoadMs)} />
@@ -233,6 +277,22 @@ function PerformanceDiagnosticsPanel({
           />
           Force HR
         </label>
+        <label className="perf-panel__toggle">
+          <input
+            checked={settings.forceLowResolution}
+            onChange={(event) => diagnostics.setForceLowResolution(event.currentTarget.checked)}
+            type="checkbox"
+          />
+          Force LR
+        </label>
+        <label className="perf-panel__toggle">
+          <input
+            checked={settings.xrFoveationEnabled}
+            onChange={(event) => diagnostics.setXrFoveationEnabled(event.currentTarget.checked)}
+            type="checkbox"
+          />
+          XR Foveation
+        </label>
         <details className="perf-panel__subdetails">
           <summary>{`LoD Settings (${settings.lodEnabled ? "requested" : "off"})`}</summary>
           <div className="perf-panel__subsettings">
@@ -245,7 +305,8 @@ function PerformanceDiagnosticsPanel({
               LoD Requested
             </label>
             <p className="perf-panel__note">
-              LoD applies only when the loaded scene is marked LoD-capable in the scene catalog.
+              LoD is requested by default for RAD scenes. The threshold controls are kept for future
+              tuning; Spark currently receives LoD as a scene-level on/off flag.
             </p>
             <ControlRow label={`LoD Trigger Above ${formatCount(settings.lodTriggerAbove)}`}>
               <input
@@ -293,7 +354,7 @@ function Metric({
   label,
   value,
 }: {
-  readonly accent?: "bad" | "good";
+  readonly accent?: "bad" | "good" | undefined;
   readonly label: string;
   readonly value: string;
 }) {

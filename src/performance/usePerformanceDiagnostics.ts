@@ -41,7 +41,17 @@ export function usePerformanceDiagnostics(): PerformanceDiagnosticsState {
       setLodEnabled: (enabled: boolean) =>
         setSettings((current) => ({ ...current, lodEnabled: enabled })),
       setForceHighResolution: (enabled: boolean) =>
-        setSettings((current) => ({ ...current, forceHighResolution: enabled })),
+        setSettings((current) => ({
+          ...current,
+          forceHighResolution: enabled,
+          forceLowResolution: enabled ? false : current.forceLowResolution,
+        })),
+      setForceLowResolution: (enabled: boolean) =>
+        setSettings((current) => ({
+          ...current,
+          forceHighResolution: enabled ? false : current.forceHighResolution,
+          forceLowResolution: enabled,
+        })),
       setLodTriggerAbove: (value: number) =>
         setSettings((current) => ({
           ...current,
@@ -51,6 +61,8 @@ export function usePerformanceDiagnostics(): PerformanceDiagnosticsState {
         setSettings((current) => ({ ...current, rendererPixelRatio: clamp(value, 0.5, 2) })),
       setShowFpsOverlay: (enabled: boolean) =>
         setSettings((current) => ({ ...current, showFpsOverlay: enabled })),
+      setXrFoveationEnabled: (enabled: boolean) =>
+        setSettings((current) => ({ ...current, xrFoveationEnabled: enabled })),
       snapshot,
       updateSnapshot,
     }),

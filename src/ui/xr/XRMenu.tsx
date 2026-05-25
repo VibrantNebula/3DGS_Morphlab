@@ -4,20 +4,26 @@ import { useXR } from "@react-three/xr";
 import { useRef, useState } from "react";
 import { Euler, type Group, Quaternion, Vector3 } from "three";
 import type { AppEnvironment } from "../../config/env";
+import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
+import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { MorphEffectsMenuPage } from "./MorphEffectsMenuPage";
+import { SplatEffectsMenuPage } from "./SplatEffectsMenuPage";
 import { AnchorMenuPage, MainMenuPage, PerformanceMenuPage } from "./XRMenuPages";
 import { XRPanel } from "./XRPanel";
 import type { XRMenuState } from "./useXRMenu";
 import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
 
 const MENU_DISTANCE = 1.25;
-const MENU_HEIGHT = 0.74;
+const MENU_EFFECTS_HEIGHT = 2.08;
+const MENU_HEIGHT = 0.93;
+const MENU_MORPH_HEIGHT = 1.05;
 const MENU_TALL_HEIGHT = 0.96;
 const MENU_VERTICAL_OFFSET = -0.08;
 const MENU_WIDTH = 0.92;
-type XRMenuPage = "anchor" | "main" | "performance";
+type XRMenuPage = "anchor" | "effects" | "main" | "morph" | "performance";
 
 export interface XRMenuProps {
   readonly catalogError: string | null;
@@ -25,12 +31,15 @@ export interface XRMenuProps {
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
+  readonly morphEffects: MorphEffectsState;
   readonly nextScene: SceneDefinition | null;
   readonly onExitVr: () => void;
+  readonly onImportScene: () => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
   readonly scenes: readonly SceneDefinition[];
+  readonly splatEffects: SplatEffectsState;
 }
 
 export function XRMenu({
@@ -39,12 +48,15 @@ export function XRMenu({
   environment,
   isCatalogLoading,
   menu,
+  morphEffects,
   nextScene,
   onExitVr,
+  onImportScene,
   performance,
   previousScene,
   sceneAnchor,
   scenes,
+  splatEffects,
 }: XRMenuProps) {
   const groupRef = useRef<Group>(null);
   const previousRecenterSignalRef = useRef(menu.recenterSignal);
@@ -88,7 +100,18 @@ export function XRMenu({
 
   return (
     <group ref={groupRef} position={[0, 1.42, -MENU_DISTANCE]}>
-      <XRPanel height={page === "anchor" ? MENU_TALL_HEIGHT : MENU_HEIGHT} width={MENU_WIDTH}>
+      <XRPanel
+        height={
+          page === "effects"
+            ? MENU_EFFECTS_HEIGHT
+            : page === "morph"
+              ? MENU_MORPH_HEIGHT
+              : page === "anchor"
+                ? MENU_TALL_HEIGHT
+                : MENU_HEIGHT
+        }
+        width={MENU_WIDTH}
+      >
         <MenuHeader environment={environment} title={pageTitle(page)} />
         {page === "main" ? (
           <MainMenuPage
@@ -96,7 +119,10 @@ export function XRMenu({
             menu={menu}
             nextScene={nextScene}
             onAnchor={() => setPage("anchor")}
+            onEffects={() => setPage("effects")}
             onExitVr={onExitVr}
+            onImportScene={onImportScene}
+            onMorph={() => setPage("morph")}
             onPerformance={() => setPage("performance")}
             previousScene={previousScene}
             statusLabel={statusLabel}
@@ -114,6 +140,18 @@ export function XRMenu({
             currentScene={currentScene}
             onBack={() => setPage("main")}
             sceneAnchor={sceneAnchor}
+            scenes={scenes}
+          />
+        ) : null}
+        {page === "effects" ? (
+          <SplatEffectsMenuPage onBack={() => setPage("main")} splatEffects={splatEffects} />
+        ) : null}
+        {page === "morph" ? (
+          <MorphEffectsMenuPage
+            currentScene={currentScene}
+            morphEffects={morphEffects}
+            onBack={() => setPage("main")}
+            onImportScene={onImportScene}
             scenes={scenes}
           />
         ) : null}
@@ -163,8 +201,12 @@ function pageTitle(page: XRMenuPage): string {
   switch (page) {
     case "anchor":
       return "Scene Alignment";
+    case "effects":
+      return "Splat-Effects";
     case "performance":
       return "Rendering & Perf";
+    case "morph":
+      return "Morph Effects";
     case "main":
       return "Menu";
   }

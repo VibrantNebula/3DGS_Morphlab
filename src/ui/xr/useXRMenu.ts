@@ -27,6 +27,7 @@ export interface XRMenuState {
   readonly close: () => void;
   readonly loadNextScene: () => void;
   readonly loadPreviousScene: () => void;
+  readonly loadSceneById: (sceneId: string) => void;
   readonly loadSelectedScene: () => void;
   readonly markSceneError: (message: string) => void;
   readonly markSceneLoading: (label: string) => void;
@@ -128,6 +129,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       currentSceneId,
       diagnostics,
       isOpen,
+      loadSceneById: loadScene,
       loadNextScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, 1)),
       loadPreviousScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, -1)),
       loadSelectedScene: () => loadScene(selectedSceneId),

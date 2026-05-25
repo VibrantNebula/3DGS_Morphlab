@@ -1,16 +1,23 @@
 import { Canvas } from "@react-three/fiber";
 import { XR, createXRStore } from "@react-three/xr";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAppEnvironment } from "../config/env";
+import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
 import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
+import { MorphEffectDebug } from "../rendering/MorphEffectDebug";
+import { MorphEffectTimelineDriver } from "../rendering/MorphEffectTimelineDriver";
+import { MorphScene } from "../rendering/MorphScene";
 import { SceneAlignmentDebug } from "../rendering/SceneAlignmentDebug";
 import { SparkScene } from "../rendering/SparkScene";
+import { SplatEffectDebug } from "../rendering/SplatEffectDebug";
+import { SplatEffectTimelineDriver } from "../rendering/SplatEffectTimelineDriver";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
 import { SceneAnchorProbe } from "../sceneAnchor/SceneAnchorProbe";
 import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
+import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { XRLoadingOverlay } from "../ui/xr/XRLoadingOverlay";
@@ -34,24 +41,113 @@ function exitVrSession() {
 export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
+  const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
+  const morphEffects = useMorphEffects();
+  const splatEffects = useSplatEffects();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
-    scenes: catalog.scenes,
+    scenes,
   });
 
   useEffect(() => {
     document.title = `${environment.appName} v${environment.appVersion}`;
   }, [environment.appName, environment.appVersion]);
 
-  const activeScene =
-    catalog.scenes.find((scene) => scene.id === menu.currentSceneId) ?? catalog.scenes[0] ?? null;
+  const openSceneImporter = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
+  const handleImportedSceneFile = useCallback((file: File | null) => {
+    if (!file) {
+      return;
+    }
+
+    const sourceUrl = URL.createObjectURL(file);
+    const importedScene = createImportedPlyScene(file, sourceUrl);
+    setImportedScenes((current) => {
+      for (const scene of current ?? []) {
+        if (scene.sourceUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(scene.sourceUrl);
+        }
+      }
+      return [importedScene];
+    });
+  }, []);
+
+  useEffect(
+    () => () => {
+      for (const scene of importedScenes ?? []) {
+        if (scene.sourceUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(scene.sourceUrl);
+        }
+      }
+    },
+    [importedScenes],
+  );
+
+  const activeScene = scenes.find((scene) => scene.id === menu.currentSceneId) ?? scenes[0] ?? null;
+  const morphTargetScene =
+    scenes.find((scene) => scene.id === morphEffects.settings.targetSceneId) ?? null;
+  const morphIsReady = Boolean(
+    morphEffects.settings.enabled &&
+      activeScene &&
+      morphTargetScene &&
+      morphTargetScene.id !== activeScene.id,
+  );
   const sceneAnchor = useSceneAnchor(activeScene?.id ?? null);
-  const previousScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, -1);
-  const nextScene = getAdjacentScene(catalog.scenes, menu.currentSceneId, 1);
+  const previousScene = getAdjacentScene(scenes, menu.currentSceneId, -1);
+  const nextScene = getAdjacentScene(scenes, menu.currentSceneId, 1);
+  const sceneAssetMode = performanceDiagnostics.settings.forceLowResolution
+    ? "lr"
+    : performanceDiagnostics.settings.forceHighResolution
+      ? "hr"
+      : "default";
+  const splatSceneTopology = [
+    activeScene?.id ?? "none",
+    sceneAssetMode,
+    splatEffects.settings.mode === "volumetricKaleidoscope"
+      ? `vol-${splatEffects.settings.volumetricKaleidoscope.instanceCount}`
+      : splatEffects.settings.mode === "off"
+        ? "plain"
+        : "modified",
+  ].join(":");
+  const morphSceneTopology = [
+    activeScene?.id ?? "none",
+    morphTargetScene?.id ?? "none",
+    sceneAssetMode,
+  ].join(":");
+
+  useEffect(() => {
+    if (
+      !morphEffects.settings.enabled ||
+      morphEffects.settings.progress < 0.999 ||
+      !morphTargetScene ||
+      morphTargetScene.id === activeScene?.id
+    ) {
+      return;
+    }
+
+    menu.loadSceneById(morphTargetScene.id);
+    morphEffects.setValue("enabled", false);
+    morphEffects.setValue("progress", 0);
+  }, [activeScene?.id, menu, morphEffects, morphTargetScene, morphEffects.settings]);
 
   return (
     <main className="app-shell">
+      <input
+        accept=".ply"
+        aria-label="Import PLY splat scene"
+        hidden
+        onChange={(event) => {
+          handleImportedSceneFile(event.currentTarget.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+        ref={fileInputRef}
+        type="file"
+      />
       <Canvas
         camera={{ far: 1000, fov: 75, near: 0.01, position: [0, 0, 0] }}
         dpr={performanceDiagnostics.settings.rendererPixelRatio}
@@ -60,18 +156,48 @@ export function MorphLabApp() {
         <XR store={xrStore}>
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
+          <MorphEffectTimelineDriver morphEffects={morphEffects} />
+          <SplatEffectTimelineDriver splatEffects={splatEffects} />
           <SceneAnchorProbe anchor={sceneAnchor} />
           <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
-          <SparkScene
+          <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
-            forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
-            lodEnabled={performanceDiagnostics.settings.lodEnabled}
-            onError={menu.markSceneError}
-            onLoadDuration={performanceDiagnostics.recordSceneLoad}
-            onLoading={menu.markSceneLoading}
-            onReady={menu.markSceneReady}
             scene={activeScene}
+            settings={splatEffects.settings}
           />
+          <MorphEffectDebug
+            anchorOffset={sceneAnchor.offset}
+            scene={activeScene}
+            settings={morphEffects.settings}
+          />
+          {morphIsReady ? (
+            <MorphScene
+              key={morphSceneTopology}
+              anchorOffset={sceneAnchor.offset}
+              currentScene={activeScene}
+              morphEffects={morphEffects}
+              onError={menu.markSceneError}
+              onLoadDuration={performanceDiagnostics.recordSceneLoad}
+              onLoading={menu.markSceneLoading}
+              onReady={menu.markSceneReady}
+              performanceSettings={performanceDiagnostics.settings}
+              targetScene={morphTargetScene}
+            />
+          ) : (
+            <SparkScene
+              key={splatSceneTopology}
+              anchorOffset={sceneAnchor.offset}
+              forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
+              forceLowResolution={performanceDiagnostics.settings.forceLowResolution}
+              lodEnabled={performanceDiagnostics.settings.lodEnabled}
+              onError={menu.markSceneError}
+              onLoadDuration={performanceDiagnostics.recordSceneLoad}
+              onLoading={menu.markSceneLoading}
+              onReady={menu.markSceneReady}
+              scene={activeScene}
+              splatEffects={splatEffects}
+            />
+          )}
           <DesktopKeyboardRig
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />
@@ -88,12 +214,15 @@ export function MorphLabApp() {
             environment={environment}
             isCatalogLoading={catalog.isLoading}
             menu={menu}
+            morphEffects={morphEffects}
             nextScene={nextScene}
+            onImportScene={openSceneImporter}
             onExitVr={exitVrSession}
             performance={performanceDiagnostics}
             previousScene={previousScene}
             sceneAnchor={sceneAnchor}
-            scenes={catalog.scenes}
+            scenes={scenes}
+            splatEffects={splatEffects}
           />
         </XR>
       </Canvas>
@@ -103,17 +232,67 @@ export function MorphLabApp() {
         environment={environment}
         isCatalogLoading={catalog.isLoading}
         menu={menu}
+        morphEffects={morphEffects}
         nextScene={nextScene}
+        onImportScene={openSceneImporter}
         onEnterVr={() => {
           void xrStore.enterVR();
         }}
         performance={performanceDiagnostics}
         previousScene={previousScene}
         sceneAnchor={sceneAnchor}
-        scenes={catalog.scenes}
+        scenes={scenes}
+        splatEffects={splatEffects}
       />
     </main>
   );
+}
+
+function createImportedPlyScene(file: File, sourceUrl: string): SceneDefinition {
+  const label = readFileLabel(file.name);
+  const id = `imported-${slugify(label)}-${Date.now()}`;
+  return {
+    assets: {
+      colliderUrl: "",
+      highResolutionUrl: sourceUrl,
+      lowResolutionUrl: sourceUrl,
+      panoUrl: "",
+      promptUrl: "",
+      sourcePageUrl: "",
+    },
+    backgroundColor: "#080b0f",
+    camera: {
+      position: [0, 0, 0],
+      rotationQuaternion: [0, 0, 0, 1],
+    },
+    format: "ply",
+    id,
+    label,
+    lod: false,
+    paged: false,
+    sourceUrl,
+    transform: {
+      position: [0, 0, -3],
+      rotationQuaternion: [0, 0, 0, 1],
+      uniformScale: 1,
+    },
+  };
+}
+
+function readFileLabel(fileName: string): string {
+  const withoutExtension = fileName.replace(/\.ply$/i, "");
+  return withoutExtension
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function getAdjacentScene(
