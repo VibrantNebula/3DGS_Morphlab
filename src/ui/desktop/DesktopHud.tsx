@@ -68,41 +68,48 @@ export function DesktopHud({
           <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
         </dl>
 
-        <label className="desktop-hud__select-label" htmlFor="scene-select">
-          Reality Selector
-        </label>
-        <select
-          className="desktop-hud__select"
-          id="scene-select"
-          onChange={(event) => menu.selectScene(event.currentTarget.value)}
-          value={menu.selectedSceneId ?? ""}
-        >
-          {scenes.map((scene) => (
-            <option key={scene.id} value={scene.id}>
-              {scene.label}
-            </option>
-          ))}
-        </select>
+        <details className="desktop-hud__details" open>
+          <summary className="desktop-hud__details-summary">
+            <span className="desktop-hud__summary-label">Reality Loader</span>
+          </summary>
+          <div className="desktop-hud__details-body">
+            <label className="desktop-hud__select-label" htmlFor="scene-select">
+              Reality Selector
+            </label>
+            <select
+              className="desktop-hud__select"
+              id="scene-select"
+              onChange={(event) => menu.selectScene(event.currentTarget.value)}
+              value={menu.selectedSceneId ?? ""}
+            >
+              {scenes.map((scene) => (
+                <option key={scene.id} value={scene.id}>
+                  {scene.label}
+                </option>
+              ))}
+            </select>
 
-        <div className="desktop-hud__actions">
-          <button type="button" onClick={menu.loadPreviousScene}>
-            ←
-          </button>
-          <button type="button" onClick={menu.loadSelectedScene}>
-            Initialize Selected
-          </button>
-          <button type="button" onClick={menu.loadNextScene}>
-            →
-          </button>
-        </div>
+            <div className="desktop-hud__actions">
+              <button type="button" onClick={menu.loadPreviousScene}>
+                ←
+              </button>
+              <button type="button" onClick={menu.loadSelectedScene}>
+                Initialize Selected
+              </button>
+              <button type="button" onClick={menu.loadNextScene}>
+                →
+              </button>
+            </div>
 
-        <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
-          Import Scene
-        </button>
+            <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
+              Import Scene
+            </button>
 
-        <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
-          Launch XR
-        </button>
+            <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
+              Launch XR
+            </button>
+          </div>
+        </details>
 
         <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} scenes={scenes} />
 
