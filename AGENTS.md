@@ -2,6 +2,12 @@
 
 - Mode: surgical edits; minimal reads; concise status/final.
 - Refactor: warn/scope if broad; preserve user changes; no destructive git.
+- Git: before each major feature/fix/refactor, create/switch named branch `vX.Y.Z/<slug>` or confirm current branch; never stack unrelated work.
+- Checkpoints: after each passing feature batch, bump patch/minor version, commit, tag `vX.Y.Z`; no new feature until checkpoint exists or user explicitly skips.
+- Reverts: only revert to named commit/tag/branch; if no clean checkpoint exists, stop and disclose before touching files.
+- Dirty tree: inspect `git status --short` before edits; if unrelated dirty files exist, isolate/ignore; if task touches dirty files, checkpoint or ask.
+- Versioning: UI/package/docs/version constants must match checkpoint tag; increment every merged/checkpointed batch (`v0.5.22` -> `v0.5.23`).
+- Git hygiene failure mode: if validation passes but work is uncommitted, do not call task done; report "not checkpointed" until commit/tag complete.
 - Stack: TS strict, React, R3F, `@react-three/xr`, WebXR, Spark2, Three, Vite.
 - Target: Quest 3 + desktop; XR-first; no DOM overlay menus in XR.
 - Rendering: 1 active splat scene; low draw calls; `MeshBasicMaterial`/cheap shaders; avoid blur/refraction/transmission/postFX.
@@ -13,5 +19,5 @@
 - Deploy: Vercel app + Vercel Blob splats; run `assets:upload-vercel` only when LR/HR `.spz` changes; frontend deploys should not re-upload splats.
 - Anchor: per-scene manual offset + saved viewpoint XYZ/yaw only; no HMD pitch/roll restore.
 - Code: semantic names; files ≲300 LOC; no hidden state/magic constants; avoid `any`.
-- Validate before checkpoint: `typecheck`, `lint`, `test`, `build`.
+- Validate before checkpoint: `typecheck`, `lint`, `test`, `build`; then `git add`, `git commit`, `git tag`.
 - Footer every reply: `[T: ~4k | LOW]`, `[T: ~18k | MED]`, or `[T: ~60k | HIGH]`.
