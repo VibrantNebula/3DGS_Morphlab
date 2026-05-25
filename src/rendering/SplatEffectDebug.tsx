@@ -17,6 +17,7 @@ const ROD_RADIUS_METERS = 0.006;
 
 export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectDebugProps) {
   const twist = settings.twist;
+  const fractal = settings.fractalBreathing;
   const volumetric = settings.volumetricKaleidoscope;
   const anchorRotation = anchorOffsetToRadians(anchorOffset);
   const anchorRotationEuler = useMemo(
@@ -38,6 +39,7 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
   if (
     !scene ||
     !(
+      (isPsychedelicTessellationMode(settings.mode) && fractal.debugField) ||
       (settings.mode === "twist" && twist.debugField) ||
       (settings.mode === "volumetricKaleidoscope" && volumetric.debugField)
     )
@@ -57,6 +59,11 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
         quaternion={sceneQuaternion}
         scale={scene.transform.uniformScale}
       >
+        {isPsychedelicTessellationMode(settings.mode) && fractal.debugField ? (
+          <group position={[fractal.centerX, fractal.centerY, fractal.centerZ]}>
+            <EffectCenterGizmo color="#8cff9b" radius={fractal.radiusMeters} />
+          </group>
+        ) : null}
         {settings.mode === "twist"
           ? readEmitterOffsets(twist.axis, twist.emitterCount, twist.emitterRadius).map(
               (offset, index) => (
@@ -89,6 +96,30 @@ export function SplatEffectDebug({ anchorOffset, scene, settings }: SplatEffectD
         ) : null}
       </group>
     </group>
+  );
+}
+
+function EffectCenterGizmo({ color, radius }: { readonly color: string; readonly radius: number }) {
+  return (
+    <>
+      <AxisArrow axis="x" color="#ff5d73" />
+      <AxisArrow axis="y" color="#8cff9b" />
+      <AxisArrow axis="z" color="#5da8ff" />
+      <mesh>
+        <sphereGeometry args={[CENTER_RADIUS_METERS * 1.25, 12, 8]} />
+        <meshBasicMaterial color="#ffffff" depthTest={false} depthWrite={false} transparent />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[Math.min(Math.max(radius * 0.05, 0.35), 1.2), 0.005, 8, 72]} />
+        <meshBasicMaterial
+          color={color}
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.72}
+          transparent
+        />
+      </mesh>
+    </>
   );
 }
 
@@ -250,6 +281,39 @@ function CrossRods({ axis }: { readonly axis: Exclude<SplatEffectAxis, "xyz"> })
   );
 }
 
+function AxisArrow({
+  axis,
+  color,
+}: {
+  readonly axis: Exclude<SplatEffectAxis, "xyz">;
+  readonly color: string;
+}) {
+  return (
+    <group rotation={readRodRotation(axis)}>
+      <mesh position={[0, 0.28, 0]}>
+        <cylinderGeometry args={[ROD_RADIUS_METERS, ROD_RADIUS_METERS, 0.56, 8]} />
+        <meshBasicMaterial
+          color={color}
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.92}
+          transparent
+        />
+      </mesh>
+      <mesh position={[0, 0.58, 0]}>
+        <coneGeometry args={[0.028, 0.08, 12]} />
+        <meshBasicMaterial
+          color={color}
+          depthTest={false}
+          depthWrite={false}
+          opacity={0.92}
+          transparent
+        />
+      </mesh>
+    </group>
+  );
+}
+
 function DebugRod({
   axis,
   color,
@@ -328,4 +392,13 @@ function readEmitterOffsets(
     }
     return [x, y, 0];
   });
+}
+
+function isPsychedelicTessellationMode(mode: SplatEffectSettings["mode"]): boolean {
+  return (
+    mode !== "off" &&
+    mode !== "screenKaleidoscope" &&
+    mode !== "twist" &&
+    mode !== "volumetricKaleidoscope"
+  );
 }

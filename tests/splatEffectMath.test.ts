@@ -149,9 +149,15 @@ describe("splatEffectMath", () => {
   });
 
   it("maps cosine loop progress to a seamless periodic wave", () => {
-    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0 })).toBe(0);
-    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0.5 })).toBe(1);
-    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 1 })).toBe(0);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0 })).toBe(0.5);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0.25 })).toBe(0.95);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0.5 })).toBe(0.5);
+    expect(
+      readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 0.75 }),
+    ).toBeCloseTo(0.05);
+    expect(readAnimatedTimelineProgress({ playbackMode: "cosineLoop", progress: 1 })).toBeCloseTo(
+      0.5,
+    );
     expect(readAnimatedTimelineProgress({ playbackMode: "loop", progress: 0.5 })).toBe(0.5);
   });
 

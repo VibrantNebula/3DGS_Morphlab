@@ -22,10 +22,10 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
   },
   timeline: {
     durationSeconds: 4,
-    elapsedSeconds: 4,
+    elapsedSeconds: 0,
     isPlaying: false,
-    playbackMode: "boomerang",
-    progress: 1,
+    playbackMode: "cosineLoop",
+    progress: 0,
   },
   twist: {
     axis: "y",

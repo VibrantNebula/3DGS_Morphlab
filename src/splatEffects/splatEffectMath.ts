@@ -139,7 +139,7 @@ export function readAnimatedTimelineProgress({
 }: Pick<SplatEffectSettings["timeline"], "playbackMode" | "progress">): number {
   const clampedProgress = clamp(progress, 0, 1);
   if (playbackMode === "cosineLoop") {
-    return 0.5 - 0.5 * Math.cos(clampedProgress * Math.PI * 2);
+    return 0.5 + 0.45 * Math.sin(clampedProgress * Math.PI * 2);
   }
   return readEasedProgress(clampedProgress);
 }

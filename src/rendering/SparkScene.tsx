@@ -175,10 +175,13 @@ export function SparkScene({
       container.add(instanceRoot);
     }
 
-    void Promise.all([...meshes.map(({ mesh }) => mesh.initialized), readFileSize(activeSourceUrl)])
+    void Promise.all([
+      ...meshes.map(({ mesh }) => mesh.initialized),
+      readSceneAssetMetrics(activeSourceUrl),
+    ])
       .then((results) => {
         onLoadDuration(performance.now() - loadStartedAtMs);
-        const fileSizeBytes = results.at(-1) as number | null;
+        const assetMetrics = results.at(-1) as SceneAssetMetrics;
         if (!active) {
           disposeMeshes(meshes.map(({ mesh }) => mesh));
           return;
@@ -187,10 +190,13 @@ export function SparkScene({
         anchorGroup.add(container);
         const splatCount = readSplatCount(meshes[0]?.mesh ?? null);
         onReady({
-          fileSizeBytes,
+          fileSizeBytes: assetMetrics.fileSizeBytes,
           message: `Loaded ${activeFileName}.`,
           progressPercent: 100,
-          splatCount: splatCount === null ? null : splatCount * meshes.length,
+          splatCount:
+            (splatCount ?? assetMetrics.splatCount) === null
+              ? null
+              : (splatCount ?? assetMetrics.splatCount ?? 0) * meshes.length,
         });
       })
       .catch((error: unknown) => {
@@ -281,6 +287,56 @@ function markSplatMeshesDirty(meshes: readonly SplatMesh[]) {
   }
 }
 
+interface SceneAssetMetrics {
+  readonly fileSizeBytes: number | null;
+  readonly splatCount: number | null;
+}
+
+async function readSceneAssetMetrics(sourceUrl: string): Promise<SceneAssetMetrics> {
+  if (sourceUrl.endsWith(".rad")) {
+    const radMetrics = await readRadManifestMetrics(sourceUrl);
+    if (radMetrics.fileSizeBytes !== null || radMetrics.splatCount !== null) {
+      return radMetrics;
+    }
+  }
+
+  return {
+    fileSizeBytes: await readFileSize(sourceUrl),
+    splatCount: null,
+  };
+}
+
+async function readRadManifestMetrics(sourceUrl: string): Promise<SceneAssetMetrics> {
+  const response = await fetch(sourceUrl).catch(() => null);
+  if (!response?.ok) {
+    return { fileSizeBytes: null, splatCount: null };
+  }
+
+  const bytes = await response.arrayBuffer().catch(() => null);
+  if (!bytes) {
+    return { fileSizeBytes: null, splatCount: null };
+  }
+
+  const text = new TextDecoder().decode(bytes);
+  const jsonStart = text.indexOf("{");
+  const jsonEnd = text.lastIndexOf("}");
+  if (jsonStart < 0 || jsonEnd <= jsonStart) {
+    return { fileSizeBytes: bytes.byteLength, splatCount: null };
+  }
+
+  try {
+    const manifest = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as unknown;
+    const chunkBytes = readNestedNumber(manifest, ["allChunkBytes"]);
+    const splatCount = readNestedNumber(manifest, ["count"]);
+    return {
+      fileSizeBytes: chunkBytes === null ? bytes.byteLength : chunkBytes + bytes.byteLength,
+      splatCount,
+    };
+  } catch {
+    return { fileSizeBytes: bytes.byteLength, splatCount: null };
+  }
+}
+
 async function readFileSize(sourceUrl: string): Promise<number | null> {
   const response = await fetch(sourceUrl, { method: "HEAD" }).catch(() => null);
   if (!response?.ok) {
@@ -293,7 +349,7 @@ async function readFileSize(sourceUrl: string): Promise<number | null> {
   }
 
   const fileSizeBytes = Number(contentLength);
-  return Number.isFinite(fileSizeBytes) ? fileSizeBytes : null;
+  return Number.isFinite(fileSizeBytes) && fileSizeBytes > 0 ? fileSizeBytes : null;
 }
 
 function readSplatCount(mesh: SplatMesh | null): number | null {
@@ -308,7 +364,7 @@ function readSplatCount(mesh: SplatMesh | null): number | null {
     readNestedNumber(mesh, ["extSplats", "numSplats"]),
   ];
 
-  return candidates.find((value) => value !== null) ?? null;
+  return candidates.find((value) => value !== null && value > 0) ?? null;
 }
 
 function readFileName(sourceUrl: string): string {
