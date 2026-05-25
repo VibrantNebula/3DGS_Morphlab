@@ -462,9 +462,23 @@ export function createTwistModifierControls(): TwistModifierControls {
               float recursive = morphLabRegularPolygonStroke(q * 1.75, int(points * 0.5), 0.33, 0.014, -phase * 0.025);
 
               if (mode == 39) {
-                float eight = morphLabArabicStarField(35, p, phase, frequency);
-                float twelve = morphLabArabicStarField(37, p * 1.12, phase, frequency * 0.92);
-                float sixteen = morphLabArabicStarField(38, p * 0.88, phase, frequency * 1.18);
+                vec2 qTwelve = fract(p.xz * frequency * 0.92 + 0.5) - 0.5;
+                float radiusTwelve = max(length(qTwelve), 0.0001);
+                float angleTwelve = atan(qTwelve.y, qTwelve.x);
+                float twelve = max(
+                  1.0 - smoothstep(0.018, 0.06, abs(radiusTwelve - (0.27 + 0.11 * abs(cos(angleTwelve * 6.0 + phase * 0.06))))),
+                  morphLabRegularPolygonStroke(qTwelve, 12, 0.33, 0.016, phase * 0.02)
+                );
+
+                vec2 qSixteen = fract(p.xz * frequency * 1.18 + 0.5) - 0.5;
+                float radiusSixteen = max(length(qSixteen), 0.0001);
+                float angleSixteen = atan(qSixteen.y, qSixteen.x);
+                float sixteen = max(
+                  1.0 - smoothstep(0.018, 0.06, abs(radiusSixteen - (0.27 + 0.11 * abs(cos(angleSixteen * 8.0 + phase * 0.06))))),
+                  morphLabRegularPolygonStroke(qSixteen, 16, 0.33, 0.016, phase * 0.02)
+                );
+
+                float eight = max(max(star, rosette * 0.7), max(spokes * 0.5, polygon));
                 return clamp(max(eight * 0.72, max(twelve * 0.85, sixteen * 0.62)), 0.0, 1.0);
               }
               return clamp(max(max(star, rosette * 0.7), max(spokes * 0.5, max(polygon, recursive * 0.5))), 0.0, 1.0);
