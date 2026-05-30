@@ -130,7 +130,7 @@ export function MorphLabApp() {
       return;
     }
 
-    menu.loadSceneById(morphTargetScene.id);
+    menu.loadSceneByIdPreservingView(morphTargetScene.id);
     morphEffects.setValue("enabled", false);
     morphEffects.setValue("progress", 0);
   }, [activeScene?.id, menu, morphEffects, morphTargetScene, morphEffects.settings]);

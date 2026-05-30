@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SceneDefinition } from "../../types/scene";
 
 export type SceneLoadStatus = "idle" | "loading" | "ready" | "error";
@@ -21,6 +21,7 @@ export interface XRMenuState {
   readonly diagnostics: SceneDiagnostics;
   readonly isOpen: boolean;
   readonly previousSceneId: string | null;
+  readonly preserveViewSignal: number;
   readonly recenterSignal: number;
   readonly resetSignal: number;
   readonly selectedSceneId: string | null;
@@ -28,6 +29,7 @@ export interface XRMenuState {
   readonly loadNextScene: () => void;
   readonly loadPreviousScene: () => void;
   readonly loadSceneById: (sceneId: string) => void;
+  readonly loadSceneByIdPreservingView: (sceneId: string) => void;
   readonly loadSelectedScene: () => void;
   readonly markSceneError: (message: string) => void;
   readonly markSceneLoading: (label: string) => void;
@@ -53,6 +55,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
   const [isOpen, setOpen] = useState(true);
   const [currentSceneId, setCurrentSceneId] = useState<string | null>(preferredSceneId);
   const [previousSceneId, setPreviousSceneId] = useState<string | null>(null);
+  const [preserveViewSignal, setPreserveViewSignal] = useState(0);
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(preferredSceneId);
   const [recenterSignal, setRecenterSignal] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
@@ -106,16 +109,24 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       splatCount: null,
     });
   }, []);
+  const shouldResetOnNextReady = useRef(true);
   const markSceneReady = useCallback((metrics: Omit<SceneDiagnostics, "loadStatus">) => {
     setDiagnostics({ ...metrics, loadStatus: "ready", progressPercent: 100 });
-    setResetSignal((value) => value + 1);
+    if (shouldResetOnNextReady.current) {
+      setResetSignal((value) => value + 1);
+    }
+    shouldResetOnNextReady.current = true;
   }, []);
   const loadScene = useCallback(
-    (sceneId: string | null) => {
+    (sceneId: string | null, options: { readonly preserveView?: boolean } = {}) => {
       if (!sceneId || sceneId === currentSceneId || !scenes.some((scene) => scene.id === sceneId)) {
         return;
       }
 
+      if (options.preserveView) {
+        shouldResetOnNextReady.current = false;
+        setPreserveViewSignal((value) => value + 1);
+      }
       setPreviousSceneId(currentSceneId);
       setCurrentSceneId(sceneId);
       setSelectedSceneId(sceneId);
@@ -130,6 +141,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       diagnostics,
       isOpen,
       loadSceneById: loadScene,
+      loadSceneByIdPreservingView: (sceneId) => loadScene(sceneId, { preserveView: true }),
       loadNextScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, 1)),
       loadPreviousScene: () => loadScene(getAdjacentSceneId(scenes, currentSceneId, -1)),
       loadSelectedScene: () => loadScene(selectedSceneId),
@@ -141,6 +153,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
         setRecenterSignal((value) => value + 1);
       },
       previousSceneId,
+      preserveViewSignal,
       recenterSignal,
       resetSignal,
       selectNextScene: () => selectAdjacentScene(1),
@@ -164,6 +177,7 @@ export function useXRMenu({ defaultSceneId, scenes }: UseXRMenuOptions): XRMenuS
       markSceneLoading,
       markSceneReady,
       previousSceneId,
+      preserveViewSignal,
       recenterSignal,
       resetSignal,
       selectAdjacentScene,

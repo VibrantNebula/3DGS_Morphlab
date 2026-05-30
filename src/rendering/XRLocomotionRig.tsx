@@ -39,6 +39,7 @@ export function XRLocomotionRig({
   sceneAnchor,
 }: XRLocomotionRigProps) {
   const resetSignal = menu.resetSignal;
+  const preserveViewSignal = menu.preserveViewSignal;
   const originRef = useRef<Group>(null);
   const leftController = useXRInputSourceState("controller", "left");
   const rightController = useXRInputSourceState("controller", "right");
@@ -47,6 +48,7 @@ export function XRLocomotionRig({
   const rightAWasPressed = useRef(false);
   const rightBWasPressed = useRef(false);
   const previousResetViewRequestId = useRef(sceneAnchor.resetViewRequestId);
+  const previousPreserveViewSignal = useRef(preserveViewSignal);
   const previousSceneId = useRef(sceneAnchor.activeSceneId);
   const sceneScale = useRef(1);
 
@@ -67,8 +69,12 @@ export function XRLocomotionRig({
       return;
     }
     previousSceneId.current = sceneAnchor.activeSceneId;
+    if (preserveViewSignal !== previousPreserveViewSignal.current) {
+      previousPreserveViewSignal.current = preserveViewSignal;
+      return;
+    }
     applyOriginViewAnchor(originRef.current, camera.matrixWorld, sceneAnchor.viewAnchor);
-  }, [camera, sceneAnchor.activeSceneId, sceneAnchor.viewAnchor]);
+  }, [camera, preserveViewSignal, sceneAnchor.activeSceneId, sceneAnchor.viewAnchor]);
 
   useEffect(() => {
     if (sceneAnchor.resetViewRequestId === previousResetViewRequestId.current) {
