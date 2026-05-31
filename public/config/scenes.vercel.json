@@ -181,6 +181,58 @@
         "promptUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-prompt.jpg",
         "sourcePageUrl": "https://marble.worldlabs.ai/world/edb3912e-9d91-4da7-b0f6-dba8bb37ce23"
       }
+    },
+    {
+      "id": "vintage-music-bar",
+      "label": "Vintage Music Bar",
+      "sourceUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/vintage-music-bar/rad/vintage-music-bar-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
+      "assets": {
+        "lowResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/vintage-music-bar/rad/vintage-music-bar-hr-lod.rad",
+        "highResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/vintage-music-bar/rad/vintage-music-bar-hr-lod.rad",
+        "colliderUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-prompt.jpg",
+        "sourcePageUrl": "local-import"
+      }
+    },
+    {
+      "id": "alchemists-secret-hideout",
+      "label": "Alchemist's Secret Hideout",
+      "sourceUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/alchemists-secret-hideout/rad/alchemists-secret-hideout-hr-lod.rad",
+      "format": "rad",
+      "paged": true,
+      "lod": true,
+      "backgroundColor": "#080b0f",
+      "transform": {
+        "position": [0, 0, -3],
+        "rotationQuaternion": [0, 0, 0, 1],
+        "uniformScale": 1
+      },
+      "camera": {
+        "position": [0, 0, 0],
+        "rotationQuaternion": [0, 0, 0, 1]
+      },
+      "assets": {
+        "lowResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/alchemists-secret-hideout/rad/alchemists-secret-hideout-hr-lod.rad",
+        "highResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/alchemists-secret-hideout/rad/alchemists-secret-hideout-hr-lod.rad",
+        "colliderUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-collider.glb",
+        "panoUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-pano.png",
+        "promptUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-prompt.jpg",
+        "sourcePageUrl": "local-import"
+      }
     }
   ]
 }
