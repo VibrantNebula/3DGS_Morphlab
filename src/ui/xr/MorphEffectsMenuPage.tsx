@@ -67,7 +67,7 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.06}
-        label={settings.enabled ? "Morph On" : "Morph Off"}
+        label={settings.enabled ? "Morph Enabled" : "Morph Disabled"}
         onActivate={() => morphEffects.setValue("enabled", !settings.enabled)}
         position={[-0.27, -0.01, 0.025]}
         selected={settings.enabled}
@@ -169,7 +169,7 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.014}
         height={0.055}
-        label={settings.assetMode === "forceLR" ? "Force LR On" : "Force LR Off"}
+        label={settings.assetMode === "forceLR" ? "Force LR Enabled" : "Force LR Disabled"}
         onActivate={() =>
           morphEffects.setValue(
             "assetMode",
@@ -183,7 +183,7 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.014}
         height={0.055}
-        label={settings.debugField ? "Debug On" : "Debug Off"}
+        label={settings.debugField ? "Debug Enabled" : "Debug Disabled"}
         onActivate={() => morphEffects.setValue("debugField", !settings.debugField)}
         position={[0.08, -0.535, 0.025]}
         selected={settings.debugField}

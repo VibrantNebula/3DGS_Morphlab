@@ -295,7 +295,7 @@ function PerformanceDiagnosticsPanel({
             onChange={(event) => diagnostics.setForceHighResolution(event.currentTarget.checked)}
             type="checkbox"
           />
-          Force HR
+          {settings.forceHighResolution ? "Force HR Enabled" : "Force HR Disabled"}
         </label>
         <label className="perf-panel__toggle">
           <input
@@ -303,7 +303,7 @@ function PerformanceDiagnosticsPanel({
             onChange={(event) => diagnostics.setForceLowResolution(event.currentTarget.checked)}
             type="checkbox"
           />
-          Force LR
+          {settings.forceLowResolution ? "Force LR Enabled" : "Force LR Disabled"}
         </label>
         <label className="perf-panel__toggle">
           <input
@@ -311,7 +311,7 @@ function PerformanceDiagnosticsPanel({
             onChange={(event) => diagnostics.setXrFoveationEnabled(event.currentTarget.checked)}
             type="checkbox"
           />
-          XR Foveation
+          {settings.xrFoveationEnabled ? "XR Foveation Enabled" : "XR Foveation Disabled"}
         </label>
         <details className="perf-panel__subdetails">
           <summary>{`LoD Settings (${settings.lodEnabled ? "requested" : "off"})`}</summary>
@@ -322,7 +322,7 @@ function PerformanceDiagnosticsPanel({
                 onChange={(event) => diagnostics.setLodEnabled(event.currentTarget.checked)}
                 type="checkbox"
               />
-              LoD Requested
+              {settings.lodEnabled ? "LoD Requested" : "LoD Not Requested"}
             </label>
             <p className="perf-panel__note">
               LoD is requested by default for RAD scenes. The threshold controls are kept for future

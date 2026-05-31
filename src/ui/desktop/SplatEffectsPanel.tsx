@@ -229,7 +229,7 @@ export function SplatEffectsPanel({
               }
               type="checkbox"
             />
-            Debug field
+            {fractal.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
           </label>
         </div>
       </details>
@@ -340,7 +340,7 @@ export function SplatEffectsPanel({
               }
               type="checkbox"
             />
-            Debug field
+            {twist.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
           </label>
           <label className="perf-panel__toggle">
             <input
@@ -350,7 +350,7 @@ export function SplatEffectsPanel({
               }
               type="checkbox"
             />
-            Debug tint
+            {twist.debugTint ? "Debug Tint Enabled" : "Debug Tint Disabled"}
           </label>
         </div>
       </details>
@@ -380,7 +380,9 @@ export function SplatEffectsPanel({
               }
               type="checkbox"
             />
-            Mirror alternate sectors
+            {volumetric.mirrorAlternateInstances
+              ? "Mirror Alternate Sectors Enabled"
+              : "Mirror Alternate Sectors Disabled"}
           </label>
           <ControlRow label={`Instances ${volumetric.instanceCount}`}>
             <input
@@ -428,7 +430,7 @@ export function SplatEffectsPanel({
               }
               type="checkbox"
             />
-            Debug field
+            {volumetric.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
           </label>
         </div>
       </details>

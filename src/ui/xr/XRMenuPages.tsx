@@ -226,7 +226,7 @@ export function PerformanceMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.075}
-        label="Force HR"
+        label={settings.forceHighResolution ? "Force HR Enabled" : "Force HR Disabled"}
         onActivate={() => performance.setForceHighResolution(!settings.forceHighResolution)}
         position={[-0.33, -0.31, 0.025]}
         selected={settings.forceHighResolution}
@@ -235,7 +235,7 @@ export function PerformanceMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.075}
-        label="LoD"
+        label={settings.lodEnabled ? "LoD Requested" : "LoD Not Requested"}
         onActivate={() => performance.setLodEnabled(!settings.lodEnabled)}
         position={[-0.13, -0.31, 0.025]}
         selected={settings.lodEnabled}
@@ -244,7 +244,7 @@ export function PerformanceMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.075}
-        label="Force LR"
+        label={settings.forceLowResolution ? "Force LR Enabled" : "Force LR Disabled"}
         onActivate={() => performance.setForceLowResolution(!settings.forceLowResolution)}
         position={[0.05, -0.31, 0.025]}
         selected={settings.forceLowResolution}
@@ -253,7 +253,7 @@ export function PerformanceMenuPage({
       <XRButton
         fontSize={0.015}
         height={0.075}
-        label="Foveation"
+        label={settings.xrFoveationEnabled ? "Foveation Enabled" : "Foveation Disabled"}
         onActivate={() => performance.setXrFoveationEnabled(!settings.xrFoveationEnabled)}
         position={[0.25, -0.31, 0.025]}
         selected={settings.xrFoveationEnabled}

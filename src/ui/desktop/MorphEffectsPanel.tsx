@@ -35,7 +35,7 @@ export function MorphEffectsPanel({
           onChange={(event) => morphEffects.setValue("enabled", event.currentTarget.checked)}
           type="checkbox"
         />
-        Morph Enabled
+        {settings.enabled ? "Morph Enabled" : "Morph Disabled"}
       </ToggleLabel>
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
         Target Reality
@@ -179,7 +179,7 @@ export function MorphEffectsPanel({
           }
           type="checkbox"
         />
-        Force LR for morph
+        {settings.assetMode === "forceLR" ? "Force LR Enabled" : "Force LR Disabled"}
       </ToggleLabel>
       <ToggleLabel enabled={settings.invert}>
         <input
@@ -187,7 +187,7 @@ export function MorphEffectsPanel({
           onChange={(event) => morphEffects.setValue("invert", event.currentTarget.checked)}
           type="checkbox"
         />
-        Invert reveal
+        {settings.invert ? "Invert Reveal Enabled" : "Invert Reveal Disabled"}
       </ToggleLabel>
       <ToggleLabel enabled={settings.debugField}>
         <input
@@ -195,7 +195,7 @@ export function MorphEffectsPanel({
           onChange={(event) => morphEffects.setValue("debugField", event.currentTarget.checked)}
           type="checkbox"
         />
-        Debug field
+        {settings.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
       </ToggleLabel>
       <VectorNumberFields
         labels={["Center X", "Center Y", "Center Z"]}
