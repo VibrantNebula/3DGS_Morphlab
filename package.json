@@ -1,6 +1,6 @@
 {
   "name": "morph-lab",
-  "version": "0.5.35",
+  "version": "0.5.36",
   "private": true,
   "type": "module",
   "description": "Morph Lab: production-minded XR Gaussian Splat scene exploration with Spark 2.0.",
