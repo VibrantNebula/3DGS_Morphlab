@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { AppEnvironment } from "../../config/env";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
@@ -45,6 +45,7 @@ export function DesktopHud({
   scenes,
   splatEffects,
 }: DesktopHudProps) {
+  const [controlsVisible, setControlsVisible] = useState(true);
   const statusLabel = catalogError
     ? catalogError
     : isCatalogLoading
@@ -54,115 +55,140 @@ export function DesktopHud({
   return (
     <>
       <DesktopFpsOverlay diagnostics={performance} />
-      <aside className="desktop-hud" aria-label="Morph Lab controls">
-        <header className="desktop-hud__header">
-          <h1>{`${environment.appName} v${environment.appVersion}`}</h1>
-          <p>{statusLabel}</p>
+      <aside
+        className={`desktop-hud desktop-hud--${controlsVisible ? "expanded" : "collapsed"}`}
+        aria-label="Morph Lab controls"
+      >
+        <header className="desktop-hud__topbar">
+          {controlsVisible ? (
+            <div className="desktop-hud__title">
+              <h1>{`${environment.appName} v${environment.appVersion}`}</h1>
+              <p>{statusLabel}</p>
+            </div>
+          ) : null}
+          <button
+            aria-expanded={controlsVisible}
+            aria-label={controlsVisible ? "Hide settings" : "Show settings"}
+            className="desktop-hud__collapse-button"
+            onClick={() => setControlsVisible((visible) => !visible)}
+            title={controlsVisible ? "Hide settings" : "Show settings"}
+            type="button"
+          >
+            ⚙
+          </button>
         </header>
 
-        <dl className="desktop-hud__facts">
-          <Fact label="Current Reality Loaded" value={currentScene?.label ?? "None"} />
-          <Fact label="Previous Reality" value={previousScene?.label ?? "None"} />
-          <Fact label="Next Reality" value={nextScene?.label ?? "None"} />
-          <Fact label="File Size" value={formatBytes(menu.diagnostics.fileSizeBytes)} />
-          <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
-        </dl>
+        {controlsVisible ? (
+          <>
+            <dl className="desktop-hud__facts">
+              <Fact label="Current Reality Loaded" value={currentScene?.label ?? "None"} />
+              <Fact label="Previous Reality" value={previousScene?.label ?? "None"} />
+              <Fact label="Next Reality" value={nextScene?.label ?? "None"} />
+              <Fact label="File Size" value={formatBytes(menu.diagnostics.fileSizeBytes)} />
+              <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
+            </dl>
 
-        <details className="desktop-hud__details" open>
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Reality Selector</span>
-          </summary>
-          <div className="desktop-hud__details-body">
-            <label className="desktop-hud__select-label" htmlFor="scene-select">
-              Reality Selector
-            </label>
-            <select
-              className="desktop-hud__select"
-              id="scene-select"
-              onChange={(event) => menu.selectScene(event.currentTarget.value)}
-              value={menu.selectedSceneId ?? ""}
-            >
-              {scenes.map((scene) => (
-                <option key={scene.id} value={scene.id}>
-                  {scene.label}
-                </option>
-              ))}
-            </select>
+            <details className="desktop-hud__details" open>
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Reality Selector</span>
+              </summary>
+              <div className="desktop-hud__details-body">
+                <label className="desktop-hud__select-label" htmlFor="scene-select">
+                  Reality Selector
+                </label>
+                <select
+                  className="desktop-hud__select"
+                  id="scene-select"
+                  onChange={(event) => menu.selectScene(event.currentTarget.value)}
+                  value={menu.selectedSceneId ?? ""}
+                >
+                  {scenes.map((scene) => (
+                    <option key={scene.id} value={scene.id}>
+                      {scene.label}
+                    </option>
+                  ))}
+                </select>
 
-            <div className="desktop-hud__actions">
-              <button type="button" onClick={menu.loadPreviousScene}>
-                ←
-              </button>
-              <button type="button" onClick={menu.loadSelectedScene}>
-                Initialize Selected
-              </button>
-              <button type="button" onClick={menu.loadNextScene}>
-                →
-              </button>
-            </div>
+                <div className="desktop-hud__actions">
+                  <button type="button" onClick={menu.loadPreviousScene}>
+                    ←
+                  </button>
+                  <button type="button" onClick={menu.loadSelectedScene}>
+                    Initialize Selected
+                  </button>
+                  <button type="button" onClick={menu.loadNextScene}>
+                    →
+                  </button>
+                </div>
 
-            <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
-              Import Scene
-            </button>
+                <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
+                  Import Scene
+                </button>
 
-            <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
-              Launch XR
-            </button>
-          </div>
-        </details>
+                <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
+                  Launch XR
+                </button>
+              </div>
+            </details>
 
-        <SceneAnchorPanel currentScene={currentScene} sceneAnchor={sceneAnchor} scenes={scenes} />
+            <SceneAnchorPanel
+              currentScene={currentScene}
+              sceneAnchor={sceneAnchor}
+              scenes={scenes}
+            />
 
-        <details className="desktop-hud__details">
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Displacement Effects</span>
-          </summary>
-          <SplatEffectsPanel splatEffects={splatEffects} />
-        </details>
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Displacement Effects</span>
+              </summary>
+              <SplatEffectsPanel splatEffects={splatEffects} />
+            </details>
 
-        <details className="desktop-hud__details">
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Experimental Morph Effects</span>
-          </summary>
-          <MorphEffectsPanel
-            currentScene={currentScene}
-            mode="experimental"
-            morphEffects={morphEffects}
-            onImportScene={onImportScene}
-            scenes={scenes}
-          />
-        </details>
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Experimental Morph Effects</span>
+              </summary>
+              <MorphEffectsPanel
+                currentScene={currentScene}
+                mode="experimental"
+                morphEffects={morphEffects}
+                onImportScene={onImportScene}
+                scenes={scenes}
+              />
+            </details>
 
-        <details className="desktop-hud__details">
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Radial Shader Morph Effects</span>
-          </summary>
-          <MorphEffectsPanel
-            currentScene={currentScene}
-            morphEffects={morphEffects}
-            onImportScene={onImportScene}
-            scenes={scenes}
-          />
-        </details>
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Radial Shader Morph Effects</span>
+              </summary>
+              <MorphEffectsPanel
+                currentScene={currentScene}
+                morphEffects={morphEffects}
+                onImportScene={onImportScene}
+                scenes={scenes}
+              />
+            </details>
 
-        <details className="desktop-hud__details">
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
-            <button
-              aria-pressed={performance.settings.showFpsOverlay}
-              className="desktop-hud__summary-button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                performance.setShowFpsOverlay(!performance.settings.showFpsOverlay);
-              }}
-              type="button"
-            >
-              FPS {performance.settings.showFpsOverlay ? "On" : "Off"}
-            </button>
-          </summary>
-          <PerformanceDiagnosticsPanel currentScene={currentScene} diagnostics={performance} />
-        </details>
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
+                <button
+                  aria-pressed={performance.settings.showFpsOverlay}
+                  className="desktop-hud__summary-button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    performance.setShowFpsOverlay(!performance.settings.showFpsOverlay);
+                  }}
+                  type="button"
+                >
+                  FPS {performance.settings.showFpsOverlay ? "On" : "Off"}
+                </button>
+              </summary>
+              <PerformanceDiagnosticsPanel currentScene={currentScene} diagnostics={performance} />
+            </details>
+          </>
+        ) : null}
       </aside>
     </>
   );

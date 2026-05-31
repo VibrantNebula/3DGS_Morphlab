@@ -268,7 +268,9 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
             if (${inputs.invert} > 0.5) {
               targetMask = 1.0 - targetMask;
             }
+            float startBlend = smoothstep(0.0, 0.04, ${inputs.progress});
             float completionBlend = smoothstep(0.9, 1.0, ${inputs.progress});
+            targetMask = mix(0.0, targetMask, startBlend);
             targetMask = mix(targetMask, 1.0, completionBlend);
 
             float visibility = mix(1.0 - targetMask, targetMask, ${inputs.role});
