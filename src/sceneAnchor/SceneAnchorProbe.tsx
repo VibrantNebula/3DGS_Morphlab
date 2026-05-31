@@ -12,11 +12,13 @@ import type { SceneAnchorOffset, SceneAnchorState, SceneViewAnchor } from "./sce
 
 export interface SceneAnchorProbeProps {
   readonly anchor: SceneAnchorState;
+  readonly preserveViewSignal: number;
 }
 
-export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
+export function SceneAnchorProbe({ anchor, preserveViewSignal }: SceneAnchorProbeProps) {
   const { camera } = useThree();
   const previousSceneId = useRef(anchor.activeSceneId);
+  const previousPreserveViewSignal = useRef(preserveViewSignal);
   const previousRequestId = useRef(anchor.setAlignmentFromViewRequestId);
   const previousResetViewRequestId = useRef(anchor.resetViewRequestId);
 
@@ -25,8 +27,12 @@ export function SceneAnchorProbe({ anchor }: SceneAnchorProbeProps) {
       return;
     }
     previousSceneId.current = anchor.activeSceneId;
+    if (preserveViewSignal !== previousPreserveViewSignal.current) {
+      previousPreserveViewSignal.current = preserveViewSignal;
+      return;
+    }
     applyViewAnchor(camera, anchor.viewAnchor);
-  }, [anchor.activeSceneId, anchor.viewAnchor, camera]);
+  }, [anchor.activeSceneId, anchor.viewAnchor, camera, preserveViewSignal]);
 
   useEffect(() => {
     if (anchor.resetViewRequestId === previousResetViewRequestId.current) {

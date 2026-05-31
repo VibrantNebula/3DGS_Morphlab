@@ -232,7 +232,7 @@ export function MorphLabApp() {
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
           <MorphEffectTimelineDriver morphEffects={morphEffects} />
           <SplatEffectTimelineDriver splatEffects={splatEffects} />
-          <SceneAnchorProbe anchor={sceneAnchor} />
+          <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
           <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
           <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
