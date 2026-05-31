@@ -157,32 +157,6 @@
       }
     },
     {
-      "id": "cosmic-pillars-amidst-starfields",
-      "label": "Cosmic Pillars Amidst Starfields",
-      "sourceUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-lr.spz",
-      "format": "spz",
-      "paged": false,
-      "lod": false,
-      "backgroundColor": "#080b0f",
-      "transform": {
-        "position": [0, 0, -3],
-        "rotationQuaternion": [0, 0, 0, 1],
-        "uniformScale": 1
-      },
-      "camera": {
-        "position": [0, 0, 0],
-        "rotationQuaternion": [0, 0, 0, 1]
-      },
-      "assets": {
-        "lowResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-lr.spz",
-        "highResolutionUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-hr.spz",
-        "colliderUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-collider.glb",
-        "panoUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-pano.png",
-        "promptUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/cosmic-pillars-amidst-starfields/cosmic-pillars-amidst-starfields-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/2e8df867-dc62-43e0-9068-ec2551a475e8"
-      }
-    },
-    {
       "id": "magical-spiraling-celestial-pathway",
       "label": "Magical Spiraling Celestial Pathway",
       "sourceUrl": "https://gbmf3pfj83gdqrr7.public.blob.vercel-storage.com/world-labs-scenes/magical-spiraling-celestial-pathway/rad/magical-spiraling-celestial-pathway-hr-lod.rad",

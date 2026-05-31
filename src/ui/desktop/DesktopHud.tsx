@@ -138,6 +138,7 @@ export function DesktopHud({
           </summary>
           <MorphEffectsPanel
             currentScene={currentScene}
+            mode="experimental"
             morphEffects={morphEffects}
             onImportScene={onImportScene}
             scenes={scenes}

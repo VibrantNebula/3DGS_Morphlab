@@ -1,4 +1,5 @@
 export type MorphAssetMode = "forceLR" | "performance";
+export type MorphPlaybackCurve = "boomerang" | "cosine" | "linear";
 export type MorphMaskMode =
   | "arabicRosetteCeiling"
   | "arabicStarEight"
@@ -29,6 +30,7 @@ export interface MorphEffectSettings {
   readonly invert: boolean;
   readonly maskMode: MorphMaskMode;
   readonly playbackMode: MorphPlaybackMode;
+  readonly playbackCurve: MorphPlaybackCurve;
   readonly progress: number;
   readonly radiusMeters: number;
   readonly shaderStyle: MorphShaderStyle;

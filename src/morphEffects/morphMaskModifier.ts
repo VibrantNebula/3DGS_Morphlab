@@ -186,7 +186,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
                 ${inputs.time}
               );
               float threshold = smoothstep(0.0, 1.0, ${inputs.progress});
-              targetMask = smoothstep(
+              targetMask = 1.0 - smoothstep(
                 threshold - max(${inputs.softness}, 0.0001),
                 threshold + max(${inputs.softness}, 0.0001),
                 field
@@ -253,7 +253,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       debugUniform.value = settings.debugField ? 1 : 0;
       invertUniform.value = settings.invert ? 1 : 0;
       maskModeUniform.value = readMaskModeIndex(settings.maskMode);
-      progressUniform.value = settings.progress;
+      progressUniform.value = readPlaybackCurveProgress(settings.progress, settings.playbackCurve);
       radiusUniform.value = settings.radiusMeters;
       shaderStyleUniform.value = readShaderStyleIndex(settings.shaderStyle);
       softnessUniform.value = settings.softnessMeters;
@@ -294,6 +294,21 @@ function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
       return 13;
     case "arabicRosetteCeiling":
       return 14;
+  }
+}
+
+function readPlaybackCurveProgress(
+  progress: number,
+  curve: MorphEffectSettings["playbackCurve"],
+): number {
+  const clamped = Math.min(1, Math.max(0, progress));
+  switch (curve) {
+    case "cosine":
+      return 0.5 - 0.5 * Math.cos(clamped * Math.PI);
+    case "boomerang":
+      return Math.min(1, Math.max(0, clamped + Math.sin(clamped * Math.PI * 2) * 0.12));
+    case "linear":
+      return clamped;
   }
 }
 
