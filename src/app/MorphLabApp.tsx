@@ -44,7 +44,9 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [demoFadeVisible, setDemoFadeVisible] = useState(false);
   const [demoFocusSignal, setDemoFocusSignal] = useState(0);
+  const [demoRunning, setDemoRunning] = useState(false);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
@@ -135,44 +137,16 @@ export function MorphLabApp() {
         return;
       }
 
-      if (preset.sceneAlignment) {
-        applySceneSettings(preset.sceneAlignment);
-      }
-
-      menu.loadSceneById(preset.currentSceneId);
-      morphEffects.setValue("targetSceneId", preset.targetSceneId);
-      morphEffects.setValue("maskMode", preset.morph.maskMode);
-      morphEffects.setValue("playbackCurve", preset.morph.playbackCurve);
-      morphEffects.setValue("playbackMode", preset.morph.playbackMode);
-      morphEffects.setValue("progress", preset.morph.progress);
-      morphEffects.setValue("elapsedSeconds", preset.morph.progress * preset.morph.durationSeconds);
-      morphEffects.setValue("durationSeconds", preset.morph.durationSeconds);
-      morphEffects.setValue("assetMode", preset.morph.assetMode);
-      morphEffects.setValue("invert", preset.morph.invert);
-      morphEffects.setValue("debugField", preset.morph.debugField);
-      morphEffects.setValue("reverseFractalDirection", preset.morph.reverseFractalDirection);
-      morphEffects.setValue("centerX", preset.morph.centerX);
-      morphEffects.setValue("centerY", preset.morph.centerY);
-      morphEffects.setValue("centerZ", preset.morph.centerZ);
-      morphEffects.setValue("radiusMeters", preset.morph.radiusMeters);
-      morphEffects.setValue("softnessMeters", preset.morph.softnessMeters);
-      morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
-      morphEffects.setValue("enabled", preset.morph.enabled);
-
-      if (preset.performance?.forceHighResolution !== undefined) {
-        performanceDiagnostics.setForceHighResolution(preset.performance.forceHighResolution);
-      }
-      if (preset.performance?.forceLowResolution !== undefined) {
-        performanceDiagnostics.setForceLowResolution(preset.performance.forceLowResolution);
-      }
-      if (preset.performance?.lodEnabled !== undefined) {
-        performanceDiagnostics.setLodEnabled(preset.performance.lodEnabled);
-      }
-      if (preset.performance?.rendererPixelRatio !== undefined) {
-        performanceDiagnostics.setRendererPixelRatio(preset.performance.rendererPixelRatio);
-      }
-
-      setDemoFocusSignal((value) => value + 1);
+      void runDemoPreset({
+        applySceneSettings,
+        menu,
+        morphEffects,
+        performanceDiagnostics,
+        preset,
+        setDemoFadeVisible,
+        setDemoFocusSignal,
+        setDemoRunning,
+      });
     },
     [applySceneSettings, menu, morphEffects, performanceDiagnostics, scenes],
   );
@@ -319,9 +293,111 @@ export function MorphLabApp() {
         scenes={scenes}
         splatEffects={splatEffects}
       />
-      <DemoPresetPanel onApplyPreset={applyDemoPreset} presets={DEMO_PRESETS} />
+      <DemoPresetPanel busy={demoRunning} onApplyPreset={applyDemoPreset} presets={DEMO_PRESETS} />
+      <div
+        aria-hidden="true"
+        className={`demo-fade demo-fade--${demoFadeVisible ? "visible" : "hidden"}`}
+      />
     </main>
   );
+}
+
+async function runDemoPreset({
+  applySceneSettings,
+  menu,
+  morphEffects,
+  performanceDiagnostics,
+  preset,
+  setDemoFadeVisible,
+  setDemoFocusSignal,
+  setDemoRunning,
+}: {
+  readonly applySceneSettings: (settings: NonNullable<DemoPreset["sceneAlignment"]>) => void;
+  readonly menu: ReturnType<typeof useXRMenu>;
+  readonly morphEffects: ReturnType<typeof useMorphEffects>;
+  readonly performanceDiagnostics: ReturnType<typeof usePerformanceDiagnostics>;
+  readonly preset: DemoPreset;
+  readonly setDemoFadeVisible: (visible: boolean) => void;
+  readonly setDemoFocusSignal: (readNext: (value: number) => number) => void;
+  readonly setDemoRunning: (running: boolean) => void;
+}) {
+  setDemoRunning(true);
+  try {
+    if (preset.sceneAlignment) {
+      applySceneSettings(preset.sceneAlignment);
+    }
+    applyDemoPerformanceSettings(performanceDiagnostics, preset);
+
+    if (preset.mode === "morphTransition") {
+      setDemoFadeVisible(true);
+      await wait(450);
+      morphEffects.setValue("enabled", false);
+      morphEffects.setValue("targetSceneId", null);
+      morphEffects.setValue("progress", 0);
+      morphEffects.setValue("elapsedSeconds", 0);
+      menu.loadSceneById(preset.currentSceneId);
+      await wait(900);
+      setDemoFadeVisible(false);
+      await wait(preset.startDelayMs ?? 3000);
+      applyDemoMorphSettings(morphEffects, preset);
+      morphEffects.play();
+      setDemoFocusSignal((value) => value + 1);
+      return;
+    }
+
+    menu.loadSceneById(preset.currentSceneId);
+    applyDemoMorphSettings(morphEffects, preset);
+    setDemoFocusSignal((value) => value + 1);
+  } finally {
+    setDemoFadeVisible(false);
+    setDemoRunning(false);
+  }
+}
+
+function applyDemoMorphSettings(
+  morphEffects: ReturnType<typeof useMorphEffects>,
+  preset: DemoPreset,
+) {
+  morphEffects.setValue("targetSceneId", preset.targetSceneId);
+  morphEffects.setValue("maskMode", preset.morph.maskMode);
+  morphEffects.setValue("playbackCurve", preset.morph.playbackCurve);
+  morphEffects.setValue("playbackMode", preset.morph.playbackMode);
+  morphEffects.setValue("progress", preset.morph.progress);
+  morphEffects.setValue("elapsedSeconds", preset.morph.progress * preset.morph.durationSeconds);
+  morphEffects.setValue("durationSeconds", preset.morph.durationSeconds);
+  morphEffects.setValue("assetMode", preset.morph.assetMode);
+  morphEffects.setValue("invert", preset.morph.invert);
+  morphEffects.setValue("debugField", preset.morph.debugField);
+  morphEffects.setValue("reverseFractalDirection", preset.morph.reverseFractalDirection);
+  morphEffects.setValue("centerX", preset.morph.centerX);
+  morphEffects.setValue("centerY", preset.morph.centerY);
+  morphEffects.setValue("centerZ", preset.morph.centerZ);
+  morphEffects.setValue("radiusMeters", preset.morph.radiusMeters);
+  morphEffects.setValue("softnessMeters", preset.morph.softnessMeters);
+  morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
+  morphEffects.setValue("enabled", preset.morph.enabled);
+}
+
+function applyDemoPerformanceSettings(
+  performanceDiagnostics: ReturnType<typeof usePerformanceDiagnostics>,
+  preset: DemoPreset,
+) {
+  if (preset.performance?.forceHighResolution !== undefined) {
+    performanceDiagnostics.setForceHighResolution(preset.performance.forceHighResolution);
+  }
+  if (preset.performance?.forceLowResolution !== undefined) {
+    performanceDiagnostics.setForceLowResolution(preset.performance.forceLowResolution);
+  }
+  if (preset.performance?.lodEnabled !== undefined) {
+    performanceDiagnostics.setLodEnabled(preset.performance.lodEnabled);
+  }
+  if (preset.performance?.rendererPixelRatio !== undefined) {
+    performanceDiagnostics.setRendererPixelRatio(preset.performance.rendererPixelRatio);
+  }
+}
+
+function wait(durationMs: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, durationMs));
 }
 
 function createImportedPlyScene(file: File, sourceUrl: string): SceneDefinition {

@@ -299,11 +299,33 @@ canvas {
   cursor: pointer;
 }
 
+.demo-presets__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .demo-presets__panel p {
   margin: 10px 0 0;
   color: #8fa1b4;
   font-size: 11px;
   line-height: 1.35;
+}
+
+.demo-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 450ms ease;
+}
+
+.demo-fade--hidden {
+  opacity: 0;
+}
+
+.demo-fade--visible {
+  opacity: 1;
 }
 
 .anchor-panel {

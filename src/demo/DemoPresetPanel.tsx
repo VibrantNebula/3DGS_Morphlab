@@ -2,9 +2,11 @@ import { useState } from "react";
 import type { DemoPreset } from "./demoPresets";
 
 export function DemoPresetPanel({
+  busy,
   onApplyPreset,
   presets,
 }: {
+  readonly busy: boolean;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly presets: readonly DemoPreset[];
 }) {
@@ -27,7 +29,12 @@ export function DemoPresetPanel({
           <h2>Demos</h2>
           <div className="demo-presets__actions">
             {presets.map((preset) => (
-              <button key={preset.id} type="button" onClick={() => onApplyPreset(preset)}>
+              <button
+                disabled={busy}
+                key={preset.id}
+                type="button"
+                onClick={() => onApplyPreset(preset)}
+              >
                 {preset.label}
               </button>
             ))}
