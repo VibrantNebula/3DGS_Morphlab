@@ -1,5 +1,6 @@
 import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
 import type { PerformanceSettings } from "../performance/performanceTypes";
+import { BUILT_IN_SCENE_ALIGNMENTS } from "../sceneAnchor/builtInSceneAlignments";
 import type { SceneAlignmentSettings } from "../sceneAnchor/sceneAnchorTypes";
 import type {
   FractalBreathingSettings,
@@ -50,22 +51,9 @@ export interface DemoPreset {
   readonly startDelayMs?: number;
 }
 
-const NEON_CYBERPUNK_ALIGNMENT: SceneAlignmentSettings = {
-  anchorPoint: {
-    position: [-0.15, 1.16, -3.94],
-    yawDegrees: 2.7,
-  },
-  offset: {
-    pitchDegrees: 3.005,
-    rollDegrees: -0.143,
-    sceneScale: 1,
-    xMeters: -0.041,
-    yMeters: -1.363,
-    yawDegrees: -2.725,
-    zMeters: 3.88,
-  },
-  viewAnchor: null,
-};
+const NEON_CYBERPUNK_ALIGNMENT =
+  BUILT_IN_SCENE_ALIGNMENTS["neon-cyberpunk-study-enclave"] ??
+  raiseMissingBuiltInAlignment("neon-cyberpunk-study-enclave");
 
 const GIRIH_DECAGON_DISPLACEMENT = {
   fractalBreathing: {
@@ -157,7 +145,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     sceneAlignment: {
       "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,
     },
-    startDelayMs: 3000,
+    startDelayMs: 1000,
   },
   {
     id: "displacement-debug-off",
@@ -182,7 +170,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
   },
   {
     id: "displacement-debug-color-on",
-    label: "Displacement (Debug Color On)",
+    label: "Displacement (Debug On)",
     mode: "instant",
     currentSceneId: "neon-cyberpunk-study-enclave",
     focusPanel: "displacement",
@@ -202,3 +190,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     },
   },
 ];
+
+function raiseMissingBuiltInAlignment(sceneId: string): never {
+  throw new Error(`Missing built-in scene alignment for ${sceneId}.`);
+}

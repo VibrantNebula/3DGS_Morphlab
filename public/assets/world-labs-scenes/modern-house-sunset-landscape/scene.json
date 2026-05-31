@@ -2,24 +2,24 @@
   "calibration": {
     "anchorPoint": {
       "position": [
-        -0.345,
-        1.858,
-        -0.399
+        -0.23,
+        1.75,
+        -5.17
       ],
-      "yawDegrees": -9.167
+      "yawDegrees": 7.2
     },
     "offset": {
-      "pitchDegrees": 1.373,
-      "rollDegrees": -0.57,
+      "pitchDegrees": -0.995,
+      "rollDegrees": 0.125,
       "sceneScale": 1,
-      "xMeters": 1.235,
-      "yMeters": -1.509,
-      "yawDegrees": -1.877,
-      "zMeters": 10.764
+      "xMeters": -0.413,
+      "yMeters": -1.662,
+      "yawDegrees": -7.163,
+      "zMeters": 5.191
     },
     "viewAnchor": null
   },
   "sceneId": "modern-house-sunset-landscape",
-  "updatedAt": "2026-05-15T13:31:08.895Z",
+  "updatedAt": "2026-06-01T00:00:00.000Z",
   "version": 1
 }

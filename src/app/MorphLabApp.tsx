@@ -18,6 +18,7 @@ import { SplatEffectDebug } from "../rendering/SplatEffectDebug";
 import { SplatEffectTimelineDriver } from "../rendering/SplatEffectTimelineDriver";
 import { XRLocomotionRig } from "../rendering/XRLocomotionRig";
 import { SceneAnchorProbe } from "../sceneAnchor/SceneAnchorProbe";
+import { BUILT_IN_SCENE_ALIGNMENTS } from "../sceneAnchor/builtInSceneAlignments";
 import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
@@ -43,6 +44,7 @@ function exitVrSession() {
 export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
+  const defaultSceneAlignmentsAppliedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [demoFadeVisible, setDemoFadeVisible] = useState(false);
   const [demoFocusPanel, setDemoFocusPanel] = useState<DemoFocusPanel | null>(null);
@@ -127,6 +129,14 @@ export function MorphLabApp() {
   ].join(":");
   const applySceneSettings = sceneAnchor.applySceneSettings;
 
+  useEffect(() => {
+    if (defaultSceneAlignmentsAppliedRef.current || scenes.length === 0) {
+      return;
+    }
+    defaultSceneAlignmentsAppliedRef.current = true;
+    applySceneSettings(BUILT_IN_SCENE_ALIGNMENTS);
+  }, [applySceneSettings, scenes.length]);
+
   const applyDemoPreset = useCallback(
     (preset: DemoPreset) => {
       if (!scenes.some((scene) => scene.id === preset.currentSceneId)) {
@@ -166,6 +176,13 @@ export function MorphLabApp() {
       return;
     }
 
+    sceneAnchor.applySceneSettings({
+      [morphTargetScene.id]: {
+        anchorPoint: sceneAnchor.anchorPoint,
+        offset: sceneAnchor.offset,
+        viewAnchor: null,
+      },
+    });
     menu.loadSceneByIdPreservingView(morphTargetScene.id);
     morphEffects.setValue("targetSceneId", null);
     morphEffects.setValue("progress", 0);
@@ -178,6 +195,7 @@ export function MorphLabApp() {
     morphEffects.settings.playbackMode,
     morphEffects.settings.progress,
     morphTargetScene,
+    sceneAnchor,
   ]);
 
   return (
@@ -332,6 +350,7 @@ async function runDemoPreset({
   setDemoRunning(true);
   try {
     setDemoFocusPanel(preset.focusPanel);
+    resetDemoRuntimeState({ morphEffects, performanceDiagnostics, splatEffects });
     if (preset.sceneAlignment) {
       applySceneSettings(preset.sceneAlignment);
     }
@@ -363,6 +382,24 @@ async function runDemoPreset({
     setDemoFadeVisible(false);
     setDemoRunning(false);
   }
+}
+
+function resetDemoRuntimeState({
+  morphEffects,
+  performanceDiagnostics,
+  splatEffects,
+}: {
+  readonly morphEffects: ReturnType<typeof useMorphEffects>;
+  readonly performanceDiagnostics: ReturnType<typeof usePerformanceDiagnostics>;
+  readonly splatEffects: ReturnType<typeof useSplatEffects>;
+}) {
+  morphEffects.setValue("enabled", false);
+  morphEffects.setValue("targetSceneId", null);
+  morphEffects.setValue("progress", 0);
+  morphEffects.setValue("elapsedSeconds", 0);
+  splatEffects.resetEffects();
+  performanceDiagnostics.setForceHighResolution(false);
+  performanceDiagnostics.setForceLowResolution(false);
 }
 
 function applyDemoMorphSettings(
