@@ -3,7 +3,7 @@ import { XR, createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
-import { DEMO_PRESETS, type DemoPreset } from "../demo/demoPresets";
+import { DEMO_PRESETS, type DemoFocusPanel, type DemoPreset } from "../demo/demoPresets";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -45,6 +45,7 @@ export function MorphLabApp() {
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [demoFadeVisible, setDemoFadeVisible] = useState(false);
+  const [demoFocusPanel, setDemoFocusPanel] = useState<DemoFocusPanel | null>(null);
   const [demoFocusSignal, setDemoFocusSignal] = useState(0);
   const [demoRunning, setDemoRunning] = useState(false);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
@@ -143,12 +144,14 @@ export function MorphLabApp() {
         morphEffects,
         performanceDiagnostics,
         preset,
+        setDemoFocusPanel,
         setDemoFadeVisible,
         setDemoFocusSignal,
         setDemoRunning,
+        splatEffects,
       });
     },
-    [applySceneSettings, menu, morphEffects, performanceDiagnostics, scenes],
+    [applySceneSettings, menu, morphEffects, performanceDiagnostics, scenes, splatEffects],
   );
 
   useEffect(() => {
@@ -277,6 +280,7 @@ export function MorphLabApp() {
       <DesktopHud
         catalogError={catalog.errorMessage}
         currentScene={activeScene}
+        demoFocusPanel={demoFocusPanel}
         demoFocusSignal={demoFocusSignal}
         environment={environment}
         isCatalogLoading={catalog.isLoading}
@@ -308,21 +312,26 @@ async function runDemoPreset({
   morphEffects,
   performanceDiagnostics,
   preset,
+  setDemoFocusPanel,
   setDemoFadeVisible,
   setDemoFocusSignal,
   setDemoRunning,
+  splatEffects,
 }: {
   readonly applySceneSettings: (settings: NonNullable<DemoPreset["sceneAlignment"]>) => void;
   readonly menu: ReturnType<typeof useXRMenu>;
   readonly morphEffects: ReturnType<typeof useMorphEffects>;
   readonly performanceDiagnostics: ReturnType<typeof usePerformanceDiagnostics>;
   readonly preset: DemoPreset;
+  readonly setDemoFocusPanel: (panel: DemoFocusPanel) => void;
   readonly setDemoFadeVisible: (visible: boolean) => void;
   readonly setDemoFocusSignal: (readNext: (value: number) => number) => void;
   readonly setDemoRunning: (running: boolean) => void;
+  readonly splatEffects: ReturnType<typeof useSplatEffects>;
 }) {
   setDemoRunning(true);
   try {
+    setDemoFocusPanel(preset.focusPanel);
     if (preset.sceneAlignment) {
       applySceneSettings(preset.sceneAlignment);
     }
@@ -340,6 +349,7 @@ async function runDemoPreset({
       setDemoFadeVisible(false);
       await wait(preset.startDelayMs ?? 3000);
       applyDemoMorphSettings(morphEffects, preset);
+      applyDemoSplatEffectSettings(splatEffects, preset);
       morphEffects.play();
       setDemoFocusSignal((value) => value + 1);
       return;
@@ -347,6 +357,7 @@ async function runDemoPreset({
 
     menu.loadSceneById(preset.currentSceneId);
     applyDemoMorphSettings(morphEffects, preset);
+    applyDemoSplatEffectSettings(splatEffects, preset);
     setDemoFocusSignal((value) => value + 1);
   } finally {
     setDemoFadeVisible(false);
@@ -358,6 +369,14 @@ function applyDemoMorphSettings(
   morphEffects: ReturnType<typeof useMorphEffects>,
   preset: DemoPreset,
 ) {
+  if (!preset.morph) {
+    morphEffects.setValue("enabled", false);
+    morphEffects.setValue("targetSceneId", null);
+    morphEffects.setValue("progress", 0);
+    morphEffects.setValue("elapsedSeconds", 0);
+    return;
+  }
+
   morphEffects.setValue("targetSceneId", preset.targetSceneId);
   morphEffects.setValue("maskMode", preset.morph.maskMode);
   morphEffects.setValue("playbackCurve", preset.morph.playbackCurve);
@@ -376,6 +395,31 @@ function applyDemoMorphSettings(
   morphEffects.setValue("softnessMeters", preset.morph.softnessMeters);
   morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
   morphEffects.setValue("enabled", preset.morph.enabled);
+}
+
+function applyDemoSplatEffectSettings(
+  splatEffects: ReturnType<typeof useSplatEffects>,
+  preset: DemoPreset,
+) {
+  if (!preset.splatEffect) {
+    splatEffects.pause();
+    splatEffects.setMode("off");
+    return;
+  }
+
+  splatEffects.setMode(preset.splatEffect.mode);
+  for (const [field, value] of Object.entries(preset.splatEffect.fractalBreathing)) {
+    splatEffects.setFractalBreathingValue(
+      field as keyof NonNullable<DemoPreset["splatEffect"]>["fractalBreathing"],
+      value,
+    );
+  }
+  for (const [field, value] of Object.entries(preset.splatEffect.timeline)) {
+    splatEffects.setTimelineValue(
+      field as keyof NonNullable<DemoPreset["splatEffect"]>["timeline"],
+      value,
+    );
+  }
 }
 
 function applyDemoPerformanceSettings(

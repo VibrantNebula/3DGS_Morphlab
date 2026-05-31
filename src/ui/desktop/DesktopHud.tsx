@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { AppEnvironment } from "../../config/env";
+import type { DemoFocusPanel } from "../../demo/demoPresets";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
@@ -15,6 +16,7 @@ import { SplatEffectsPanel } from "./SplatEffectsPanel";
 export interface DesktopHudProps {
   readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
+  readonly demoFocusPanel: DemoFocusPanel | null;
   readonly demoFocusSignal: number;
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
@@ -33,6 +35,7 @@ export interface DesktopHudProps {
 export function DesktopHud({
   catalogError,
   currentScene,
+  demoFocusPanel,
   demoFocusSignal,
   environment,
   isCatalogLoading,
@@ -48,6 +51,7 @@ export function DesktopHud({
   splatEffects,
 }: DesktopHudProps) {
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [displacementOpen, setDisplacementOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
   const statusLabel = catalogError
     ? catalogError
@@ -60,8 +64,9 @@ export function DesktopHud({
       return;
     }
     setControlsVisible(true);
-    setExperimentalMorphOpen(true);
-  }, [demoFocusSignal]);
+    setDisplacementOpen(demoFocusPanel === "displacement");
+    setExperimentalMorphOpen(demoFocusPanel === "experimentalMorph");
+  }, [demoFocusPanel, demoFocusSignal]);
 
   return (
     <>
@@ -150,8 +155,8 @@ export function DesktopHud({
 
             <details
               className="desktop-hud__details"
-              onToggle={(event) => setExperimentalMorphOpen(event.currentTarget.open)}
-              open={experimentalMorphOpen}
+              onToggle={(event) => setDisplacementOpen(event.currentTarget.open)}
+              open={displacementOpen}
             >
               <summary className="desktop-hud__details-summary">
                 <span className="desktop-hud__summary-label">Displacement Effects</span>
@@ -159,7 +164,11 @@ export function DesktopHud({
               <SplatEffectsPanel splatEffects={splatEffects} />
             </details>
 
-            <details className="desktop-hud__details">
+            <details
+              className="desktop-hud__details"
+              onToggle={(event) => setExperimentalMorphOpen(event.currentTarget.open)}
+              open={experimentalMorphOpen}
+            >
               <summary className="desktop-hud__details-summary">
                 <span className="desktop-hud__summary-label">Experimental Morph Effects</span>
               </summary>
