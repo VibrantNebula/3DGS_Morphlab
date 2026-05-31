@@ -69,14 +69,14 @@ export function MorphEffectsPanel({
             }
             value={settings.maskMode}
           >
+            <option value="serpentLattice">Serpent Lattice Reveal (WIP)</option>
             <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
+            <option value="chrysanthemumTunnel">Chrysanthemum Tunnel Reveal (WIP)</option>
             <option value="squareIfs">Square IFS Reveal (WIP)</option>
             <option value="hexIfs">Hex IFS Reveal (WIP)</option>
             <option value="truchetMaze">Truchet Maze Reveal (WIP)</option>
             <option value="domainWarp">Domain Warp Reveal (WIP)</option>
             <option value="flowerOfLife">Flower of Life Reveal (WIP)</option>
-            <option value="chrysanthemumTunnel">Chrysanthemum Tunnel Reveal (WIP)</option>
-            <option value="serpentLattice">Serpent Lattice Reveal (WIP)</option>
             <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
             <option value="fractalVortex">Fractal Vortex Reveal (WIP)</option>
             <option value="crystalMosaic">Crystal Mosaic Reveal (WIP)</option>
@@ -146,7 +146,9 @@ export function MorphEffectsPanel({
       {!targetRealityIsSelected ? (
         <p className="perf-panel__warning">Target Reality Not Selected</p>
       ) : null}
-      <ControlRow label={`Progress ${(settings.progress * 100).toFixed(0)}%`}>
+      <ControlRow
+        label={`Transition Progress ${(settings.progress * 100).toFixed(0)}% (Scene Blend)`}
+      >
         <input
           max="1"
           min="0"
@@ -197,6 +199,20 @@ export function MorphEffectsPanel({
         />
         {settings.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
       </ToggleLabel>
+      {isExperimental ? (
+        <ToggleLabel enabled={settings.reverseFractalDirection}>
+          <input
+            checked={settings.reverseFractalDirection}
+            onChange={(event) =>
+              morphEffects.setValue("reverseFractalDirection", event.currentTarget.checked)
+            }
+            type="checkbox"
+          />
+          {settings.reverseFractalDirection
+            ? "Reverse Fractal Direction Enabled"
+            : "Reverse Fractal Direction Disabled"}
+        </ToggleLabel>
+      ) : null}
       <VectorNumberFields
         labels={["Center X", "Center Y", "Center Z"]}
         onChange={(field, value) => morphEffects.setValue(field, value)}
@@ -204,7 +220,7 @@ export function MorphEffectsPanel({
       />
       <ControlRow label={`Radius ${settings.radiusMeters.toFixed(2)}m`}>
         <input
-          max="80"
+          max="1000"
           min="0.05"
           onChange={(event) =>
             morphEffects.setValue("radiusMeters", event.currentTarget.valueAsNumber)

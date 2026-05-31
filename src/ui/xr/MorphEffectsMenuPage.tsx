@@ -46,7 +46,7 @@ export function MorphEffectsMenuPage({
         value={targetScene?.label ?? "Choose target"}
       />
       <MetricField
-        label="Progress"
+        label="Scene Blend"
         position={[-0.38, 0.08, 0.03]}
         value={`${(settings.progress * 100).toFixed(0)}%`}
       />
@@ -127,7 +127,7 @@ export function MorphEffectsMenuPage({
         width={0.25}
       />
       <XRSlider
-        label="Progress"
+        label="Transition Progress"
         max={1}
         min={0}
         onChange={morphEffects.seekProgress}
@@ -138,7 +138,7 @@ export function MorphEffectsMenuPage({
       />
       <XRSlider
         label="Radius"
-        max={80}
+        max={1000}
         min={0.05}
         onChange={(value) => morphEffects.setValue("radiusMeters", value)}
         position={[0, -0.315, 0.03]}
@@ -190,11 +190,22 @@ export function MorphEffectsMenuPage({
         width={0.23}
       />
       <XRButton
+        fontSize={0.013}
+        height={0.055}
+        label={settings.reverseFractalDirection ? "Reverse On" : "Reverse Off"}
+        onActivate={() =>
+          morphEffects.setValue("reverseFractalDirection", !settings.reverseFractalDirection)
+        }
+        position={[0.08, -0.6, 0.025]}
+        selected={settings.reverseFractalDirection}
+        width={0.23}
+      />
+      <XRButton
         fontSize={0.019}
         height={0.06}
         label="Back"
         onActivate={onBack}
-        position={[0.32, -0.535, 0.025]}
+        position={[0.32, -0.6, 0.025]}
         width={0.16}
       />
     </>

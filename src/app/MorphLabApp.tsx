@@ -120,21 +120,6 @@ export function MorphLabApp() {
     sceneAssetMode,
   ].join(":");
 
-  useEffect(() => {
-    if (
-      !morphEffects.settings.enabled ||
-      morphEffects.settings.progress < 0.999 ||
-      !morphTargetScene ||
-      morphTargetScene.id === activeScene?.id
-    ) {
-      return;
-    }
-
-    menu.loadSceneByIdPreservingView(morphTargetScene.id);
-    morphEffects.setValue("enabled", false);
-    morphEffects.setValue("progress", 0);
-  }, [activeScene?.id, menu, morphEffects, morphTargetScene, morphEffects.settings]);
-
   return (
     <main className="app-shell">
       <input

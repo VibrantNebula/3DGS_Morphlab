@@ -46,6 +46,7 @@ export interface MorphEffectSettings {
   readonly playbackCurve: MorphPlaybackCurve;
   readonly progress: number;
   readonly radiusMeters: number;
+  readonly reverseFractalDirection: boolean;
   readonly shaderStyle: MorphShaderStyle;
   readonly softnessMeters: number;
   readonly targetSceneId: string | null;

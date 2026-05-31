@@ -342,7 +342,10 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       radiusUniform.value = settings.radiusMeters;
       shaderStyleUniform.value = readShaderStyleIndex(settings.shaderStyle);
       softnessUniform.value = settings.softnessMeters;
-      timeUniform.value = (performance.now() / 1000) * settings.idleAnimationAmount;
+      timeUniform.value =
+        (performance.now() / 1000) *
+        settings.idleAnimationAmount *
+        (settings.reverseFractalDirection ? -1 : 1);
     },
   };
 }
