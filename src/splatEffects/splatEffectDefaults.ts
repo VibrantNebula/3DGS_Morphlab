@@ -7,7 +7,7 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     centerX: 0,
     centerY: 0,
     centerZ: 0,
-    colorIntensity: 0.7,
+    colorIntensity: 0,
     debugField: false,
     displacementMeters: 0.18,
     frequency: 1.8,

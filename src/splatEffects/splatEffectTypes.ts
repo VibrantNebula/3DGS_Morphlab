@@ -1,3 +1,5 @@
+import type { TimelinePlaybackMode } from "../animation/timeline";
+
 export type SplatEffectMode =
   | "ayahuascaSerpentLattice"
   | "apollonianCirclePackingTessellation"
@@ -40,7 +42,7 @@ export type SplatEffectMode =
   | "twist"
   | "volumetricKaleidoscope";
 export type SplatEffectAxis = "x" | "xyz" | "y" | "z";
-export type SplatEffectPlaybackMode = "boomerang" | "cosineLoop" | "loop" | "once" | "seamlessLoop";
+export type SplatEffectPlaybackMode = TimelinePlaybackMode;
 
 export interface TwistEffectSettings {
   readonly axis: SplatEffectAxis;

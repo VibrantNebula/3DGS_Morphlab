@@ -1,5 +1,6 @@
 import { Text } from "@react-three/drei";
-import type { MorphEffectsState, MorphShaderStyle } from "../../morphEffects/morphEffectTypes";
+import type { TimelinePlaybackMode } from "../../animation/timeline";
+import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
@@ -20,6 +21,7 @@ export function MorphEffectsMenuPage({
 }) {
   const settings = morphEffects.settings;
   const targetScene = scenes.find((scene) => scene.id === settings.targetSceneId) ?? null;
+  const targetRealityIsSelected = Boolean(targetScene);
 
   function selectAdjacentTarget(direction: 1 | -1) {
     const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
@@ -48,6 +50,20 @@ export function MorphEffectsMenuPage({
         position={[-0.38, 0.08, 0.03]}
         value={`${(settings.progress * 100).toFixed(0)}%`}
       />
+      {!targetRealityIsSelected ? (
+        <Text
+          anchorX="left"
+          anchorY="middle"
+          color="#ff6f75"
+          fontSize={0.017}
+          {...XR_UI_TEXT_MATERIAL_PROPS}
+          maxWidth={0.5}
+          position={[-0.38, 0.02, 0.03]}
+          renderOrder={XR_UI_RENDER_ORDER + 3}
+        >
+          Target Reality Not Selected
+        </Text>
+      ) : null}
       <XRButton
         fontSize={0.017}
         height={0.06}
@@ -64,6 +80,7 @@ export function MorphEffectsMenuPage({
         onActivate={settings.playbackMode === "play" ? morphEffects.pause : morphEffects.play}
         position={[-0.02, -0.01, 0.025]}
         selected={settings.playbackMode === "play"}
+        disabled={!targetRealityIsSelected}
         width={0.18}
       />
       <XRButton
@@ -101,12 +118,12 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.015}
         height={0.055}
-        label={`Shader ${readShaderStyleLabel(settings.shaderStyle)}`}
+        label={`Playback ${readPlaybackModeLabel(settings.playbackCurve)}`}
         onActivate={() =>
-          morphEffects.setValue("shaderStyle", readNextShaderStyle(settings.shaderStyle))
+          morphEffects.setValue("playbackCurve", readNextPlaybackMode(settings.playbackCurve))
         }
         position={[0.28, -0.16, 0.025]}
-        selected={settings.shaderStyle !== "clean"}
+        selected={settings.playbackCurve !== "once"}
         width={0.25}
       />
       <XRSlider
@@ -121,7 +138,7 @@ export function MorphEffectsMenuPage({
       />
       <XRSlider
         label="Radius"
-        max={30}
+        max={80}
         min={0.05}
         onChange={(value) => morphEffects.setValue("radiusMeters", value)}
         position={[0, -0.315, 0.03]}
@@ -139,6 +156,16 @@ export function MorphEffectsMenuPage({
         value={settings.softnessMeters}
         width={0.72}
       />
+      <XRSlider
+        label="Paused Motion"
+        max={3}
+        min={0}
+        onChange={(value) => morphEffects.setValue("idleAnimationAmount", value)}
+        position={[0, -0.455, 0.03]}
+        step={0.05}
+        value={settings.idleAnimationAmount}
+        width={0.72}
+      />
       <XRButton
         fontSize={0.014}
         height={0.055}
@@ -149,7 +176,7 @@ export function MorphEffectsMenuPage({
             settings.assetMode === "forceLR" ? "performance" : "forceLR",
           )
         }
-        position={[-0.24, -0.485, 0.025]}
+        position={[-0.24, -0.535, 0.025]}
         selected={settings.assetMode === "forceLR"}
         width={0.27}
       />
@@ -158,7 +185,7 @@ export function MorphEffectsMenuPage({
         height={0.055}
         label={settings.debugField ? "Debug On" : "Debug Off"}
         onActivate={() => morphEffects.setValue("debugField", !settings.debugField)}
-        position={[0.08, -0.485, 0.025]}
+        position={[0.08, -0.535, 0.025]}
         selected={settings.debugField}
         width={0.23}
       />
@@ -167,32 +194,40 @@ export function MorphEffectsMenuPage({
         height={0.06}
         label="Back"
         onActivate={onBack}
-        position={[0.32, -0.485, 0.025]}
+        position={[0.32, -0.535, 0.025]}
         width={0.16}
       />
     </>
   );
 }
 
-function readNextShaderStyle(style: MorphShaderStyle): MorphShaderStyle {
-  switch (style) {
-    case "clean":
-      return "fire";
-    case "fire":
-      return "plasma";
-    case "plasma":
-      return "clean";
+function readNextPlaybackMode(mode: TimelinePlaybackMode): TimelinePlaybackMode {
+  switch (mode) {
+    case "once":
+      return "cosineLoop";
+    case "cosineLoop":
+      return "boomerang";
+    case "boomerang":
+      return "seamlessLoop";
+    case "seamlessLoop":
+      return "loop";
+    case "loop":
+      return "once";
   }
 }
 
-function readShaderStyleLabel(style: MorphShaderStyle): string {
-  switch (style) {
-    case "fire":
-      return "Fire";
-    case "plasma":
-      return "Plasma";
-    case "clean":
-      return "Clean";
+function readPlaybackModeLabel(mode: TimelinePlaybackMode): string {
+  switch (mode) {
+    case "once":
+      return "Linear";
+    case "cosineLoop":
+      return "Cosine";
+    case "boomerang":
+      return "Boomerang";
+    case "seamlessLoop":
+      return "Seamless";
+    case "loop":
+      return "Loop";
   }
 }
 

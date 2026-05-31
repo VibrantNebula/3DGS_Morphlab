@@ -1,19 +1,31 @@
+import type { TimelinePlaybackMode } from "../animation/timeline";
+
 export type MorphAssetMode = "forceLR" | "performance";
-export type MorphPlaybackCurve = "boomerang" | "cosine" | "linear";
+export type MorphPlaybackCurve = TimelinePlaybackMode;
 export type MorphMaskMode =
   | "arabicRosetteCeiling"
   | "arabicStarEight"
   | "arabicStarSixteen"
   | "arabicStarTen"
   | "arabicStarTwelve"
+  | "crystalMosaic"
+  | "dendriteBloom"
   | "breathingGrid"
+  | "fractalCircuit"
+  | "fractalVortex"
   | "chrysanthemumTunnel"
   | "domainWarp"
+  | "domainMelt"
   | "flowerOfLife"
   | "girihTiles"
   | "hexIfs"
   | "radial"
+  | "recursiveEye"
+  | "recursiveLightning"
+  | "recursiveRosette"
+  | "sacredSpiral"
   | "serpentLattice"
+  | "stainedGlassWeb"
   | "squareIfs"
   | "truchetMaze";
 export type MorphPlaybackMode = "manual" | "play";
@@ -26,6 +38,7 @@ export interface MorphEffectSettings {
   readonly centerZ: number;
   readonly debugField: boolean;
   readonly durationSeconds: number;
+  readonly elapsedSeconds: number;
   readonly enabled: boolean;
   readonly invert: boolean;
   readonly maskMode: MorphMaskMode;
@@ -36,6 +49,7 @@ export interface MorphEffectSettings {
   readonly shaderStyle: MorphShaderStyle;
   readonly softnessMeters: number;
   readonly targetSceneId: string | null;
+  readonly idleAnimationAmount: number;
 }
 
 export interface MorphEffectsState {

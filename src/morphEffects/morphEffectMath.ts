@@ -12,8 +12,10 @@ export function clampMorphEffectSettings(settings: MorphEffectSettings): MorphEf
     centerY: clamp(settings.centerY, -10, 10),
     centerZ: clamp(settings.centerZ, -10, 10),
     durationSeconds: clamp(settings.durationSeconds, 0.25, 60),
+    elapsedSeconds: Math.max(0, settings.elapsedSeconds),
+    idleAnimationAmount: clamp(settings.idleAnimationAmount, 0, 3),
     progress: clamp(settings.progress, 0, 1),
-    radiusMeters: clamp(settings.radiusMeters, 0.05, 30),
+    radiusMeters: clamp(settings.radiusMeters, 0.05, 80),
     softnessMeters: clamp(settings.softnessMeters, 0.01, 4),
   };
 }

@@ -70,7 +70,7 @@ export function DesktopHud({
 
         <details className="desktop-hud__details" open>
           <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Reality Loader</span>
+            <span className="desktop-hud__summary-label">Reality Selector</span>
           </summary>
           <div className="desktop-hud__details-body">
             <label className="desktop-hud__select-label" htmlFor="scene-select">
@@ -115,21 +115,9 @@ export function DesktopHud({
 
         <details className="desktop-hud__details">
           <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Splat-Effects</span>
+            <span className="desktop-hud__summary-label">Displacement Effects</span>
           </summary>
           <SplatEffectsPanel splatEffects={splatEffects} />
-        </details>
-
-        <details className="desktop-hud__details">
-          <summary className="desktop-hud__details-summary">
-            <span className="desktop-hud__summary-label">Morph Effects</span>
-          </summary>
-          <MorphEffectsPanel
-            currentScene={currentScene}
-            morphEffects={morphEffects}
-            onImportScene={onImportScene}
-            scenes={scenes}
-          />
         </details>
 
         <details className="desktop-hud__details">
@@ -139,6 +127,18 @@ export function DesktopHud({
           <MorphEffectsPanel
             currentScene={currentScene}
             mode="experimental"
+            morphEffects={morphEffects}
+            onImportScene={onImportScene}
+            scenes={scenes}
+          />
+        </details>
+
+        <details className="desktop-hud__details">
+          <summary className="desktop-hud__details-summary">
+            <span className="desktop-hud__summary-label">Radial Shader Morph Effects</span>
+          </summary>
+          <MorphEffectsPanel
+            currentScene={currentScene}
             morphEffects={morphEffects}
             onImportScene={onImportScene}
             scenes={scenes}

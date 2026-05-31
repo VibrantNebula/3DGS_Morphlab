@@ -1,8 +1,19 @@
 import {
+  readAnimatedTimelineProgress,
+  readTimelineEffectIntensity,
+  readTimelineProgress,
+} from "../animation/timeline";
+import {
   DEFAULT_SPLAT_EFFECT_SETTINGS,
   MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
 } from "./splatEffectDefaults";
 import type { SplatEffectAxis, SplatEffectSettings } from "./splatEffectTypes";
+
+export {
+  readAnimatedTimelineProgress,
+  readTimelineEffectIntensity,
+  readTimelineProgress,
+} from "../animation/timeline";
 
 export function axisToIndex(axis: SplatEffectAxis): number {
   switch (axis) {
@@ -113,61 +124,6 @@ export function createAnimatedSplatEffectSettings(
 
 export function cloneDefaultSplatEffectSettings(): SplatEffectSettings {
   return structuredClone(DEFAULT_SPLAT_EFFECT_SETTINGS);
-}
-
-export function readTimelineProgress({
-  durationSeconds,
-  elapsedSeconds,
-  playbackMode,
-}: Pick<SplatEffectSettings["timeline"], "durationSeconds" | "elapsedSeconds" | "playbackMode">) {
-  const safeDuration = Math.max(0.25, durationSeconds);
-  if (playbackMode === "loop" || playbackMode === "seamlessLoop" || playbackMode === "cosineLoop") {
-    return (elapsedSeconds % safeDuration) / safeDuration;
-  }
-
-  if (playbackMode === "boomerang") {
-    const cyclePosition = (elapsedSeconds % (safeDuration * 2)) / safeDuration;
-    return cyclePosition <= 1 ? cyclePosition : 2 - cyclePosition;
-  }
-
-  return clamp(elapsedSeconds / safeDuration, 0, 1);
-}
-
-export function readAnimatedTimelineProgress({
-  playbackMode,
-  progress,
-}: Pick<SplatEffectSettings["timeline"], "playbackMode" | "progress">): number {
-  const clampedProgress = clamp(progress, 0, 1);
-  if (playbackMode === "cosineLoop") {
-    return 0.5 + 0.45 * Math.sin(clampedProgress * Math.PI * 2);
-  }
-  return readEasedProgress(clampedProgress);
-}
-
-export function readTimelineEffectIntensity({
-  playbackMode,
-  progress,
-}: Pick<SplatEffectSettings["timeline"], "playbackMode" | "progress">): number {
-  if (playbackMode !== "seamlessLoop") {
-    return 1;
-  }
-
-  const minimumSeamIntensity = 0.35;
-  const fadeWindow = 0.1;
-  const clampedProgress = clamp(progress, 0, 1);
-  const fadeIn = smoothstep(0, fadeWindow, clampedProgress);
-  const fadeOut = 1 - smoothstep(1 - fadeWindow, 1, clampedProgress);
-  return lerp(minimumSeamIntensity, 1, fadeIn * fadeOut);
-}
-
-function readEasedProgress(progress: number): number {
-  const clamped = clamp(progress, 0, 1);
-  return clamped * clamped * (3 - 2 * clamped);
-}
-
-function smoothstep(edge0: number, edge1: number, value: number): number {
-  const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
 }
 
 function lerp(start: number, end: number, progress: number): number {

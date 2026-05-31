@@ -202,7 +202,7 @@ function pageTitle(page: XRMenuPage): string {
     case "anchor":
       return "Scene Alignment";
     case "effects":
-      return "Splat-Effects";
+      return "Displacement Effects";
     case "performance":
       return "Rendering & Perf";
     case "morph":

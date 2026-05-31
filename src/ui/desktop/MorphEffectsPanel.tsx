@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
+import type { TimelinePlaybackMode } from "../../animation/timeline";
 import type {
   MorphEffectsState,
   MorphMaskMode,
-  MorphPlaybackCurve,
   MorphShaderStyle,
 } from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
@@ -25,17 +25,18 @@ export function MorphEffectsPanel({
   const settings = morphEffects.settings;
   const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
   const isExperimental = mode === "experimental";
+  const targetRealityIsSelected = Boolean(settings.targetSceneId);
 
   return (
     <div className="perf-panel__settings" aria-label="Morph effect settings">
-      <label className="perf-panel__toggle">
+      <ToggleLabel enabled={settings.enabled}>
         <input
           checked={settings.enabled}
           onChange={(event) => morphEffects.setValue("enabled", event.currentTarget.checked)}
           type="checkbox"
         />
         Morph Enabled
-      </label>
+      </ToggleLabel>
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
         Target Reality
       </label>
@@ -77,6 +78,16 @@ export function MorphEffectsPanel({
             <option value="chrysanthemumTunnel">Chrysanthemum Tunnel Reveal (WIP)</option>
             <option value="serpentLattice">Serpent Lattice Reveal (WIP)</option>
             <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
+            <option value="fractalVortex">Fractal Vortex Reveal (WIP)</option>
+            <option value="crystalMosaic">Crystal Mosaic Reveal (WIP)</option>
+            <option value="recursiveEye">Recursive Eye Reveal (WIP)</option>
+            <option value="fractalCircuit">Fractal Circuit Reveal (WIP)</option>
+            <option value="recursiveLightning">Recursive Lightning Reveal (WIP)</option>
+            <option value="recursiveRosette">Recursive Rosette Reveal (WIP)</option>
+            <option value="domainMelt">Domain Melt Reveal (WIP)</option>
+            <option value="sacredSpiral">Sacred Spiral Reveal (WIP)</option>
+            <option value="stainedGlassWeb">Stained Glass Web Reveal (WIP)</option>
+            <option value="dendriteBloom">Dendrite Bloom Reveal (WIP)</option>
             <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
             <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
             <option value="arabicStarTwelve">Arabic 12 Point Star Reveal (WIP)</option>
@@ -90,16 +101,15 @@ export function MorphEffectsPanel({
             className="desktop-hud__select"
             id="experimental-morph-playback"
             onChange={(event) =>
-              morphEffects.setValue(
-                "playbackCurve",
-                readMorphPlaybackCurve(event.currentTarget.value),
-              )
+              morphEffects.setValue("playbackCurve", readPlaybackMode(event.currentTarget.value))
             }
             value={settings.playbackCurve}
           >
-            <option value="linear">Linear (WIP)</option>
-            <option value="cosine">Cosine (WIP)</option>
+            <option value="once">Linear (WIP)</option>
+            <option value="cosineLoop">Cosine Loop (WIP)</option>
             <option value="boomerang">Boomerang (WIP)</option>
+            <option value="seamlessLoop">Seamless Loop (WIP)</option>
+            <option value="loop">Loop (WIP)</option>
           </select>
         </>
       ) : (
@@ -123,6 +133,7 @@ export function MorphEffectsPanel({
       )}
       <div className="splat-effect-transport">
         <button
+          disabled={!targetRealityIsSelected}
           type="button"
           onClick={settings.playbackMode === "play" ? morphEffects.pause : morphEffects.play}
         >
@@ -132,6 +143,9 @@ export function MorphEffectsPanel({
           Reset
         </button>
       </div>
+      {!targetRealityIsSelected ? (
+        <p className="perf-panel__warning">Target Reality Not Selected</p>
+      ) : null}
       <ControlRow label={`Progress ${(settings.progress * 100).toFixed(0)}%`}>
         <input
           max="1"
@@ -154,7 +168,7 @@ export function MorphEffectsPanel({
           value={settings.durationSeconds}
         />
       </ControlRow>
-      <label className="perf-panel__toggle">
+      <ToggleLabel enabled={settings.assetMode === "forceLR"}>
         <input
           checked={settings.assetMode === "forceLR"}
           onChange={(event) =>
@@ -166,23 +180,23 @@ export function MorphEffectsPanel({
           type="checkbox"
         />
         Force LR for morph
-      </label>
-      <label className="perf-panel__toggle">
+      </ToggleLabel>
+      <ToggleLabel enabled={settings.invert}>
         <input
           checked={settings.invert}
           onChange={(event) => morphEffects.setValue("invert", event.currentTarget.checked)}
           type="checkbox"
         />
         Invert reveal
-      </label>
-      <label className="perf-panel__toggle">
+      </ToggleLabel>
+      <ToggleLabel enabled={settings.debugField}>
         <input
           checked={settings.debugField}
           onChange={(event) => morphEffects.setValue("debugField", event.currentTarget.checked)}
           type="checkbox"
         />
         Debug field
-      </label>
+      </ToggleLabel>
       <VectorNumberFields
         labels={["Center X", "Center Y", "Center Z"]}
         onChange={(field, value) => morphEffects.setValue(field, value)}
@@ -190,7 +204,7 @@ export function MorphEffectsPanel({
       />
       <ControlRow label={`Radius ${settings.radiusMeters.toFixed(2)}m`}>
         <input
-          max="30"
+          max="80"
           min="0.05"
           onChange={(event) =>
             morphEffects.setValue("radiusMeters", event.currentTarget.valueAsNumber)
@@ -212,6 +226,20 @@ export function MorphEffectsPanel({
           value={settings.softnessMeters}
         />
       </ControlRow>
+      {isExperimental ? (
+        <ControlRow label={`Paused Fractal Motion ${settings.idleAnimationAmount.toFixed(2)}x`}>
+          <input
+            max="3"
+            min="0"
+            onChange={(event) =>
+              morphEffects.setValue("idleAnimationAmount", event.currentTarget.valueAsNumber)
+            }
+            step="0.05"
+            type="range"
+            value={settings.idleAnimationAmount}
+          />
+        </ControlRow>
+      ) : null}
     </div>
   );
 }
@@ -239,17 +267,27 @@ function readMorphMaskMode(value: string): MorphMaskMode {
     case "arabicStarTwelve":
     case "arabicStarSixteen":
     case "arabicRosetteCeiling":
+    case "fractalVortex":
+    case "crystalMosaic":
+    case "recursiveEye":
+    case "fractalCircuit":
+    case "recursiveLightning":
+    case "recursiveRosette":
+    case "domainMelt":
+    case "sacredSpiral":
+    case "stainedGlassWeb":
+    case "dendriteBloom":
       return value;
     default:
       return "girihTiles";
   }
 }
 
-function readMorphPlaybackCurve(value: string): MorphPlaybackCurve {
-  if (value === "cosine" || value === "boomerang") {
+function readPlaybackMode(value: string): TimelinePlaybackMode {
+  if (value === "loop" || value === "once" || value === "seamlessLoop" || value === "cosineLoop") {
     return value;
   }
-  return "linear";
+  return "boomerang";
 }
 
 function VectorNumberFields({
@@ -296,5 +334,20 @@ function ControlRow({
       <span>{label}</span>
       {children}
     </div>
+  );
+}
+
+function ToggleLabel({
+  children,
+  enabled,
+}: {
+  readonly children: ReactNode;
+  readonly enabled: boolean;
+}) {
+  return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: ToggleLabel always wraps a checkbox input.
+    <label className={`perf-panel__toggle perf-panel__toggle--${enabled ? "enabled" : "disabled"}`}>
+      {children}
+    </label>
   );
 }

@@ -1,5 +1,6 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3 } from "three";
+import { readAnimatedTimelineProgress } from "../animation/timeline";
 import type { MorphEffectSettings } from "./morphEffectTypes";
 
 export type MorphMaskRole = "source" | "target";
@@ -125,7 +126,73 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
                 vec2 q = p.xz * frequency;
                 return clamp(0.5 + 0.5 * sin(q.x * 3.0 + sin(q.y * 2.0 + time) + morphLabFbm(q) * 4.0), 0.0, 1.0);
               }
-              float points = mix(8.0, 16.0, step(11.5, mode));
+              if (mode < 9.5) {
+                vec2 q = p.xz * frequency;
+                float a = atan(q.y, q.x);
+                float r = length(q);
+                return clamp(0.5 + 0.5 * sin(r * 9.0 - time * 1.3 + sin(a * 9.0 + time) * 2.0), 0.0, 1.0);
+              }
+              if (mode < 10.5) {
+                vec2 q = morphLabFoldHex(p.xz * frequency + time * 0.03);
+                float veins = morphLabLine(sin((q.x - q.y) * 24.0 + time), 0.18);
+                return clamp(max(veins, morphLabCircleStroke(q, 0.22 + 0.04 * sin(time), 0.035)), 0.0, 1.0);
+              }
+              if (mode < 11.5) {
+                vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
+                float eye = morphLabCircleStroke(vec2(q.x * 1.8, q.y), 0.26, 0.035);
+                float iris = morphLabCircleStroke(q, 0.08 + 0.03 * sin(time + length(p.xz)), 0.025);
+                return clamp(max(eye, iris) + 0.2 * morphLabFbm(q * 3.0 + time * 0.1), 0.0, 1.0);
+              }
+              if (mode < 12.5) {
+                vec2 q = morphLabFoldSquare(p.xz * frequency + morphLabFbm(p.xz + time) * 0.08);
+                float circuit = max(morphLabLine(q.x, 0.045), morphLabLine(q.y, 0.045));
+                return clamp(circuit + morphLabCircleStroke(q, 0.28, 0.025), 0.0, 1.0);
+              }
+              if (mode < 13.5) {
+                vec2 q = p.xz * frequency;
+                float bolt = morphLabLine(sin(q.x * 4.0 + morphLabFbm(q + time * 0.2) * 8.0) - q.y * 0.35, 0.08);
+                return clamp(bolt + 0.25 * sin(p.y * 4.0 + time), 0.0, 1.0);
+              }
+              if (mode < 14.5) {
+                vec2 q = morphLabFoldHex(p.xz * frequency);
+                float flower = 0.0;
+                for (int i = 0; i < 8; i++) {
+                  float a = 6.28318 * float(i) / 8.0 + time * 0.08;
+                  flower = max(flower, morphLabCircleStroke(q - vec2(cos(a), sin(a)) * 0.16, 0.16, 0.025));
+                }
+                return clamp(flower, 0.0, 1.0);
+              }
+              if (mode < 15.5) {
+                vec2 q = p.xz * frequency;
+                q += vec2(sin(q.y * 2.0 + time), cos(q.x * 2.0 - time)) * 0.22;
+                return clamp(0.5 + 0.5 * sin(q.x * 5.0) * cos(q.y * 5.0 + time), 0.0, 1.0);
+              }
+              if (mode < 16.5) {
+                vec2 q = p.xz * frequency;
+                float r = max(length(q), 0.001);
+                float a = atan(q.y, q.x);
+                return clamp(0.5 + 0.5 * sin(log(r + 0.08) * 10.0 + a * 7.0 + time * 1.8), 0.0, 1.0);
+              }
+              if (mode < 17.5) {
+                vec2 q = morphLabFoldSquare(p.xz * frequency);
+                float glass = max(morphLabLine(q.x - q.y, 0.055), morphLabLine(q.x + q.y, 0.055));
+                return clamp(max(glass, morphLabCircleStroke(q, 0.34, 0.022)), 0.0, 1.0);
+              }
+              if (mode < 18.5) {
+                vec2 q = morphLabFoldHex(p.xz * frequency + time * 0.02);
+                float dendrite = max(morphLabLine(sin(q.x * 18.0 + time), 0.2), morphLabLine(sin(q.y * 18.0 - time), 0.2));
+                return clamp(dendrite * (1.0 - length(q)), 0.0, 1.0);
+              }
+              if (mode < 19.5) {
+                vec2 q = p.xz * frequency;
+                float branches = morphLabFbm(q * 2.0 + time * 0.08);
+                float bloom = morphLabCircleStroke(fract(q + branches) - 0.5, 0.2 + 0.08 * sin(time), 0.04);
+                return clamp(bloom + branches * 0.25, 0.0, 1.0);
+              }
+              float points = 8.0;
+              if (mode > 19.5) { points = 10.0; }
+              if (mode > 20.5) { points = 12.0; }
+              if (mode > 21.5) { points = 16.0; }
               vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
               float radius = max(length(q), 0.001);
               float angle = atan(q.y, q.x);
@@ -191,8 +258,23 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
                 threshold + max(${inputs.softness}, 0.0001),
                 field
               );
+              float radiusInfluence = 1.0 - smoothstep(
+                ${inputs.radius} - max(${inputs.softness}, 0.0001),
+                ${inputs.radius} + max(${inputs.softness}, 0.0001),
+                distance(${inputs.gsplat}.center, ${inputs.center})
+              );
+              targetMask *= radiusInfluence;
             }
-            targetMask = mix(targetMask, 1.0, step(0.999, ${inputs.progress}));
+            float finalMask = mix(
+              1.0,
+              1.0 - smoothstep(
+                ${inputs.radius} - max(${inputs.softness}, 0.0001),
+                ${inputs.radius} + max(${inputs.softness}, 0.0001),
+                distance(${inputs.gsplat}.center, ${inputs.center})
+              ),
+              step(0.5, ${inputs.maskMode})
+            );
+            targetMask = mix(targetMask, finalMask, step(0.999, ${inputs.progress}));
             if (${inputs.invert} > 0.5) {
               targetMask = 1.0 - targetMask;
             }
@@ -253,11 +335,14 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       debugUniform.value = settings.debugField ? 1 : 0;
       invertUniform.value = settings.invert ? 1 : 0;
       maskModeUniform.value = readMaskModeIndex(settings.maskMode);
-      progressUniform.value = readPlaybackCurveProgress(settings.progress, settings.playbackCurve);
+      progressUniform.value = readAnimatedTimelineProgress({
+        playbackMode: settings.playbackCurve,
+        progress: settings.progress,
+      });
       radiusUniform.value = settings.radiusMeters;
       shaderStyleUniform.value = readShaderStyleIndex(settings.shaderStyle);
       softnessUniform.value = settings.softnessMeters;
-      timeUniform.value = performance.now() / 1000;
+      timeUniform.value = (performance.now() / 1000) * settings.idleAnimationAmount;
     },
   };
 }
@@ -284,31 +369,36 @@ function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
       return 8;
     case "breathingGrid":
       return 9;
-    case "arabicStarEight":
+    case "fractalVortex":
       return 10;
-    case "arabicStarTen":
+    case "crystalMosaic":
       return 11;
-    case "arabicStarTwelve":
+    case "recursiveEye":
       return 12;
-    case "arabicStarSixteen":
+    case "fractalCircuit":
       return 13;
-    case "arabicRosetteCeiling":
+    case "recursiveLightning":
       return 14;
-  }
-}
-
-function readPlaybackCurveProgress(
-  progress: number,
-  curve: MorphEffectSettings["playbackCurve"],
-): number {
-  const clamped = Math.min(1, Math.max(0, progress));
-  switch (curve) {
-    case "cosine":
-      return 0.5 - 0.5 * Math.cos(clamped * Math.PI);
-    case "boomerang":
-      return Math.min(1, Math.max(0, clamped + Math.sin(clamped * Math.PI * 2) * 0.12));
-    case "linear":
-      return clamped;
+    case "recursiveRosette":
+      return 15;
+    case "domainMelt":
+      return 16;
+    case "sacredSpiral":
+      return 17;
+    case "stainedGlassWeb":
+      return 18;
+    case "dendriteBloom":
+      return 19;
+    case "arabicStarEight":
+      return 20;
+    case "arabicStarTen":
+      return 21;
+    case "arabicStarTwelve":
+      return 22;
+    case "arabicStarSixteen":
+      return 23;
+    case "arabicRosetteCeiling":
+      return 24;
   }
 }
 

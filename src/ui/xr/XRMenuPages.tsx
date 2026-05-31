@@ -110,7 +110,7 @@ export function MainMenuPage({
       <XRButton
         fontSize={0.019}
         height={0.075}
-        label="Splat-Effects"
+        label="Displacement Effects"
         onActivate={onEffects}
         position={[-0.24, -0.415, 0.025]}
         width={0.28}

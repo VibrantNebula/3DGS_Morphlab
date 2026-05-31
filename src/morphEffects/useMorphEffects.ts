@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { readTimelineProgress } from "../animation/timeline";
 import { clampMorphEffectSettings, cloneDefaultMorphEffectSettings } from "./morphEffectMath";
 import type { MorphEffectSettings, MorphEffectsState } from "./morphEffectTypes";
 
@@ -31,9 +32,12 @@ export function useMorphEffects(): MorphEffectsState {
   const play = useCallback(() => {
     updateSettings((current) => ({
       ...current,
-      enabled: true,
-      playbackMode: "play",
-      progress: current.progress >= 0.999 ? 0 : current.progress,
+      enabled: Boolean(current.targetSceneId),
+      playbackMode: current.targetSceneId ? "play" : "manual",
+      elapsedSeconds:
+        current.playbackCurve === "once" && current.progress >= 0.999 ? 0 : current.elapsedSeconds,
+      progress:
+        current.playbackCurve === "once" && current.progress >= 0.999 ? 0 : current.progress,
     }));
   }, [updateSettings]);
 
@@ -47,7 +51,12 @@ export function useMorphEffects(): MorphEffectsState {
 
   const seekProgress = useCallback(
     (progress: number) => {
-      updateSettings((current) => ({ ...current, progress, playbackMode: "manual" }));
+      updateSettings((current) => ({
+        ...current,
+        elapsedSeconds: Math.max(0, progress) * Math.max(0.25, current.durationSeconds),
+        playbackMode: "manual",
+        progress,
+      }));
     },
     [updateSettings],
   );
@@ -58,19 +67,25 @@ export function useMorphEffects(): MorphEffectsState {
       return;
     }
 
-    const nextProgress = Math.min(
-      1,
-      current.progress + Math.max(0, deltaSeconds) / Math.max(0.25, current.durationSeconds),
-    );
+    const nextElapsedSeconds = current.elapsedSeconds + Math.max(0, deltaSeconds);
+    const nextProgress = readTimelineProgress({
+      durationSeconds: current.durationSeconds,
+      elapsedSeconds: nextElapsedSeconds,
+      playbackMode: current.playbackCurve,
+    });
+    const onceComplete =
+      current.playbackCurve === "once" &&
+      nextElapsedSeconds >= Math.max(0.25, current.durationSeconds);
     const nextSettings = {
       ...current,
-      playbackMode: nextProgress >= 1 ? "manual" : current.playbackMode,
-      progress: nextProgress,
+      elapsedSeconds: onceComplete ? current.durationSeconds : nextElapsedSeconds,
+      playbackMode: onceComplete ? "manual" : current.playbackMode,
+      progress: onceComplete ? 1 : nextProgress,
     } satisfies MorphEffectSettings;
     settingsRef.current = nextSettings;
 
     const nowMs = performance.now();
-    if (nowMs - lastUiRefreshMsRef.current >= UI_REFRESH_MS || nextProgress >= 1) {
+    if (nowMs - lastUiRefreshMsRef.current >= UI_REFRESH_MS || onceComplete) {
       lastUiRefreshMsRef.current = nowMs;
       setSettings(nextSettings);
     }

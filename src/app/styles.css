@@ -368,8 +368,25 @@ canvas {
   font-size: 12px;
 }
 
+.perf-panel__toggle:has(input[type="checkbox"]:checked),
+.perf-panel__toggle--enabled {
+  color: #8cffb1;
+}
+
+.perf-panel__toggle:has(input[type="checkbox"]:not(:checked)),
+.perf-panel__toggle--disabled {
+  color: #ff6f75;
+}
+
 .perf-panel__toggle input {
   accent-color: #4aa3ff;
+}
+
+.perf-panel__warning {
+  margin: -2px 0 0;
+  color: #ff6f75;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .perf-panel__note {
@@ -383,6 +400,11 @@ canvas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.splat-effect-transport button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 @media (max-width: 560px) {
