@@ -2,6 +2,8 @@ import { Canvas } from "@react-three/fiber";
 import { XR, createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAppEnvironment } from "../config/env";
+import { DemoPresetPanel } from "../demo/DemoPresetPanel";
+import { DEMO_PRESETS, type DemoPreset } from "../demo/demoPresets";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -42,6 +44,7 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [demoFocusSignal, setDemoFocusSignal] = useState(0);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
@@ -119,6 +122,60 @@ export function MorphLabApp() {
     morphTargetScene?.id ?? "none",
     sceneAssetMode,
   ].join(":");
+  const applySceneSettings = sceneAnchor.applySceneSettings;
+
+  const applyDemoPreset = useCallback(
+    (preset: DemoPreset) => {
+      if (!scenes.some((scene) => scene.id === preset.currentSceneId)) {
+        menu.markSceneError(`Demo scene not found: ${preset.currentSceneId}`);
+        return;
+      }
+      if (preset.targetSceneId && !scenes.some((scene) => scene.id === preset.targetSceneId)) {
+        menu.markSceneError(`Demo target scene not found: ${preset.targetSceneId}`);
+        return;
+      }
+
+      if (preset.sceneAlignment) {
+        applySceneSettings(preset.sceneAlignment);
+      }
+
+      menu.loadSceneById(preset.currentSceneId);
+      morphEffects.setValue("targetSceneId", preset.targetSceneId);
+      morphEffects.setValue("maskMode", preset.morph.maskMode);
+      morphEffects.setValue("playbackCurve", preset.morph.playbackCurve);
+      morphEffects.setValue("playbackMode", preset.morph.playbackMode);
+      morphEffects.setValue("progress", preset.morph.progress);
+      morphEffects.setValue("elapsedSeconds", preset.morph.progress * preset.morph.durationSeconds);
+      morphEffects.setValue("durationSeconds", preset.morph.durationSeconds);
+      morphEffects.setValue("assetMode", preset.morph.assetMode);
+      morphEffects.setValue("invert", preset.morph.invert);
+      morphEffects.setValue("debugField", preset.morph.debugField);
+      morphEffects.setValue("reverseFractalDirection", preset.morph.reverseFractalDirection);
+      morphEffects.setValue("centerX", preset.morph.centerX);
+      morphEffects.setValue("centerY", preset.morph.centerY);
+      morphEffects.setValue("centerZ", preset.morph.centerZ);
+      morphEffects.setValue("radiusMeters", preset.morph.radiusMeters);
+      morphEffects.setValue("softnessMeters", preset.morph.softnessMeters);
+      morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
+      morphEffects.setValue("enabled", preset.morph.enabled);
+
+      if (preset.performance?.forceHighResolution !== undefined) {
+        performanceDiagnostics.setForceHighResolution(preset.performance.forceHighResolution);
+      }
+      if (preset.performance?.forceLowResolution !== undefined) {
+        performanceDiagnostics.setForceLowResolution(preset.performance.forceLowResolution);
+      }
+      if (preset.performance?.lodEnabled !== undefined) {
+        performanceDiagnostics.setLodEnabled(preset.performance.lodEnabled);
+      }
+      if (preset.performance?.rendererPixelRatio !== undefined) {
+        performanceDiagnostics.setRendererPixelRatio(preset.performance.rendererPixelRatio);
+      }
+
+      setDemoFocusSignal((value) => value + 1);
+    },
+    [applySceneSettings, menu, morphEffects, performanceDiagnostics, scenes],
+  );
 
   useEffect(() => {
     if (
@@ -246,6 +303,7 @@ export function MorphLabApp() {
       <DesktopHud
         catalogError={catalog.errorMessage}
         currentScene={activeScene}
+        demoFocusSignal={demoFocusSignal}
         environment={environment}
         isCatalogLoading={catalog.isLoading}
         menu={menu}
@@ -261,6 +319,7 @@ export function MorphLabApp() {
         scenes={scenes}
         splatEffects={splatEffects}
       />
+      <DemoPresetPanel onApplyPreset={applyDemoPreset} presets={DEMO_PRESETS} />
     </main>
   );
 }

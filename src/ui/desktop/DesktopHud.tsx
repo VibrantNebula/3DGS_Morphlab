@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { AppEnvironment } from "../../config/env";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
@@ -15,6 +15,7 @@ import { SplatEffectsPanel } from "./SplatEffectsPanel";
 export interface DesktopHudProps {
   readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
+  readonly demoFocusSignal: number;
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly menu: XRMenuState;
@@ -32,6 +33,7 @@ export interface DesktopHudProps {
 export function DesktopHud({
   catalogError,
   currentScene,
+  demoFocusSignal,
   environment,
   isCatalogLoading,
   menu,
@@ -46,11 +48,20 @@ export function DesktopHud({
   splatEffects,
 }: DesktopHudProps) {
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
   const statusLabel = catalogError
     ? catalogError
     : isCatalogLoading
       ? "Loading configured scenes..."
       : menu.diagnostics.message;
+
+  useEffect(() => {
+    if (demoFocusSignal <= 0) {
+      return;
+    }
+    setControlsVisible(true);
+    setExperimentalMorphOpen(true);
+  }, [demoFocusSignal]);
 
   return (
     <>
@@ -137,7 +148,11 @@ export function DesktopHud({
               scenes={scenes}
             />
 
-            <details className="desktop-hud__details">
+            <details
+              className="desktop-hud__details"
+              onToggle={(event) => setExperimentalMorphOpen(event.currentTarget.open)}
+              open={experimentalMorphOpen}
+            >
               <summary className="desktop-hud__details-summary">
                 <span className="desktop-hud__summary-label">Displacement Effects</span>
               </summary>
