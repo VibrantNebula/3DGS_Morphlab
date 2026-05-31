@@ -265,19 +265,11 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               );
               targetMask *= radiusInfluence;
             }
-            float finalMask = mix(
-              1.0,
-              1.0 - smoothstep(
-                ${inputs.radius} - max(${inputs.softness}, 0.0001),
-                ${inputs.radius} + max(${inputs.softness}, 0.0001),
-                distance(${inputs.gsplat}.center, ${inputs.center})
-              ),
-              step(0.5, ${inputs.maskMode})
-            );
-            targetMask = mix(targetMask, finalMask, step(0.999, ${inputs.progress}));
             if (${inputs.invert} > 0.5) {
               targetMask = 1.0 - targetMask;
             }
+            float completionBlend = smoothstep(0.9, 1.0, ${inputs.progress});
+            targetMask = mix(targetMask, 1.0, completionBlend);
 
             float visibility = mix(1.0 - targetMask, targetMask, ${inputs.role});
             ${outputs.gsplat}.rgba.a *= visibility;
