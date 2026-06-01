@@ -26,6 +26,10 @@ const vercelCatalog = {
 await writeFile(VERCEL_CATALOG_PATH, `${JSON.stringify(vercelCatalog, null, 2)}\n`);
 
 function readDeployedAssetUrl(localUrl) {
+  if (localUrl.endsWith(".rad")) {
+    return localUrl;
+  }
+
   if (!blobAssetBaseUrl) {
     return localUrl;
   }
