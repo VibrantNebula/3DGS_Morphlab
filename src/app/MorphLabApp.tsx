@@ -51,6 +51,7 @@ export function MorphLabApp() {
   const [demoFocusSignal, setDemoFocusSignal] = useState(0);
   const [demoRunning, setDemoRunning] = useState(false);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
+  const [readyMorphSceneTopology, setReadyMorphSceneTopology] = useState<string | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
   const morphEffects = useMorphEffects();
@@ -127,6 +128,7 @@ export function MorphLabApp() {
     morphTargetScene?.id ?? "none",
     sceneAssetMode,
   ].join(":");
+  const morphSceneIsReady = morphIsReady && readyMorphSceneTopology === morphSceneTopology;
   const applySceneSettings = sceneAnchor.applySceneSettings;
 
   useEffect(() => {
@@ -214,11 +216,15 @@ export function MorphLabApp() {
               onError={menu.markSceneError}
               onLoadDuration={performanceDiagnostics.recordSceneLoad}
               onLoading={menu.markSceneLoading}
-              onReady={menu.markSceneReady}
+              onReady={(metrics) => {
+                setReadyMorphSceneTopology(morphSceneTopology);
+                menu.markSceneReady(metrics);
+              }}
               performanceSettings={performanceDiagnostics.settings}
               targetScene={morphTargetScene}
             />
-          ) : (
+          ) : null}
+          {!morphIsReady || !morphSceneIsReady ? (
             <SparkScene
               key={splatSceneTopology}
               anchorOffset={sceneAnchor.offset}
@@ -232,7 +238,7 @@ export function MorphLabApp() {
               scene={activeScene}
               splatEffects={splatEffects}
             />
-          )}
+          ) : null}
           <DesktopKeyboardRig
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
           />

@@ -24,7 +24,19 @@ export function useMorphEffects(): MorphEffectsState {
 
   const setValue = useCallback(
     <Field extends keyof MorphEffectSettings>(field: Field, value: MorphEffectSettings[Field]) => {
-      updateSettings((current) => ({ ...current, [field]: value }));
+      updateSettings((current) => {
+        if (field !== "targetSceneId" || current.targetSceneId === value) {
+          return { ...current, [field]: value };
+        }
+
+        return {
+          ...current,
+          elapsedSeconds: 0,
+          playbackMode: "manual",
+          progress: 0,
+          [field]: value,
+        };
+      });
     },
     [updateSettings],
   );
