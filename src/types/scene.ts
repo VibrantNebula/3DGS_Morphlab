@@ -18,6 +18,7 @@ export interface SceneAssetSources {
   readonly colliderUrl: string;
   readonly highResolutionUrl: string;
   readonly lowResolutionUrl: string;
+  readonly morphLowResolutionUrl?: string;
   readonly panoUrl: string;
   readonly promptUrl: string;
   readonly sourcePageUrl: string;

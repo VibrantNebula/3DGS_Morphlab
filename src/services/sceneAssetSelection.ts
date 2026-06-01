@@ -29,15 +29,7 @@ export function selectMorphSceneAssetUrl(scene: SceneDefinition): string {
     return scene.sourceUrl;
   }
 
-  const lowResolutionUrl = scene.assets.lowResolutionUrl;
-  if (!lowResolutionUrl.endsWith(".rad")) {
-    return lowResolutionUrl;
-  }
-
-  const sceneDirectory = lowResolutionUrl.includes("/rad/")
-    ? lowResolutionUrl.slice(0, lowResolutionUrl.lastIndexOf("/rad/"))
-    : lowResolutionUrl.slice(0, lowResolutionUrl.lastIndexOf("/"));
-  return `${sceneDirectory}/${scene.id}-lr.spz`;
+  return scene.assets.morphLowResolutionUrl ?? scene.assets.lowResolutionUrl;
 }
 
 export function readSceneAssetMode(settings: SceneAssetSelectionSettings): "HR" | "LR" | "RAD" {

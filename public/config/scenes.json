@@ -23,7 +23,8 @@
         "colliderUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-pano.png",
         "promptUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/62440386-5bfc-4d6d-849c-a8f2e784a015"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/62440386-5bfc-4d6d-849c-a8f2e784a015",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/modern-house-sunset-landscape/modern-house-sunset-landscape-lr.spz"
       }
     },
     {
@@ -49,7 +50,8 @@
         "colliderUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-pano.png",
         "promptUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/07e4a49d-ce02-469b-887e-2eef1cd39e5a"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/07e4a49d-ce02-469b-887e-2eef1cd39e5a",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/steampunk-city-night-view/steampunk-city-night-view-lr.spz"
       }
     },
     {
@@ -75,7 +77,8 @@
         "colliderUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-pano.png",
         "promptUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/b7917109-3af3-4d63-a32a-9c859875e4e6"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/b7917109-3af3-4d63-a32a-9c859875e4e6",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/neon-cyberpunk-study-enclave/neon-cyberpunk-study-enclave-lr.spz"
       }
     },
     {
@@ -101,7 +104,8 @@
         "colliderUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-pano.png",
         "promptUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/f85c5b58-927e-4fe2-8418-3b46c8c599fe"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/f85c5b58-927e-4fe2-8418-3b46c8c599fe",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/fantasy-meadow-with-distant-portal/fantasy-meadow-with-distant-portal-lr.spz"
       }
     },
     {
@@ -127,7 +131,8 @@
         "colliderUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-pano.png",
         "promptUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/84117968-752a-49e1-8c1e-0fbb69fe4124"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/84117968-752a-49e1-8c1e-0fbb69fe4124",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/romantic-floral-empty-room/romantic-floral-empty-room-lr.spz"
       }
     },
     {
@@ -153,7 +158,8 @@
         "colliderUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-pano.png",
         "promptUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/7f5380ed-37e5-4e01-9cad-47dc7a6d3bc5"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/7f5380ed-37e5-4e01-9cad-47dc7a6d3bc5",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/cozy-medieval-study-with-fireplace/cozy-medieval-study-with-fireplace-lr.spz"
       }
     },
     {
@@ -179,7 +185,8 @@
         "colliderUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-pano.png",
         "promptUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-prompt.jpg",
-        "sourcePageUrl": "https://marble.worldlabs.ai/world/edb3912e-9d91-4da7-b0f6-dba8bb37ce23"
+        "sourcePageUrl": "https://marble.worldlabs.ai/world/edb3912e-9d91-4da7-b0f6-dba8bb37ce23",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/magical-spiraling-celestial-pathway/magical-spiraling-celestial-pathway-lr.spz"
       }
     },
     {
@@ -205,7 +212,8 @@
         "colliderUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-pano.png",
         "promptUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-prompt.jpg",
-        "sourcePageUrl": "local-import"
+        "sourcePageUrl": "local-import",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/vintage-music-bar/vintage-music-bar-lr.spz"
       }
     },
     {
@@ -231,7 +239,8 @@
         "colliderUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-collider.glb",
         "panoUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-pano.png",
         "promptUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-prompt.jpg",
-        "sourcePageUrl": "local-import"
+        "sourcePageUrl": "local-import",
+        "morphLowResolutionUrl": "/assets/world-labs-scenes/alchemists-secret-hideout/alchemists-secret-hideout-lr.spz"
       }
     }
   ]

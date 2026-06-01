@@ -78,6 +78,11 @@ function parseAssetSources(payload: unknown, index: number): SceneAssetSources {
     throw new SceneCatalogError(`scenes[${index}].assets must be an object.`);
   }
 
+  const morphLowResolutionUrl = readOptionalString(
+    payload.morphLowResolutionUrl,
+    `scenes[${index}].assets.morphLowResolutionUrl`,
+  );
+
   return {
     colliderUrl: readString(payload.colliderUrl, `scenes[${index}].assets.colliderUrl`),
     highResolutionUrl: readString(
@@ -88,6 +93,7 @@ function parseAssetSources(payload: unknown, index: number): SceneAssetSources {
       payload.lowResolutionUrl,
       `scenes[${index}].assets.lowResolutionUrl`,
     ),
+    ...(morphLowResolutionUrl ? { morphLowResolutionUrl } : {}),
     panoUrl: readString(payload.panoUrl, `scenes[${index}].assets.panoUrl`),
     promptUrl: readString(payload.promptUrl, `scenes[${index}].assets.promptUrl`),
     sourcePageUrl: readString(payload.sourcePageUrl, `scenes[${index}].assets.sourcePageUrl`),
@@ -153,6 +159,14 @@ function readString(value: unknown, path: string): string {
     throw new SceneCatalogError(`${path} must be a non-empty string.`);
   }
   return value.trim();
+}
+
+function readOptionalString(value: unknown, path: string): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  return readString(value, path);
 }
 
 function readBoolean(value: unknown, path: string): boolean {

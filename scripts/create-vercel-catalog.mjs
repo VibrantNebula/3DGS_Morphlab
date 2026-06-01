@@ -13,6 +13,9 @@ const vercelCatalog = {
       ...scene.assets,
       highResolutionUrl: readDeployedAssetUrl(scene.assets.highResolutionUrl),
       lowResolutionUrl: readDeployedAssetUrl(scene.assets.lowResolutionUrl),
+      morphLowResolutionUrl: readDeployedAssetUrl(
+        scene.assets.morphLowResolutionUrl ?? readMorphLowResolutionUrl(scene),
+      ),
     };
 
     return {
@@ -35,6 +38,15 @@ function readDeployedAssetUrl(localUrl) {
   }
 
   return `${blobAssetBaseUrl}${localUrl.replace(/^\/assets/, "")}`;
+}
+
+function readMorphLowResolutionUrl(scene) {
+  const sourceUrl = scene.sourceUrl;
+  if (typeof sourceUrl !== "string" || !sourceUrl.includes("/rad/")) {
+    return scene.assets.lowResolutionUrl;
+  }
+
+  return `${sourceUrl.slice(0, sourceUrl.lastIndexOf("/rad/"))}/${scene.id}-lr.spz`;
 }
 
 function readEnvValue(name) {

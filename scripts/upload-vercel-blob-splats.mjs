@@ -92,9 +92,12 @@ function findCatalogAssetFiles() {
 }
 
 function readSceneAssetUrls(scene) {
-  return [scene.sourceUrl, scene.assets?.highResolutionUrl, scene.assets?.lowResolutionUrl].filter(
-    (value) => typeof value === "string" && value.startsWith("/assets/"),
-  );
+  return [
+    scene.sourceUrl,
+    scene.assets?.highResolutionUrl,
+    scene.assets?.lowResolutionUrl,
+    scene.assets?.morphLowResolutionUrl,
+  ].filter((value) => typeof value === "string" && value.startsWith("/assets/"));
 }
 
 function addLocalAsset(filePaths, assetUrl) {
