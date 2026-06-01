@@ -14,7 +14,7 @@ export function selectSceneAssetUrl(
   }
 
   if (settings.forceLowResolution) {
-    return readLegacySpzUrl(scene, "lr");
+    return scene.assets.lowResolutionUrl;
   }
 
   if (settings.forceHighResolution) {
@@ -34,19 +34,4 @@ export function readSceneAssetMode(settings: SceneAssetSelectionSettings): "HR" 
   }
 
   return "RAD";
-}
-
-function readLegacySpzUrl(scene: SceneDefinition, quality: "hr" | "lr"): string {
-  const assetDirectory = readAssetDirectory(scene.sourceUrl);
-  return `${assetDirectory}/${scene.id}-${quality}.spz`;
-}
-
-function readAssetDirectory(sourceUrl: string): string {
-  const radPathIndex = sourceUrl.indexOf("/rad/");
-  if (radPathIndex >= 0) {
-    return sourceUrl.slice(0, radPathIndex);
-  }
-
-  const lastSlashIndex = sourceUrl.lastIndexOf("/");
-  return lastSlashIndex >= 0 ? sourceUrl.slice(0, lastSlashIndex) : ".";
 }

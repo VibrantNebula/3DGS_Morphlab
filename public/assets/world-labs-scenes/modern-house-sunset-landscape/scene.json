@@ -9,8 +9,8 @@
       "yawDegrees": 7.2
     },
     "offset": {
-      "pitchDegrees": -0.995,
-      "rollDegrees": 0.125,
+      "pitchDegrees": 0,
+      "rollDegrees": 0,
       "sceneScale": 1,
       "xMeters": -0.413,
       "yMeters": -1.662,

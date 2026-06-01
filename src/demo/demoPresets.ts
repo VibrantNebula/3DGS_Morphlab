@@ -105,8 +105,8 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       "alchemists-secret-hideout": {
         anchorPoint: null,
         offset: {
-          pitchDegrees: 4.027,
-          rollDegrees: -5.928,
+          pitchDegrees: 0,
+          rollDegrees: 0,
           sceneScale: 1,
           xMeters: -3.091,
           yMeters: -1.263,

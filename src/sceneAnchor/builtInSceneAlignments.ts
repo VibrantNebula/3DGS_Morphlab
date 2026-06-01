@@ -7,8 +7,8 @@ export const BUILT_IN_SCENE_ALIGNMENTS: Record<string, SceneAlignmentSettings> =
       yawDegrees: 7.2,
     },
     offset: {
-      pitchDegrees: -0.995,
-      rollDegrees: 0.125,
+      pitchDegrees: 0,
+      rollDegrees: 0,
       sceneScale: 1,
       xMeters: -0.413,
       yMeters: -1.662,
@@ -23,8 +23,8 @@ export const BUILT_IN_SCENE_ALIGNMENTS: Record<string, SceneAlignmentSettings> =
       yawDegrees: 2.7,
     },
     offset: {
-      pitchDegrees: 3.005,
-      rollDegrees: -0.143,
+      pitchDegrees: 0,
+      rollDegrees: 0,
       sceneScale: 1,
       xMeters: -0.041,
       yMeters: -1.363,

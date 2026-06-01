@@ -1,8 +1,8 @@
 {
   "calibration": {
     "offset": {
-      "pitchDegrees": 1.251,
-      "rollDegrees": -4.816,
+      "pitchDegrees": 0,
+      "rollDegrees": 0,
       "sceneScale": 1,
       "xMeters": 2.45,
       "yMeters": -1.511,
