@@ -32,6 +32,9 @@ const xrStore = createXRStore({
   emulate: false,
 });
 
+const DEMO_MORPH_PREWARM_PROGRESS = 0.002;
+const DEMO_MORPH_PREWARM_MS = 700;
+
 function exitVrSession() {
   void xrStore
     .getState()
@@ -335,10 +338,16 @@ async function runDemoPreset({
       morphEffects.setValue("elapsedSeconds", 0);
       menu.loadSceneById(preset.currentSceneId);
       await wait(900);
+      applyDemoMorphSettings(morphEffects, preset);
+      morphEffects.setValue("progress", DEMO_MORPH_PREWARM_PROGRESS);
+      morphEffects.setValue(
+        "elapsedSeconds",
+        DEMO_MORPH_PREWARM_PROGRESS * (preset.morph?.durationSeconds ?? 1),
+      );
+      applyDemoSplatEffectSettings(splatEffects, preset);
+      await wait(DEMO_MORPH_PREWARM_MS);
       setDemoFadeVisible(false);
       await wait(preset.startDelayMs ?? 3000);
-      applyDemoMorphSettings(morphEffects, preset);
-      applyDemoSplatEffectSettings(splatEffects, preset);
       morphEffects.play();
       setDemoFocusSignal((value) => value + 1);
       return;
