@@ -104,7 +104,7 @@ export function DesktopHud({
               <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
             </dl>
 
-            <details className="desktop-hud__details" open>
+            <details className="desktop-hud__details">
               <summary className="desktop-hud__details-summary">
                 <span className="desktop-hud__summary-label">Reality Selector</span>
               </summary>
