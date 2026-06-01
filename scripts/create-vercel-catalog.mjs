@@ -23,6 +23,9 @@ const vercelCatalog = {
 
     return {
       ...scene,
+      format: "spz",
+      lod: false,
+      paged: false,
       sourceUrl: assets.lowResolutionUrl,
       assets,
     };
