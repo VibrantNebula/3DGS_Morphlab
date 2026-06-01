@@ -164,40 +164,6 @@ export function MorphLabApp() {
     [applySceneSettings, menu, morphEffects, performanceDiagnostics, scenes, splatEffects],
   );
 
-  useEffect(() => {
-    if (
-      morphEffects.settings.playbackCurve !== "once" ||
-      morphEffects.settings.playbackMode !== "manual" ||
-      morphEffects.settings.progress < 0.999 ||
-      !activeScene ||
-      !morphTargetScene ||
-      morphTargetScene.id === activeScene.id
-    ) {
-      return;
-    }
-
-    sceneAnchor.applySceneSettings({
-      [morphTargetScene.id]: {
-        anchorPoint: sceneAnchor.anchorPoint,
-        offset: sceneAnchor.offset,
-        viewAnchor: null,
-      },
-    });
-    menu.loadSceneByIdPreservingView(morphTargetScene.id);
-    morphEffects.setValue("targetSceneId", null);
-    morphEffects.setValue("progress", 0);
-    morphEffects.setValue("elapsedSeconds", 0);
-  }, [
-    activeScene,
-    menu,
-    morphEffects,
-    morphEffects.settings.playbackCurve,
-    morphEffects.settings.playbackMode,
-    morphEffects.settings.progress,
-    morphTargetScene,
-    sceneAnchor,
-  ]);
-
   return (
     <main className="app-shell">
       <output className="mobile-gate">

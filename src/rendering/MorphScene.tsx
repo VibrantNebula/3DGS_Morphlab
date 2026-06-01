@@ -231,10 +231,13 @@ function createMaskedSplatMesh({
 }) {
   const maskControls = createMorphMaskModifierControls(role);
   maskControls.update(settings);
+  const usesRadAsset = sourceUrl.endsWith(".rad");
   const mesh = new SplatMesh({
-    lod: Boolean(scene.lod && performanceSettings.lodEnabled && !forceLowResolution),
+    lod: Boolean(
+      scene.lod && performanceSettings.lodEnabled && (!forceLowResolution || usesRadAsset),
+    ),
     objectModifier: maskControls.modifier,
-    paged: Boolean(scene.paged && !forceLowResolution),
+    paged: Boolean(scene.paged && (!forceLowResolution || usesRadAsset)),
     url: sourceUrl,
   });
   mesh.name = `MorphLab.Morph${role === "source" ? "Source" : "Target"}`;

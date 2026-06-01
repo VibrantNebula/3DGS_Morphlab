@@ -48,7 +48,11 @@ export function SparkScene({
   const splatEffectsRef = useRef(splatEffects.settings);
   const twistControlsRef = useRef<ReturnType<typeof createTwistModifierControls> | null>(null);
   const rendererRef = useRef<SparkRenderer | null>(null);
-  const effectiveLod = Boolean(scene?.lod && lodEnabled && !forceLowResolution);
+  const activeSourceUrl = scene
+    ? selectSceneAssetUrl(scene, { forceHighResolution, forceLowResolution })
+    : null;
+  const usesRadAsset = Boolean(activeSourceUrl?.endsWith(".rad"));
+  const effectiveLod = Boolean(scene?.lod && lodEnabled && (!forceLowResolution || usesRadAsset));
   const splatModifierEnabled = splatEffects.settings.mode !== "off";
   const volumetricEnabled = splatEffects.settings.mode === "volumetricKaleidoscope";
   const volumetricInstanceCount = volumetricEnabled
@@ -57,10 +61,7 @@ export function SparkScene({
         MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
       )
     : 1;
-  const activeSourceUrl = scene
-    ? selectSceneAssetUrl(scene, { forceHighResolution, forceLowResolution })
-    : null;
-  const effectivePaged = Boolean(scene?.paged && !forceLowResolution);
+  const effectivePaged = Boolean(scene?.paged && (!forceLowResolution || usesRadAsset));
 
   useEffect(() => {
     const animatedSettings = splatEffects.getAnimatedSettings();
