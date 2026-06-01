@@ -105,10 +105,6 @@ export function MorphLabApp() {
       morphTargetScene &&
       morphTargetScene.id !== activeScene.id,
   );
-  const morphShouldRender = Boolean(
-    morphIsReady &&
-      (morphEffects.settings.playbackMode === "play" || morphEffects.settings.progress > 0.001),
-  );
   const sceneAnchor = useSceneAnchor(activeScene?.id ?? null);
   const previousScene = getAdjacentScene(scenes, menu.currentSceneId, -1);
   const nextScene = getAdjacentScene(scenes, menu.currentSceneId, 1);
@@ -209,7 +205,7 @@ export function MorphLabApp() {
             scene={activeScene}
             settings={morphEffects.settings}
           />
-          {morphShouldRender ? (
+          {morphIsReady ? (
             <MorphScene
               key={morphSceneTopology}
               anchorOffset={sceneAnchor.offset}
