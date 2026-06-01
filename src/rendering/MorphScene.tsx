@@ -11,7 +11,7 @@ import {
 import type { PerformanceSettings } from "../performance/performanceTypes";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
-import { selectSceneAssetUrl } from "../services/sceneAssetSelection";
+import { selectMorphSceneAssetUrl } from "../services/sceneAssetSelection";
 import type { SceneDefinition } from "../types/scene";
 
 export interface MorphSceneProps {
@@ -48,21 +48,8 @@ export function MorphScene({
   const meshesRef = useRef<SplatMesh[]>([]);
   const rendererRef = useRef<SparkRenderer | null>(null);
   const settingsRef = useRef(morphEffects.settings);
-  const settings = morphEffects.settings;
-  const forceLowResolution =
-    settings.assetMode === "forceLR" || performanceSettings.forceLowResolution;
-  const sourceUrl = currentScene
-    ? selectSceneAssetUrl(currentScene, {
-        forceHighResolution: performanceSettings.forceHighResolution,
-        forceLowResolution,
-      })
-    : null;
-  const targetUrl = targetScene
-    ? selectSceneAssetUrl(targetScene, {
-        forceHighResolution: performanceSettings.forceHighResolution,
-        forceLowResolution,
-      })
-    : null;
+  const sourceUrl = currentScene ? selectMorphSceneAssetUrl(currentScene) : null;
+  const targetUrl = targetScene ? selectMorphSceneAssetUrl(targetScene) : null;
 
   useFrame(() => {
     settingsRef.current = morphEffects.settings;
@@ -137,7 +124,6 @@ export function MorphScene({
     const container = new Group();
     container.name = "MorphLab.MorphEffectRoot";
     const sourceInstance = createMaskedSplatMesh({
-      forceLowResolution,
       role: "source",
       scene: currentScene,
       settings: settingsRef.current,
@@ -145,7 +131,6 @@ export function MorphScene({
       performanceSettings,
     });
     const targetInstance = createMaskedSplatMesh({
-      forceLowResolution,
       role: "target",
       scene: targetScene,
       settings: settingsRef.current,
@@ -200,7 +185,6 @@ export function MorphScene({
     };
   }, [
     currentScene,
-    forceLowResolution,
     onError,
     onLoadDuration,
     onLoading,
@@ -215,14 +199,12 @@ export function MorphScene({
 }
 
 function createMaskedSplatMesh({
-  forceLowResolution,
   performanceSettings,
   role,
   scene,
   settings,
   sourceUrl,
 }: {
-  readonly forceLowResolution: boolean;
   readonly performanceSettings: PerformanceSettings;
   readonly role: MorphMaskRole;
   readonly scene: SceneDefinition;
@@ -231,13 +213,10 @@ function createMaskedSplatMesh({
 }) {
   const maskControls = createMorphMaskModifierControls(role);
   maskControls.update(settings);
-  const usesRadAsset = sourceUrl.endsWith(".rad");
   const mesh = new SplatMesh({
-    lod: Boolean(
-      scene.lod && performanceSettings.lodEnabled && (!forceLowResolution || usesRadAsset),
-    ),
+    lod: Boolean(sourceUrl.endsWith(".rad") && scene.lod && performanceSettings.lodEnabled),
     objectModifier: maskControls.modifier,
-    paged: Boolean(scene.paged && (!forceLowResolution || usesRadAsset)),
+    paged: Boolean(sourceUrl.endsWith(".rad") && scene.paged),
     url: sourceUrl,
   });
   mesh.name = `MorphLab.Morph${role === "source" ? "Source" : "Target"}`;
