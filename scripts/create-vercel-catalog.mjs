@@ -9,13 +9,16 @@ const catalog = JSON.parse(await readFile(SOURCE_CATALOG_PATH, "utf8"));
 
 const vercelCatalog = {
   scenes: catalog.scenes.map((scene) => {
+    const morphLowResolutionUrl = readDeployedAssetUrl(
+      scene.assets.morphLowResolutionUrl ?? readMorphLowResolutionUrl(scene),
+    );
     const assets = {
       ...scene.assets,
-      highResolutionUrl: readDeployedAssetUrl(scene.assets.highResolutionUrl),
-      lowResolutionUrl: readDeployedAssetUrl(scene.assets.lowResolutionUrl),
-      morphLowResolutionUrl: readDeployedAssetUrl(
-        scene.assets.morphLowResolutionUrl ?? readMorphLowResolutionUrl(scene),
-      ),
+      // Public Vercel builds keep active rendering on single-file SPZ assets.
+      // RAD remains local/dev-only until every manifest and chunk is uploaded atomically.
+      highResolutionUrl: morphLowResolutionUrl,
+      lowResolutionUrl: morphLowResolutionUrl,
+      morphLowResolutionUrl,
     };
 
     return {
@@ -29,10 +32,6 @@ const vercelCatalog = {
 await writeFile(VERCEL_CATALOG_PATH, `${JSON.stringify(vercelCatalog, null, 2)}\n`);
 
 function readDeployedAssetUrl(localUrl) {
-  if (localUrl.endsWith(".rad")) {
-    return localUrl;
-  }
-
   if (!blobAssetBaseUrl) {
     return localUrl;
   }
