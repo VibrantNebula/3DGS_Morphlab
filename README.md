@@ -1,68 +1,86 @@
 # Morph Lab
 
-Quest 3 + desktop WebXR Gaussian Splat viewer. Stack: Spark 2.0, React Three Fiber, `@react-three/xr`, Three, TS, Vite.
+WebXR Gaussian Splat reality lab for Quest 3 and desktop browsers.
 
-## State
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with stereo-safe displacement and morph effects. The current public build is a hackathon-friendly `v0.5.x` release candidate, not a polished product.
 
-- Line: `v0.5.x`; checkpoints = commits + tags.
-- Anchor tag: `anchor-working-good-enough` at `v0.5.3`.
-- Runtime title/version: `VITE_APP_VERSION`.
-
-## Current
-
-- 1 active splat scene; 5-scene catalog: `public/config/scenes.json`.
-- Browser HUD + compact XR spatial menu.
-- XR menu: prev/next, perf, anchor, exit VR.
-- Perf: FPS, frame/render, draw, primitives, mounted splats, textures/geoms, pixel, canvas, LoD, load.
-- XR move: left stick flies along left-controller ray and snap-turns; right stick scales; right `A/B` prev/next.
-- Anchor: per-scene manual offset + saved viewpoint XYZ/yaw.
-- Desktop test: `W/A/S/D`, `Q/E`, `Shift`, left mouse drag.
-
-## Start
+## Quick Start
 
 ```bash
-cd /Users/navi/Documents/Spark2Preview/morph-lab
+git clone <repo-url>
+cd morph-lab
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Quest WebXR HTTPS:
+Open the Vite URL shown in the terminal. Desktop controls:
+
+- `W/A/S/D`: move
+- `Q/E`: vertical move
+- `Shift`: faster move
+- left mouse drag: look around
+
+## Quest 3
+
+Quest WebXR requires HTTPS. The current shared build is deployed at:
+
+[https://morph-lab.vercel.app](https://morph-lab.vercel.app)
+
+For your own Vercel deploy:
 
 ```bash
 npm run build:vercel
-npx vercel --archive=tgz --prod --yes
+npx vercel deploy --prod
 ```
 
-Vercel profile serves LR + HR `.spz` assets from Vercel Blob; normal frontend deploys do not re-upload splats. Run `npm run assets:upload-vercel` only when LR/HR scene files change. Pano/prompt/collider assets stay local until moved to asset storage.
+Production Vercel currently serves active scenes as LR `.spz` files from Vercel Blob for stability. Local development uses the RAD catalog in `public/config/scenes.json` for LoD experimentation.
 
-## Env
+## What Works
 
-- `VITE_APP_NAME`
-- `VITE_APP_VERSION`
-- `VITE_SCENE_CATALOG_URL`
-- `VITE_DEV_SERVER_PORT`
-- `VITE_DEFAULT_SCENE_ID`
-- `VITE_HMD_TEST_ITEMS` pipe-separated
+- One active splat scene at a time.
+- Desktop HUD and Quest XR spatial menu.
+- Scene deck with Previous / Next / Reality Selector.
+- Per-scene alignment offsets and saved anchor viewpoints.
+- Rendering diagnostics and optional FPS overlay.
+- Experimental displacement effects.
+- Experimental morph effects and demo presets.
+- Quest controls:
+  - left stick Y: fly along left-controller ray
+  - left stick X: snap turn
+  - left `Y`: toggle XR menu
+  - right stick Y: scene scale
+  - right `A/B`: previous / next reality
 
-## Scripts
+## Important Caveats
 
-- `dev`, `build`, `build:vercel`, `catalog:vercel`, `assets:upload-vercel`, `preview`, `typecheck`, `lint`, `lint:fix`, `test`
+- This is prototype art software. Expect rough edges.
+- RAD is still experimental in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
+- World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
+- Vite bundle size warnings are known and should be addressed before a broader public release.
 
-## Layout
+## Project Layout
 
-- `app`: shell
-- `config`: env
-- `types`: contracts
-- `services`: fetch/validation/control math
-- `rendering`: Spark + rigs
-- `sceneAnchor`: calibration
-- `performance`: diagnostics
-- `ui/desktop`, `ui/xr`: HUD/spatial menu
-- `public/config`, `public/assets/world-labs-scenes`: runtime catalog/assets
-- `tests`: pure logic
+- `src/app`: application shell
+- `src/config`: environment normalization
+- `src/types`: shared contracts
+- `src/services`: catalog loading, validation, control math
+- `src/rendering`: Three, Spark, XR rigs, scene lifecycle
+- `src/sceneAnchor`: scene alignment state and math
+- `src/performance`: diagnostics and FPS overlays
+- `src/splatEffects`: displacement effects
+- `src/morphEffects`: morph/reveal effects
+- `src/ui/desktop`: browser HUD
+- `src/ui/xr`: spatial XR menu
+- `src/demo`: removable demo presets
+- `public/config`: local and Vercel scene catalogs
+- `public/assets/world-labs-scenes`: local development assets
+- `docs`: architecture, setup, controls, handoff notes
+- `tests`: focused unit tests
 
-## Validate
+## Validation
+
+Run before sharing a checkpoint:
 
 ```bash
 npm run typecheck
@@ -71,10 +89,17 @@ npm run test
 npm run build
 ```
 
-## Perf Note
+For Vercel parity:
 
-Quest target 72 FPS. Current PLY scenes vary by asset density; prior captures showed `Splats 1 mounted`, so low FPS is likely heavy active asset cost, not leaked scenes.
+```bash
+npm run build:vercel
+```
 
-At major checkpoints (`v0.6.0`, `v0.7.0`): review Vite chunk warnings before public deploy hardening.
+## Handoff Docs
 
-Docs: [Architecture](./docs/architecture.md), [Setup](./docs/setup.md), [Scripts](./docs/scripts.md), [Controls](./docs/controller-layout.md), [Contributing](./CONTRIBUTING.md).
+- [Hackathon handoff](./docs/hackathon-handoff.md)
+- [Setup](./docs/setup.md)
+- [Architecture](./docs/architecture.md)
+- [Scripts](./docs/scripts.md)
+- [Quest controls](./docs/controller-layout.md)
+- [Contributing](./CONTRIBUTING.md)
