@@ -1,7 +1,7 @@
 import type { TimelinePlaybackMode } from "../animation/timeline";
 
 export type SplatEffectMode =
-  | "ayahuascaSerpentLattice"
+  | "flowingRibbonLattice"
   | "apollonianCirclePackingTessellation"
   | "apollonianFlowerOfLife"
   | "arabicRosetteCeiling"
@@ -9,10 +9,10 @@ export type SplatEffectMode =
   | "arabicStarSixteen"
   | "arabicStarTen"
   | "arabicStarTwelve"
-  | "breathingAlexGreyNet"
-  | "breathingChrysanthemumSerpentCarpet"
-  | "dmtChrysanthemumTunnel"
-  | "entityGlyphCathedral"
+  | "breathingOvalNet"
+  | "radialRibbonCarpetHybrid"
+  | "radialBloomTunnel"
+  | "geometricGlyphCathedral"
   | "flowerOfLifeLattice"
   | "fractalBreathing"
   | "fractalTruchetMaze"
@@ -24,7 +24,7 @@ export type SplatEffectMode =
   | "girihTileSet"
   | "hexKaleidoscopicIfs"
   | "kochSnowflakeHexTiling"
-  | "lsdPersianCarpetWarp"
+  | "ornamentalCarpetWarp"
   | "wallpaperCmm"
   | "wallpaperMosqueHybrid"
   | "wallpaperP3m1"

@@ -42,7 +42,7 @@ export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEff
   }, [scene?.transform.rotationQuaternion]);
   const ringRotation = readRingRotation(twist.axis);
   const updateCenterAxis = (axis: Exclude<SplatEffectAxis, "xyz">, value: number) => {
-    if (isPsychedelicTessellationMode(settings.mode)) {
+    if (isFractalTessellationMode(settings.mode)) {
       splatEffects.setFractalBreathingValue(readCenterField(axis), value);
       return;
     }
@@ -58,7 +58,7 @@ export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEff
   if (
     !scene ||
     !(
-      (isPsychedelicTessellationMode(settings.mode) && fractal.debugField) ||
+      (isFractalTessellationMode(settings.mode) && fractal.debugField) ||
       (settings.mode === "twist" && twist.debugField) ||
       (settings.mode === "volumetricKaleidoscope" && volumetric.debugField)
     )
@@ -78,7 +78,7 @@ export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEff
         quaternion={sceneQuaternion}
         scale={scene.transform.uniformScale}
       >
-        {isPsychedelicTessellationMode(settings.mode) && fractal.debugField ? (
+        {isFractalTessellationMode(settings.mode) && fractal.debugField ? (
           <group position={[fractal.centerX, fractal.centerY, fractal.centerZ]}>
             <EffectCenterGizmo
               centerValues={[fractal.centerX, fractal.centerY, fractal.centerZ]}
@@ -514,7 +514,7 @@ function readEmitterOffsets(
   });
 }
 
-function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
+function isFractalTessellationMode(mode: SplatEffectMode): boolean {
   return (
     mode !== "off" &&
     mode !== "screenKaleidoscope" &&

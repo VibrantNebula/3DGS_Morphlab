@@ -42,10 +42,10 @@ export function SplatEffectsMenuPage({
       <XRButton
         fontSize={0.012}
         height={0.06}
-        label="Psy"
-        onActivate={() => splatEffects.setMode(nextPsychedelicMode(settings.mode))}
+        label="Fx"
+        onActivate={() => splatEffects.setMode(nextFractalMode(settings.mode))}
         position={[-0.18, 0.08, 0.025]}
-        selected={isPsychedelicMode(settings.mode)}
+        selected={isFractalMode(settings.mode)}
         width={0.16}
       />
       <XRButton
@@ -392,17 +392,17 @@ function modeLabel(mode: SplatEffectMode): string {
       return "Square Temple";
     case "apollonianFlowerOfLife":
       return "Apollo Flower";
-    case "breathingAlexGreyNet":
-      return "Alex Net";
-    case "dmtChrysanthemumTunnel":
-      return "DMT Tunnel";
-    case "ayahuascaSerpentLattice":
-      return "Serpent";
-    case "lsdPersianCarpetWarp":
+    case "breathingOvalNet":
+      return "Oval Net";
+    case "radialBloomTunnel":
+      return "Radial Bloom";
+    case "flowingRibbonLattice":
+      return "Ribbon";
+    case "ornamentalCarpetWarp":
       return "Carpet";
-    case "entityGlyphCathedral":
+    case "geometricGlyphCathedral":
       return "Glyph";
-    case "breathingChrysanthemumSerpentCarpet":
+    case "radialRibbonCarpetHybrid":
       return "Hybrid";
     case "girihDecagon":
       return "Girih Dec";
@@ -449,7 +449,7 @@ function modeLabel(mode: SplatEffectMode): string {
   }
 }
 
-function isPsychedelicMode(mode: SplatEffectMode): boolean {
+function isFractalMode(mode: SplatEffectMode): boolean {
   return (
     mode === "fractalBreathing" ||
     mode === "squareKaleidoscopicIfs" ||
@@ -463,12 +463,12 @@ function isPsychedelicMode(mode: SplatEffectMode): boolean {
     mode === "kochSnowflakeHexTiling" ||
     mode === "recursiveSquareTempleTessellation" ||
     mode === "apollonianFlowerOfLife" ||
-    mode === "breathingAlexGreyNet" ||
-    mode === "dmtChrysanthemumTunnel" ||
-    mode === "ayahuascaSerpentLattice" ||
-    mode === "lsdPersianCarpetWarp" ||
-    mode === "entityGlyphCathedral" ||
-    mode === "breathingChrysanthemumSerpentCarpet" ||
+    mode === "breathingOvalNet" ||
+    mode === "radialBloomTunnel" ||
+    mode === "flowingRibbonLattice" ||
+    mode === "ornamentalCarpetWarp" ||
+    mode === "geometricGlyphCathedral" ||
+    mode === "radialRibbonCarpetHybrid" ||
     mode === "girihDecagon" ||
     mode === "girihPentagon" ||
     mode === "girihRhombus" ||
@@ -490,7 +490,7 @@ function isPsychedelicMode(mode: SplatEffectMode): boolean {
   );
 }
 
-function nextPsychedelicMode(mode: SplatEffectMode): SplatEffectMode {
+function nextFractalMode(mode: SplatEffectMode): SplatEffectMode {
   switch (mode) {
     case "fractalBreathing":
       return "squareKaleidoscopicIfs";
@@ -515,18 +515,18 @@ function nextPsychedelicMode(mode: SplatEffectMode): SplatEffectMode {
     case "recursiveSquareTempleTessellation":
       return "apollonianFlowerOfLife";
     case "apollonianFlowerOfLife":
-      return "breathingAlexGreyNet";
-    case "breathingAlexGreyNet":
-      return "dmtChrysanthemumTunnel";
-    case "dmtChrysanthemumTunnel":
-      return "ayahuascaSerpentLattice";
-    case "ayahuascaSerpentLattice":
-      return "lsdPersianCarpetWarp";
-    case "lsdPersianCarpetWarp":
-      return "entityGlyphCathedral";
-    case "entityGlyphCathedral":
-      return "breathingChrysanthemumSerpentCarpet";
-    case "breathingChrysanthemumSerpentCarpet":
+      return "breathingOvalNet";
+    case "breathingOvalNet":
+      return "radialBloomTunnel";
+    case "radialBloomTunnel":
+      return "flowingRibbonLattice";
+    case "flowingRibbonLattice":
+      return "ornamentalCarpetWarp";
+    case "ornamentalCarpetWarp":
+      return "geometricGlyphCathedral";
+    case "geometricGlyphCathedral":
+      return "radialRibbonCarpetHybrid";
+    case "radialRibbonCarpetHybrid":
       return "girihDecagon";
     case "girihDecagon":
       return "girihPentagon";

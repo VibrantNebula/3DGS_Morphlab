@@ -33,59 +33,71 @@ export function SplatEffectsPanel({
             value={settings.mode}
           >
             <option value="off">Off</option>
-            <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
-            <option value="squareKaleidoscopicIfs">
-              Square tiled kaleidoscopic IFS (Prototype)
-            </option>
-            <option value="hexKaleidoscopicIfs">Hex tiled kaleidoscopic IFS (Prototype)</option>
-            <option value="fractalTruchetMaze">Fractal Truchet maze (Prototype)</option>
-            <option value="periodicDomainWarpedTessellation">
-              Periodic domain warped tessellation (Prototype)
-            </option>
-            <option value="polarLogRadialTunnel">
-              Polar/log radial infinite tessellation tunnel (Prototype)
-            </option>
-            <option value="flowerOfLifeLattice">
-              Recursive Flower of Life Lattice (Prototype)
-            </option>
-            <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala (Prototype)</option>
-            <option value="apollonianCirclePackingTessellation">
-              Apollonian Circle Packing Tessellation (Prototype)
-            </option>
-            <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling (Prototype)</option>
-            <option value="recursiveSquareTempleTessellation">
-              Recursive Square Temple Tessellation (Prototype)
-            </option>
-            <option value="apollonianFlowerOfLife">Apollonian Flower of Life (Prototype)</option>
-            <option value="breathingAlexGreyNet">Breathing Alex Grey Net (Prototype)</option>
-            <option value="dmtChrysanthemumTunnel">DMT Chrysanthemum Tunnel (Prototype)</option>
-            <option value="ayahuascaSerpentLattice">Ayahuasca Serpent Lattice (Prototype)</option>
-            <option value="lsdPersianCarpetWarp">LSD Persian Carpet Warp (Prototype)</option>
-            <option value="entityGlyphCathedral">Entity Glyph Cathedral (Prototype)</option>
-            <option value="breathingChrysanthemumSerpentCarpet">
-              Breathing Chrysanthemum Serpent Carpet (Prototype)
-            </option>
-            <option value="girihDecagon">Girih Decagon (Prototype)</option>
-            <option value="girihPentagon">Girih Pentagon (Prototype)</option>
-            <option value="girihRhombus">Girih Rhombus (Prototype)</option>
-            <option value="girihBowTie">Girih Bow Tie (Prototype)</option>
-            <option value="girihElongatedHexagon">Girih Elongated Hexagon (Prototype)</option>
-            <option value="girihTileSet">Girih Tile Set (Prototype)</option>
-            <option value="wallpaperP4m">Wallpaper p4m (Prototype)</option>
-            <option value="wallpaperP6m">Wallpaper p6m (Prototype)</option>
-            <option value="wallpaperPmm">Wallpaper pmm (Prototype)</option>
-            <option value="wallpaperCmm">Wallpaper cmm (Prototype)</option>
-            <option value="wallpaperP4g">Wallpaper p4g (Prototype)</option>
-            <option value="wallpaperP3m1">Wallpaper p3m1 (Prototype)</option>
-            <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid (Prototype)</option>
-            <option value="arabicStarEight">Arabic 8 Point Star (Prototype)</option>
-            <option value="arabicStarTen">Arabic 10 Point Star (Prototype)</option>
-            <option value="arabicStarTwelve">Arabic 12 Point Star (Prototype)</option>
-            <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
-            <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
-            <option value="twist">Volumetric Twist (Prototype)</option>
-            <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope (Prototype)</option>
-            <option value="screenKaleidoscope">2D Kaleidoscope Placeholder (Prototype)</option>
+            <optgroup label="Core Spatial Effects">
+              <option value="twist">Volumetric Twist (Prototype)</option>
+              <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope (Prototype)</option>
+              <option value="screenKaleidoscope">2D Kaleidoscope Placeholder (Prototype)</option>
+            </optgroup>
+            <optgroup label="Fractal Tessellations">
+              <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
+              <option value="squareKaleidoscopicIfs">
+                Square Tiled Kaleidoscopic IFS (Prototype)
+              </option>
+              <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS (Prototype)</option>
+              <option value="fractalTruchetMaze">Fractal Truchet Maze (Prototype)</option>
+              <option value="periodicDomainWarpedTessellation">
+                Periodic Domain Warped Tessellation (Prototype)
+              </option>
+              <option value="polarLogRadialTunnel">Polar / Log Radial Tunnel (Prototype)</option>
+            </optgroup>
+            <optgroup label="Recursive Geometry">
+              <option value="flowerOfLifeLattice">
+                Recursive Flower of Life Lattice (Prototype)
+              </option>
+              <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala (Prototype)</option>
+              <option value="apollonianCirclePackingTessellation">
+                Apollonian Circle Packing Tessellation (Prototype)
+              </option>
+              <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling (Prototype)</option>
+              <option value="recursiveSquareTempleTessellation">
+                Recursive Square Temple Tessellation (Prototype)
+              </option>
+              <option value="apollonianFlowerOfLife">Apollonian Flower of Life (Prototype)</option>
+            </optgroup>
+            <optgroup label="Ornamental Motion Fields">
+              <option value="breathingOvalNet">Breathing Oval Net (Prototype)</option>
+              <option value="radialBloomTunnel">Radial Bloom Tunnel (Prototype)</option>
+              <option value="flowingRibbonLattice">Flowing Ribbon Lattice (Prototype)</option>
+              <option value="ornamentalCarpetWarp">Ornamental Carpet Warp (Prototype)</option>
+              <option value="geometricGlyphCathedral">Geometric Glyph Cathedral (Prototype)</option>
+              <option value="radialRibbonCarpetHybrid">
+                Radial Ribbon Carpet Hybrid (Prototype)
+              </option>
+            </optgroup>
+            <optgroup label="Girih Tiles">
+              <option value="girihDecagon">Girih Decagon (Prototype)</option>
+              <option value="girihPentagon">Girih Pentagon (Prototype)</option>
+              <option value="girihRhombus">Girih Rhombus (Prototype)</option>
+              <option value="girihBowTie">Girih Bow Tie (Prototype)</option>
+              <option value="girihElongatedHexagon">Girih Elongated Hexagon (Prototype)</option>
+              <option value="girihTileSet">Girih Tile Set (Prototype)</option>
+            </optgroup>
+            <optgroup label="Wallpaper Symmetry">
+              <option value="wallpaperP4m">Wallpaper p4m (Prototype)</option>
+              <option value="wallpaperP6m">Wallpaper p6m (Prototype)</option>
+              <option value="wallpaperPmm">Wallpaper pmm (Prototype)</option>
+              <option value="wallpaperCmm">Wallpaper cmm (Prototype)</option>
+              <option value="wallpaperP4g">Wallpaper p4g (Prototype)</option>
+              <option value="wallpaperP3m1">Wallpaper p3m1 (Prototype)</option>
+              <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid (Prototype)</option>
+            </optgroup>
+            <optgroup label="Star Geometry">
+              <option value="arabicStarEight">Arabic 8 Point Star (Prototype)</option>
+              <option value="arabicStarTen">Arabic 10 Point Star (Prototype)</option>
+              <option value="arabicStarTwelve">Arabic 12 Point Star (Prototype)</option>
+              <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
+              <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
+            </optgroup>
           </select>
         </div>
       </details>
@@ -147,11 +159,8 @@ export function SplatEffectsPanel({
         </div>
       </details>
 
-      <details
-        className="perf-panel__subdetails"
-        open={isPsychedelicTessellationMode(settings.mode)}
-      >
-        <summary>{readPsychedelicTessellationLabel(settings.mode)}</summary>
+      <details className="perf-panel__subdetails" open={isFractalTessellationMode(settings.mode)}>
+        <summary>{readFractalTessellationLabel(settings.mode)}</summary>
         <div className="perf-panel__subsettings">
           <p className="perf-panel__note">
             True splat-space displacement and color. Uses the shared timeline; no screen overlay.
@@ -557,12 +566,12 @@ function readSplatEffectMode(value: string): SplatEffectMode {
     value === "kochSnowflakeHexTiling" ||
     value === "recursiveSquareTempleTessellation" ||
     value === "apollonianFlowerOfLife" ||
-    value === "breathingAlexGreyNet" ||
-    value === "dmtChrysanthemumTunnel" ||
-    value === "ayahuascaSerpentLattice" ||
-    value === "lsdPersianCarpetWarp" ||
-    value === "entityGlyphCathedral" ||
-    value === "breathingChrysanthemumSerpentCarpet" ||
+    value === "breathingOvalNet" ||
+    value === "radialBloomTunnel" ||
+    value === "flowingRibbonLattice" ||
+    value === "ornamentalCarpetWarp" ||
+    value === "geometricGlyphCathedral" ||
+    value === "radialRibbonCarpetHybrid" ||
     value === "girihDecagon" ||
     value === "girihPentagon" ||
     value === "girihRhombus" ||
@@ -590,7 +599,7 @@ function readSplatEffectMode(value: string): SplatEffectMode {
   return "off";
 }
 
-function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
+function isFractalTessellationMode(mode: SplatEffectMode): boolean {
   return (
     mode === "fractalBreathing" ||
     mode === "squareKaleidoscopicIfs" ||
@@ -604,12 +613,12 @@ function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
     mode === "kochSnowflakeHexTiling" ||
     mode === "recursiveSquareTempleTessellation" ||
     mode === "apollonianFlowerOfLife" ||
-    mode === "breathingAlexGreyNet" ||
-    mode === "dmtChrysanthemumTunnel" ||
-    mode === "ayahuascaSerpentLattice" ||
-    mode === "lsdPersianCarpetWarp" ||
-    mode === "entityGlyphCathedral" ||
-    mode === "breathingChrysanthemumSerpentCarpet" ||
+    mode === "breathingOvalNet" ||
+    mode === "radialBloomTunnel" ||
+    mode === "flowingRibbonLattice" ||
+    mode === "ornamentalCarpetWarp" ||
+    mode === "geometricGlyphCathedral" ||
+    mode === "radialRibbonCarpetHybrid" ||
     mode === "girihDecagon" ||
     mode === "girihPentagon" ||
     mode === "girihRhombus" ||
@@ -631,7 +640,7 @@ function isPsychedelicTessellationMode(mode: SplatEffectMode): boolean {
   );
 }
 
-function readPsychedelicTessellationLabel(mode: SplatEffectMode): string {
+function readFractalTessellationLabel(mode: SplatEffectMode): string {
   switch (mode) {
     case "squareKaleidoscopicIfs":
       return "Square tiled kaleidoscopic IFS (Prototype)";
@@ -657,18 +666,18 @@ function readPsychedelicTessellationLabel(mode: SplatEffectMode): string {
       return "Recursive Square Temple Tessellation (Prototype)";
     case "apollonianFlowerOfLife":
       return "Apollonian Flower of Life (Prototype)";
-    case "breathingAlexGreyNet":
-      return "Breathing Alex Grey Net (Prototype)";
-    case "dmtChrysanthemumTunnel":
-      return "DMT Chrysanthemum Tunnel (Prototype)";
-    case "ayahuascaSerpentLattice":
-      return "Ayahuasca Serpent Lattice (Prototype)";
-    case "lsdPersianCarpetWarp":
-      return "LSD Persian Carpet Warp (Prototype)";
-    case "entityGlyphCathedral":
-      return "Entity Glyph Cathedral (Prototype)";
-    case "breathingChrysanthemumSerpentCarpet":
-      return "Breathing Chrysanthemum Serpent Carpet (Prototype)";
+    case "breathingOvalNet":
+      return "Breathing Oval Net (Prototype)";
+    case "radialBloomTunnel":
+      return "Radial Bloom Tunnel (Prototype)";
+    case "flowingRibbonLattice":
+      return "Flowing Ribbon Lattice (Prototype)";
+    case "ornamentalCarpetWarp":
+      return "Ornamental Carpet Warp (Prototype)";
+    case "geometricGlyphCathedral":
+      return "Geometric Glyph Cathedral (Prototype)";
+    case "radialRibbonCarpetHybrid":
+      return "Radial Ribbon Carpet Hybrid (Prototype)";
     case "girihDecagon":
       return "Girih Decagon (Prototype)";
     case "girihPentagon":
@@ -709,7 +718,7 @@ function readPsychedelicTessellationLabel(mode: SplatEffectMode): string {
     case "screenKaleidoscope":
     case "twist":
     case "volumetricKaleidoscope":
-      return "Psychedelic tessellation controls";
+      return "Fractal tessellation controls";
   }
 }
 
