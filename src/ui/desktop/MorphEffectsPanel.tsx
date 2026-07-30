@@ -69,30 +69,38 @@ export function MorphEffectsPanel({
             }
             value={settings.maskMode}
           >
-            <option value="serpentLattice">Serpent Lattice Reveal (WIP)</option>
-            <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
-            <option value="chrysanthemumTunnel">Chrysanthemum Tunnel Reveal (WIP)</option>
-            <option value="squareIfs">Square IFS Reveal (WIP)</option>
-            <option value="hexIfs">Hex IFS Reveal (WIP)</option>
-            <option value="truchetMaze">Truchet Maze Reveal (WIP)</option>
-            <option value="domainWarp">Domain Warp Reveal (WIP)</option>
-            <option value="flowerOfLife">Flower of Life Reveal (WIP)</option>
-            <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
-            <option value="fractalVortex">Fractal Vortex Reveal (WIP)</option>
-            <option value="crystalMosaic">Crystal Mosaic Reveal (WIP)</option>
-            <option value="recursiveEye">Recursive Eye Reveal (WIP)</option>
-            <option value="fractalCircuit">Fractal Circuit Reveal (WIP)</option>
-            <option value="recursiveLightning">Recursive Lightning Reveal (WIP)</option>
-            <option value="recursiveRosette">Recursive Rosette Reveal (WIP)</option>
-            <option value="domainMelt">Domain Melt Reveal (WIP)</option>
-            <option value="sacredSpiral">Sacred Spiral Reveal (WIP)</option>
-            <option value="stainedGlassWeb">Stained Glass Web Reveal (WIP)</option>
-            <option value="dendriteBloom">Dendrite Bloom Reveal (WIP)</option>
-            <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
-            <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
-            <option value="arabicStarTwelve">Arabic 12 Point Star Reveal (WIP)</option>
-            <option value="arabicStarSixteen">Arabic 16 Point Star Reveal (WIP)</option>
-            <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal (WIP)</option>
+            <optgroup label="Featured Reveals">
+              <option value="serpentLattice">Ribbon Lattice Reveal (WIP)</option>
+              <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
+              <option value="chrysanthemumTunnel">Radial Bloom Tunnel Reveal (WIP)</option>
+            </optgroup>
+            <optgroup label="IFS & Tessellation Reveals">
+              <option value="squareIfs">Square IFS Reveal (WIP)</option>
+              <option value="hexIfs">Hex IFS Reveal (WIP)</option>
+              <option value="truchetMaze">Truchet Maze Reveal (WIP)</option>
+              <option value="domainWarp">Domain Warp Reveal (WIP)</option>
+            </optgroup>
+            <optgroup label="Recursive Geometry Reveals">
+              <option value="flowerOfLife">Flower of Life Reveal (WIP)</option>
+              <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
+              <option value="fractalVortex">Fractal Vortex Reveal (WIP)</option>
+              <option value="crystalMosaic">Crystal Mosaic Reveal (WIP)</option>
+              <option value="recursiveEye">Recursive Oval Reveal (WIP)</option>
+              <option value="fractalCircuit">Fractal Circuit Reveal (WIP)</option>
+              <option value="recursiveLightning">Recursive Lightning Reveal (WIP)</option>
+              <option value="recursiveRosette">Recursive Rosette Reveal (WIP)</option>
+              <option value="domainMelt">Domain Melt Reveal (WIP)</option>
+              <option value="sacredSpiral">Sacred Spiral Reveal (WIP)</option>
+              <option value="stainedGlassWeb">Stained Glass Web Reveal (WIP)</option>
+              <option value="dendriteBloom">Dendrite Bloom Reveal (WIP)</option>
+            </optgroup>
+            <optgroup label="Star Geometry Reveals">
+              <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
+              <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
+              <option value="arabicStarTwelve">Arabic 12 Point Star Reveal (WIP)</option>
+              <option value="arabicStarSixteen">Arabic 16 Point Star Reveal (WIP)</option>
+              <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal (WIP)</option>
+            </optgroup>
           </select>
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-playback">
             Experimental Playback Type

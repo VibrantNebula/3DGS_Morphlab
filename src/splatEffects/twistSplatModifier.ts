@@ -279,7 +279,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(flower, apollonian * 0.9), 0.0, 1.0);
             }
 
-            float morphLabAlexGreyNetField(vec3 p, float phase, float frequency) {
+            float morphLabOvalNetField(vec3 p, float phase, float frequency) {
               vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
               float breath = 0.08 * sin(phase + length(p) * 3.0);
               float eye = 1.0 - smoothstep(0.035, 0.09, abs(length(q / vec2(1.0, 0.48 + breath)) - 0.28));
@@ -289,7 +289,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(max(eye, pupil * 0.8), max(veins * 0.35, nodes)), 0.0, 1.0);
             }
 
-            float morphLabChrysanthemumField(vec3 p, float phase, float frequency) {
+            float morphLabRadialBloomField(vec3 p, float phase, float frequency) {
               float radius = max(length(p.xz), 0.0001);
               float angle = atan(p.z, p.x);
               float zoom = log(radius + 0.02) * frequency - phase * 0.22;
@@ -298,12 +298,12 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(pow(1.0 - petals * rings, 2.2), 0.0, 1.0);
             }
 
-            float morphLabSerpentLatticeField(vec3 p, float phase, float frequency) {
+            float morphLabRibbonLatticeField(vec3 p, float phase, float frequency) {
               vec2 q = morphLabFoldHex(p.xz * frequency + phase * 0.04);
-              float serpent = 1.0 - smoothstep(0.035, 0.12, abs(q.y - 0.16 * sin(q.x * 18.0 + phase)));
+              float ribbon = 1.0 - smoothstep(0.035, 0.12, abs(q.y - 0.16 * sin(q.x * 18.0 + phase)));
               float scales = 1.0 - smoothstep(0.025, 0.08, abs(sin((q.x + q.y) * 20.0 - phase)));
               float vines = 1.0 - smoothstep(0.025, 0.11, abs(q.x + 0.22 * sin(q.y * 12.0 + phase)));
-              return clamp(max(serpent, max(scales * 0.45, vines * 0.55)), 0.0, 1.0);
+              return clamp(max(ribbon, max(scales * 0.45, vines * 0.55)), 0.0, 1.0);
             }
 
             float morphLabPersianCarpetField(vec3 p, float phase, float frequency) {
@@ -316,7 +316,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(border, max(medallion, arabesque * 0.55)), 0.0, 1.0);
             }
 
-            float morphLabEntityGlyphField(vec3 p, float phase, float frequency) {
+            float morphLabGeometricGlyphField(vec3 p, float phase, float frequency) {
               vec2 q = abs(fract(p.xz * frequency + 0.5) - 0.5);
               float mask = morphLabBoxStroke(q - vec2(0.18, 0.05), vec2(0.18, 0.28), 0.02);
               float eyes = morphLabCircleStroke(q, vec2(0.16, 0.12), 0.07, 0.018);
@@ -325,11 +325,11 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(max(mask, eyes), max(halo * 0.7, glyph * 0.55)), 0.0, 1.0);
             }
 
-            float morphLabChrysanthemumSerpentCarpetField(vec3 p, float phase, float frequency) {
-              float chrysanthemum = morphLabChrysanthemumField(p, phase, frequency);
-              float serpent = morphLabSerpentLatticeField(p * 1.18, phase, frequency * 1.15);
+            float morphLabRadialRibbonCarpetField(vec3 p, float phase, float frequency) {
+              float radialBloom = morphLabRadialBloomField(p, phase, frequency);
+              float ribbon = morphLabRibbonLatticeField(p * 1.18, phase, frequency * 1.15);
               float carpet = morphLabPersianCarpetField(p * 0.9, phase, frequency * 0.85);
-              return clamp(max(chrysanthemum * 0.85, max(serpent * 0.75, carpet * 0.7)), 0.0, 1.0);
+              return clamp(max(radialBloom * 0.85, max(ribbon * 0.75, carpet * 0.7)), 0.0, 1.0);
             }
 
             float morphLabRegularPolygonStroke(vec2 p, int sides, float radius, float width, float rotation) {
@@ -521,22 +521,22 @@ export function createTwistModifierControls(): TwistModifierControls {
                 return morphLabApollonianFlowerField(p, phase, frequency);
               }
               if (mode == 16) {
-                return morphLabAlexGreyNetField(p, phase, frequency);
+                return morphLabOvalNetField(p, phase, frequency);
               }
               if (mode == 17) {
-                return morphLabChrysanthemumField(p, phase, frequency);
+                return morphLabRadialBloomField(p, phase, frequency);
               }
               if (mode == 18) {
-                return morphLabSerpentLatticeField(p, phase, frequency);
+                return morphLabRibbonLatticeField(p, phase, frequency);
               }
               if (mode == 19) {
                 return morphLabPersianCarpetField(p, phase, frequency);
               }
               if (mode == 20) {
-                return morphLabEntityGlyphField(p, phase, frequency);
+                return morphLabGeometricGlyphField(p, phase, frequency);
               }
               if (mode == 21) {
-                return morphLabChrysanthemumSerpentCarpetField(p, phase, frequency);
+                return morphLabRadialRibbonCarpetField(p, phase, frequency);
               }
               if (mode >= 22 && mode <= 27) {
                 return morphLabGirihField(mode, p, phase, frequency);
@@ -764,17 +764,17 @@ function readModifierMode(mode: SplatEffectSettings["mode"]): number {
       return 14;
     case "apollonianFlowerOfLife":
       return 15;
-    case "breathingAlexGreyNet":
+    case "breathingOvalNet":
       return 16;
-    case "dmtChrysanthemumTunnel":
+    case "radialBloomTunnel":
       return 17;
-    case "ayahuascaSerpentLattice":
+    case "flowingRibbonLattice":
       return 18;
-    case "lsdPersianCarpetWarp":
+    case "ornamentalCarpetWarp":
       return 19;
-    case "entityGlyphCathedral":
+    case "geometricGlyphCathedral":
       return 20;
-    case "breathingChrysanthemumSerpentCarpet":
+    case "radialRibbonCarpetHybrid":
       return 21;
     case "girihDecagon":
       return 22;
