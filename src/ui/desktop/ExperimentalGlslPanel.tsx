@@ -7,6 +7,20 @@ export function ExperimentalGlslPanel({
 }) {
   const isFractalFireActive = splatEffects.settings.mode === "fractalFireRing";
   const fractal = splatEffects.settings.fractalBreathing;
+  const toggleFractalFireRing = () => {
+    if (isFractalFireActive) {
+      splatEffects.setMode("off");
+      splatEffects.pause();
+      return;
+    }
+
+    splatEffects.setMode("fractalFireRing");
+    splatEffects.setFractalBreathingValue("colorIntensity", 1);
+    splatEffects.setFractalBreathingValue("displacementMeters", 0.85);
+    splatEffects.setFractalBreathingValue("frequency", 4.25);
+    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.restart();
+  };
 
   return (
     <div className="perf-panel__settings" aria-label="Experimental GLSL settings">
@@ -14,12 +28,8 @@ export function ExperimentalGlslPanel({
         Prototype GLSL fields applied directly to splat centers and colors. These are volumetric
         effects, not screen overlays.
       </p>
-      <button
-        aria-pressed={isFractalFireActive}
-        type="button"
-        onClick={() => splatEffects.setMode("fractalFireRing")}
-      >
-        {isFractalFireActive ? "Fractal Fire Ring Active" : "Enable Fractal Fire Ring"}
+      <button aria-pressed={isFractalFireActive} type="button" onClick={toggleFractalFireRing}>
+        {isFractalFireActive ? "Disable Fractal Fire Ring" : "Enable Fractal Fire Ring"}
       </button>
       <div className="perf-panel__metrics">
         <Metric label="Shared Controls" value="Displacement Effects" />
