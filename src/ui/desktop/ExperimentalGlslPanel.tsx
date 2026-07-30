@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 
 export function ExperimentalGlslPanel({
@@ -31,22 +32,121 @@ export function ExperimentalGlslPanel({
       <button aria-pressed={isFractalFireActive} type="button" onClick={toggleFractalFireRing}>
         {isFractalFireActive ? "Disable Fractal Fire Ring" : "Enable Fractal Fire Ring"}
       </button>
-      <div className="perf-panel__metrics">
-        <Metric label="Shared Controls" value="Displacement Effects" />
-        <Metric label="Radius" value={`${fractal.radiusMeters.toFixed(2)}m`} />
-        <Metric label="Displacement" value={`${fractal.displacementMeters.toFixed(2)}m`} />
-        <Metric label="Frequency" value={fractal.frequency.toFixed(2)} />
-        <Metric label="Color" value={fractal.colorIntensity.toFixed(2)} />
-      </div>
+      <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
+        <input
+          max="80"
+          min="0.1"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("radiusMeters", event.currentTarget.valueAsNumber)
+          }
+          step="0.05"
+          type="range"
+          value={fractal.radiusMeters}
+        />
+      </ControlRow>
+      <ControlRow label={`Displacement ${fractal.displacementMeters.toFixed(2)}m`}>
+        <input
+          max="4.5"
+          min="0"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue(
+              "displacementMeters",
+              event.currentTarget.valueAsNumber,
+            )
+          }
+          step="0.01"
+          type="range"
+          value={fractal.displacementMeters}
+        />
+      </ControlRow>
+      <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
+        <input
+          max="16"
+          min="-1"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("frequency", event.currentTarget.valueAsNumber)
+          }
+          step="0.05"
+          type="range"
+          value={fractal.frequency}
+        />
+      </ControlRow>
+      <ControlRow label={`Color ${fractal.colorIntensity.toFixed(2)}`}>
+        <input
+          max="1"
+          min="0"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue(
+              "colorIntensity",
+              event.currentTarget.valueAsNumber,
+            )
+          }
+          step="0.01"
+          type="range"
+          value={fractal.colorIntensity}
+        />
+      </ControlRow>
+      <ControlRow label={`Center X ${fractal.centerX.toFixed(2)}`}>
+        <input
+          max="10"
+          min="-10"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("centerX", event.currentTarget.valueAsNumber)
+          }
+          step="0.05"
+          type="range"
+          value={fractal.centerX}
+        />
+      </ControlRow>
+      <ControlRow label={`Center Y ${fractal.centerY.toFixed(2)}`}>
+        <input
+          max="10"
+          min="-10"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("centerY", event.currentTarget.valueAsNumber)
+          }
+          step="0.05"
+          type="range"
+          value={fractal.centerY}
+        />
+      </ControlRow>
+      <ControlRow label={`Center Z ${fractal.centerZ.toFixed(2)}`}>
+        <input
+          max="10"
+          min="-10"
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("centerZ", event.currentTarget.valueAsNumber)
+          }
+          step="0.05"
+          type="range"
+          value={fractal.centerZ}
+        />
+      </ControlRow>
+      <label className="perf-panel__toggle">
+        <input
+          checked={fractal.debugField}
+          onChange={(event) =>
+            splatEffects.setFractalBreathingValue("debugField", event.currentTarget.checked)
+          }
+          type="checkbox"
+        />
+        {fractal.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
+      </label>
     </div>
   );
 }
 
-function Metric({ label, value }: { readonly label: string; readonly value: string }) {
+function ControlRow({
+  children,
+  label,
+}: {
+  readonly children: ReactNode;
+  readonly label: string;
+}) {
   return (
-    <div className="perf-panel__metric">
-      <dt>{label}</dt>
-      <dd>{value}</dd>
+    <div className="perf-panel__control">
+      <span>{label}</span>
+      {children}
     </div>
   );
 }
