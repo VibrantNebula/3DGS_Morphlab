@@ -15,6 +15,7 @@ export type SplatEffectMode =
   | "geometricGlyphCathedral"
   | "flowerOfLifeLattice"
   | "fractalBreathing"
+  | "fractalFireRing"
   | "fractalTruchetMaze"
   | "girihBowTie"
   | "girihDecagon"

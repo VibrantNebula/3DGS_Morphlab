@@ -98,7 +98,23 @@ export function SplatEffectsPanel({
               <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
               <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
             </optgroup>
+            <optgroup label="Experimental GLSL">
+              <option value="fractalFireRing">Fractal Fire Ring (Prototype)</option>
+            </optgroup>
           </select>
+        </div>
+      </details>
+
+      <details className="perf-panel__subdetails" open={settings.mode === "fractalFireRing"}>
+        <summary>Experimental GLSL</summary>
+        <div className="perf-panel__subsettings">
+          <p className="perf-panel__note">
+            Fractal Fire Ring ports the fire-field idea into splat space. It reuses the shared
+            fractal controls below for radius, displacement, frequency, color, center, and debug.
+          </p>
+          <button type="button" onClick={() => splatEffects.setMode("fractalFireRing")}>
+            Enable Fractal Fire Ring
+          </button>
         </div>
       </details>
 
@@ -590,6 +606,7 @@ function readSplatEffectMode(value: string): SplatEffectMode {
     value === "arabicStarTwelve" ||
     value === "arabicStarSixteen" ||
     value === "arabicRosetteCeiling" ||
+    value === "fractalFireRing" ||
     value === "twist" ||
     value === "screenKaleidoscope" ||
     value === "volumetricKaleidoscope"
@@ -636,7 +653,8 @@ function isFractalTessellationMode(mode: SplatEffectMode): boolean {
     mode === "arabicStarTen" ||
     mode === "arabicStarTwelve" ||
     mode === "arabicStarSixteen" ||
-    mode === "arabicRosetteCeiling"
+    mode === "arabicRosetteCeiling" ||
+    mode === "fractalFireRing"
   );
 }
 
@@ -714,6 +732,8 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
       return "Arabic 16 Point Star (Prototype)";
     case "arabicRosetteCeiling":
       return "Arabic Rosette Ceiling (Prototype)";
+    case "fractalFireRing":
+      return "Fractal Fire Ring (Prototype)";
     case "off":
     case "screenKaleidoscope":
     case "twist":

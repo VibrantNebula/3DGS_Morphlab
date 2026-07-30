@@ -144,6 +144,26 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(total, 0.0, 1.0);
             }
 
+            float morphLabFractalFireField(vec3 p, float phase, float frequency) {
+              float radius = max(length(p), 0.0001);
+              vec3 q = p * max(abs(frequency), 0.15);
+              float shell = abs(radius - 0.42);
+              float ring = 1.0 - smoothstep(0.035, 0.19, shell);
+              float plume = 1.0 - smoothstep(0.18, 0.95, radius);
+              float breath = morphLabFractalBreathField(q * 1.45, phase * 0.85, 2.25);
+              float turbulence = 0.5 + 0.5 * sin(
+                q.x * 8.0 +
+                sin(q.y * 5.0 + phase * 1.7) +
+                cos(q.z * 6.0 - phase * 1.13)
+              );
+              float emberBands = 1.0 - smoothstep(
+                0.08,
+                0.32,
+                abs(sin((radius * 10.0 - phase * 1.8) + breath * 2.0))
+              );
+              return clamp(max(ring * (0.55 + breath * 0.7), plume * turbulence * emberBands * 0.62), 0.0, 1.0);
+            }
+
             vec3 morphLabFractalBreathOffset(vec3 p, float field, float phase, float displacement, float frequency) {
               vec3 radialDirection = normalize(p + vec3(0.0001, 0.0002, 0.0003));
               float breath = sin(phase);
@@ -547,6 +567,9 @@ export function createTwistModifierControls(): TwistModifierControls {
               if (mode >= 35 && mode <= 39) {
                 return morphLabArabicStarField(mode, p, phase, frequency);
               }
+              if (mode == 40) {
+                return morphLabFractalFireField(p, phase, frequency);
+              }
               return morphLabTunnelField(p, phase, frequency);
             }
 
@@ -651,7 +674,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               vec3(0.1, 1.0, 0.75),
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
-          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 39) {
+          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 40) {
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
@@ -673,7 +696,9 @@ export function createTwistModifierControls(): TwistModifierControls {
             );
             ${outputs.gsplat}.rgba.rgb = mix(
               ${inputs.gsplat}.rgba.rgb,
-              morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
+              ${inputs.mode} == 40
+                ? mix(vec3(0.75, 0.05, 0.015), vec3(1.0, 0.72, 0.16), field)
+                : morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
               ${inputs.fractalColorIntensity} * weightedField
             );
             ${outputs.gsplat}.rgba.rgb = mix(
@@ -726,7 +751,7 @@ export function createTwistModifierControls(): TwistModifierControls {
       debugVisualsUniform.value = twist.debugTint ? 1 : 0;
       fractalCenterUniform.value.set(fractal.centerX, fractal.centerY, fractal.centerZ);
       fractalColorIntensityUniform.value = fractal.colorIntensity;
-      fractalDebugFieldUniform.value = 0;
+      fractalDebugFieldUniform.value = fractal.debugField ? 1 : 0;
       fractalDisplacementUniform.value = fractal.displacementMeters;
       fractalFrequencyUniform.value = fractal.frequency;
       fractalProgressUniform.value = settings.timeline.progress;
@@ -812,6 +837,8 @@ function readModifierMode(mode: SplatEffectSettings["mode"]): number {
       return 38;
     case "arabicRosetteCeiling":
       return 39;
+    case "fractalFireRing":
+      return 40;
     case "off":
     case "screenKaleidoscope":
     case "volumetricKaleidoscope":
