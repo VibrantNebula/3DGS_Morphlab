@@ -9,6 +9,7 @@ import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAss
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
+import { ExperimentalGlslPanel } from "./ExperimentalGlslPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
 import { SplatEffectsPanel } from "./SplatEffectsPanel";
@@ -162,6 +163,13 @@ export function DesktopHud({
                 <span className="desktop-hud__summary-label">Displacement Effects</span>
               </summary>
               <SplatEffectsPanel splatEffects={splatEffects} />
+            </details>
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Experimental GLSL</span>
+              </summary>
+              <ExperimentalGlslPanel splatEffects={splatEffects} />
             </details>
 
             <details
