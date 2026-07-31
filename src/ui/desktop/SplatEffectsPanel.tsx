@@ -100,6 +100,7 @@ export function SplatEffectsPanel({
             </optgroup>
             <optgroup label="Experimental GLSL">
               <option value="fractalFireRing">Fractal Fire Ring (Prototype)</option>
+              <option value="passiveCurlNoise">Passive Curl Noise (Prototype)</option>
             </optgroup>
           </select>
         </div>
@@ -607,6 +608,7 @@ function readSplatEffectMode(value: string): SplatEffectMode {
     value === "arabicStarSixteen" ||
     value === "arabicRosetteCeiling" ||
     value === "fractalFireRing" ||
+    value === "passiveCurlNoise" ||
     value === "twist" ||
     value === "screenKaleidoscope" ||
     value === "volumetricKaleidoscope"
@@ -654,7 +656,8 @@ function isFractalTessellationMode(mode: SplatEffectMode): boolean {
     mode === "arabicStarTwelve" ||
     mode === "arabicStarSixteen" ||
     mode === "arabicRosetteCeiling" ||
-    mode === "fractalFireRing"
+    mode === "fractalFireRing" ||
+    mode === "passiveCurlNoise"
   );
 }
 
@@ -734,6 +737,8 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
       return "Arabic Rosette Ceiling (Prototype)";
     case "fractalFireRing":
       return "Fractal Fire Ring (Prototype)";
+    case "passiveCurlNoise":
+      return "Passive Curl Noise (Prototype)";
     case "off":
     case "screenKaleidoscope":
     case "twist":

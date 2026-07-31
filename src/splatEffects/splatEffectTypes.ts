@@ -26,6 +26,7 @@ export type SplatEffectMode =
   | "hexKaleidoscopicIfs"
   | "kochSnowflakeHexTiling"
   | "ornamentalCarpetWarp"
+  | "passiveCurlNoise"
   | "wallpaperCmm"
   | "wallpaperMosqueHybrid"
   | "wallpaperP3m1"

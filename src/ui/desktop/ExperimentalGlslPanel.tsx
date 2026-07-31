@@ -7,11 +7,15 @@ export function ExperimentalGlslPanel({
   readonly splatEffects: SplatEffectsState;
 }) {
   const isFractalFireActive = splatEffects.settings.mode === "fractalFireRing";
+  const isPassiveCurlActive = splatEffects.settings.mode === "passiveCurlNoise";
   const fractal = splatEffects.settings.fractalBreathing;
+  const disableExperimentalGlsl = () => {
+    splatEffects.setMode("off");
+    splatEffects.pause();
+  };
   const toggleFractalFireRing = () => {
     if (isFractalFireActive) {
-      splatEffects.setMode("off");
-      splatEffects.pause();
+      disableExperimentalGlsl();
       return;
     }
 
@@ -19,6 +23,20 @@ export function ExperimentalGlslPanel({
     splatEffects.setFractalBreathingValue("colorIntensity", 1);
     splatEffects.setFractalBreathingValue("displacementMeters", 0.85);
     splatEffects.setFractalBreathingValue("frequency", 4.25);
+    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.restart();
+  };
+  const togglePassiveCurlNoise = () => {
+    if (isPassiveCurlActive) {
+      splatEffects.setMode("off");
+      splatEffects.pause();
+      return;
+    }
+
+    splatEffects.setMode("passiveCurlNoise");
+    splatEffects.setFractalBreathingValue("colorIntensity", 0.65);
+    splatEffects.setFractalBreathingValue("displacementMeters", 0.55);
+    splatEffects.setFractalBreathingValue("frequency", 2.6);
     splatEffects.setFractalBreathingValue("radiusMeters", 50);
     splatEffects.restart();
   };
@@ -31,6 +49,9 @@ export function ExperimentalGlslPanel({
       </p>
       <button aria-pressed={isFractalFireActive} type="button" onClick={toggleFractalFireRing}>
         {isFractalFireActive ? "Disable Fractal Fire Ring" : "Enable Fractal Fire Ring"}
+      </button>
+      <button aria-pressed={isPassiveCurlActive} type="button" onClick={togglePassiveCurlNoise}>
+        {isPassiveCurlActive ? "Disable Passive Curl Noise" : "Enable Passive Curl Noise"}
       </button>
       <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
         <input

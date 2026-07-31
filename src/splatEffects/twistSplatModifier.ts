@@ -164,6 +164,28 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(ring * (0.55 + breath * 0.7), plume * turbulence * emberBands * 0.62), 0.0, 1.0);
             }
 
+            vec3 morphLabCurlNoiseVector(vec3 p, float phase, float frequency) {
+              vec3 q = p * max(abs(frequency), 0.15);
+              vec3 flow = vec3(
+                sin(q.y * 2.1 + phase) - cos(q.z * 1.7 - phase * 0.73),
+                sin(q.z * 2.0 + phase * 1.11) - cos(q.x * 1.9 + phase * 0.67),
+                sin(q.x * 2.2 - phase * 0.83) - cos(q.y * 1.8 + phase)
+              );
+              vec3 curl = vec3(
+                flow.z - flow.y,
+                flow.x - flow.z,
+                flow.y - flow.x
+              );
+              return normalize(curl + vec3(0.0001, 0.0002, 0.0003));
+            }
+
+            float morphLabPassiveCurlField(vec3 p, float phase, float frequency) {
+              float radius = length(p);
+              float breath = morphLabFractalBreathField(p * 1.2, phase * 0.62, max(abs(frequency), 0.25));
+              float bands = 0.5 + 0.5 * sin(radius * 9.0 + phase * 1.4 + breath * 2.2);
+              return clamp(0.35 + 0.65 * bands * (0.45 + 0.55 * breath), 0.0, 1.0);
+            }
+
             vec3 morphLabFractalBreathOffset(vec3 p, float field, float phase, float displacement, float frequency) {
               vec3 radialDirection = normalize(p + vec3(0.0001, 0.0002, 0.0003));
               float breath = sin(phase);
@@ -570,6 +592,9 @@ export function createTwistModifierControls(): TwistModifierControls {
               if (mode == 40) {
                 return morphLabFractalFireField(p, phase, frequency);
               }
+              if (mode == 41) {
+                return morphLabPassiveCurlField(p, phase, frequency);
+              }
               return morphLabTunnelField(p, phase, frequency);
             }
 
@@ -674,7 +699,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               vec3(0.1, 1.0, 0.75),
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
-          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 40) {
+          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 41) {
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
@@ -687,17 +712,24 @@ export function createTwistModifierControls(): TwistModifierControls {
             );
             float weightedField = field * radialFalloff;
 
-            ${outputs.gsplat}.center = ${inputs.gsplat}.center + morphLabTessellationOffset(
-              p,
-              weightedField,
-              phase,
-              ${inputs.fractalDisplacement},
-              ${inputs.fractalFrequency}
+            ${outputs.gsplat}.center = ${inputs.gsplat}.center + (
+              ${inputs.mode} == 41
+                ? morphLabCurlNoiseVector(p / safeRadius, phase, ${inputs.fractalFrequency}) *
+                  ${inputs.fractalDisplacement} * weightedField
+                : morphLabTessellationOffset(
+                    p,
+                    weightedField,
+                    phase,
+                    ${inputs.fractalDisplacement},
+                    ${inputs.fractalFrequency}
+                  )
             );
             ${outputs.gsplat}.rgba.rgb = mix(
               ${inputs.gsplat}.rgba.rgb,
               ${inputs.mode} == 40
                 ? mix(vec3(0.75, 0.05, 0.015), vec3(1.0, 0.72, 0.16), field)
+                : ${inputs.mode} == 41
+                  ? mix(vec3(0.08, 0.35, 0.78), vec3(0.55, 1.0, 0.82), field)
                 : morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
               ${inputs.fractalColorIntensity} * weightedField
             );
@@ -839,6 +871,8 @@ function readModifierMode(mode: SplatEffectSettings["mode"]): number {
       return 39;
     case "fractalFireRing":
       return 40;
+    case "passiveCurlNoise":
+      return 41;
     case "off":
     case "screenKaleidoscope":
     case "volumetricKaleidoscope":

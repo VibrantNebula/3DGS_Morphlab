@@ -442,6 +442,8 @@ function modeLabel(mode: SplatEffectMode): string {
       return "Rosette";
     case "fractalFireRing":
       return "Fire";
+    case "passiveCurlNoise":
+      return "Curl";
     case "twist":
       return "Volumetric Twist";
     case "volumetricKaleidoscope":
@@ -489,7 +491,8 @@ function isFractalMode(mode: SplatEffectMode): boolean {
     mode === "arabicStarTwelve" ||
     mode === "arabicStarSixteen" ||
     mode === "arabicRosetteCeiling" ||
-    mode === "fractalFireRing"
+    mode === "fractalFireRing" ||
+    mode === "passiveCurlNoise"
   );
 }
 
@@ -568,6 +571,8 @@ function nextFractalMode(mode: SplatEffectMode): SplatEffectMode {
     case "arabicRosetteCeiling":
       return "fractalFireRing";
     case "fractalFireRing":
+      return "passiveCurlNoise";
+    case "passiveCurlNoise":
     case "off":
     case "screenKaleidoscope":
     case "twist":
