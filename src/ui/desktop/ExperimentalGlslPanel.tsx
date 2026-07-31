@@ -7,6 +7,7 @@ export function ExperimentalGlslPanel({
   readonly splatEffects: SplatEffectsState;
 }) {
   const isFractalFireActive = splatEffects.settings.mode === "fractalFireRing";
+  const isMatrixRainActive = splatEffects.settings.mode === "matrixRain";
   const isPassiveCurlActive = splatEffects.settings.mode === "passiveCurlNoise";
   const fractal = splatEffects.settings.fractalBreathing;
   const disableExperimentalGlsl = () => {
@@ -40,6 +41,19 @@ export function ExperimentalGlslPanel({
     splatEffects.setFractalBreathingValue("radiusMeters", 50);
     splatEffects.restart();
   };
+  const toggleMatrixRain = () => {
+    if (isMatrixRainActive) {
+      disableExperimentalGlsl();
+      return;
+    }
+
+    splatEffects.setMode("matrixRain");
+    splatEffects.setFractalBreathingValue("colorIntensity", 1);
+    splatEffects.setFractalBreathingValue("displacementMeters", 0.38);
+    splatEffects.setFractalBreathingValue("frequency", 7.5);
+    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.restart();
+  };
 
   return (
     <div className="perf-panel__settings" aria-label="Experimental GLSL settings">
@@ -52,6 +66,9 @@ export function ExperimentalGlslPanel({
       </button>
       <button aria-pressed={isPassiveCurlActive} type="button" onClick={togglePassiveCurlNoise}>
         {isPassiveCurlActive ? "Disable Passive Curl Noise" : "Enable Passive Curl Noise"}
+      </button>
+      <button aria-pressed={isMatrixRainActive} type="button" onClick={toggleMatrixRain}>
+        {isMatrixRainActive ? "Disable Matrix Rain" : "Enable Matrix Rain"}
       </button>
       <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
         <input

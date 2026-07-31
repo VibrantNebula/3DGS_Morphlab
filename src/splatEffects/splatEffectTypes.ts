@@ -25,6 +25,7 @@ export type SplatEffectMode =
   | "girihTileSet"
   | "hexKaleidoscopicIfs"
   | "kochSnowflakeHexTiling"
+  | "matrixRain"
   | "ornamentalCarpetWarp"
   | "passiveCurlNoise"
   | "wallpaperCmm"
