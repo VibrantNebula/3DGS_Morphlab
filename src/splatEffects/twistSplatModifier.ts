@@ -910,18 +910,24 @@ export function createTwistModifierControls(): TwistModifierControls {
               columnSnap * radialFalloff
             );
             ${outputs.gsplat}.scales = max(
-              ${inputs.gsplat}.scales * mix(0.018, 0.14, visibleCode),
+              ${inputs.gsplat}.scales * mix(0.42, 0.72, visibleCode),
               vec3(0.00001)
             );
             vec3 codeColor = morphLabMatrixRainColor(${inputs.gsplat}.rgba.rgb, field, phase, p);
+            float sceneLuminance = dot(${inputs.gsplat}.rgba.rgb, vec3(0.2126, 0.7152, 0.0722));
+            vec3 sceneSilhouette = vec3(
+              sceneLuminance * 0.035,
+              max(sceneLuminance * 0.28, ${inputs.gsplat}.rgba.g * 0.18),
+              sceneLuminance * 0.04
+            );
             ${outputs.gsplat}.rgba.rgb = mix(
-              ${inputs.gsplat}.rgba.rgb * 0.003,
+              sceneSilhouette,
               codeColor,
-              visibleCode * 0.9
+              visibleCode * 0.62
             );
             ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * mix(
-              0.002,
-              0.22,
+              0.32,
+              0.74,
               visibleCode
             );
             ${outputs.gsplat}.rgba.rgb = mix(
