@@ -899,6 +899,9 @@ export function createTwistModifierControls(): TwistModifierControls {
             float weightedField = field * radialFalloff;
             float matrixIntensity = max(${inputs.fractalColorIntensity}, 0.18);
             float visibleCode = clamp(weightedField * matrixIntensity, 0.0, 1.0);
+            float codeReveal = smoothstep(0.16, 0.9, visibleCode);
+            float codeAfterglow = smoothstep(0.025, 0.42, visibleCode) * 0.14;
+            float materialize = clamp(codeReveal + codeAfterglow, 0.0, 1.0);
             float density = max(abs(${inputs.fractalFrequency}), 0.35);
             float columnCenterX = (floor(p.x * density) + 0.5) / density;
             float columnSnap = clamp(${inputs.fractalDisplacement} * 0.1, 0.0, 0.22);
@@ -910,25 +913,23 @@ export function createTwistModifierControls(): TwistModifierControls {
               columnSnap * radialFalloff
             );
             ${outputs.gsplat}.scales = max(
-              ${inputs.gsplat}.scales * mix(0.42, 0.72, visibleCode),
+              ${inputs.gsplat}.scales * mix(0.08, 0.58, materialize),
               vec3(0.00001)
             );
             vec3 codeColor = morphLabMatrixRainColor(${inputs.gsplat}.rgba.rgb, field, phase, p);
             float sceneLuminance = dot(${inputs.gsplat}.rgba.rgb, vec3(0.2126, 0.7152, 0.0722));
-            vec3 sceneSilhouette = vec3(
-              sceneLuminance * 0.035,
-              max(sceneLuminance * 0.28, ${inputs.gsplat}.rgba.g * 0.18),
-              sceneLuminance * 0.04
-            );
+            vec3 dormantCode = vec3(sceneLuminance * 0.004, sceneLuminance * 0.022, sceneLuminance * 0.006);
+            vec3 sceneSilhouette = vec3(sceneLuminance * 0.025, sceneLuminance * 0.18, sceneLuminance * 0.035);
+            vec3 rainLitScene = mix(sceneSilhouette, codeColor, codeReveal * 0.86);
             ${outputs.gsplat}.rgba.rgb = mix(
-              sceneSilhouette,
-              codeColor,
-              visibleCode * 0.62
+              dormantCode,
+              rainLitScene,
+              materialize
             );
             ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * mix(
-              0.32,
-              0.74,
-              visibleCode
+              0.006 * radialFalloff,
+              0.72,
+              materialize
             );
             ${outputs.gsplat}.rgba.rgb = mix(
               ${outputs.gsplat}.rgba.rgb,
