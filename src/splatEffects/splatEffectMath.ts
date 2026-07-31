@@ -38,7 +38,7 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       debugField: settings.fractalBreathing.debugField,
       displacementMeters: clamp(settings.fractalBreathing.displacementMeters, 0, 4.5),
       frequency: clamp(settings.fractalBreathing.frequency, -1, 16),
-      radiusMeters: clamp(settings.fractalBreathing.radiusMeters, 0.1, 80),
+      radiusMeters: clamp(settings.fractalBreathing.radiusMeters, 0.1, 1000),
     },
     mode: settings.mode,
     screenKaleidoscope: {

@@ -21,7 +21,7 @@ describe("splatEffectMath", () => {
         debugField: true,
         displacementMeters: 99,
         frequency: 99,
-        radiusMeters: 99,
+        radiusMeters: 2000,
       },
       mode: "volumetricKaleidoscope",
       screenKaleidoscope: {
@@ -73,7 +73,7 @@ describe("splatEffectMath", () => {
         debugField: true,
         displacementMeters: 4.5,
         frequency: 16,
-        radiusMeters: 80,
+        radiusMeters: 1000,
       },
       mode: "volumetricKaleidoscope",
       screenKaleidoscope: {

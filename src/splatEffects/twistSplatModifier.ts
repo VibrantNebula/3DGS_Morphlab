@@ -191,16 +191,37 @@ export function createTwistModifierControls(): TwistModifierControls {
             }
 
             float morphLabMatrixRainField(vec3 p, float phase, float frequency) {
-              float columnFrequency = max(abs(frequency), 0.25);
-              vec2 column = floor(p.xz * columnFrequency);
-              vec2 local = fract(p.xz * columnFrequency) - 0.5;
-              float columnSeed = morphLabHash21(column);
-              float columnMask = 1.0 - smoothstep(0.16, 0.42, length(local));
-              float fall = fract(columnSeed + phase * mix(0.18, 0.52, columnSeed) - p.y * (0.9 + columnSeed * 1.8));
-              float head = 1.0 - smoothstep(0.0, 0.08, fall);
-              float trail = 1.0 - smoothstep(0.08, 0.48, fall);
-              float glyphBlink = step(0.48, morphLabHash21(column + floor(vec2(p.y * 18.0 + phase * 3.0))));
-              return clamp(columnMask * max(head, trail * 0.52) * mix(0.65, 1.0, glyphBlink), 0.0, 1.0);
+              float density = max(abs(frequency), 0.35);
+              vec2 columnCell = floor(p.xz * density);
+              vec2 columnLocal = fract(p.xz * density);
+              float seed = morphLabHash21(columnCell);
+              float columnCore = 1.0 - smoothstep(0.10, 0.31, abs(columnLocal.x - 0.5));
+              float depthGate = step(0.46, morphLabHash21(columnCell + 17.0));
+              float glyphRows = density * 4.5;
+              float glyphCell = p.y * glyphRows + phase * mix(1.6, 5.2, seed) + seed * 31.0;
+              float glyphIndex = floor(glyphCell);
+              vec2 glyphUv = vec2(columnLocal.x, fract(glyphCell));
+              float glyphSeed = morphLabHash21(columnCell + glyphIndex);
+              float verticalStroke = 1.0 - smoothstep(0.025, 0.09, abs(glyphUv.x - mix(0.22, 0.78, glyphSeed)));
+              float horizontalStroke = 1.0 - smoothstep(0.025, 0.075, abs(glyphUv.y - mix(0.18, 0.82, morphLabHash21(columnCell + glyphIndex + 4.7))));
+              float diagonalStroke = 1.0 - smoothstep(0.025, 0.08, abs((glyphUv.x + glyphUv.y) - mix(0.62, 1.28, glyphSeed)));
+              float mirrorDiagonal = 1.0 - smoothstep(0.025, 0.08, abs((glyphUv.x - glyphUv.y) - mix(-0.45, 0.45, glyphSeed)));
+              float glyphStroke = max(max(verticalStroke, horizontalStroke), max(diagonalStroke, mirrorDiagonal));
+              float glyphMask = glyphStroke * step(0.18, morphLabHash21(vec2(glyphIndex, seed)));
+              float stream = fract(seed + phase * mix(0.08, 0.28, seed) - p.y * mix(0.08, 0.18, seed));
+              float head = 1.0 - smoothstep(0.0, 0.045, stream);
+              float trail = 1.0 - smoothstep(0.045, 0.92, stream);
+              return clamp(columnCore * mix(0.35, 1.0, depthGate) * glyphMask * max(head, trail * 0.62), 0.0, 1.0);
+            }
+
+            vec3 morphLabMatrixRainColor(vec3 sceneColor, float field, float phase, vec3 p) {
+              float luminance = dot(sceneColor, vec3(0.2126, 0.7152, 0.0722));
+              float warmCode = step(0.88, morphLabHash21(floor(p.xz * 2.1) + floor(p.y + phase)));
+              float hotHead = smoothstep(0.72, 1.0, field);
+              vec3 greenTrail = mix(vec3(0.0, 0.055, 0.008), vec3(0.12, 0.95, 0.09), field);
+              vec3 amberScene = vec3(1.0, 0.52, 0.02) * warmCode * luminance;
+              vec3 whiteHead = vec3(0.86, 1.0, 0.82) * hotHead;
+              return (greenTrail + amberScene + whiteHead) * (0.4 + luminance * 1.25);
             }
 
             vec3 morphLabFractalBreathOffset(vec3 p, float field, float phase, float displacement, float frequency) {
@@ -719,7 +740,40 @@ export function createTwistModifierControls(): TwistModifierControls {
               vec3(0.1, 1.0, 0.75),
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
-          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 42) {
+          } else if (${inputs.mode} == 42) {
+            vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
+            float safeRadius = max(${inputs.fractalRadius}, 0.0001);
+            float radialFalloff = 1.0 - smoothstep(safeRadius * 0.72, safeRadius, length(p));
+            float phase = ${inputs.fractalProgress} * 6.28318530718 + ${inputs.fractalTime} * 0.92;
+            float field = morphLabMatrixRainField(p, phase, ${inputs.fractalFrequency});
+            float weightedField = field * radialFalloff;
+            float density = max(abs(${inputs.fractalFrequency}), 0.35);
+            vec2 columnCenter = (floor(p.xz * density) + vec2(0.5)) / density;
+            vec3 rainCenter = vec3(columnCenter.x, p.y, columnCenter.y) + ${inputs.fractalCenter};
+            float fallSpeed = mix(0.6, 2.2, weightedField);
+
+            ${outputs.gsplat}.center = mix(
+              ${inputs.gsplat}.center,
+              rainCenter + vec3(0.0, -${inputs.fractalDisplacement} * fallSpeed, 0.0),
+              clamp(0.86 * radialFalloff, 0.0, 1.0)
+            );
+            vec3 codeColor = morphLabMatrixRainColor(${inputs.gsplat}.rgba.rgb, field, phase, p);
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${inputs.gsplat}.rgba.rgb * 0.015,
+              codeColor,
+              ${inputs.fractalColorIntensity} * radialFalloff
+            );
+            ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * mix(
+              0.025,
+              1.35,
+              clamp(weightedField * ${inputs.fractalColorIntensity}, 0.0, 1.0)
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              vec3(1.0, 0.2, 0.85),
+              ${inputs.fractalDebugField} * 0.45 * radialFalloff
+            );
+          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 41) {
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
@@ -736,12 +790,6 @@ export function createTwistModifierControls(): TwistModifierControls {
               ${inputs.mode} == 41
                 ? morphLabCurlNoiseVector(p / safeRadius, phase, ${inputs.fractalFrequency}) *
                   ${inputs.fractalDisplacement} * weightedField
-                : ${inputs.mode} == 42
-                  ? vec3(
-                      sin(p.z * ${inputs.fractalFrequency} + phase) * 0.15,
-                      -1.0,
-                      cos(p.x * ${inputs.fractalFrequency} - phase) * 0.15
-                    ) * ${inputs.fractalDisplacement} * weightedField
                 : morphLabTessellationOffset(
                     p,
                     weightedField,
@@ -756,8 +804,6 @@ export function createTwistModifierControls(): TwistModifierControls {
                 ? mix(vec3(0.75, 0.05, 0.015), vec3(1.0, 0.72, 0.16), field)
                 : ${inputs.mode} == 41
                   ? mix(vec3(0.08, 0.35, 0.78), vec3(0.55, 1.0, 0.82), field)
-                : ${inputs.mode} == 42
-                  ? mix(vec3(0.0, 0.18, 0.035), vec3(0.35, 1.0, 0.36), field)
                 : morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
               ${inputs.fractalColorIntensity} * weightedField
             );

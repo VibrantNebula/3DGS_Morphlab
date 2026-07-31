@@ -49,9 +49,9 @@ export function ExperimentalGlslPanel({
 
     splatEffects.setMode("matrixRain");
     splatEffects.setFractalBreathingValue("colorIntensity", 1);
-    splatEffects.setFractalBreathingValue("displacementMeters", 0.38);
-    splatEffects.setFractalBreathingValue("frequency", 7.5);
-    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.setFractalBreathingValue("displacementMeters", 1.2);
+    splatEffects.setFractalBreathingValue("frequency", 5.5);
+    splatEffects.setFractalBreathingValue("radiusMeters", 1000);
     splatEffects.restart();
   };
 
@@ -70,19 +70,31 @@ export function ExperimentalGlslPanel({
       <button aria-pressed={isMatrixRainActive} type="button" onClick={toggleMatrixRain}>
         {isMatrixRainActive ? "Disable Matrix Rain" : "Enable Matrix Rain"}
       </button>
-      <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
+      <ControlRow
+        label={
+          isMatrixRainActive
+            ? `Coverage Radius ${fractal.radiusMeters.toFixed(2)}m`
+            : `Radius ${fractal.radiusMeters.toFixed(2)}m`
+        }
+      >
         <input
-          max="80"
+          max="1000"
           min="0.1"
           onChange={(event) =>
             splatEffects.setFractalBreathingValue("radiusMeters", event.currentTarget.valueAsNumber)
           }
-          step="0.05"
+          step="1"
           type="range"
           value={fractal.radiusMeters}
         />
       </ControlRow>
-      <ControlRow label={`Displacement ${fractal.displacementMeters.toFixed(2)}m`}>
+      <ControlRow
+        label={
+          isMatrixRainActive
+            ? `Rain Fall ${fractal.displacementMeters.toFixed(2)}m`
+            : `Displacement ${fractal.displacementMeters.toFixed(2)}m`
+        }
+      >
         <input
           max="4.5"
           min="0"
@@ -97,7 +109,13 @@ export function ExperimentalGlslPanel({
           value={fractal.displacementMeters}
         />
       </ControlRow>
-      <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
+      <ControlRow
+        label={
+          isMatrixRainActive
+            ? `Glyph Density ${fractal.frequency.toFixed(2)}`
+            : `Frequency ${fractal.frequency.toFixed(2)}`
+        }
+      >
         <input
           max="16"
           min="-1"
@@ -109,7 +127,13 @@ export function ExperimentalGlslPanel({
           value={fractal.frequency}
         />
       </ControlRow>
-      <ControlRow label={`Color ${fractal.colorIntensity.toFixed(2)}`}>
+      <ControlRow
+        label={
+          isMatrixRainActive
+            ? `Code Brightness ${fractal.colorIntensity.toFixed(2)}`
+            : `Color ${fractal.colorIntensity.toFixed(2)}`
+        }
+      >
         <input
           max="1"
           min="0"
