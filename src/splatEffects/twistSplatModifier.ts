@@ -226,10 +226,10 @@ export function createTwistModifierControls(): TwistModifierControls {
               float brightness = 1.0 - fract(morphLabMatrixRainWobble(rainTime));
               float brightnessBelow = 1.0 - fract(morphLabMatrixRainWobble(((rowIndex - 1.0) * 0.01 + columnSeed * 1000.0 + phase * columnSpeed) / 0.75));
               float cursor = step(brightnessBelow + 0.015, brightness);
-              float trail = smoothstep(0.10, 1.0, brightness);
-              float cellStripe = 1.0 - smoothstep(0.18, 0.46, abs(fract(p.x * density) - 0.5));
-              float depthFade = mix(0.45, 1.0, step(0.52, morphLabHash21(vec2(columnIndex, floor(p.z * density)))));
-              return clamp(columnVisible * cellStripe * depthFade * max(cursor, trail * 0.72), 0.0, 1.0);
+              float trail = smoothstep(0.56, 1.0, brightness);
+              float cellStripe = 1.0 - smoothstep(0.08, 0.22, abs(fract(p.x * density) - 0.5));
+              float depthFade = mix(0.5, 1.0, step(0.52, morphLabHash21(vec2(columnIndex, floor(p.z * density)))));
+              return clamp(columnVisible * cellStripe * depthFade * max(cursor, trail * 0.48), 0.0, 1.0);
             }
 
             vec3 morphLabMatrixRainColor(vec3 sceneColor, float field, float phase, vec3 p) {
@@ -897,9 +897,11 @@ export function createTwistModifierControls(): TwistModifierControls {
             float phase = ${inputs.fractalProgress} * 6.28318530718 + ${inputs.fractalTime} * 0.92;
             float field = morphLabMatrixRainField(p, phase, ${inputs.fractalFrequency});
             float weightedField = field * radialFalloff;
+            float matrixIntensity = max(${inputs.fractalColorIntensity}, 0.18);
+            float visibleCode = clamp(weightedField * matrixIntensity, 0.0, 1.0);
             float density = max(abs(${inputs.fractalFrequency}), 0.35);
             float columnCenterX = (floor(p.x * density) + 0.5) / density;
-            float columnSnap = clamp(${inputs.fractalDisplacement} * 0.32, 0.0, 0.72);
+            float columnSnap = clamp(${inputs.fractalDisplacement} * 0.1, 0.0, 0.22);
             vec3 rainCenter = vec3(columnCenterX, p.y, p.z) + ${inputs.fractalCenter};
 
             ${outputs.gsplat}.center = mix(
@@ -907,16 +909,20 @@ export function createTwistModifierControls(): TwistModifierControls {
               rainCenter,
               columnSnap * radialFalloff
             );
+            ${outputs.gsplat}.scales = max(
+              ${inputs.gsplat}.scales * mix(0.018, 0.14, visibleCode),
+              vec3(0.00001)
+            );
             vec3 codeColor = morphLabMatrixRainColor(${inputs.gsplat}.rgba.rgb, field, phase, p);
             ${outputs.gsplat}.rgba.rgb = mix(
-              ${inputs.gsplat}.rgba.rgb * 0.035,
+              ${inputs.gsplat}.rgba.rgb * 0.003,
               codeColor,
-              ${inputs.fractalColorIntensity} * radialFalloff
+              visibleCode * 0.9
             );
             ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * mix(
-              0.045,
-              1.4,
-              clamp(weightedField * ${inputs.fractalColorIntensity}, 0.0, 1.0)
+              0.002,
+              0.22,
+              visibleCode
             );
             ${outputs.gsplat}.rgba.rgb = mix(
               ${outputs.gsplat}.rgba.rgb,

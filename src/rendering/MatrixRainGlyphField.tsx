@@ -4,9 +4,11 @@ import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
+  ClampToEdgeWrapping,
   Euler,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
+  LinearFilter,
   ShaderMaterial,
   type Texture,
 } from "three";
@@ -23,8 +25,8 @@ export interface MatrixRainGlyphFieldProps {
 
 const MATRIX_GLYPH_ATLAS_GRID = 8;
 const MATRIX_GLYPH_SEQUENCE_LENGTH = 57;
-const MATRIX_RAIN_COLUMN_COUNT = 58;
-const MATRIX_RAIN_ROW_COUNT = 76;
+const MATRIX_RAIN_COLUMN_COUNT = 84;
+const MATRIX_RAIN_ROW_COUNT = 104;
 const MATRIX_GLYPH_COUNT = MATRIX_RAIN_COLUMN_COUNT * MATRIX_RAIN_ROW_COUNT;
 const MATRIX_GLYPH_TEXTURE_URL = "/assets/effects/matrixcode-msdf.png";
 
@@ -50,31 +52,36 @@ export function MatrixRainGlyphField({
     [anchorRotation.pitchRadians, anchorRotation.rollRadians, anchorRotation.yawRadians],
   );
 
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        blending: AdditiveBlending,
-        depthTest: false,
-        depthWrite: false,
-        fragmentShader: MATRIX_RAIN_FRAGMENT_SHADER,
-        transparent: true,
-        uniforms: {
-          uAtlas: { value: glyphTexture },
-          uAtlasGrid: { value: MATRIX_GLYPH_ATLAS_GRID },
-          uBrightness: { value: 1 },
-          uColumnCount: { value: MATRIX_RAIN_COLUMN_COUNT },
-          uCoverageRadius: { value: 50 },
-          uFallSpeed: { value: 1.2 },
-          uGlyphDensity: { value: 5.5 },
-          uGlyphSequenceLength: { value: MATRIX_GLYPH_SEQUENCE_LENGTH },
-          uRaindropLength: { value: 0.75 },
-          uRowCount: { value: MATRIX_RAIN_ROW_COUNT },
-          uTime: { value: 0 },
-        },
-        vertexShader: MATRIX_RAIN_VERTEX_SHADER,
-      }),
-    [glyphTexture],
-  );
+  const material = useMemo(() => {
+    glyphTexture.generateMipmaps = false;
+    glyphTexture.magFilter = LinearFilter;
+    glyphTexture.minFilter = LinearFilter;
+    glyphTexture.wrapS = ClampToEdgeWrapping;
+    glyphTexture.wrapT = ClampToEdgeWrapping;
+    glyphTexture.needsUpdate = true;
+
+    return new ShaderMaterial({
+      blending: AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: MATRIX_RAIN_FRAGMENT_SHADER,
+      transparent: true,
+      uniforms: {
+        uAtlas: { value: glyphTexture },
+        uAtlasGrid: { value: MATRIX_GLYPH_ATLAS_GRID },
+        uBrightness: { value: 1 },
+        uColumnCount: { value: MATRIX_RAIN_COLUMN_COUNT },
+        uCoverageRadius: { value: 50 },
+        uFallSpeed: { value: 1.2 },
+        uGlyphDensity: { value: 5.5 },
+        uGlyphSequenceLength: { value: MATRIX_GLYPH_SEQUENCE_LENGTH },
+        uRaindropLength: { value: 0.75 },
+        uRowCount: { value: MATRIX_RAIN_ROW_COUNT },
+        uTime: { value: 0 },
+      },
+      vertexShader: MATRIX_RAIN_VERTEX_SHADER,
+    });
+  }, [glyphTexture]);
 
   useFrame(({ clock }) => {
     const uniforms = materialRef.current?.uniforms;
@@ -219,7 +226,7 @@ const MATRIX_RAIN_VERTEX_SHADER = `
   }
 
   void main() {
-    float radius = clamp(uCoverageRadius, 8.0, 80.0);
+    float radius = clamp(uCoverageRadius, 8.0, 64.0);
     float density = max(abs(uGlyphDensity), 0.35);
     float columnIndex = instanceGridPosition.x;
     float rowIndex = instanceGridPosition.y;
@@ -242,9 +249,9 @@ const MATRIX_RAIN_VERTEX_SHADER = `
     float y = mix(-radius * 0.68, radius * 0.68, normalizedRow);
     vec3 center = vec3(x, y, z);
 
-    float distantColumn = step(0.965, instanceColumnSeed);
-    float scaleBoost = mix(0.8, 2.6, distantColumn);
-    float glyphSize = clamp(radius / max(uRowCount, 1.0) * 0.82, 0.12, 3.5) *
+    float distantColumn = step(0.975, instanceColumnSeed);
+    float scaleBoost = mix(0.68, 1.45, distantColumn);
+    float glyphSize = clamp(radius / max(uRowCount, 1.0) * 0.58, 0.08, 1.1) *
       instanceSize *
       scaleBoost;
     vec3 cameraRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -285,14 +292,17 @@ const MATRIX_RAIN_FRAGMENT_SHADER = `
     vec2 atlasUv = (vec2(atlasX, atlasY) + vUv) / uAtlasGrid;
     vec3 msdf = texture2D(uAtlas, atlasUv).rgb;
     float signedDistance = median(msdf.r, msdf.g, msdf.b) - 0.5;
-    float alpha = smoothstep(-0.045, 0.045, signedDistance);
-    float glow = smoothstep(-0.24, 0.05, signedDistance) * 0.22;
-    float visibleRain = smoothstep(0.08, 0.98, vGlyphBrightness);
+    float alpha = smoothstep(-0.014, 0.014, signedDistance);
+    float glow = smoothstep(-0.08, 0.01, signedDistance) * 0.05;
+    float visibleRain = smoothstep(0.22, 0.98, vGlyphBrightness);
     float cursorGlow = vCursor * smoothstep(0.35, 1.0, vGlyphBrightness);
     vec3 baseGreen = mix(vec3(0.0, 0.035, 0.003), vec3(0.08, 0.92, 0.04), visibleRain);
     vec3 cursorWhite = vec3(0.86, 1.0, 0.78) * cursorGlow * 1.85;
     vec3 amberGlint = vec3(1.0, 0.5, 0.04) * step(0.94, vColumnSeed) * visibleRain * 0.62;
-    float opacity = (alpha + glow) * uBrightness * (0.035 + visibleRain * 0.72 + cursorGlow * 0.82);
+    float opacity = (alpha * 0.96 + glow) * uBrightness * (0.015 + visibleRain * 0.86 + cursorGlow * 0.95);
+    if (opacity < 0.004) {
+      discard;
+    }
     gl_FragColor = vec4((baseGreen + cursorWhite + amberGlint) * opacity, opacity);
   }
 `;
