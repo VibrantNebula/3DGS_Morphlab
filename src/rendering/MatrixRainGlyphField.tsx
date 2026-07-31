@@ -82,7 +82,7 @@ export function MatrixRainGlyphField({
       return;
     }
 
-    setUniformValue(uniforms, "uBrightness", Math.max(0, fractal.colorIntensity));
+    setUniformValue(uniforms, "uBrightness", 0.3 + Math.max(0, fractal.colorIntensity) * 1.7);
     setUniformValue(uniforms, "uCoverageRadius", fractal.radiusMeters);
     setUniformValue(uniforms, "uFallSpeed", fractal.displacementMeters);
     setUniformValue(uniforms, "uGlyphDensity", Math.max(0.35, Math.abs(fractal.frequency)));
@@ -219,7 +219,7 @@ const MATRIX_RAIN_VERTEX_SHADER = `
   }
 
   void main() {
-    float radius = clamp(uCoverageRadius, 8.0, 1000.0);
+    float radius = clamp(uCoverageRadius, 8.0, 80.0);
     float density = max(abs(uGlyphDensity), 0.35);
     float columnIndex = instanceGridPosition.x;
     float rowIndex = instanceGridPosition.y;
