@@ -10,6 +10,7 @@ export function ExperimentalGlslPanel({
   const isMatrixRainActive = splatEffects.settings.mode === "matrixRain";
   const isPassiveCurlActive = splatEffects.settings.mode === "passiveCurlNoise";
   const fractal = splatEffects.settings.fractalBreathing;
+  const matrixRain = splatEffects.settings.matrixRain;
   const disableExperimentalGlsl = () => {
     splatEffects.setMode("off");
     splatEffects.pause();
@@ -148,6 +149,97 @@ export function ExperimentalGlslPanel({
           value={fractal.colorIntensity}
         />
       </ControlRow>
+      {isMatrixRainActive ? (
+        <>
+          <ControlRow label={`Scene Ghost Alpha ${matrixRain.dormantAlpha.toFixed(3)}`}>
+            <input
+              max="0.4"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("dormantAlpha", event.currentTarget.valueAsNumber)
+              }
+              step="0.005"
+              type="range"
+              value={matrixRain.dormantAlpha}
+            />
+          </ControlRow>
+          <ControlRow label={`Rain Reveal Boost ${matrixRain.revealBoost.toFixed(2)}x`}>
+            <input
+              max="6"
+              min="0.1"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("revealBoost", event.currentTarget.valueAsNumber)
+              }
+              step="0.05"
+              type="range"
+              value={matrixRain.revealBoost}
+            />
+          </ControlRow>
+          <ControlRow label={`Ground Crawl ${matrixRain.crawlStrength.toFixed(2)}`}>
+            <input
+              max="1"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("crawlStrength", event.currentTarget.valueAsNumber)
+              }
+              step="0.01"
+              type="range"
+              value={matrixRain.crawlStrength}
+            />
+          </ControlRow>
+          <ControlRow label={`Sky Snow Suppression ${matrixRain.snowSuppression.toFixed(2)}`}>
+            <input
+              max="1"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue(
+                  "snowSuppression",
+                  event.currentTarget.valueAsNumber,
+                )
+              }
+              step="0.01"
+              type="range"
+              value={matrixRain.snowSuppression}
+            />
+          </ControlRow>
+          <ControlRow label={`Rain Lit Alpha ${matrixRain.activeAlpha.toFixed(2)}`}>
+            <input
+              max="1"
+              min="0"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("activeAlpha", event.currentTarget.valueAsNumber)
+              }
+              step="0.01"
+              type="range"
+              value={matrixRain.activeAlpha}
+            />
+          </ControlRow>
+          <ControlRow label={`Ghost Splat Scale ${matrixRain.dormantScale.toFixed(2)}x`}>
+            <input
+              max="1"
+              min="0.01"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("dormantScale", event.currentTarget.valueAsNumber)
+              }
+              step="0.01"
+              type="range"
+              value={matrixRain.dormantScale}
+            />
+          </ControlRow>
+          <ControlRow label={`Rain Lit Splat Scale ${matrixRain.activeScale.toFixed(2)}x`}>
+            <input
+              max="1.5"
+              min="0.01"
+              onChange={(event) =>
+                splatEffects.setMatrixRainValue("activeScale", event.currentTarget.valueAsNumber)
+              }
+              step="0.01"
+              type="range"
+              value={matrixRain.activeScale}
+            />
+          </ControlRow>
+        </>
+      ) : null}
       <ControlRow label={`Center X ${fractal.centerX.toFixed(2)}`}>
         <input
           max="10"

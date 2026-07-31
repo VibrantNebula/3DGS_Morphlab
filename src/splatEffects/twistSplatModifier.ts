@@ -28,6 +28,13 @@ export function createTwistModifierControls(): TwistModifierControls {
   const fractalProgressUniform = dyno.dynoFloat(1);
   const fractalRadiusUniform = dyno.dynoFloat(2.5);
   const fractalTimeUniform = dyno.dynoFloat(0);
+  const matrixRainActiveAlphaUniform = dyno.dynoFloat(0.82);
+  const matrixRainActiveScaleUniform = dyno.dynoFloat(0.72);
+  const matrixRainCrawlStrengthUniform = dyno.dynoFloat(0.65);
+  const matrixRainDormantAlphaUniform = dyno.dynoFloat(0.08);
+  const matrixRainDormantScaleUniform = dyno.dynoFloat(0.18);
+  const matrixRainRevealBoostUniform = dyno.dynoFloat(2.2);
+  const matrixRainSnowSuppressionUniform = dyno.dynoFloat(0.55);
 
   const modifier = dyno.dynoBlock(
     { gsplat: dyno.Gsplat },
@@ -230,6 +237,22 @@ export function createTwistModifierControls(): TwistModifierControls {
               float cellStripe = 1.0 - smoothstep(0.08, 0.22, abs(fract(p.x * density) - 0.5));
               float depthFade = mix(0.5, 1.0, step(0.52, morphLabHash21(vec2(columnIndex, floor(p.z * density)))));
               return clamp(columnVisible * cellStripe * depthFade * max(cursor, trail * 0.48), 0.0, 1.0);
+            }
+
+            float morphLabMatrixHorizontalCrawlField(vec3 p, float phase, float frequency) {
+              float density = max(abs(frequency), 0.35);
+              float floorBand = smoothstep(-3.0, -0.35, p.y) *
+                (1.0 - smoothstep(0.8, 4.2, p.y));
+              float scanCoord = p.z * density * 0.28 + p.x * density * 0.08 - phase * 0.22;
+              float crawl = 1.0 - fract(morphLabMatrixRainWobble(scanCoord));
+              float head = smoothstep(0.9, 1.0, crawl);
+              float trail = smoothstep(0.32, 1.0, crawl) * 0.38;
+              float rowStripe = 1.0 - smoothstep(
+                0.04,
+                0.2,
+                abs(fract((p.x + p.z * 0.24) * density * 0.82) - 0.5)
+              );
+              return clamp(floorBand * (head + trail) * mix(0.42, 1.0, rowStripe), 0.0, 1.0);
             }
 
             vec3 morphLabMatrixRainColor(vec3 sceneColor, float field, float phase, vec3 p) {
@@ -812,6 +835,13 @@ export function createTwistModifierControls(): TwistModifierControls {
           fractalRadius: "float",
           fractalTime: "float",
           gsplat: dyno.Gsplat,
+          matrixRainActiveAlpha: "float",
+          matrixRainActiveScale: "float",
+          matrixRainCrawlStrength: "float",
+          matrixRainDormantAlpha: "float",
+          matrixRainDormantScale: "float",
+          matrixRainRevealBoost: "float",
+          matrixRainSnowSuppression: "float",
           mode: "int",
           twistAxis: "int",
           twistCenter: "vec3",
@@ -895,13 +925,24 @@ export function createTwistModifierControls(): TwistModifierControls {
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.72, safeRadius, length(p));
             float phase = ${inputs.fractalProgress} * 6.28318530718 + ${inputs.fractalTime} * 0.92;
-            float field = morphLabMatrixRainField(p, phase, ${inputs.fractalFrequency});
+            float verticalField = morphLabMatrixRainField(p, phase, ${inputs.fractalFrequency});
+            float crawlField = morphLabMatrixHorizontalCrawlField(
+              p,
+              phase,
+              ${inputs.fractalFrequency}
+            ) * ${inputs.matrixRainCrawlStrength};
+            float field = max(verticalField, crawlField);
             float weightedField = field * radialFalloff;
             float matrixIntensity = max(${inputs.fractalColorIntensity}, 0.18);
-            float visibleCode = clamp(weightedField * matrixIntensity, 0.0, 1.0);
-            float codeReveal = smoothstep(0.16, 0.9, visibleCode);
-            float codeAfterglow = smoothstep(0.025, 0.42, visibleCode) * 0.14;
+            float visibleCode = clamp(weightedField * matrixIntensity * ${inputs.matrixRainRevealBoost}, 0.0, 1.0);
+            float codeReveal = smoothstep(0.1, 0.78, visibleCode);
+            float codeAfterglow = smoothstep(0.025, 0.38, visibleCode) * 0.2;
             float materialize = clamp(codeReveal + codeAfterglow, 0.0, 1.0);
+            materialize = mix(
+              materialize,
+              pow(materialize, 1.0 + ${inputs.matrixRainSnowSuppression} * 2.4),
+              ${inputs.matrixRainSnowSuppression}
+            );
             float density = max(abs(${inputs.fractalFrequency}), 0.35);
             float columnCenterX = (floor(p.x * density) + 0.5) / density;
             float columnSnap = clamp(${inputs.fractalDisplacement} * 0.1, 0.0, 0.22);
@@ -913,7 +954,11 @@ export function createTwistModifierControls(): TwistModifierControls {
               columnSnap * radialFalloff
             );
             ${outputs.gsplat}.scales = max(
-              ${inputs.gsplat}.scales * mix(0.08, 0.58, materialize),
+              ${inputs.gsplat}.scales * mix(
+                ${inputs.matrixRainDormantScale},
+                ${inputs.matrixRainActiveScale},
+                materialize
+              ),
               vec3(0.00001)
             );
             vec3 codeColor = morphLabMatrixRainColor(${inputs.gsplat}.rgba.rgb, field, phase, p);
@@ -927,8 +972,8 @@ export function createTwistModifierControls(): TwistModifierControls {
               materialize
             );
             ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * mix(
-              0.006 * radialFalloff,
-              0.72,
+              ${inputs.matrixRainDormantAlpha} * radialFalloff,
+              ${inputs.matrixRainActiveAlpha},
               materialize
             );
             ${outputs.gsplat}.rgba.rgb = mix(
@@ -992,6 +1037,13 @@ export function createTwistModifierControls(): TwistModifierControls {
         fractalRadius: fractalRadiusUniform,
         fractalTime: fractalTimeUniform,
         gsplat,
+        matrixRainActiveAlpha: matrixRainActiveAlphaUniform,
+        matrixRainActiveScale: matrixRainActiveScaleUniform,
+        matrixRainCrawlStrength: matrixRainCrawlStrengthUniform,
+        matrixRainDormantAlpha: matrixRainDormantAlphaUniform,
+        matrixRainDormantScale: matrixRainDormantScaleUniform,
+        matrixRainRevealBoost: matrixRainRevealBoostUniform,
+        matrixRainSnowSuppression: matrixRainSnowSuppressionUniform,
         mode: modeUniform,
         twistAxis: twistAxisUniform,
         twistCenter: twistCenterUniform,
@@ -1009,6 +1061,7 @@ export function createTwistModifierControls(): TwistModifierControls {
     update: (settings) => {
       const twist = settings.twist;
       const fractal = settings.fractalBreathing;
+      const matrixRain = settings.matrixRain;
       modeUniform.value = readModifierMode(settings.mode);
       twistAxisUniform.value = axisToIndex(twist.axis);
       twistEmitterCountUniform.value = twist.emitterCount;
@@ -1026,6 +1079,13 @@ export function createTwistModifierControls(): TwistModifierControls {
       fractalProgressUniform.value = settings.timeline.progress;
       fractalRadiusUniform.value = fractal.radiusMeters;
       fractalTimeUniform.value = settings.timeline.elapsedSeconds;
+      matrixRainActiveAlphaUniform.value = matrixRain.activeAlpha;
+      matrixRainActiveScaleUniform.value = matrixRain.activeScale;
+      matrixRainCrawlStrengthUniform.value = matrixRain.crawlStrength;
+      matrixRainDormantAlphaUniform.value = matrixRain.dormantAlpha;
+      matrixRainDormantScaleUniform.value = matrixRain.dormantScale;
+      matrixRainRevealBoostUniform.value = matrixRain.revealBoost;
+      matrixRainSnowSuppressionUniform.value = matrixRain.snowSuppression;
     },
   };
 }

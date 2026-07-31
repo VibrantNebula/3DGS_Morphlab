@@ -40,6 +40,15 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       frequency: clamp(settings.fractalBreathing.frequency, -1, 16),
       radiusMeters: clamp(settings.fractalBreathing.radiusMeters, 0.1, 1000),
     },
+    matrixRain: {
+      activeAlpha: clamp(settings.matrixRain.activeAlpha, 0, 1),
+      activeScale: clamp(settings.matrixRain.activeScale, 0.01, 1.5),
+      crawlStrength: clamp(settings.matrixRain.crawlStrength, 0, 1),
+      dormantAlpha: clamp(settings.matrixRain.dormantAlpha, 0, 0.4),
+      dormantScale: clamp(settings.matrixRain.dormantScale, 0.01, 1),
+      revealBoost: clamp(settings.matrixRain.revealBoost, 0.1, 6),
+      snowSuppression: clamp(settings.matrixRain.snowSuppression, 0, 1),
+    },
     mode: settings.mode,
     screenKaleidoscope: {
       angleDegrees: clamp(settings.screenKaleidoscope.angleDegrees, -180, 180),
@@ -107,6 +116,7 @@ export function createAnimatedSplatEffectSettings(
       colorIntensity,
       displacementMeters,
     },
+    matrixRain: settings.matrixRain,
     twist: {
       ...settings.twist,
       strengthEnd:
