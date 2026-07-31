@@ -103,6 +103,33 @@ export function SplatEffectsPanel({
               <option value="passiveCurlNoise">Passive Curl Noise (Prototype)</option>
               <option value="matrixRain">Matrix Rain (Prototype)</option>
             </optgroup>
+            <optgroup label="Deep Fractal & Noise">
+              <option value="mandelbulbBloom">Mandelbulb Bloom (Prototype)</option>
+              <option value="mengerTunnel">Menger Tunnel (Prototype)</option>
+              <option value="juliaOrbitWeb">Julia Orbit Web (Prototype)</option>
+              <option value="kleinBottleFlow">Klein Bottle Flow (Prototype)</option>
+              <option value="hypercubeLattice">Hypercube Lattice (Prototype)</option>
+              <option value="strangeAttractorFog">Strange Attractor Field (Prototype)</option>
+              <option value="lyapunovGarden">Lyapunov Garden (Prototype)</option>
+              <option value="voronoiNebula">Voronoi Nebula (Prototype)</option>
+              <option value="ridgedNoiseTemple">Ridged Noise Temple (Prototype)</option>
+              <option value="curlStorm">Curl Storm (Prototype)</option>
+              <option value="quaternionRose">Quaternion Rose (Prototype)</option>
+              <option value="recursiveTorusKnots">Recursive Torus Knots (Prototype)</option>
+              <option value="perlinMarbleVeins">Perlin Marble Veins (Prototype)</option>
+              <option value="cellularPulseField">Cellular Pulse Field (Prototype)</option>
+              <option value="interferenceMoire">Interference Moire (Prototype)</option>
+              <option value="phyllotaxisVortex">Phyllotaxis Vortex (Prototype)</option>
+              <option value="cantorDustVeil">Cantor Dust Veil (Prototype)</option>
+              <option value="dragonCurveLattice">Dragon Curve Lattice (Prototype)</option>
+              <option value="lissajousKnotField">Lissajous Knot Field (Prototype)</option>
+              <option value="reactionDiffusionSkin">Reaction Diffusion Skin (Prototype)</option>
+              <option value="worleyCrackleShells">Worley Crackle Shells (Prototype)</option>
+              <option value="simplexAurora">Simplex Aurora (Prototype)</option>
+              <option value="logarithmicShellCascade">Logarithmic Shell Cascade (Prototype)</option>
+              <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
+              <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
+            </optgroup>
           </select>
         </div>
       </details>
@@ -185,7 +212,7 @@ export function SplatEffectsPanel({
           </p>
           <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
             <input
-              max="80"
+              max="1000"
               min="0.1"
               onChange={(event) =>
                 splatEffects.setFractalBreathingValue(
@@ -611,6 +638,31 @@ function readSplatEffectMode(value: string): SplatEffectMode {
     value === "fractalFireRing" ||
     value === "passiveCurlNoise" ||
     value === "matrixRain" ||
+    value === "mandelbulbBloom" ||
+    value === "mengerTunnel" ||
+    value === "juliaOrbitWeb" ||
+    value === "kleinBottleFlow" ||
+    value === "hypercubeLattice" ||
+    value === "strangeAttractorFog" ||
+    value === "lyapunovGarden" ||
+    value === "voronoiNebula" ||
+    value === "ridgedNoiseTemple" ||
+    value === "curlStorm" ||
+    value === "quaternionRose" ||
+    value === "recursiveTorusKnots" ||
+    value === "perlinMarbleVeins" ||
+    value === "cellularPulseField" ||
+    value === "interferenceMoire" ||
+    value === "phyllotaxisVortex" ||
+    value === "cantorDustVeil" ||
+    value === "dragonCurveLattice" ||
+    value === "lissajousKnotField" ||
+    value === "reactionDiffusionSkin" ||
+    value === "worleyCrackleShells" ||
+    value === "simplexAurora" ||
+    value === "logarithmicShellCascade" ||
+    value === "kaleidoNoiseCathedral" ||
+    value === "orbitTrapMandala" ||
     value === "twist" ||
     value === "screenKaleidoscope" ||
     value === "volumetricKaleidoscope"
@@ -660,7 +712,38 @@ function isFractalTessellationMode(mode: SplatEffectMode): boolean {
     mode === "arabicRosetteCeiling" ||
     mode === "fractalFireRing" ||
     mode === "passiveCurlNoise" ||
-    mode === "matrixRain"
+    mode === "matrixRain" ||
+    isDeepFractalNoiseMode(mode)
+  );
+}
+
+function isDeepFractalNoiseMode(mode: SplatEffectMode): boolean {
+  return (
+    mode === "mandelbulbBloom" ||
+    mode === "mengerTunnel" ||
+    mode === "juliaOrbitWeb" ||
+    mode === "kleinBottleFlow" ||
+    mode === "hypercubeLattice" ||
+    mode === "strangeAttractorFog" ||
+    mode === "lyapunovGarden" ||
+    mode === "voronoiNebula" ||
+    mode === "ridgedNoiseTemple" ||
+    mode === "curlStorm" ||
+    mode === "quaternionRose" ||
+    mode === "recursiveTorusKnots" ||
+    mode === "perlinMarbleVeins" ||
+    mode === "cellularPulseField" ||
+    mode === "interferenceMoire" ||
+    mode === "phyllotaxisVortex" ||
+    mode === "cantorDustVeil" ||
+    mode === "dragonCurveLattice" ||
+    mode === "lissajousKnotField" ||
+    mode === "reactionDiffusionSkin" ||
+    mode === "worleyCrackleShells" ||
+    mode === "simplexAurora" ||
+    mode === "logarithmicShellCascade" ||
+    mode === "kaleidoNoiseCathedral" ||
+    mode === "orbitTrapMandala"
   );
 }
 
@@ -744,6 +827,56 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
       return "Passive Curl Noise (Prototype)";
     case "matrixRain":
       return "Matrix Rain (Prototype)";
+    case "mandelbulbBloom":
+      return "Mandelbulb Bloom (Prototype)";
+    case "mengerTunnel":
+      return "Menger Tunnel (Prototype)";
+    case "juliaOrbitWeb":
+      return "Julia Orbit Web (Prototype)";
+    case "kleinBottleFlow":
+      return "Klein Bottle Flow (Prototype)";
+    case "hypercubeLattice":
+      return "Hypercube Lattice (Prototype)";
+    case "strangeAttractorFog":
+      return "Strange Attractor Field (Prototype)";
+    case "lyapunovGarden":
+      return "Lyapunov Garden (Prototype)";
+    case "voronoiNebula":
+      return "Voronoi Nebula (Prototype)";
+    case "ridgedNoiseTemple":
+      return "Ridged Noise Temple (Prototype)";
+    case "curlStorm":
+      return "Curl Storm (Prototype)";
+    case "quaternionRose":
+      return "Quaternion Rose (Prototype)";
+    case "recursiveTorusKnots":
+      return "Recursive Torus Knots (Prototype)";
+    case "perlinMarbleVeins":
+      return "Perlin Marble Veins (Prototype)";
+    case "cellularPulseField":
+      return "Cellular Pulse Field (Prototype)";
+    case "interferenceMoire":
+      return "Interference Moire (Prototype)";
+    case "phyllotaxisVortex":
+      return "Phyllotaxis Vortex (Prototype)";
+    case "cantorDustVeil":
+      return "Cantor Dust Veil (Prototype)";
+    case "dragonCurveLattice":
+      return "Dragon Curve Lattice (Prototype)";
+    case "lissajousKnotField":
+      return "Lissajous Knot Field (Prototype)";
+    case "reactionDiffusionSkin":
+      return "Reaction Diffusion Skin (Prototype)";
+    case "worleyCrackleShells":
+      return "Worley Crackle Shells (Prototype)";
+    case "simplexAurora":
+      return "Simplex Aurora (Prototype)";
+    case "logarithmicShellCascade":
+      return "Logarithmic Shell Cascade (Prototype)";
+    case "kaleidoNoiseCathedral":
+      return "Kaleido Noise Cathedral (Prototype)";
+    case "orbitTrapMandala":
+      return "Orbit Trap Mandala (Prototype)";
     case "off":
     case "screenKaleidoscope":
     case "twist":

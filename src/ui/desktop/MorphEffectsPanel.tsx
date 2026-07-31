@@ -94,6 +94,35 @@ export function MorphEffectsPanel({
               <option value="stainedGlassWeb">Stained Glass Web Reveal (WIP)</option>
               <option value="dendriteBloom">Dendrite Bloom Reveal (WIP)</option>
             </optgroup>
+            <optgroup label="Deep Fractal & Noise Reveals">
+              <option value="mandelbulbBloom">Mandelbulb Bloom Reveal (WIP)</option>
+              <option value="mengerTunnel">Menger Tunnel Reveal (WIP)</option>
+              <option value="juliaOrbitWeb">Julia Orbit Web Reveal (WIP)</option>
+              <option value="kleinBottleFlow">Klein Bottle Flow Reveal (WIP)</option>
+              <option value="hypercubeLattice">Hypercube Lattice Reveal (WIP)</option>
+              <option value="strangeAttractorFog">Strange Attractor Reveal (WIP)</option>
+              <option value="lyapunovGarden">Lyapunov Garden Reveal (WIP)</option>
+              <option value="voronoiNebula">Voronoi Nebula Reveal (WIP)</option>
+              <option value="ridgedNoiseTemple">Ridged Noise Temple Reveal (WIP)</option>
+              <option value="curlStorm">Curl Storm Reveal (WIP)</option>
+              <option value="quaternionRose">Quaternion Rose Reveal (WIP)</option>
+              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (WIP)</option>
+              <option value="perlinMarbleVeins">Perlin Marble Veins Reveal (WIP)</option>
+              <option value="cellularPulseField">Cellular Pulse Field Reveal (WIP)</option>
+              <option value="interferenceMoire">Interference Moire Reveal (WIP)</option>
+              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (WIP)</option>
+              <option value="cantorDustVeil">Cantor Dust Veil Reveal (WIP)</option>
+              <option value="dragonCurveLattice">Dragon Curve Lattice Reveal (WIP)</option>
+              <option value="lissajousKnotField">Lissajous Knot Field Reveal (WIP)</option>
+              <option value="reactionDiffusionSkin">Reaction Diffusion Skin Reveal (WIP)</option>
+              <option value="worleyCrackleShells">Worley Crackle Shells Reveal (WIP)</option>
+              <option value="simplexAurora">Simplex Aurora Reveal (WIP)</option>
+              <option value="logarithmicShellCascade">
+                Logarithmic Shell Cascade Reveal (WIP)
+              </option>
+              <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal (WIP)</option>
+              <option value="orbitTrapMandala">Orbit Trap Mandala Reveal (WIP)</option>
+            </optgroup>
             <optgroup label="Star Geometry Reveals">
               <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
               <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
@@ -295,6 +324,31 @@ function readMorphMaskMode(value: string): MorphMaskMode {
     case "crystalMosaic":
     case "recursiveEye":
     case "fractalCircuit":
+    case "mandelbulbBloom":
+    case "mengerTunnel":
+    case "juliaOrbitWeb":
+    case "kleinBottleFlow":
+    case "hypercubeLattice":
+    case "strangeAttractorFog":
+    case "lyapunovGarden":
+    case "voronoiNebula":
+    case "ridgedNoiseTemple":
+    case "curlStorm":
+    case "quaternionRose":
+    case "recursiveTorusKnots":
+    case "perlinMarbleVeins":
+    case "cellularPulseField":
+    case "interferenceMoire":
+    case "phyllotaxisVortex":
+    case "cantorDustVeil":
+    case "dragonCurveLattice":
+    case "lissajousKnotField":
+    case "reactionDiffusionSkin":
+    case "worleyCrackleShells":
+    case "simplexAurora":
+    case "logarithmicShellCascade":
+    case "kaleidoNoiseCathedral":
+    case "orbitTrapMandala":
     case "recursiveLightning":
     case "recursiveRosette":
     case "domainMelt":

@@ -446,6 +446,56 @@ function modeLabel(mode: SplatEffectMode): string {
       return "Curl";
     case "matrixRain":
       return "Matrix";
+    case "mandelbulbBloom":
+      return "Mandelbulb";
+    case "mengerTunnel":
+      return "Menger";
+    case "juliaOrbitWeb":
+      return "Julia Web";
+    case "kleinBottleFlow":
+      return "Klein Flow";
+    case "hypercubeLattice":
+      return "Hypercube";
+    case "strangeAttractorFog":
+      return "Attractor";
+    case "lyapunovGarden":
+      return "Lyapunov";
+    case "voronoiNebula":
+      return "Voronoi";
+    case "ridgedNoiseTemple":
+      return "Ridged";
+    case "curlStorm":
+      return "Curl Storm";
+    case "quaternionRose":
+      return "Quat Rose";
+    case "recursiveTorusKnots":
+      return "Torus Knots";
+    case "perlinMarbleVeins":
+      return "Marble";
+    case "cellularPulseField":
+      return "Cell Pulse";
+    case "interferenceMoire":
+      return "Moire";
+    case "phyllotaxisVortex":
+      return "Phyllotaxis";
+    case "cantorDustVeil":
+      return "Cantor";
+    case "dragonCurveLattice":
+      return "Dragon";
+    case "lissajousKnotField":
+      return "Lissajous";
+    case "reactionDiffusionSkin":
+      return "Reaction";
+    case "worleyCrackleShells":
+      return "Worley";
+    case "simplexAurora":
+      return "Aurora";
+    case "logarithmicShellCascade":
+      return "Log Shell";
+    case "kaleidoNoiseCathedral":
+      return "Noise Cathedral";
+    case "orbitTrapMandala":
+      return "Orbit Trap";
     case "twist":
       return "Volumetric Twist";
     case "volumetricKaleidoscope":
@@ -495,7 +545,38 @@ function isFractalMode(mode: SplatEffectMode): boolean {
     mode === "arabicRosetteCeiling" ||
     mode === "fractalFireRing" ||
     mode === "passiveCurlNoise" ||
-    mode === "matrixRain"
+    mode === "matrixRain" ||
+    isDeepFractalMode(mode)
+  );
+}
+
+function isDeepFractalMode(mode: SplatEffectMode): boolean {
+  return (
+    mode === "mandelbulbBloom" ||
+    mode === "mengerTunnel" ||
+    mode === "juliaOrbitWeb" ||
+    mode === "kleinBottleFlow" ||
+    mode === "hypercubeLattice" ||
+    mode === "strangeAttractorFog" ||
+    mode === "lyapunovGarden" ||
+    mode === "voronoiNebula" ||
+    mode === "ridgedNoiseTemple" ||
+    mode === "curlStorm" ||
+    mode === "quaternionRose" ||
+    mode === "recursiveTorusKnots" ||
+    mode === "perlinMarbleVeins" ||
+    mode === "cellularPulseField" ||
+    mode === "interferenceMoire" ||
+    mode === "phyllotaxisVortex" ||
+    mode === "cantorDustVeil" ||
+    mode === "dragonCurveLattice" ||
+    mode === "lissajousKnotField" ||
+    mode === "reactionDiffusionSkin" ||
+    mode === "worleyCrackleShells" ||
+    mode === "simplexAurora" ||
+    mode === "logarithmicShellCascade" ||
+    mode === "kaleidoNoiseCathedral" ||
+    mode === "orbitTrapMandala"
   );
 }
 
@@ -578,6 +659,56 @@ function nextFractalMode(mode: SplatEffectMode): SplatEffectMode {
     case "passiveCurlNoise":
       return "matrixRain";
     case "matrixRain":
+      return "mandelbulbBloom";
+    case "mandelbulbBloom":
+      return "mengerTunnel";
+    case "mengerTunnel":
+      return "juliaOrbitWeb";
+    case "juliaOrbitWeb":
+      return "kleinBottleFlow";
+    case "kleinBottleFlow":
+      return "hypercubeLattice";
+    case "hypercubeLattice":
+      return "strangeAttractorFog";
+    case "strangeAttractorFog":
+      return "lyapunovGarden";
+    case "lyapunovGarden":
+      return "voronoiNebula";
+    case "voronoiNebula":
+      return "ridgedNoiseTemple";
+    case "ridgedNoiseTemple":
+      return "curlStorm";
+    case "curlStorm":
+      return "quaternionRose";
+    case "quaternionRose":
+      return "recursiveTorusKnots";
+    case "recursiveTorusKnots":
+      return "perlinMarbleVeins";
+    case "perlinMarbleVeins":
+      return "cellularPulseField";
+    case "cellularPulseField":
+      return "interferenceMoire";
+    case "interferenceMoire":
+      return "phyllotaxisVortex";
+    case "phyllotaxisVortex":
+      return "cantorDustVeil";
+    case "cantorDustVeil":
+      return "dragonCurveLattice";
+    case "dragonCurveLattice":
+      return "lissajousKnotField";
+    case "lissajousKnotField":
+      return "reactionDiffusionSkin";
+    case "reactionDiffusionSkin":
+      return "worleyCrackleShells";
+    case "worleyCrackleShells":
+      return "simplexAurora";
+    case "simplexAurora":
+      return "logarithmicShellCascade";
+    case "logarithmicShellCascade":
+      return "kaleidoNoiseCathedral";
+    case "kaleidoNoiseCathedral":
+      return "orbitTrapMandala";
+    case "orbitTrapMandala":
     case "off":
     case "screenKaleidoscope":
     case "twist":

@@ -190,6 +190,27 @@ export function createTwistModifierControls(): TwistModifierControls {
               return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
             }
 
+            float morphLabValueNoise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+              float a = morphLabHash21(i);
+              float b = morphLabHash21(i + vec2(1.0, 0.0));
+              float c = morphLabHash21(i + vec2(0.0, 1.0));
+              float d = morphLabHash21(i + vec2(1.0, 1.0));
+              return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+            }
+
+            float morphLabFbm2(vec2 p) {
+              float total = 0.0;
+              float amplitude = 0.55;
+              for (int index = 0; index < 4; index++) {
+                total += morphLabValueNoise(p) * amplitude;
+                p = p * 1.92 + vec2(2.73, -1.87);
+                amplitude *= 0.48;
+              }
+              return total;
+            }
+
             float morphLabMatrixRainField(vec3 p, float phase, float frequency) {
               float density = max(abs(frequency), 0.35);
               vec2 columnCell = floor(p.xz * density);
@@ -564,6 +585,135 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(max(max(star, rosette * 0.7), max(spokes * 0.5, max(polygon, recursive * 0.5))), 0.0, 1.0);
             }
 
+            float morphLabDeepFractalSplatField(int mode, vec3 p, float phase, float frequency) {
+              float f = max(abs(frequency), 0.15);
+              vec3 q3 = p * (1.35 + f * 0.18);
+              vec2 q = q3.xz;
+              float radius = max(length(q3), 0.0001);
+              float planarRadius = max(length(q), 0.0001);
+              float angle = atan(q.y, q.x);
+              float field = 0.0;
+
+              if (mode == 43) {
+                vec3 z = q3;
+                float orbit = 8.0;
+                for (int index = 0; index < 4; index++) {
+                  orbit = min(orbit, length(z));
+                  z = abs(z) / max(dot(z, z), 0.08) - vec3(0.6, 0.48, 0.72);
+                }
+                field = 1.0 - smoothstep(0.1, 1.2, orbit);
+              } else if (mode == 44) {
+                vec3 z = abs(fract(q3 * 0.72 + 0.5) - 0.5);
+                for (int index = 0; index < 4; index++) {
+                  z = abs(z) * 2.35 - vec3(0.62);
+                }
+                field = 1.0 - smoothstep(0.035, 0.38, min(min(abs(z.x), abs(z.y)), abs(z.z)));
+              } else if (mode == 45) {
+                vec2 z = q * 0.74;
+                float trap = 6.0;
+                for (int index = 0; index < 6; index++) {
+                  z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + vec2(-0.72 + 0.1 * sin(phase), 0.29);
+                  trap = min(trap, abs(length(z) - 0.74));
+                }
+                field = 1.0 - smoothstep(0.01, 0.18, trap);
+              } else if (mode == 46) {
+                field = 0.5 + 0.5 * sin((q.x / planarRadius + q.y / (abs(q3.y) + 0.35)) * 8.0 + phase + radius * 4.0);
+              } else if (mode == 47) {
+                field = max(max(
+                  1.0 - smoothstep(0.08, 0.22, abs(sin(q3.x * 5.0 + phase))),
+                  1.0 - smoothstep(0.08, 0.22, abs(sin(q3.y * 5.0 - phase)))
+                ), 1.0 - smoothstep(0.08, 0.22, abs(sin(q3.z * 5.0 + phase * 0.7))));
+              } else if (mode == 48) {
+                vec2 z = vec2(0.1, 0.0);
+                for (int index = 0; index < 5; index++) {
+                  z = vec2(sin(z.y * 2.2 + q.x), cos(z.x * 1.9 - q.y)) + q * 0.18;
+                }
+                field = 0.5 + 0.5 * sin(length(z) * 7.0 + phase);
+              } else if (mode == 49) {
+                float a = 3.72 + sin(q.x + phase) * 0.3;
+                float b = 2.91 + cos(q.y - phase) * 0.4;
+                float x = fract(sin(q.x * a) * 437.3);
+                field = 0.5 + 0.5 * sin((x * b + q3.y) * 12.0);
+              } else if (mode == 50) {
+                vec2 cell = floor(q * 3.0);
+                vec2 local = fract(q * 3.0) - 0.5;
+                float nearest = 8.0;
+                for (int x = -1; x <= 1; x++) {
+                  for (int y = -1; y <= 1; y++) {
+                    vec2 offset = vec2(float(x), float(y));
+                    vec2 point = offset + vec2(
+                      morphLabHash21(cell + offset),
+                      morphLabHash21(cell + offset + 11.3)
+                    ) - local;
+                    nearest = min(nearest, length(point));
+                  }
+                }
+                field = 1.0 - smoothstep(0.08, 0.48, nearest);
+              } else if (mode == 51) {
+                float ridges = 1.0 - abs(2.0 * morphLabFbm2(q * 1.8 + phase * 0.08) - 1.0);
+                field = pow(ridges, 2.25);
+              } else if (mode == 52) {
+                vec2 warp = vec2(
+                  morphLabFbm2(q + phase * 0.15),
+                  morphLabFbm2(q.yx - phase * 0.12)
+                );
+                field = 0.5 + 0.5 * sin((q.x + warp.x * 2.0) * 5.0 + (q.y + warp.y * 2.0) * 4.0);
+              } else if (mode == 53) {
+                field = 0.5 + 0.5 * cos(radius * 8.0 + sin(angle * 4.0 + phase) * 3.0 + q3.y * 2.0);
+              } else if (mode == 54) {
+                float torus = abs(length(q) - (0.55 + 0.12 * sin(q3.y * 3.0 + phase)));
+                field = 1.0 - smoothstep(0.03, 0.18, abs(sin(torus * 24.0 + angle * 5.0)));
+              } else if (mode == 55) {
+                field = 0.5 + 0.5 * sin(q.x * 7.0 + morphLabFbm2(q * 2.0 + phase * 0.1) * 5.0 + q3.y * 2.0);
+              } else if (mode == 56) {
+                vec2 c = abs(fract(q * 4.0 + phase * 0.03) - 0.5);
+                field = 1.0 - smoothstep(0.03, 0.25, max(c.x, c.y));
+              } else if (mode == 57) {
+                field = 0.5 + 0.5 * sin(q.x * 9.0 + phase) * cos(q.y * 11.0 - phase * 1.2);
+              } else if (mode == 58) {
+                float n = floor(planarRadius * 18.0 + phase * 2.0);
+                float golden = n * 2.399963;
+                field = 1.0 - smoothstep(0.015, 0.14, abs(sin(angle - golden) * planarRadius));
+              } else if (mode == 59) {
+                vec2 c = fract(q * 3.0);
+                field = step(0.66, max(c.x, c.y)) * (1.0 - smoothstep(0.0, 1.8, radius));
+              } else if (mode == 60) {
+                vec2 z = q;
+                for (int index = 0; index < 5; index++) {
+                  z = abs(z) / max(dot(z, z), 0.22) - vec2(0.76, 0.54);
+                }
+                field = 0.5 + 0.5 * sin(length(z) * 4.0 + phase);
+              } else if (mode == 61) {
+                field = 0.5 + 0.5 * sin(sin(q.x * 3.0 + phase) * 5.0 + cos(q.y * 4.0 - phase) * 4.0 + q3.y);
+              } else if (mode == 62) {
+                vec2 a = vec2(morphLabFbm2(q + phase * 0.07), morphLabFbm2(q.yx - phase * 0.09));
+                vec2 b = vec2(morphLabFbm2(q * 1.7 - a), morphLabFbm2(q.yx * 1.7 + a));
+                field = smoothstep(0.25, 0.85, length(a - b));
+              } else if (mode == 63) {
+                vec2 c = fract(q * 5.0) - 0.5;
+                field = 1.0 - smoothstep(0.08, 0.18, abs(min(abs(c.x), abs(c.y)) - 0.12 * morphLabFbm2(q * 2.0)));
+              } else if (mode == 64) {
+                field = smoothstep(0.18, 0.95, morphLabFbm2(q * 2.5 + vec2(phase * 0.08, -phase * 0.05)));
+              } else if (mode == 65) {
+                field = 0.5 + 0.5 * sin(log(radius + 0.04) * 11.0 + angle * 9.0 + phase * 1.6);
+              } else if (mode == 66) {
+                vec2 folded = abs(fract(q * 2.0 + 0.5) - 0.5);
+                field = max(
+                  morphLabCircleStroke(folded, vec2(0.0), 0.28, 0.035),
+                  0.5 + 0.5 * sin(morphLabFbm2(folded * 8.0) * 9.0 + phase)
+                );
+              } else if (mode == 67) {
+                vec2 z = q * 0.6;
+                float trap = 7.0;
+                for (int index = 0; index < 5; index++) {
+                  z = abs(z) / max(dot(z, z), 0.18) - vec2(0.54 + 0.1 * sin(phase), 0.48);
+                  trap = min(trap, abs(length(z) - 0.42));
+                }
+                field = 1.0 - smoothstep(0.02, 0.22, trap);
+              }
+              return clamp(field, 0.0, 1.0);
+            }
+
             float morphLabTessellationField(int mode, vec3 p, float phase, float frequency) {
               if (mode == 5) {
                 vec2 folded = morphLabFoldSquare(p.xz * frequency + phase * 0.08);
@@ -635,6 +785,9 @@ export function createTwistModifierControls(): TwistModifierControls {
               }
               if (mode == 42) {
                 return morphLabMatrixRainField(p, phase, frequency);
+              }
+              if (mode >= 43 && mode <= 67) {
+                return morphLabDeepFractalSplatField(mode, p, phase, frequency);
               }
               return morphLabTunnelField(p, phase, frequency);
             }
@@ -773,7 +926,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               vec3(1.0, 0.2, 0.85),
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
-          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 41) {
+          } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 67) {
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
@@ -949,6 +1102,56 @@ function readModifierMode(mode: SplatEffectSettings["mode"]): number {
       return 41;
     case "matrixRain":
       return 42;
+    case "mandelbulbBloom":
+      return 43;
+    case "mengerTunnel":
+      return 44;
+    case "juliaOrbitWeb":
+      return 45;
+    case "kleinBottleFlow":
+      return 46;
+    case "hypercubeLattice":
+      return 47;
+    case "strangeAttractorFog":
+      return 48;
+    case "lyapunovGarden":
+      return 49;
+    case "voronoiNebula":
+      return 50;
+    case "ridgedNoiseTemple":
+      return 51;
+    case "curlStorm":
+      return 52;
+    case "quaternionRose":
+      return 53;
+    case "recursiveTorusKnots":
+      return 54;
+    case "perlinMarbleVeins":
+      return 55;
+    case "cellularPulseField":
+      return 56;
+    case "interferenceMoire":
+      return 57;
+    case "phyllotaxisVortex":
+      return 58;
+    case "cantorDustVeil":
+      return 59;
+    case "dragonCurveLattice":
+      return 60;
+    case "lissajousKnotField":
+      return 61;
+    case "reactionDiffusionSkin":
+      return 62;
+    case "worleyCrackleShells":
+      return 63;
+    case "simplexAurora":
+      return 64;
+    case "logarithmicShellCascade":
+      return 65;
+    case "kaleidoNoiseCathedral":
+      return 66;
+    case "orbitTrapMandala":
+      return 67;
     case "off":
     case "screenKaleidoscope":
     case "volumetricKaleidoscope":

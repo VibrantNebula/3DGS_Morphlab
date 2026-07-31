@@ -83,6 +83,121 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return 1.0 - smoothstep(width, width * 2.2, abs(length(p) - radius));
             }
 
+            float morphLabDeepFractalField(float variant, vec3 p, float time) {
+              vec3 q3 = p * 2.15;
+              vec2 q = q3.xz;
+              float radius = max(length(q3), 0.001);
+              float planarRadius = max(length(q), 0.001);
+              float angle = atan(q.y, q.x);
+              float field = 0.0;
+              if (variant < 0.5) {
+                vec3 z = q3;
+                float orbit = 10.0;
+                for (int i = 0; i < 4; i++) {
+                  orbit = min(orbit, length(z));
+                  z = abs(z) / max(dot(z, z), 0.08) - vec3(0.62, 0.48, 0.7);
+                }
+                field = 1.0 - smoothstep(0.12, 1.35, orbit);
+              } else if (variant < 1.5) {
+                vec3 z = abs(fract(q3 * 0.75 + 0.5) - 0.5);
+                for (int i = 0; i < 4; i++) {
+                  z = abs(z) * 2.4 - vec3(0.62);
+                }
+                field = 1.0 - smoothstep(0.04, 0.42, min(min(abs(z.x), abs(z.y)), abs(z.z)));
+              } else if (variant < 2.5) {
+                vec2 z = q * 0.72;
+                float trap = 8.0;
+                for (int i = 0; i < 6; i++) {
+                  z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + vec2(-0.72 + 0.12 * sin(time), 0.29);
+                  trap = min(trap, abs(length(z) - 0.78));
+                }
+                field = 1.0 - smoothstep(0.01, 0.2, trap);
+              } else if (variant < 3.5) {
+                field = 0.5 + 0.5 * sin((q.x / planarRadius + q.y / (abs(q3.y) + 0.35)) * 8.0 + time + radius * 4.0);
+              } else if (variant < 4.5) {
+                field = max(max(morphLabLine(sin(q3.x * 5.0 + time), 0.11), morphLabLine(sin(q3.y * 5.0 - time), 0.11)), morphLabLine(sin(q3.z * 5.0 + time * 0.7), 0.11));
+              } else if (variant < 5.5) {
+                vec2 z = vec2(0.1, 0.0);
+                for (int i = 0; i < 5; i++) {
+                  z = vec2(sin(z.y * 2.2 + q.x), cos(z.x * 1.9 - q.y)) + q * 0.18;
+                }
+                field = 0.5 + 0.5 * sin(length(z) * 7.0 + time);
+              } else if (variant < 6.5) {
+                float a = 3.72 + sin(q.x + time) * 0.3;
+                float b = 2.91 + cos(q.y - time) * 0.4;
+                float x = fract(sin(q.x * a) * 437.3);
+                field = 0.5 + 0.5 * sin((x * b + q3.y) * 12.0);
+              } else if (variant < 7.5) {
+                vec2 cell = floor(q * 3.0);
+                vec2 local = fract(q * 3.0) - 0.5;
+                float nearest = 8.0;
+                for (int x = -1; x <= 1; x++) {
+                  for (int y = -1; y <= 1; y++) {
+                    vec2 offset = vec2(float(x), float(y));
+                    vec2 point = offset + vec2(morphLabRand(cell + offset), morphLabRand(cell + offset + 11.3)) - local;
+                    nearest = min(nearest, length(point));
+                  }
+                }
+                field = 1.0 - smoothstep(0.08, 0.48, nearest);
+              } else if (variant < 8.5) {
+                float ridges = 1.0 - abs(2.0 * morphLabFbm(q * 1.8 + time * 0.08) - 1.0);
+                field = pow(ridges, 2.4);
+              } else if (variant < 9.5) {
+                vec2 warp = vec2(morphLabFbm(q + time * 0.15), morphLabFbm(q.yx - time * 0.12));
+                field = 0.5 + 0.5 * sin((q.x + warp.x * 2.0) * 5.0 + (q.y + warp.y * 2.0) * 4.0);
+              } else if (variant < 10.5) {
+                field = 0.5 + 0.5 * cos(radius * 8.0 + sin(angle * 4.0 + time) * 3.0 + q3.y * 2.0);
+              } else if (variant < 11.5) {
+                float torus = abs(length(q) - (0.55 + 0.12 * sin(q3.y * 3.0 + time)));
+                field = 1.0 - smoothstep(0.03, 0.18, abs(sin(torus * 24.0 + angle * 5.0)));
+              } else if (variant < 12.5) {
+                field = 0.5 + 0.5 * sin(q.x * 7.0 + morphLabFbm(q * 2.0 + time * 0.1) * 5.0 + q3.y * 2.0);
+              } else if (variant < 13.5) {
+                vec2 c = abs(fract(q * 4.0 + time * 0.03) - 0.5);
+                field = 1.0 - smoothstep(0.03, 0.25, max(c.x, c.y));
+              } else if (variant < 14.5) {
+                field = 0.5 + 0.5 * sin(q.x * 9.0 + time) * cos(q.y * 11.0 - time * 1.2);
+              } else if (variant < 15.5) {
+                float n = float(int(mod(floor(planarRadius * 18.0 + time * 2.0), 89.0)));
+                float golden = n * 2.399963;
+                field = 1.0 - smoothstep(0.015, 0.14, abs(sin(angle - golden) * planarRadius));
+              } else if (variant < 16.5) {
+                vec2 c = fract(q * 3.0);
+                field = step(0.66, max(c.x, c.y)) * (1.0 - smoothstep(0.0, 1.8, radius));
+              } else if (variant < 17.5) {
+                vec2 z = q;
+                for (int i = 0; i < 5; i++) {
+                  z = abs(z) / max(dot(z, z), 0.22) - vec2(0.76, 0.54);
+                }
+                field = 0.5 + 0.5 * sin(length(z) * 4.0 + time);
+              } else if (variant < 18.5) {
+                field = 0.5 + 0.5 * sin(sin(q.x * 3.0 + time) * 5.0 + cos(q.y * 4.0 - time) * 4.0 + q3.y);
+              } else if (variant < 19.5) {
+                vec2 a = vec2(morphLabFbm(q + time * 0.07), morphLabFbm(q.yx - time * 0.09));
+                vec2 b = vec2(morphLabFbm(q * 1.7 - a), morphLabFbm(q.yx * 1.7 + a));
+                field = smoothstep(0.25, 0.85, length(a - b));
+              } else if (variant < 20.5) {
+                vec2 c = fract(q * 5.0) - 0.5;
+                field = morphLabLine(min(abs(c.x), abs(c.y)) - 0.12 * morphLabFbm(q * 2.0), 0.08);
+              } else if (variant < 21.5) {
+                field = smoothstep(0.18, 0.95, morphLabFbm(q * 2.5 + vec2(time * 0.08, -time * 0.05)));
+              } else if (variant < 22.5) {
+                field = 0.5 + 0.5 * sin(log(radius + 0.04) * 11.0 + angle * 9.0 + time * 1.6);
+              } else if (variant < 23.5) {
+                vec2 folded = abs(fract(q * 2.0 + 0.5) - 0.5);
+                field = max(morphLabCircleStroke(folded, 0.28, 0.035), 0.5 + 0.5 * sin(morphLabFbm(folded * 8.0) * 9.0 + time));
+              } else {
+                vec2 z = q * 0.6;
+                float trap = 9.0;
+                for (int i = 0; i < 5; i++) {
+                  z = abs(z) / max(dot(z, z), 0.18) - vec2(0.54 + 0.1 * sin(time), 0.48);
+                  trap = min(trap, abs(length(z) - 0.42));
+                }
+                field = 1.0 - smoothstep(0.02, 0.22, trap);
+              }
+              return clamp(field, 0.0, 1.0);
+            }
+
             float morphLabExperimentalField(float mode, vec3 center, vec3 pivot, float time) {
               vec3 p = center - pivot;
               float frequency = 2.5;
@@ -189,10 +304,13 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
                 float bloom = morphLabCircleStroke(fract(q + branches) - 0.5, 0.2 + 0.08 * sin(time), 0.04);
                 return clamp(bloom + branches * 0.25, 0.0, 1.0);
               }
+              if (mode > 24.5) {
+                return morphLabDeepFractalField(mode - 25.0, p, time);
+              }
               float points = 8.0;
-              if (mode > 19.5) { points = 10.0; }
-              if (mode > 20.5) { points = 12.0; }
-              if (mode > 21.5) { points = 16.0; }
+              if (mode > 20.5) { points = 10.0; }
+              if (mode > 21.5) { points = 12.0; }
+              if (mode > 22.5) { points = 16.0; }
               vec2 q = fract(p.xz * frequency + 0.5) - 0.5;
               float radius = max(length(q), 0.001);
               float angle = atan(q.y, q.x);
@@ -396,6 +514,56 @@ function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
       return 23;
     case "arabicRosetteCeiling":
       return 24;
+    case "mandelbulbBloom":
+      return 25;
+    case "mengerTunnel":
+      return 26;
+    case "juliaOrbitWeb":
+      return 27;
+    case "kleinBottleFlow":
+      return 28;
+    case "hypercubeLattice":
+      return 29;
+    case "strangeAttractorFog":
+      return 30;
+    case "lyapunovGarden":
+      return 31;
+    case "voronoiNebula":
+      return 32;
+    case "ridgedNoiseTemple":
+      return 33;
+    case "curlStorm":
+      return 34;
+    case "quaternionRose":
+      return 35;
+    case "recursiveTorusKnots":
+      return 36;
+    case "perlinMarbleVeins":
+      return 37;
+    case "cellularPulseField":
+      return 38;
+    case "interferenceMoire":
+      return 39;
+    case "phyllotaxisVortex":
+      return 40;
+    case "cantorDustVeil":
+      return 41;
+    case "dragonCurveLattice":
+      return 42;
+    case "lissajousKnotField":
+      return 43;
+    case "reactionDiffusionSkin":
+      return 44;
+    case "worleyCrackleShells":
+      return 45;
+    case "simplexAurora":
+      return 46;
+    case "logarithmicShellCascade":
+      return 47;
+    case "kaleidoNoiseCathedral":
+      return 48;
+    case "orbitTrapMandala":
+      return 49;
   }
 }
 
