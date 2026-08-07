@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
 import { Euler, Group, type Object3D } from "three";
+import type { WebcamHandFieldState } from "../handTracking/handTrackingTypes";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import { selectSceneAssetUrl } from "../services/sceneAssetSelection";
@@ -27,6 +28,7 @@ export interface SparkSceneProps {
   }) => void;
   readonly scene: SceneDefinition | null;
   readonly splatEffects: SplatEffectsState;
+  readonly webcamHandField: WebcamHandFieldState;
 }
 
 export function SparkScene({
@@ -40,12 +42,14 @@ export function SparkScene({
   onReady,
   scene,
   splatEffects,
+  webcamHandField,
 }: SparkSceneProps) {
   const { gl, scene: threeScene } = useThree();
   const anchorGroupRef = useRef<Group | null>(null);
   const effectInstanceRootsRef = useRef<Object3D[]>([]);
   const splatMeshesRef = useRef<SplatMesh[]>([]);
   const splatEffectsRef = useRef(splatEffects.settings);
+  const webcamHandSettingsRef = useRef(webcamHandField.settings);
   const twistControlsRef = useRef<ReturnType<typeof createTwistModifierControls> | null>(null);
   const rendererRef = useRef<SparkRenderer | null>(null);
   const activeSourceUrl = scene
@@ -53,7 +57,8 @@ export function SparkScene({
     : null;
   const usesRadAsset = Boolean(activeSourceUrl?.endsWith(".rad"));
   const effectiveLod = Boolean(scene?.lod && lodEnabled && (!forceLowResolution || usesRadAsset));
-  const splatModifierEnabled = splatEffects.settings.mode !== "off";
+  const splatModifierEnabled =
+    splatEffects.settings.mode !== "off" || webcamHandField.settings.enabled;
   const volumetricEnabled = splatEffects.settings.mode === "volumetricKaleidoscope";
   const volumetricInstanceCount = volumetricEnabled
     ? Math.min(
@@ -66,7 +71,8 @@ export function SparkScene({
   useEffect(() => {
     const animatedSettings = splatEffects.getAnimatedSettings();
     splatEffectsRef.current = animatedSettings;
-    twistControlsRef.current?.update(animatedSettings);
+    webcamHandSettingsRef.current = webcamHandField.settings;
+    twistControlsRef.current?.update(animatedSettings, webcamHandField.settings);
     markSplatMeshesDirty(splatMeshesRef.current);
     if (animatedSettings.mode === "volumetricKaleidoscope") {
       applyVolumetricKaleidoscopeLayout(
@@ -74,13 +80,14 @@ export function SparkScene({
         animatedSettings.volumetricKaleidoscope,
       );
     }
-  }, [splatEffects]);
+  }, [splatEffects, webcamHandField.settings]);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const animatedSettings = splatEffects.getAnimatedSettings();
     splatEffectsRef.current = animatedSettings;
-    twistControlsRef.current?.update(animatedSettings);
-    if (animatedSettings.timeline.isPlaying) {
+    webcamHandSettingsRef.current = webcamHandField.settings;
+    twistControlsRef.current?.update(animatedSettings, webcamHandField.settings, clock.elapsedTime);
+    if (animatedSettings.timeline.isPlaying || webcamHandField.settings.enabled) {
       markSplatMeshesDirty(splatMeshesRef.current);
     }
     if (animatedSettings.mode === "volumetricKaleidoscope") {
@@ -149,7 +156,7 @@ export function SparkScene({
     const container = new Group();
     container.name = "MorphLab.SplatEffectRoot";
     const twistControls = createTwistModifierControls();
-    twistControls.update(splatEffectsRef.current);
+    twistControls.update(splatEffectsRef.current, webcamHandSettingsRef.current);
     twistControlsRef.current = twistControls;
 
     const meshes = Array.from({ length: volumetricInstanceCount }, (_, index) =>

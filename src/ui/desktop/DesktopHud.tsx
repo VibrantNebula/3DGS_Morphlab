@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { AppEnvironment } from "../../config/env";
 import type { DemoFocusPanel } from "../../demo/demoPresets";
+import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
@@ -13,6 +14,7 @@ import { ExperimentalGlslPanel } from "./ExperimentalGlslPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
 import { SplatEffectsPanel } from "./SplatEffectsPanel";
+import { WebcamHandFieldPanel } from "./WebcamHandFieldPanel";
 
 export interface DesktopHudProps {
   readonly catalogError: string | null;
@@ -31,6 +33,7 @@ export interface DesktopHudProps {
   readonly sceneAnchor: SceneAnchorState;
   readonly scenes: readonly SceneDefinition[];
   readonly splatEffects: SplatEffectsState;
+  readonly webcamHandField: WebcamHandFieldState;
 }
 
 export function DesktopHud({
@@ -50,6 +53,7 @@ export function DesktopHud({
   sceneAnchor,
   scenes,
   splatEffects,
+  webcamHandField,
 }: DesktopHudProps) {
   const [controlsVisible, setControlsVisible] = useState(true);
   const [displacementOpen, setDisplacementOpen] = useState(false);
@@ -170,6 +174,13 @@ export function DesktopHud({
                 <span className="desktop-hud__summary-label">Experimental GLSL</span>
               </summary>
               <ExperimentalGlslPanel splatEffects={splatEffects} />
+            </details>
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Experimental Webcam</span>
+              </summary>
+              <WebcamHandFieldPanel webcamHandField={webcamHandField} />
             </details>
 
             <details

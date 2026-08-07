@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
 import { DEMO_PRESETS, type DemoFocusPanel, type DemoPreset } from "../demo/demoPresets";
+import { useWebcamHandField } from "../handTracking/useWebcamHandField";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -59,6 +60,7 @@ export function MorphLabApp() {
   const performanceDiagnostics = usePerformanceDiagnostics();
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
+  const webcamHandField = useWebcamHandField();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
     scenes,
@@ -126,9 +128,11 @@ export function MorphLabApp() {
     sceneAssetMode,
     splatEffects.settings.mode === "volumetricKaleidoscope"
       ? `vol-${splatEffects.settings.volumetricKaleidoscope.instanceCount}`
-      : splatEffects.settings.mode === "off"
-        ? "plain"
-        : "modified",
+      : webcamHandField.settings.enabled
+        ? "webcam-hand"
+        : splatEffects.settings.mode === "off"
+          ? "plain"
+          : "modified",
   ].join(":");
   const morphSceneTopology = [
     activeScene?.id ?? "none",
@@ -244,6 +248,7 @@ export function MorphLabApp() {
               onReady={menu.markSceneReady}
               scene={activeScene}
               splatEffects={splatEffects}
+              webcamHandField={webcamHandField}
             />
           )}
           <DesktopKeyboardRig
@@ -293,6 +298,7 @@ export function MorphLabApp() {
         sceneAnchor={sceneAnchor}
         scenes={scenes}
         splatEffects={splatEffects}
+        webcamHandField={webcamHandField}
       />
       <DemoPresetPanel busy={demoRunning} onApplyPreset={applyDemoPreset} presets={DEMO_PRESETS} />
       <div

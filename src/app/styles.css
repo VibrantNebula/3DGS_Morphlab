@@ -428,6 +428,27 @@ canvas {
   padding-top: 12px;
 }
 
+.perf-panel__metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.perf-panel__metrics dt {
+  color: #8fa1b4;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.perf-panel__metrics dd {
+  margin: 2px 0 0;
+  color: #f3f7fb;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
 .perf-panel__subdetails {
   border-top: 1px solid rgb(170 190 210 / 12%);
   padding-top: 10px;

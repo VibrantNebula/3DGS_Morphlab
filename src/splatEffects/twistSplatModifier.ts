@@ -1,11 +1,16 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3 } from "three";
+import type { WebcamHandFieldSettings } from "../handTracking/handTrackingTypes";
 import { axisToIndex } from "./splatEffectMath";
 import type { SplatEffectSettings } from "./splatEffectTypes";
 
 export interface TwistModifierControls {
   readonly modifier: GsplatModifier;
-  readonly update: (settings: SplatEffectSettings) => void;
+  readonly update: (
+    settings: SplatEffectSettings,
+    webcamHandField?: WebcamHandFieldSettings,
+    runtimeSeconds?: number,
+  ) => void;
 }
 
 export function createTwistModifierControls(): TwistModifierControls {
@@ -35,6 +40,13 @@ export function createTwistModifierControls(): TwistModifierControls {
   const matrixRainDormantScaleUniform = dyno.dynoFloat(0.18);
   const matrixRainRevealBoostUniform = dyno.dynoFloat(2.2);
   const matrixRainSnowSuppressionUniform = dyno.dynoFloat(0.55);
+  const webcamHandCenterUniform = dyno.dynoVec3(new Vector3());
+  const webcamHandConfidenceUniform = dyno.dynoFloat(0);
+  const webcamHandDisplacementUniform = dyno.dynoFloat(0);
+  const webcamHandEnabledUniform = dyno.dynoFloat(0);
+  const webcamHandFractalModeUniform = dyno.dynoInt(4);
+  const webcamHandRadiusUniform = dyno.dynoFloat(2.5);
+  const webcamHandTimeUniform = dyno.dynoFloat(0);
 
   const modifier = dyno.dynoBlock(
     { gsplat: dyno.Gsplat },
@@ -850,6 +862,13 @@ export function createTwistModifierControls(): TwistModifierControls {
           twistFalloff: "float",
           twistInfluenceRadius: "float",
           twistStrength: "float",
+          webcamHandCenter: "vec3",
+          webcamHandConfidence: "float",
+          webcamHandDisplacement: "float",
+          webcamHandEnabled: "float",
+          webcamHandFractalMode: "int",
+          webcamHandRadius: "float",
+          webcamHandTime: "float",
         },
         outTypes: { gsplat: dyno.Gsplat },
         statements: ({ inputs, outputs }) =>
@@ -1021,6 +1040,42 @@ export function createTwistModifierControls(): TwistModifierControls {
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
           }
+
+          if (${inputs.webcamHandEnabled} > 0.5 && ${inputs.webcamHandConfidence} > 0.002) {
+            vec3 handP = ${outputs.gsplat}.center - ${inputs.webcamHandCenter};
+            float safeHandRadius = max(${inputs.webcamHandRadius}, 0.0001);
+            float handFalloff = 1.0 - smoothstep(safeHandRadius * 0.35, safeHandRadius, length(handP));
+            float handPhase = ${inputs.webcamHandTime} * 0.85 + ${inputs.fractalProgress} * 6.28318530718;
+            float handField = ${inputs.webcamHandFractalMode} == 4
+              ? morphLabFractalBreathField(
+                  handP / safeHandRadius,
+                  handPhase,
+                  ${inputs.fractalFrequency}
+                )
+              : morphLabTessellationField(
+                  ${inputs.webcamHandFractalMode},
+                  handP / safeHandRadius,
+                  handPhase,
+                  ${inputs.fractalFrequency}
+                );
+            float handWeight = handField * handFalloff * ${inputs.webcamHandConfidence};
+            vec3 handCurl = morphLabCurlNoiseVector(
+              handP / safeHandRadius,
+              handPhase,
+              ${inputs.fractalFrequency}
+            );
+            vec3 handRadial = normalize(handP + vec3(0.0001, 0.0002, 0.0003));
+            vec3 handOffset = normalize(handCurl + handRadial * 0.45) *
+              ${inputs.webcamHandDisplacement} *
+              handWeight;
+
+            ${outputs.gsplat}.center = ${outputs.gsplat}.center + handOffset;
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              morphLabPalette(handField + ${inputs.fractalTime} * 0.12),
+              clamp(handWeight * 0.55, 0.0, 0.65)
+            );
+          }
         `),
       });
 
@@ -1052,13 +1107,20 @@ export function createTwistModifierControls(): TwistModifierControls {
         twistFalloff: twistFalloffUniform,
         twistInfluenceRadius: twistInfluenceRadiusUniform,
         twistStrength: twistStrengthUniform,
+        webcamHandCenter: webcamHandCenterUniform,
+        webcamHandConfidence: webcamHandConfidenceUniform,
+        webcamHandDisplacement: webcamHandDisplacementUniform,
+        webcamHandEnabled: webcamHandEnabledUniform,
+        webcamHandFractalMode: webcamHandFractalModeUniform,
+        webcamHandRadius: webcamHandRadiusUniform,
+        webcamHandTime: webcamHandTimeUniform,
       });
     },
   );
 
   return {
     modifier,
-    update: (settings) => {
+    update: (settings, webcamHandField, runtimeSeconds = 0) => {
       const twist = settings.twist;
       const fractal = settings.fractalBreathing;
       const matrixRain = settings.matrixRain;
@@ -1086,6 +1148,19 @@ export function createTwistModifierControls(): TwistModifierControls {
       matrixRainDormantScaleUniform.value = matrixRain.dormantScale;
       matrixRainRevealBoostUniform.value = matrixRain.revealBoost;
       matrixRainSnowSuppressionUniform.value = matrixRain.snowSuppression;
+      webcamHandCenterUniform.value.set(
+        webcamHandField?.centerX ?? 0,
+        webcamHandField?.centerY ?? 0,
+        webcamHandField?.centerZ ?? 0,
+      );
+      webcamHandConfidenceUniform.value = webcamHandField?.confidence ?? 0;
+      webcamHandDisplacementUniform.value = webcamHandField?.displacementMeters ?? 0;
+      webcamHandEnabledUniform.value = webcamHandField?.enabled ? 1 : 0;
+      webcamHandFractalModeUniform.value = webcamHandField
+        ? readModifierMode(webcamHandField.fractalMode)
+        : 4;
+      webcamHandRadiusUniform.value = webcamHandField?.radiusMeters ?? 2.5;
+      webcamHandTimeUniform.value = runtimeSeconds;
     },
   };
 }
