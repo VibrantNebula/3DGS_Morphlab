@@ -3,9 +3,16 @@ import type { SplatEffectMode } from "../splatEffects/splatEffectTypes";
 export type WebcamHandTrackerStatus = "idle" | "requesting" | "active" | "unsupported" | "error";
 
 export interface WebcamHandSample {
+  readonly activePixelRatio: number;
+  readonly activity: number;
   readonly confidence: number;
   readonly normalizedX: number;
   readonly normalizedY: number;
+}
+
+export interface WebcamHandDebugState extends WebcamHandSample {
+  readonly sampleHeight: number;
+  readonly sampleWidth: number;
 }
 
 export interface WebcamHandFieldSettings {
@@ -22,7 +29,9 @@ export interface WebcamHandFieldSettings {
 }
 
 export interface WebcamHandFieldState {
+  readonly debug: WebcamHandDebugState;
   readonly errorMessage: string | null;
+  readonly previewStream: MediaStream | null;
   readonly settings: WebcamHandFieldSettings;
   readonly setSetting: <Field extends keyof WebcamHandFieldSettings>(
     field: Field,

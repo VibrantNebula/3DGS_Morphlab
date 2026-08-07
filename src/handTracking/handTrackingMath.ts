@@ -20,7 +20,7 @@ export function clampWebcamHandFieldSettings(
     centerY: clamp(settings.centerY, -10, 10),
     centerZ: clamp(settings.centerZ, -10, 10),
     confidence: clamp(settings.confidence, 0, 1),
-    displacementMeters: clamp(settings.displacementMeters, 0, 4),
+    displacementMeters: clamp(settings.displacementMeters, 0, 8),
     radiusMeters: clamp(settings.radiusMeters, 0.1, 20),
     sensitivity: clamp(settings.sensitivity, 0, 1),
     smoothing: clamp(settings.smoothing, 0, 0.95),
@@ -37,36 +37,47 @@ export function readWebcamHandSample({
   readonly sensitivity: number;
 }): WebcamHandSample {
   if (!previous || current.width !== previous.width || current.height !== previous.height) {
-    return { confidence: 0, normalizedX: 0.5, normalizedY: 0.5 };
+    return createEmptySample();
   }
 
   let totalWeight = 0;
+  let activePixelCount = 0;
   let weightedX = 0;
   let weightedY = 0;
-  const motionThreshold = mix(18, 5, clamp(sensitivity, 0, 1));
+  const motionThreshold = mix(14, 3, clamp(sensitivity, 0, 1));
+  const pixelCount = current.width * current.height;
 
   for (let y = 0; y < current.height; y += 1) {
     for (let x = 0; x < current.width; x += 1) {
       const offset = (y * current.width + x) * 4;
       const currentLuma = readLuma(current.data, offset);
       const previousLuma = readLuma(previous.data, offset);
-      const motion = Math.max(0, Math.abs(currentLuma - previousLuma) - motionThreshold);
+      const motion = Math.max(0, Math.abs(currentLuma - previousLuma) - motionThreshold) / 255;
       const skinProxy = readSkinProxy(current.data, offset);
-      const weight = motion * (0.65 + skinProxy * 0.35);
+      const activation = clamp(motion * 0.9 + skinProxy * 0.4, 0, 1);
 
-      totalWeight += weight;
-      weightedX += x * weight;
-      weightedY += y * weight;
+      if (activation <= 0.015) {
+        continue;
+      }
+
+      activePixelCount += 1;
+      totalWeight += activation;
+      weightedX += x * activation;
+      weightedY += y * activation;
     }
   }
 
-  const maxWeight = current.width * current.height * 180;
-  const confidence = clamp(totalWeight / maxWeight, 0, 1);
-  if (confidence <= 0.002) {
-    return { confidence: 0, normalizedX: 0.5, normalizedY: 0.5 };
+  if (activePixelCount < 4 || pixelCount <= 0) {
+    return createEmptySample();
   }
 
+  const activePixelRatio = activePixelCount / pixelCount;
+  const activity = totalWeight / activePixelCount;
+  const confidence = clamp(activePixelRatio * 45 + activity * 0.75, 0, 1);
+
   return {
+    activePixelRatio,
+    activity,
     confidence,
     normalizedX: clamp(weightedX / totalWeight / Math.max(1, current.width - 1), 0, 1),
     normalizedY: clamp(weightedY / totalWeight / Math.max(1, current.height - 1), 0, 1),
@@ -86,6 +97,8 @@ export function smoothWebcamHandSample({
   const readValue = (a: number, b: number) => a * keep + b * (1 - keep);
 
   return {
+    activePixelRatio: readValue(current.activePixelRatio, next.activePixelRatio),
+    activity: readValue(current.activity, next.activity),
     confidence: readValue(current.confidence, next.confidence),
     normalizedX: readValue(current.normalizedX, next.normalizedX),
     normalizedY: readValue(current.normalizedY, next.normalizedY),
@@ -121,6 +134,16 @@ function readSkinProxy(data: Uint8ClampedArray, offset: number): number {
   const blue = data[offset + 2] ?? 0;
   const warm = red > 60 && green > 35 && blue > 20 && red > blue && red >= green * 0.8;
   return warm ? clamp((red - blue) / 160, 0, 1) : 0;
+}
+
+function createEmptySample(): WebcamHandSample {
+  return {
+    activePixelRatio: 0,
+    activity: 0,
+    confidence: 0,
+    normalizedX: 0.5,
+    normalizedY: 0.5,
+  };
 }
 
 function mix(start: number, end: number, amount: number): number {

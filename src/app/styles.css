@@ -543,6 +543,145 @@ canvas {
   line-height: 1.35;
 }
 
+.webcam-hand-debug {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgb(170 190 210 / 14%);
+  border-radius: 8px;
+  background: rgb(3 9 13 / 56%);
+}
+
+.webcam-hand-debug__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #c8d2de;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.webcam-hand-debug__signal--good {
+  color: #8cffb1;
+}
+
+.webcam-hand-debug__signal--low {
+  color: #ff6f75;
+}
+
+.webcam-hand-debug__viewport {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  border: 1px solid rgb(170 190 210 / 14%);
+  border-radius: 8px;
+  background: linear-gradient(rgb(74 163 255 / 10%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(74 163 255 / 10%) 1px, transparent 1px),
+    radial-gradient(circle at center, rgb(74 163 255 / 10%), transparent 54%), #03080c;
+  background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
+}
+
+.webcam-hand-debug__axis {
+  position: absolute;
+  background: rgb(140 255 177 / 28%);
+}
+
+.webcam-hand-debug__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.38;
+  transform: scaleX(-1);
+}
+
+.webcam-hand-debug__axis--x {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.webcam-hand-debug__axis--y {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+}
+
+.webcam-hand-debug__field,
+.webcam-hand-debug__marker {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.webcam-hand-debug__field {
+  width: 70px;
+  height: 70px;
+  border: 1px solid rgb(74 163 255 / 86%);
+  border-radius: 999px;
+  background: rgb(74 163 255 / 8%);
+}
+
+.webcam-hand-debug__marker {
+  width: 44px;
+  height: 44px;
+}
+
+.webcam-hand-debug__palm {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  width: 12px;
+  height: 14px;
+  border: 2px solid #8cffb1;
+  border-radius: 8px 8px 10px 10px;
+  background: rgb(140 255 177 / 22%);
+}
+
+.webcam-hand-debug__finger {
+  position: absolute;
+  width: 3px;
+  height: 15px;
+  border-radius: 999px;
+  background: #8cffb1;
+  transform-origin: bottom center;
+}
+
+.webcam-hand-debug__finger--one {
+  top: 7px;
+  left: 13px;
+  transform: rotate(-24deg);
+}
+
+.webcam-hand-debug__finger--two {
+  top: 3px;
+  left: 18px;
+  height: 18px;
+}
+
+.webcam-hand-debug__finger--three {
+  top: 2px;
+  left: 23px;
+  height: 19px;
+}
+
+.webcam-hand-debug__finger--four {
+  top: 5px;
+  left: 29px;
+  height: 16px;
+  transform: rotate(18deg);
+}
+
+.webcam-hand-debug__finger--five {
+  top: 18px;
+  left: 31px;
+  height: 12px;
+  transform: rotate(72deg);
+}
+
 .splat-effect-transport {
   display: grid;
   grid-template-columns: 1fr 1fr;

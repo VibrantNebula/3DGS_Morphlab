@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { SplatEffectMode } from "../../splatEffects/splatEffectTypes";
 
@@ -17,7 +17,27 @@ export function WebcamHandFieldPanel({
   readonly webcamHandField: WebcamHandFieldState;
 }) {
   const settings = webcamHandField.settings;
+  const debug = webcamHandField.debug;
+  const previewRef = useRef<HTMLVideoElement | null>(null);
   const isActive = settings.enabled && webcamHandField.status === "active";
+  const previewX = 1 - debug.normalizedX;
+  const markerStyle: CSSProperties = {
+    left: `${previewX * 100}%`,
+    opacity: Math.max(0.22, debug.confidence),
+    top: `${debug.normalizedY * 100}%`,
+  };
+  const fieldStyle: CSSProperties = {
+    left: `${previewX * 100}%`,
+    opacity: Math.max(0.16, debug.confidence * 0.72),
+    top: `${debug.normalizedY * 100}%`,
+  };
+
+  useEffect(() => {
+    if (!previewRef.current) {
+      return;
+    }
+    previewRef.current.srcObject = webcamHandField.previewStream;
+  }, [webcamHandField.previewStream]);
 
   return (
     <div className="perf-panel__settings" aria-label="Experimental webcam hand field settings">
@@ -43,6 +63,40 @@ export function WebcamHandFieldPanel({
         <Metric label="Confidence" value={`${Math.round(settings.confidence * 100)}%`} />
         <Metric label="Tracked Center" value={formatCenter(settings)} />
       </dl>
+      <div className="webcam-hand-debug" aria-label="Webcam hand pose debug">
+        <div className="webcam-hand-debug__header">
+          <span>Hand Pose Debug</span>
+          <span className={getConfidenceClass(debug.confidence)}>
+            {debug.confidence >= 0.35 ? "tracking" : "low signal"}
+          </span>
+        </div>
+        <div className="webcam-hand-debug__viewport">
+          <video
+            aria-label="Mirrored webcam hand pose preview"
+            autoPlay
+            className="webcam-hand-debug__video"
+            muted
+            playsInline
+            ref={previewRef}
+          />
+          <span className="webcam-hand-debug__axis webcam-hand-debug__axis--x" />
+          <span className="webcam-hand-debug__axis webcam-hand-debug__axis--y" />
+          <span className="webcam-hand-debug__field" style={fieldStyle} />
+          <span className="webcam-hand-debug__marker" style={markerStyle}>
+            <span className="webcam-hand-debug__palm" />
+            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--one" />
+            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--two" />
+            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--three" />
+            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--four" />
+            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--five" />
+          </span>
+        </div>
+        <dl className="perf-panel__metrics">
+          <Metric label="Motion Coverage" value={`${(debug.activePixelRatio * 100).toFixed(1)}%`} />
+          <Metric label="Motion Activity" value={`${Math.round(debug.activity * 100)}%`} />
+          <Metric label="Sample Grid" value={`${debug.sampleWidth} x ${debug.sampleHeight}`} />
+        </dl>
+      </div>
       {webcamHandField.errorMessage ? (
         <p className="perf-panel__warning">{webcamHandField.errorMessage}</p>
       ) : null}
@@ -77,7 +131,7 @@ export function WebcamHandFieldPanel({
       </ControlRow>
       <ControlRow label={`Displacement ${settings.displacementMeters.toFixed(2)}m`}>
         <input
-          max="4"
+          max="8"
           min="0"
           onChange={(event) =>
             webcamHandField.setSetting("displacementMeters", event.currentTarget.valueAsNumber)
@@ -157,4 +211,10 @@ function formatCenter(settings: {
   readonly centerZ: number;
 }) {
   return `${settings.centerX.toFixed(2)}, ${settings.centerY.toFixed(2)}, ${settings.centerZ.toFixed(2)}`;
+}
+
+function getConfidenceClass(confidence: number) {
+  return confidence >= 0.35
+    ? "webcam-hand-debug__signal webcam-hand-debug__signal--good"
+    : "webcam-hand-debug__signal webcam-hand-debug__signal--low";
 }

@@ -11,6 +11,9 @@ describe("handTrackingMath", () => {
     const previous = createFrame(8, 8);
     const current = createFrame(8, 8);
     writePixel(current.data, 6, 2, 8, [230, 142, 96, 255]);
+    writePixel(current.data, 6, 3, 8, [225, 140, 92, 255]);
+    writePixel(current.data, 7, 2, 8, [218, 132, 88, 255]);
+    writePixel(current.data, 7, 3, 8, [224, 138, 94, 255]);
 
     const sample = readWebcamHandSample({ current, previous, sensitivity: 1 });
 
@@ -21,7 +24,13 @@ describe("handTrackingMath", () => {
 
   it("maps normalized hand samples into scene-space centers", () => {
     const center = mapSampleToFieldCenter({
-      sample: { confidence: 1, normalizedX: 1, normalizedY: 0 },
+      sample: {
+        activePixelRatio: 0.2,
+        activity: 0.8,
+        confidence: 1,
+        normalizedX: 1,
+        normalizedY: 0,
+      },
       settings: DEFAULT_WEBCAM_HAND_FIELD_SETTINGS,
     });
 
@@ -40,7 +49,7 @@ describe("handTrackingMath", () => {
     });
 
     expect(settings.confidence).toBe(1);
-    expect(settings.displacementMeters).toBe(4);
+    expect(settings.displacementMeters).toBe(8);
     expect(settings.radiusMeters).toBe(0.1);
     expect(settings.smoothing).toBe(0.95);
   });

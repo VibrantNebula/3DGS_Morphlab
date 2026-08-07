@@ -13,20 +13,35 @@ import {
   smoothWebcamHandSample,
 } from "./handTrackingMath";
 import type {
+  WebcamHandDebugState,
   WebcamHandFieldSettings,
   WebcamHandFieldState,
   WebcamHandSample,
   WebcamHandTrackerStatus,
 } from "./handTrackingTypes";
 
+const EMPTY_WEBCAM_HAND_SAMPLE: WebcamHandSample = {
+  activePixelRatio: 0,
+  activity: 0,
+  confidence: 0,
+  normalizedX: 0.5,
+  normalizedY: 0.5,
+};
+
 export function useWebcamHandField(): WebcamHandFieldState {
   const [settings, setSettings] = useState(DEFAULT_WEBCAM_HAND_FIELD_SETTINGS);
   const [status, setStatus] = useState<WebcamHandTrackerStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
+  const [debug, setDebug] = useState<WebcamHandDebugState>({
+    ...EMPTY_WEBCAM_HAND_SAMPLE,
+    sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
+    sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
+  });
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previousFrameRef = useRef<WebcamHandFrame | null>(null);
   const rafRef = useRef<number | null>(null);
-  const sampleRef = useRef<WebcamHandSample>({ confidence: 0, normalizedX: 0.5, normalizedY: 0.5 });
+  const sampleRef = useRef<WebcamHandSample>(EMPTY_WEBCAM_HAND_SAMPLE);
   const settingsRef = useRef(settings);
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -57,9 +72,15 @@ export function useWebcamHandField(): WebcamHandFieldState {
       track.stop();
     }
     streamRef.current = null;
+    setPreviewStream(null);
     videoRef.current = null;
     previousFrameRef.current = null;
-    sampleRef.current = { confidence: 0, normalizedX: 0.5, normalizedY: 0.5 };
+    sampleRef.current = EMPTY_WEBCAM_HAND_SAMPLE;
+    setDebug({
+      ...EMPTY_WEBCAM_HAND_SAMPLE,
+      sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
+      sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
+    });
     commitSettings({ ...settingsRef.current, confidence: 0, enabled: false });
     setStatus("idle");
   }, [commitSettings]);
@@ -101,6 +122,11 @@ export function useWebcamHandField(): WebcamHandFieldState {
 
       sampleRef.current = smoothedSample;
       previousFrameRef.current = currentFrame;
+      setDebug({
+        ...smoothedSample,
+        sampleHeight: canvas.height,
+        sampleWidth: canvas.width,
+      });
       commitSettings({
         ...settingsRef.current,
         ...center,
@@ -140,6 +166,7 @@ export function useWebcamHandField(): WebcamHandFieldState {
       canvas.width = WEBCAM_HAND_SAMPLE_WIDTH;
       canvas.height = WEBCAM_HAND_SAMPLE_HEIGHT;
       streamRef.current = stream;
+      setPreviewStream(stream);
       videoRef.current = video;
       canvasRef.current = canvas;
       previousFrameRef.current = null;
@@ -158,13 +185,15 @@ export function useWebcamHandField(): WebcamHandFieldState {
 
   return useMemo(
     () => ({
+      debug,
       errorMessage,
+      previewStream,
       settings,
       setSetting,
       start,
       status,
       stop,
     }),
-    [errorMessage, settings, setSetting, start, status, stop],
+    [debug, errorMessage, previewStream, settings, setSetting, start, status, stop],
   );
 }
