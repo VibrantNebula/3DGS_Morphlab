@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
+import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { AppEnvironment } from "../../config/env";
 import type { DemoFocusPanel } from "../../demo/demoPresets";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
@@ -10,6 +11,7 @@ import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAss
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
+import { CameraPathPanel } from "./CameraPathPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
@@ -17,6 +19,7 @@ import { SplatEffectsPanel } from "./SplatEffectsPanel";
 import { WebcamHandFieldPanel } from "./WebcamHandFieldPanel";
 
 export interface DesktopHudProps {
+  readonly cameraPathRecorder: CameraPathRecorderState;
   readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
   readonly demoFocusPanel: DemoFocusPanel | null;
@@ -37,6 +40,7 @@ export interface DesktopHudProps {
 }
 
 export function DesktopHud({
+  cameraPathRecorder,
   catalogError,
   currentScene,
   demoFocusPanel,
@@ -169,6 +173,13 @@ export function DesktopHud({
               sceneAnchor={sceneAnchor}
               scenes={scenes}
             />
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Cinematic Camera</span>
+              </summary>
+              <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
+            </details>
 
             <details
               className="desktop-hud__details"

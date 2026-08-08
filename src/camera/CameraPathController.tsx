@@ -1,0 +1,183 @@
+import { useThree } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { type Camera, PerspectiveCamera, Vector3 } from "three";
+import { interpolateCameraPath } from "./cameraPathMath";
+import type {
+  CameraKeyframe,
+  CameraPathClip,
+  CameraPathControllerApi,
+  CameraPathExportResult,
+} from "./cameraPathTypes";
+
+export interface CameraPathControllerProps {
+  readonly onRegister: (controller: CameraPathControllerApi | null) => void;
+}
+
+const TARGET_DISTANCE_METERS = 5;
+
+export function CameraPathController({ onRegister }: CameraPathControllerProps) {
+  const { camera, gl } = useThree();
+
+  const controller = useMemo<CameraPathControllerApi>(
+    () => ({
+      captureCurrentKeyframe: (timeSeconds) => captureCurrentKeyframe(camera, timeSeconds),
+      exportPath: (clip) => exportCameraPath({ camera, clip, canvas: gl.domElement }),
+      previewPath: (clip) => previewCameraPath(camera, clip),
+    }),
+    [camera, gl.domElement],
+  );
+
+  useEffect(() => {
+    onRegister(controller);
+    return () => onRegister(null);
+  }, [controller, onRegister]);
+
+  return null;
+}
+
+function captureCurrentKeyframe(camera: Camera, timeSeconds: number): CameraKeyframe {
+  const direction = new Vector3();
+  camera.getWorldDirection(direction);
+  const target = camera.position.clone().add(direction.multiplyScalar(TARGET_DISTANCE_METERS));
+  return {
+    fovDegrees: camera instanceof PerspectiveCamera ? camera.fov : 75,
+    id: crypto.randomUUID(),
+    position: {
+      x: camera.position.x,
+      y: camera.position.y,
+      z: camera.position.z,
+    },
+    target: {
+      x: target.x,
+      y: target.y,
+      z: target.z,
+    },
+    timeSeconds,
+  };
+}
+
+async function previewCameraPath(camera: Camera, clip: CameraPathClip) {
+  const original = captureCameraPose(camera);
+  await animateCameraPath(camera, clip, false);
+  restoreCameraPose(camera, original);
+}
+
+async function exportCameraPath({
+  camera,
+  canvas,
+  clip,
+}: {
+  readonly camera: Camera;
+  readonly canvas: HTMLCanvasElement;
+  readonly clip: CameraPathClip;
+}): Promise<CameraPathExportResult> {
+  const recorderOptions = readRecorderOptions();
+  if (!canvas.captureStream || !recorderOptions) {
+    throw new Error("This browser does not support canvas video export.");
+  }
+
+  const original = captureCameraPose(camera);
+  const stream = canvas.captureStream(clip.fps);
+  const chunks: Blob[] = [];
+  const recorder = new MediaRecorder(stream, { mimeType: recorderOptions.mimeType });
+  const recordingDone = new Promise<void>((resolve, reject) => {
+    recorder.addEventListener("dataavailable", (event) => {
+      if (event.data.size > 0) {
+        chunks.push(event.data);
+      }
+    });
+    recorder.addEventListener("error", () => reject(new Error("Video recorder failed.")));
+    recorder.addEventListener("stop", () => resolve(), { once: true });
+  });
+
+  recorder.start();
+  await animateCameraPath(camera, clip, true);
+  recorder.stop();
+  await recordingDone;
+  for (const track of stream.getTracks()) {
+    track.stop();
+  }
+  restoreCameraPose(camera, original);
+
+  const blob = new Blob(chunks, { type: recorderOptions.mimeType });
+  return {
+    fileName: `morph-lab-camera-path-${Date.now()}.${recorderOptions.extension}`,
+    mimeType: recorderOptions.mimeType,
+    objectUrl: URL.createObjectURL(blob),
+  };
+}
+
+function animateCameraPath(
+  camera: Camera,
+  clip: CameraPathClip,
+  shouldHoldFinalFrame: boolean,
+): Promise<void> {
+  const startedAtMs = performance.now();
+  const durationMs = clip.durationSeconds * 1000;
+
+  return new Promise((resolve) => {
+    const step = () => {
+      const elapsedMs = performance.now() - startedAtMs;
+      const timeSeconds = Math.min(clip.durationSeconds, elapsedMs / 1000);
+      applyCameraFrame(camera, clip, timeSeconds);
+
+      if (elapsedMs < durationMs) {
+        requestAnimationFrame(step);
+        return;
+      }
+
+      if (shouldHoldFinalFrame) {
+        window.setTimeout(resolve, Math.ceil(1000 / clip.fps));
+        return;
+      }
+
+      resolve();
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function applyCameraFrame(camera: Camera, clip: CameraPathClip, timeSeconds: number) {
+  const frame = interpolateCameraPath(clip.keyframes, timeSeconds);
+  if (!frame) {
+    return;
+  }
+
+  camera.position.set(frame.position.x, frame.position.y, frame.position.z);
+  camera.lookAt(frame.target.x, frame.target.y, frame.target.z);
+  if (camera instanceof PerspectiveCamera) {
+    camera.fov = frame.fovDegrees;
+    camera.updateProjectionMatrix();
+  }
+}
+
+function captureCameraPose(camera: Camera) {
+  return {
+    fovDegrees: camera instanceof PerspectiveCamera ? camera.fov : 75,
+    position: camera.position.clone(),
+    quaternion: camera.quaternion.clone(),
+  };
+}
+
+function restoreCameraPose(camera: Camera, pose: ReturnType<typeof captureCameraPose>) {
+  camera.position.copy(pose.position);
+  camera.quaternion.copy(pose.quaternion);
+  if (camera instanceof PerspectiveCamera) {
+    camera.fov = pose.fovDegrees;
+    camera.updateProjectionMatrix();
+  }
+}
+
+function readRecorderOptions(): {
+  readonly extension: "mp4" | "webm";
+  readonly mimeType: string;
+} | null {
+  const candidates = [
+    { extension: "mp4", mimeType: "video/mp4;codecs=avc1.42E01E" },
+    { extension: "mp4", mimeType: "video/mp4" },
+    { extension: "webm", mimeType: "video/webm;codecs=vp9" },
+    { extension: "webm", mimeType: "video/webm" },
+  ] as const;
+
+  return candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate.mimeType)) ?? null;
+}

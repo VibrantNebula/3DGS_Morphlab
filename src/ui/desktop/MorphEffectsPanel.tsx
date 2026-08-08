@@ -241,11 +241,11 @@ export function MorphEffectsPanel({
               <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal (WIP)</option>
               <option value="orbitTrapMandala">Orbit Trap Mandala Reveal (WIP)</option>
             </optgroup>
-            <optgroup label="Needs Work / Quarantined">
-              <option value="lyapunovGarden">Lyapunov Garden Reveal (Needs Work)</option>
-              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (Needs Work)</option>
-              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (Needs Work)</option>
-              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (Needs Work)</option>
+            <optgroup label="Delete? / Curation Hold">
+              <option value="lyapunovGarden">Lyapunov Garden Reveal (Delete?)</option>
+              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (Delete?)</option>
+              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (Delete?)</option>
+              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (Delete?)</option>
             </optgroup>
             <optgroup label="Star Geometry Reveals">
               <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>

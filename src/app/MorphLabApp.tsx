@@ -1,6 +1,8 @@
 import { Canvas } from "@react-three/fiber";
 import { XR, createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CameraPathController } from "../camera/CameraPathController";
+import { useCameraPathRecorder } from "../camera/useCameraPathRecorder";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
 import { DEMO_PRESETS, type DemoFocusPanel, type DemoPreset } from "../demo/demoPresets";
@@ -56,6 +58,7 @@ export function MorphLabApp() {
   const [activeDemoPresetId, setActiveDemoPresetId] = useState<string | null>(null);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
+  const cameraPathRecorder = useCameraPathRecorder();
   const performanceDiagnostics = usePerformanceDiagnostics();
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
@@ -248,6 +251,7 @@ export function MorphLabApp() {
           <SplatEffectTimelineDriver splatEffects={splatEffects} />
           <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
           <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
+          <CameraPathController onRegister={cameraPathRecorder.registerController} />
           <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
             scene={activeScene}
@@ -317,6 +321,7 @@ export function MorphLabApp() {
       </Canvas>
       <DesktopHud
         catalogError={catalog.errorMessage}
+        cameraPathRecorder={cameraPathRecorder}
         currentScene={activeScene}
         demoFocusPanel={demoFocusPanel}
         demoFocusSignal={demoFocusSignal}

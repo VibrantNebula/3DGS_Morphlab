@@ -705,10 +705,10 @@ function EffectModeOptions() {
         <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
         <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
       </optgroup>
-      <optgroup label="Needs Work / Quarantined">
-        <option value="lyapunovGarden">Lyapunov Garden (Needs Work)</option>
-        <option value="recursiveTorusKnots">Recursive Torus Knots (Needs Work)</option>
-        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Needs Work)</option>
+      <optgroup label="Delete? / Curation Hold">
+        <option value="lyapunovGarden">Lyapunov Garden (Delete?)</option>
+        <option value="recursiveTorusKnots">Recursive Torus Knots (Delete?)</option>
+        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Delete?)</option>
       </optgroup>
     </>
   );
@@ -949,7 +949,7 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
     case "strangeAttractorFog":
       return "Strange Attractor Field (Prototype)";
     case "lyapunovGarden":
-      return "Lyapunov Garden (Prototype)";
+      return "Lyapunov Garden (Delete?)";
     case "voronoiNebula":
       return "Voronoi Nebula (Prototype)";
     case "ridgedNoiseTemple":
@@ -959,7 +959,7 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
     case "quaternionRose":
       return "Quaternion Rose (Prototype)";
     case "recursiveTorusKnots":
-      return "Recursive Torus Knots (Prototype)";
+      return "Recursive Torus Knots (Delete?)";
     case "perlinMarbleVeins":
       return "Perlin Marble Veins (Prototype)";
     case "cellularPulseField":
@@ -967,7 +967,7 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
     case "interferenceMoire":
       return "Interference Moire (Prototype)";
     case "phyllotaxisVortex":
-      return "Phyllotaxis Vortex (Prototype)";
+      return "Phyllotaxis Vortex (Delete?)";
     case "cantorDustVeil":
       return "Cantor Dust Veil (Prototype)";
     case "dragonCurveLattice":

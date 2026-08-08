@@ -800,6 +800,63 @@ canvas {
   opacity: 0.45;
 }
 
+.camera-path-panel__keyframes {
+  display: grid;
+  gap: 8px;
+}
+
+.camera-path-panel__keyframe {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: end;
+  padding: 8px;
+  border: 1px solid rgb(170 190 210 / 14%);
+  border-radius: 8px;
+  background: rgb(3 9 13 / 42%);
+}
+
+.camera-path-panel__keyframe strong,
+.camera-path-panel__keyframe span,
+.camera-path-panel__keyframe label {
+  display: block;
+}
+
+.camera-path-panel__keyframe strong {
+  color: #f4f7fa;
+  font-size: 12px;
+}
+
+.camera-path-panel__keyframe span,
+.camera-path-panel__keyframe label {
+  color: #8fa1b4;
+  font-size: 11px;
+}
+
+.camera-path-panel__keyframe input {
+  width: 68px;
+  min-height: 34px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  padding: 0 8px;
+}
+
+.camera-path-panel__download {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid rgb(140 255 177 / 28%);
+  border-radius: 8px;
+  background: rgb(140 255 177 / 8%);
+  color: #8cffb1;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
 .mobile-gate {
   display: none;
 }

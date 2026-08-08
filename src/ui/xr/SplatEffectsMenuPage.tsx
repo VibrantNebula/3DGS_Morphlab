@@ -457,7 +457,7 @@ function modeLabel(mode: SplatEffectMode): string {
     case "strangeAttractorFog":
       return "Attractor";
     case "lyapunovGarden":
-      return "Lyapunov";
+      return "Lyapunov Delete?";
     case "voronoiNebula":
       return "Voronoi";
     case "ridgedNoiseTemple":
@@ -467,7 +467,7 @@ function modeLabel(mode: SplatEffectMode): string {
     case "quaternionRose":
       return "Quat Rose";
     case "recursiveTorusKnots":
-      return "Torus Knots";
+      return "Torus Delete?";
     case "perlinMarbleVeins":
       return "Marble";
     case "cellularPulseField":
@@ -475,7 +475,7 @@ function modeLabel(mode: SplatEffectMode): string {
     case "interferenceMoire":
       return "Moire";
     case "phyllotaxisVortex":
-      return "Phyllotaxis";
+      return "Phyllo Delete?";
     case "cantorDustVeil":
       return "Cantor";
     case "dragonCurveLattice":
