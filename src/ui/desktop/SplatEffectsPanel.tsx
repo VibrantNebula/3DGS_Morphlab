@@ -60,16 +60,13 @@ const SPLAT_EFFECT_MODE_OPTIONS: readonly { readonly value: SplatEffectMode }[] 
   { value: "kleinBottleFlow" },
   { value: "hypercubeLattice" },
   { value: "strangeAttractorFog" },
-  { value: "lyapunovGarden" },
   { value: "voronoiNebula" },
   { value: "ridgedNoiseTemple" },
   { value: "curlStorm" },
   { value: "quaternionRose" },
-  { value: "recursiveTorusKnots" },
   { value: "perlinMarbleVeins" },
   { value: "cellularPulseField" },
   { value: "interferenceMoire" },
-  { value: "phyllotaxisVortex" },
   { value: "cantorDustVeil" },
   { value: "dragonCurveLattice" },
   { value: "lissajousKnotField" },
@@ -691,16 +688,13 @@ function EffectModeOptions() {
         <option value="kleinBottleFlow">Klein Bottle Flow (Prototype)</option>
         <option value="hypercubeLattice">Hypercube Lattice (Prototype)</option>
         <option value="strangeAttractorFog">Strange Attractor Field (Prototype)</option>
-        <option value="lyapunovGarden">Lyapunov Garden (Prototype)</option>
         <option value="voronoiNebula">Voronoi Nebula (Prototype)</option>
         <option value="ridgedNoiseTemple">Ridged Noise Temple (Prototype)</option>
         <option value="curlStorm">Curl Storm (Prototype)</option>
         <option value="quaternionRose">Quaternion Rose (Prototype)</option>
-        <option value="recursiveTorusKnots">Recursive Torus Knots (Prototype)</option>
         <option value="perlinMarbleVeins">Perlin Marble Veins (Prototype)</option>
         <option value="cellularPulseField">Cellular Pulse Field (Prototype)</option>
         <option value="interferenceMoire">Interference Moire (Prototype)</option>
-        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Prototype)</option>
         <option value="cantorDustVeil">Cantor Dust Veil (Prototype)</option>
         <option value="dragonCurveLattice">Dragon Curve Lattice (Prototype)</option>
         <option value="lissajousKnotField">Lissajous Knot Field (Prototype)</option>
@@ -710,6 +704,11 @@ function EffectModeOptions() {
         <option value="logarithmicShellCascade">Logarithmic Shell Cascade (Prototype)</option>
         <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
         <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
+      </optgroup>
+      <optgroup label="Needs Work / Quarantined">
+        <option value="lyapunovGarden">Lyapunov Garden (Needs Work)</option>
+        <option value="recursiveTorusKnots">Recursive Torus Knots (Needs Work)</option>
+        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Needs Work)</option>
       </optgroup>
     </>
   );

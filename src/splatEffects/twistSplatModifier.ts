@@ -637,11 +637,13 @@ export function createTwistModifierControls(): TwistModifierControls {
                 vec2 c = fract(q * 3.0);
                 field = step(0.66, max(c.x, c.y)) * (1.0 - smoothstep(0.0, 1.8, radius));
               } else if (mode == 60) {
-                vec2 z = q;
+                vec2 z = q * 0.72;
                 for (int index = 0; index < 5; index++) {
-                  z = abs(z) / max(dot(z, z), 0.22) - vec2(0.76, 0.54);
+                  z = abs(z) / max(dot(z, z), 0.36) - vec2(0.58, 0.42);
                 }
-                field = 0.5 + 0.5 * sin(length(z) * 4.0 + phase);
+                float curve = 0.5 + 0.5 * sin(length(z) * 3.0 + phase * 0.7);
+                float veil = smoothstep(0.18, 0.88, morphLabFbm2(q * 1.25 + phase * 0.04));
+                field = mix(curve, veil, 0.35);
               } else if (mode == 61) {
                 field = 0.5 + 0.5 * sin(sin(q.x * 3.0 + phase) * 5.0 + cos(q.y * 4.0 - phase) * 4.0 + q3.y);
               } else if (mode == 62) {

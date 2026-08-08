@@ -31,7 +31,6 @@ const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode 
   { value: "echoingRosetteTunnel" },
   { value: "foldedSilkGrid" },
   { value: "doubleHelixLattice" },
-  { value: "moebiusBloomLattice" },
   { value: "breathingKleinGrid" },
   { value: "auroraRibbonVeil" },
   { value: "cellularRibbonBloom" },
@@ -59,16 +58,13 @@ const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode 
   { value: "kleinBottleFlow" },
   { value: "hypercubeLattice" },
   { value: "strangeAttractorFog" },
-  { value: "lyapunovGarden" },
   { value: "voronoiNebula" },
   { value: "ridgedNoiseTemple" },
   { value: "curlStorm" },
   { value: "quaternionRose" },
-  { value: "recursiveTorusKnots" },
   { value: "perlinMarbleVeins" },
   { value: "cellularPulseField" },
   { value: "interferenceMoire" },
-  { value: "phyllotaxisVortex" },
   { value: "cantorDustVeil" },
   { value: "dragonCurveLattice" },
   { value: "lissajousKnotField" },
@@ -193,7 +189,6 @@ export function MorphEffectsPanel({
               <option value="echoingRosetteTunnel">Echoing Rosette Tunnel Reveal (WIP)</option>
               <option value="foldedSilkGrid">Folded Silk Grid Reveal (WIP)</option>
               <option value="doubleHelixLattice">Double Helix Lattice Reveal (WIP)</option>
-              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (WIP)</option>
               <option value="breathingKleinGrid">Breathing Klein Grid Reveal (WIP)</option>
               <option value="auroraRibbonVeil">Aurora Ribbon Veil Reveal (WIP)</option>
               <option value="cellularRibbonBloom">Cellular Ribbon Bloom Reveal (WIP)</option>
@@ -227,16 +222,13 @@ export function MorphEffectsPanel({
               <option value="kleinBottleFlow">Klein Bottle Flow Reveal (WIP)</option>
               <option value="hypercubeLattice">Hypercube Lattice Reveal (WIP)</option>
               <option value="strangeAttractorFog">Strange Attractor Reveal (WIP)</option>
-              <option value="lyapunovGarden">Lyapunov Garden Reveal (WIP)</option>
               <option value="voronoiNebula">Voronoi Nebula Reveal (WIP)</option>
               <option value="ridgedNoiseTemple">Ridged Noise Temple Reveal (WIP)</option>
               <option value="curlStorm">Curl Storm Reveal (WIP)</option>
               <option value="quaternionRose">Quaternion Rose Reveal (WIP)</option>
-              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (WIP)</option>
               <option value="perlinMarbleVeins">Perlin Marble Veins Reveal (WIP)</option>
               <option value="cellularPulseField">Cellular Pulse Field Reveal (WIP)</option>
               <option value="interferenceMoire">Interference Moire Reveal (WIP)</option>
-              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (WIP)</option>
               <option value="cantorDustVeil">Cantor Dust Veil Reveal (WIP)</option>
               <option value="dragonCurveLattice">Dragon Curve Lattice Reveal (WIP)</option>
               <option value="lissajousKnotField">Lissajous Knot Field Reveal (WIP)</option>
@@ -248,6 +240,12 @@ export function MorphEffectsPanel({
               </option>
               <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal (WIP)</option>
               <option value="orbitTrapMandala">Orbit Trap Mandala Reveal (WIP)</option>
+            </optgroup>
+            <optgroup label="Needs Work / Quarantined">
+              <option value="lyapunovGarden">Lyapunov Garden Reveal (Needs Work)</option>
+              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (Needs Work)</option>
+              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (Needs Work)</option>
+              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (Needs Work)</option>
             </optgroup>
             <optgroup label="Star Geometry Reveals">
               <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
