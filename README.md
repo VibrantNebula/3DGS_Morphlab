@@ -2,13 +2,13 @@
 
 WebXR Gaussian Splat reality lab for Quest 3 and desktop browsers.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with stereo-safe displacement and morph effects. The current public build is a hackathon-friendly `v0.5.x` release candidate, not a polished product.
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with stereo-safe displacement and morph effects. The `v0.6.0` line focuses on runtime reliability, Quest frame stability, and reusable integration boundaries.
 
 ## Quick Start
 
 ```bash
-git clone <repo-url>
-cd morph-lab
+git clone https://github.com/VibrantNebula/3DGS_Morphlab.git
+cd 3DGS_Morphlab
 cp .env.example .env
 npm install
 npm run dev
@@ -34,11 +34,11 @@ npm run build:vercel
 npx vercel deploy --prod
 ```
 
-Production Vercel currently serves active scenes as LR `.spz` files from Vercel Blob for stability. Local development uses the RAD catalog in `public/config/scenes.json` for LoD experimentation.
+Production Vercel currently serves active scenes as LR `.spz` files from Vercel Blob for stability. Local development uses the RAD catalog in `public/config/scenes.json` for LoD experimentation. These catalogs are intentionally separate deployment profiles.
 
 ## What Works
 
-- One active splat scene at a time.
+- One base splat scene in normal viewing; morph mode temporarily owns a source and target scene.
 - Desktop HUD and Quest XR spatial menu.
 - Scene deck with Previous / Next / Reality Selector.
 - Per-scene alignment offsets and saved anchor viewpoints.
@@ -58,6 +58,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - This is prototype art software. Expect rough edges.
 - RAD is still experimental in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
 - World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
+- This checkout currently contains about 1 GB of tracked scene assets. Treat external asset hosting and license review as prerequisites before distributing a lightweight source-only package.
 - Vite bundle size warnings are known and should be addressed before a broader public release.
 
 ## Cinematic Camera
@@ -105,6 +106,8 @@ npm run build:vercel
 - [Hackathon handoff](./docs/hackathon-handoff.md)
 - [Setup](./docs/setup.md)
 - [Architecture](./docs/architecture.md)
+- [Integration guide](./docs/integration.md)
+- [v0.6 audit](./docs/audit-v0.6.md)
 - [Scripts](./docs/scripts.md)
 - [Quest controls](./docs/controller-layout.md)
 - [Contributing](./CONTRIBUTING.md)

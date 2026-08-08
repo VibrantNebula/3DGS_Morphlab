@@ -1,7 +1,8 @@
 # Setup
 
 ```bash
-cd /Users/navi/Documents/Spark2Preview/morph-lab
+git clone https://github.com/VibrantNebula/3DGS_Morphlab.git
+cd 3DGS_Morphlab
 cp .env.example .env
 npm install
 npm run dev
@@ -14,7 +15,6 @@ Scenes: edit `public/config/scenes.json`; local files under `public/assets/world
 Use Vercel for Quest XR testing.
 
 ```bash
-cd /Users/navi/Documents/Spark2Preview/morph-lab
 npm run build:vercel
 npx vercel --archive=tgz --prod --yes
 ```
@@ -39,3 +39,12 @@ npx vercel --archive=tgz --prod --yes
 This repo's Vercel profile serves LR `.spz` files from Vercel Blob for stable public sharing. Local development can use RAD LoD assets from `public/config/scenes.json`. It intentionally excludes local splats, collider `.glb`, pano `.png`, and prompt `.jpg` files from app deploys via `.vercelignore`; it deploys the Vercel catalog at `public/config/scenes.vercel.json`.
 
 Do not switch public Vercel back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified atomically.
+
+## Asset Profiles
+
+- Local: `public/config/scenes.json` points at repository-local RAD manifests and chunks.
+- Hosted: `public/config/scenes.vercel.json` points at Vercel Blob LR SPZ files.
+- Morph target: `assets.morphLowResolutionUrl` should resolve to a complete SPZ asset; morphing temporarily loads two scenes.
+- Frontend-only changes do not require scene re-uploads.
+
+The tracked sample library is large. A source-only downstream integration should host its own assets, replace the catalog URLs, and avoid copying `public/assets/world-labs-scenes` unless redistribution rights and repository size are acceptable.
