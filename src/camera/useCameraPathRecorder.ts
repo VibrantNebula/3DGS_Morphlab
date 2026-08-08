@@ -38,7 +38,7 @@ const DEFAULT_EXPORT_SETTINGS: CameraVideoExportSettings = {
 };
 
 export interface CameraPathRecorderOptions {
-  readonly prepareHighQualityExport?: () => Promise<(() => void) | undefined>;
+  readonly prepareHighQualityRender?: () => Promise<(() => void) | undefined>;
 }
 
 export interface CameraPathRecorderState {
@@ -155,16 +155,26 @@ export function useCameraPathRecorder(
     }
 
     setIsBusy(true);
-    setStatusMessage("Previewing camera path...");
-    void controller
-      .previewPath(clip)
-      .then(() => setStatusMessage("Preview complete."))
+    setStatusMessage("Preparing HQ scene preview...");
+    void (async () => {
+      const restoreRenderSettings =
+        clip.exportSettings.preferHighQualitySplats && options.prepareHighQualityRender
+          ? await options.prepareHighQualityRender()
+          : undefined;
+
+      try {
+        await controller.previewPath(clip);
+        setStatusMessage("Preview complete.");
+      } finally {
+        restoreRenderSettings?.();
+      }
+    })()
       .catch((error: unknown) => {
         console.error("Morph Lab camera preview failed.", error);
         setStatusMessage("Camera preview failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, isBusy, keyframes.length]);
+  }, [clip, isBusy, keyframes.length, options.prepareHighQualityRender]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;
@@ -184,8 +194,8 @@ export function useCameraPathRecorder(
     );
     void (async () => {
       const restoreExportSettings =
-        clip.exportSettings.preferHighQualitySplats && options.prepareHighQualityExport
-          ? await options.prepareHighQualityExport()
+        clip.exportSettings.preferHighQualitySplats && options.prepareHighQualityRender
+          ? await options.prepareHighQualityRender()
           : undefined;
 
       try {

@@ -102,7 +102,7 @@ export function MorphLabApp() {
     };
   }, [performanceDiagnostics, waitForNextSceneReady]);
   const cameraPathRecorder = useCameraPathRecorder({
-    prepareHighQualityExport: prepareHighQualityCameraExport,
+    prepareHighQualityRender: prepareHighQualityCameraExport,
   });
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();

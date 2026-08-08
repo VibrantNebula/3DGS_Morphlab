@@ -81,8 +81,16 @@ async function previewCameraPath({
   readonly scene: Scene;
 }) {
   const original = captureCameraPose(camera);
-  await animateCameraPath({ camera, clip, gl, scene, shouldHoldFinalFrame: false });
-  restoreCameraPose(camera, original);
+  const originalRenderer = captureRendererSize(gl);
+
+  try {
+    prepareOutputRenderer({ camera, clip, gl });
+    await warmUpExportRender({ camera, clip, gl, scene });
+    await animateCameraPath({ camera, clip, gl, scene, shouldHoldFinalFrame: false });
+  } finally {
+    restoreCameraPose(camera, original);
+    restoreRendererSize(gl, originalRenderer);
+  }
 }
 
 async function exportCameraPath({
@@ -107,9 +115,7 @@ async function exportCameraPath({
   let stream: MediaStream | null = null;
 
   try {
-    gl.setPixelRatio(1);
-    gl.setSize(clip.output.width, clip.output.height, false);
-    applyExportCameraAspect(camera, clip.output.width / clip.output.height);
+    prepareOutputRenderer({ camera, clip, gl });
     await warmUpExportRender({ camera, clip, gl, scene });
     stream = canvas.captureStream(clip.fps);
 
@@ -150,6 +156,20 @@ async function exportCameraPath({
     restoreCameraPose(camera, original);
     restoreRendererSize(gl, originalRenderer);
   }
+}
+
+function prepareOutputRenderer({
+  camera,
+  clip,
+  gl,
+}: {
+  readonly camera: Camera;
+  readonly clip: CameraPathClip;
+  readonly gl: WebGLRenderer;
+}) {
+  gl.setPixelRatio(1);
+  gl.setSize(clip.output.width, clip.output.height, false);
+  applyExportCameraAspect(camera, clip.output.width / clip.output.height);
 }
 
 function animateCameraPath({
