@@ -1,15 +1,28 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { sortCameraKeyframes } from "./cameraPathMath";
+import { readOutputDimensions, sortCameraKeyframes } from "./cameraPathMath";
 import type {
+  CameraCompositionGuides,
   CameraKeyframe,
+  CameraOutputAspectRatio,
+  CameraOutputResolution,
+  CameraOutputSettings,
   CameraPathClip,
   CameraPathControllerApi,
   CameraPathExportResult,
+  CameraPathRampMode,
 } from "./cameraPathTypes";
 
 const DEFAULT_DURATION_SECONDS = 6;
 const DEFAULT_FPS = 30;
 const MAX_KEYFRAMES = 12;
+const DEFAULT_OUTPUT_ASPECT_RATIO: CameraOutputAspectRatio = "16:9";
+const DEFAULT_OUTPUT_RESOLUTION: CameraOutputResolution = "1080p";
+const DEFAULT_COMPOSITION_GUIDES: CameraCompositionGuides = {
+  centerCrossEnabled: true,
+  dimOutsideFrame: true,
+  enabled: false,
+  thirdsEnabled: true,
+};
 
 export interface CameraPathRecorderState {
   readonly canExport: boolean;
@@ -20,6 +33,7 @@ export interface CameraPathRecorderState {
   readonly frameCount: number;
   readonly isBusy: boolean;
   readonly keyframes: readonly CameraKeyframe[];
+  readonly outputSettings: CameraOutputSettings;
   readonly statusMessage: string;
   readonly addCurrentKeyframe: () => void;
   readonly clearKeyframes: () => void;
@@ -27,28 +41,49 @@ export interface CameraPathRecorderState {
   readonly preview: () => void;
   readonly registerController: (controller: CameraPathControllerApi | null) => void;
   readonly removeKeyframe: (id: string) => void;
+  readonly setCompositionGuide: (key: keyof CameraCompositionGuides, value: boolean) => void;
   readonly setDurationSeconds: (durationSeconds: number) => void;
   readonly setFps: (fps: number) => void;
+  readonly setKeyframeRamp: (id: string, rampToNext: CameraPathRampMode) => void;
   readonly setKeyframeTime: (id: string, timeSeconds: number) => void;
+  readonly setOutputAspectRatio: (aspectRatio: CameraOutputAspectRatio) => void;
+  readonly setOutputResolution: (resolution: CameraOutputResolution) => void;
 }
 
 export function useCameraPathRecorder(): CameraPathRecorderState {
   const controllerRef = useRef<CameraPathControllerApi | null>(null);
+  const [compositionGuides, setCompositionGuides] = useState(DEFAULT_COMPOSITION_GUIDES);
   const [durationSeconds, setDurationSecondsState] = useState(DEFAULT_DURATION_SECONDS);
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
   const [fps, setFpsState] = useState(DEFAULT_FPS);
   const [isBusy, setIsBusy] = useState(false);
   const [keyframes, setKeyframes] = useState<readonly CameraKeyframe[]>([]);
+  const [outputAspectRatio, setOutputAspectRatioState] = useState<CameraOutputAspectRatio>(
+    DEFAULT_OUTPUT_ASPECT_RATIO,
+  );
+  const [outputResolution, setOutputResolutionState] =
+    useState<CameraOutputResolution>(DEFAULT_OUTPUT_RESOLUTION);
   const [statusMessage, setStatusMessage] = useState("Add at least two camera keyframes.");
 
   const frameCount = Math.max(1, Math.round(durationSeconds * fps));
+  const outputSettings = useMemo<CameraOutputSettings>(() => {
+    const dimensions = readOutputDimensions(outputAspectRatio, outputResolution);
+    return {
+      aspectRatio: outputAspectRatio,
+      guides: compositionGuides,
+      height: dimensions.height,
+      resolution: outputResolution,
+      width: dimensions.width,
+    };
+  }, [compositionGuides, outputAspectRatio, outputResolution]);
   const clip = useMemo<CameraPathClip>(
     () => ({
       durationSeconds,
       fps,
       keyframes: sortCameraKeyframes(keyframes),
+      output: outputSettings,
     }),
-    [durationSeconds, fps, keyframes],
+    [durationSeconds, fps, keyframes, outputSettings],
   );
   const canPreview = keyframes.length >= 2 && !isBusy;
   const canExport = canPreview;
@@ -146,6 +181,28 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
     setFpsState(Math.round(clamp(value, 12, 60)));
   }, []);
 
+  const setCompositionGuide = useCallback((key: keyof CameraCompositionGuides, value: boolean) => {
+    setCompositionGuides((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  }, []);
+
+  const setKeyframeRamp = useCallback((id: string, rampToNext: CameraPathRampMode) => {
+    setKeyframes((current) =>
+      sortCameraKeyframes(
+        current.map((keyframe) =>
+          keyframe.id === id
+            ? {
+                ...keyframe,
+                rampToNext,
+              }
+            : keyframe,
+        ),
+      ),
+    );
+  }, []);
+
   const setKeyframeTime = useCallback(
     (id: string, timeSeconds: number) => {
       setKeyframes((current) =>
@@ -161,6 +218,14 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
     [durationSeconds],
   );
 
+  const setOutputAspectRatio = useCallback((value: CameraOutputAspectRatio) => {
+    setOutputAspectRatioState(value);
+  }, []);
+
+  const setOutputResolution = useCallback((value: CameraOutputResolution) => {
+    setOutputResolutionState(value);
+  }, []);
+
   return {
     addCurrentKeyframe,
     canExport,
@@ -173,12 +238,17 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
     frameCount,
     isBusy,
     keyframes,
+    outputSettings,
     preview,
     registerController,
     removeKeyframe,
+    setCompositionGuide,
     setDurationSeconds,
     setFps,
+    setKeyframeRamp,
     setKeyframeTime,
+    setOutputAspectRatio,
+    setOutputResolution,
     statusMessage,
   };
 }

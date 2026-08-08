@@ -12,6 +12,7 @@ import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { CameraPathPanel } from "./CameraPathPanel";
+import { CompositionOverlay } from "./CompositionOverlay";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
@@ -86,6 +87,7 @@ export function DesktopHud({
   return (
     <>
       <DesktopFpsOverlay diagnostics={performance} />
+      <CompositionOverlay output={cameraPathRecorder.outputSettings} />
       <aside
         className={`desktop-hud desktop-hud--${controlsVisible ? "expanded" : "collapsed"}`}
         aria-label="Morph Lab controls"

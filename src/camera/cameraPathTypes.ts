@@ -4,10 +4,33 @@ export interface CameraVector3 {
   readonly z: number;
 }
 
+export type CameraPathRampMode = "continuous" | "easeIn" | "easeInOut" | "easeOut" | "hold";
+
+export type CameraOutputAspectRatio = "16:9" | "9:16" | "1:1" | "5:4";
+
+export type CameraOutputResolution = "4k" | "1080p" | "720p" | "480p";
+
+export interface CameraCompositionGuides {
+  readonly centerCrossEnabled: boolean;
+  readonly dimOutsideFrame: boolean;
+  readonly enabled: boolean;
+  readonly thirdsEnabled: boolean;
+}
+
+export interface CameraOutputSettings {
+  readonly aspectRatio: CameraOutputAspectRatio;
+  readonly guides: CameraCompositionGuides;
+  readonly height: number;
+  readonly resolution: CameraOutputResolution;
+  readonly width: number;
+}
+
 export interface CameraKeyframe {
   readonly id: string;
   readonly timeSeconds: number;
   readonly position: CameraVector3;
+  readonly rampToNext: CameraPathRampMode;
+  readonly rollDegrees: number;
   readonly target: CameraVector3;
   readonly fovDegrees: number;
 }
@@ -16,6 +39,7 @@ export interface CameraPathClip {
   readonly durationSeconds: number;
   readonly fps: number;
   readonly keyframes: readonly CameraKeyframe[];
+  readonly output: CameraOutputSettings;
 }
 
 export interface CameraPathExportResult {

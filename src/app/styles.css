@@ -255,6 +255,93 @@ canvas {
   color: #ff6f75;
 }
 
+.composition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.composition-overlay__mask {
+  position: fixed;
+  background: rgb(2 5 8 / 46%);
+}
+
+.composition-overlay__frame {
+  position: fixed;
+  border: 1px solid rgb(180 210 240 / 46%);
+  box-shadow: inset 0 0 0 1px rgb(10 18 26 / 40%), 0 0 0 1px rgb(0 0 0 / 24%);
+}
+
+.composition-overlay__third {
+  position: absolute;
+  background: rgb(210 230 255 / 34%);
+}
+
+.composition-overlay__third--x-one,
+.composition-overlay__third--x-two {
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+
+.composition-overlay__third--x-one {
+  left: 33.333%;
+}
+
+.composition-overlay__third--x-two {
+  left: 66.666%;
+}
+
+.composition-overlay__third--y-one,
+.composition-overlay__third--y-two {
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.composition-overlay__third--y-one {
+  top: 33.333%;
+}
+
+.composition-overlay__third--y-two {
+  top: 66.666%;
+}
+
+.composition-overlay__center {
+  position: absolute;
+  inset: 0;
+}
+
+.composition-overlay__center-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(140px, 22%);
+  height: 1px;
+  background: rgb(240 250 255 / 58%);
+  transform-origin: center;
+}
+
+.composition-overlay__center-line--a {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.composition-overlay__center-line--b {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.composition-overlay__center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgb(240 250 255 / 72%);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
 .demo-presets {
   position: fixed;
   top: 20px;
@@ -807,7 +894,7 @@ canvas {
 
 .camera-path-panel__keyframe {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: 8px;
   align-items: end;
   padding: 8px;
@@ -842,6 +929,128 @@ canvas {
   color: #f4f7fa;
   font: inherit;
   padding: 0 8px;
+}
+
+.camera-path-panel__keyframe select {
+  width: 110px;
+  min-height: 34px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  padding: 0 8px;
+}
+
+.camera-path-panel__output {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgb(170 190 210 / 14%);
+  border-radius: 8px;
+  background: rgb(3 9 13 / 36%);
+}
+
+.camera-path-panel__output h3 {
+  margin: 0;
+  color: #f4f7fa;
+  font-size: 13px;
+}
+
+.camera-path-panel__output-grid,
+.camera-path-panel__guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.camera-path-panel__output label,
+.camera-path-panel__toggle {
+  display: grid;
+  gap: 6px;
+  color: #9fb0c1;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.camera-path-panel__output select {
+  min-height: 36px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  padding: 0 8px;
+}
+
+.camera-path-panel__toggle {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.camera-path-panel__toggle--on span {
+  color: #6dff9d;
+}
+
+.camera-path-panel__toggle--off span {
+  color: #ff6f75;
+}
+
+.camera-track-editor {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid rgb(170 190 210 / 14%);
+  border-radius: 8px;
+  background: rgb(3 9 13 / 32%);
+}
+
+.camera-track-editor__ruler,
+.camera-track-editor__row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.camera-track-editor__ruler {
+  color: #7f91a4;
+  font-size: 10px;
+}
+
+.camera-track-editor__ruler span:last-child {
+  justify-self: end;
+}
+
+.camera-track-editor__label {
+  color: #c8d2de;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.camera-track-editor__lane {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+      90deg,
+      rgb(170 190 210 / 14%) 0,
+      rgb(170 190 210 / 14%) 1px,
+      transparent 1px,
+      transparent 24px
+    ), rgb(0 0 0 / 22%);
+}
+
+.camera-track-editor__dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #d8e8ff;
+  border-radius: 999px;
+  background: #f2cf56;
+  box-shadow: 0 0 12px rgb(242 207 86 / 44%);
+  transform: translate(-50%, -50%);
 }
 
 .camera-path-panel__download {

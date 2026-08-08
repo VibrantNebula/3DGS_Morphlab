@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { interpolateCameraPath } from "../src/camera/cameraPathMath";
+import {
+  interpolateCameraPath,
+  readOutputDimensions,
+  readRampProgress,
+} from "../src/camera/cameraPathMath";
 import type { CameraKeyframe } from "../src/camera/cameraPathTypes";
 
 describe("cameraPathMath", () => {
@@ -9,6 +13,8 @@ describe("cameraPathMath", () => {
         fovDegrees: 70,
         id: "start",
         position: { x: 0, y: 1, z: 2 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
         target: { x: 0, y: 1, z: -3 },
         timeSeconds: 0,
       },
@@ -16,6 +22,8 @@ describe("cameraPathMath", () => {
         fovDegrees: 90,
         id: "end",
         position: { x: 10, y: 3, z: 4 },
+        rampToNext: "continuous",
+        rollDegrees: 10,
         target: { x: 5, y: 1, z: -1 },
         timeSeconds: 10,
       },
@@ -25,6 +33,7 @@ describe("cameraPathMath", () => {
 
     expect(midpoint?.fovDegrees).toBe(80);
     expect(midpoint?.position).toEqual({ x: 5, y: 2, z: 3 });
+    expect(midpoint?.rollDegrees).toBe(5);
     expect(midpoint?.target).toEqual({ x: 2.5, y: 1, z: -2 });
   });
 
@@ -34,6 +43,8 @@ describe("cameraPathMath", () => {
         fovDegrees: 70,
         id: "start",
         position: { x: 0, y: 0, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
         target: { x: 0, y: 0, z: -1 },
         timeSeconds: 2,
       },
@@ -41,5 +52,18 @@ describe("cameraPathMath", () => {
 
     expect(interpolateCameraPath(keyframes, 0)?.position).toEqual({ x: 0, y: 0, z: 0 });
     expect(interpolateCameraPath([], 0)).toBeNull();
+  });
+
+  it("keeps continuous ramps linear by default", () => {
+    expect(readRampProgress("continuous", 0.5)).toBe(0.5);
+    expect(readRampProgress("easeInOut", 0.5)).toBe(0.5);
+    expect(readRampProgress("easeIn", 0.5)).toBe(0.25);
+    expect(readRampProgress("easeOut", 0.5)).toBe(0.75);
+  });
+
+  it("reads output dimensions for common framing presets", () => {
+    expect(readOutputDimensions("16:9", "1080p")).toEqual({ height: 1080, width: 1920 });
+    expect(readOutputDimensions("9:16", "1080p")).toEqual({ height: 1920, width: 1080 });
+    expect(readOutputDimensions("1:1", "720p")).toEqual({ height: 1280, width: 1280 });
   });
 });

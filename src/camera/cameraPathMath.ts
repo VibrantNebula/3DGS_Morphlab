@@ -1,10 +1,37 @@
-import type { CameraKeyframe, CameraVector3 } from "./cameraPathTypes";
+import type {
+  CameraKeyframe,
+  CameraOutputAspectRatio,
+  CameraOutputResolution,
+  CameraOutputSettings,
+  CameraPathRampMode,
+  CameraVector3,
+} from "./cameraPathTypes";
 
 export interface InterpolatedCameraFrame {
   readonly fovDegrees: number;
   readonly position: CameraVector3;
+  readonly rollDegrees: number;
   readonly target: CameraVector3;
 }
+
+export interface CameraTrackSnapshot {
+  readonly panDegrees: number;
+  readonly tiltDegrees: number;
+}
+
+const ASPECT_RATIOS: Record<CameraOutputAspectRatio, number> = {
+  "1:1": 1,
+  "5:4": 5 / 4,
+  "9:16": 9 / 16,
+  "16:9": 16 / 9,
+};
+
+const OUTPUT_LONG_EDGE_PIXELS: Record<CameraOutputResolution, number> = {
+  "480p": 854,
+  "720p": 1280,
+  "1080p": 1920,
+  "4k": 3840,
+};
 
 export function interpolateCameraPath(
   keyframes: readonly CameraKeyframe[],
@@ -41,15 +68,67 @@ export function interpolateCameraPath(
     }
 
     const duration = Math.max(0.0001, end.timeSeconds - start.timeSeconds);
-    const progress = smoothstep((timeSeconds - start.timeSeconds) / duration);
+    const progress = readRampProgress(
+      start.rampToNext,
+      (timeSeconds - start.timeSeconds) / duration,
+    );
     return {
       fovDegrees: lerp(start.fovDegrees, end.fovDegrees, progress),
       position: lerpVector(start.position, end.position, progress),
+      rollDegrees: lerp(start.rollDegrees, end.rollDegrees, progress),
       target: lerpVector(start.target, end.target, progress),
     };
   }
 
   return cloneFrame(lastKeyframe);
+}
+
+export function readCameraTrackSnapshot(keyframe: CameraKeyframe): CameraTrackSnapshot {
+  const direction = {
+    x: keyframe.target.x - keyframe.position.x,
+    y: keyframe.target.y - keyframe.position.y,
+    z: keyframe.target.z - keyframe.position.z,
+  };
+  const horizontalLength = Math.hypot(direction.x, direction.z);
+  return {
+    panDegrees: radiansToDegrees(Math.atan2(direction.x, -direction.z)),
+    tiltDegrees: radiansToDegrees(Math.atan2(direction.y, horizontalLength)),
+  };
+}
+
+export function readOutputDimensions(
+  aspectRatio: CameraOutputAspectRatio,
+  resolution: CameraOutputResolution,
+): Pick<CameraOutputSettings, "height" | "width"> {
+  const aspect = ASPECT_RATIOS[aspectRatio];
+  const longEdge = OUTPUT_LONG_EDGE_PIXELS[resolution];
+  if (aspect >= 1) {
+    return {
+      height: makeEven(longEdge / aspect),
+      width: makeEven(longEdge),
+    };
+  }
+
+  return {
+    height: makeEven(longEdge),
+    width: makeEven(longEdge * aspect),
+  };
+}
+
+export function readRampProgress(mode: CameraPathRampMode, value: number): number {
+  const clamped = clamp01(value);
+  switch (mode) {
+    case "easeIn":
+      return clamped * clamped;
+    case "easeOut":
+      return 1 - (1 - clamped) * (1 - clamped);
+    case "easeInOut":
+      return clamped * clamped * (3 - 2 * clamped);
+    case "hold":
+      return clamped >= 1 ? 1 : 0;
+    case "continuous":
+      return clamped;
+  }
 }
 
 export function sortCameraKeyframes(
@@ -62,6 +141,7 @@ function cloneFrame(keyframe: CameraKeyframe): InterpolatedCameraFrame {
   return {
     fovDegrees: keyframe.fovDegrees,
     position: { ...keyframe.position },
+    rollDegrees: keyframe.rollDegrees,
     target: { ...keyframe.target },
   };
 }
@@ -78,7 +158,14 @@ function lerp(start: number, end: number, progress: number): number {
   return start + (end - start) * progress;
 }
 
-function smoothstep(value: number): number {
-  const clamped = Math.min(1, Math.max(0, value));
-  return clamped * clamped * (3 - 2 * clamped);
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+}
+
+function makeEven(value: number): number {
+  return Math.max(2, Math.round(value / 2) * 2);
+}
+
+function radiansToDegrees(value: number): number {
+  return (value * 180) / Math.PI;
 }
