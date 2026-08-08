@@ -32,14 +32,16 @@ export function selectMorphSceneAssetUrl(scene: SceneDefinition): string {
   return scene.assets.morphLowResolutionUrl ?? scene.assets.lowResolutionUrl;
 }
 
-export function readSceneAssetMode(settings: SceneAssetSelectionSettings): "HR" | "LR" | "RAD" {
-  if (settings.forceLowResolution) {
-    return "LR";
+export function readSceneAssetMode(
+  scene: SceneDefinition,
+  settings: SceneAssetSelectionSettings,
+): "HR" | "LR" | "PLY" | "RAD" {
+  const selectedUrl = selectSceneAssetUrl(scene, settings);
+  if (selectedUrl.startsWith("blob:") || selectedUrl.toLowerCase().endsWith(".ply")) {
+    return "PLY";
   }
-
-  if (settings.forceHighResolution) {
-    return "HR";
+  if (selectedUrl.toLowerCase().endsWith(".rad")) {
+    return "RAD";
   }
-
-  return "RAD";
+  return selectedUrl === scene.assets.highResolutionUrl ? "HR" : "LR";
 }

@@ -1,6 +1,7 @@
 import { Text } from "@react-three/drei";
 import { useState } from "react";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
+import { usePerformanceSnapshot } from "../../performance/performanceSnapshotStore";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import { SCENE_ANCHOR_FIELDS, clampAnchorFieldValue } from "../../sceneAnchor/sceneAnchorFields";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
@@ -152,7 +153,7 @@ export function PerformanceMenuPage({
   readonly onBack: () => void;
   readonly performance: PerformanceDiagnosticsState;
 }) {
-  const snapshot = performance.snapshot;
+  const snapshot = usePerformanceSnapshot(performance.snapshotStore);
   const settings = performance.settings;
   const fpsColor = snapshot.fps >= QUEST_TARGET_FPS ? "#8cffb1" : "#ff6f75";
   const lodIsActive = Boolean(
@@ -183,7 +184,7 @@ export function PerformanceMenuPage({
     ["Textures", formatCount(snapshot.textures)],
     ["Geoms", formatCount(snapshot.geometries)],
     ["Pixel", snapshot.pixelRatio.toFixed(2)],
-    ["Mode", readSceneAssetMode(settings)],
+    ["Mode", currentScene ? readSceneAssetMode(currentScene, settings) : "None"],
     ["Canvas", `${snapshot.canvasWidth} x ${snapshot.canvasHeight}`],
     ["LoD", lodIsActive ? "active" : "off", lodColor],
     [

@@ -5,6 +5,7 @@ import type { DemoFocusPanel } from "../../demo/demoPresets";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
+import { usePerformanceSnapshot } from "../../performance/performanceSnapshotStore";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAssetSelection";
@@ -314,11 +315,12 @@ function formatCount(value: number | null): string {
 }
 
 function DesktopFpsOverlay({ diagnostics }: { readonly diagnostics: PerformanceDiagnosticsState }) {
-  if (!diagnostics.settings.showFpsOverlay || diagnostics.snapshot.xrActive) {
+  const snapshot = usePerformanceSnapshot(diagnostics.snapshotStore);
+  if (!diagnostics.settings.showFpsOverlay || snapshot.xrActive) {
     return null;
   }
 
-  const fps = Math.round(diagnostics.snapshot.fps);
+  const fps = Math.round(snapshot.fps);
   const fpsIsHealthy = fps >= QUEST_TARGET_FPS;
 
   return (
@@ -338,7 +340,7 @@ function PerformanceDiagnosticsPanel({
   readonly currentScene: SceneDefinition | null;
   readonly diagnostics: PerformanceDiagnosticsState;
 }) {
-  const snapshot = diagnostics.snapshot;
+  const snapshot = usePerformanceSnapshot(diagnostics.snapshotStore);
   const settings = diagnostics.settings;
   const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
   const lodIsActive = Boolean(
@@ -368,7 +370,10 @@ function PerformanceDiagnosticsPanel({
         <Metric label="Textures" value={formatCount(snapshot.textures)} />
         <Metric label="Geometries" value={formatCount(snapshot.geometries)} />
         <Metric label="Pixel Ratio" value={snapshot.pixelRatio.toFixed(2)} />
-        <Metric label="Asset Mode" value={readSceneAssetMode(settings)} />
+        <Metric
+          label="Asset Mode"
+          value={currentScene ? readSceneAssetMode(currentScene, settings) : "None"}
+        />
         <Metric label="Force HR" value={settings.forceHighResolution ? "On" : "Off"} />
         <Metric label="Force LR" value={settings.forceLowResolution ? "On" : "Off"} />
         <Metric label="LoD Requested" value={settings.lodEnabled ? "On" : "Off"} />

@@ -4,6 +4,7 @@ import { useXR } from "@react-three/xr";
 import { useRef } from "react";
 import { type Group, Quaternion, Vector3 } from "three";
 import { QUEST_TARGET_FPS } from "./performanceDefaults";
+import { usePerformanceSnapshot } from "./performanceSnapshotStore";
 import type { PerformanceDiagnosticsState } from "./performanceTypes";
 
 const OVERLAY_DISTANCE = 1.2;
@@ -13,6 +14,7 @@ export interface XRFpsOverlayProps {
 }
 
 export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
+  const snapshot = usePerformanceSnapshot(diagnostics.snapshotStore);
   const groupRef = useRef<Group>(null);
   const cameraPositionRef = useRef(new Vector3());
   const cameraQuaternionRef = useRef(new Quaternion());
@@ -39,7 +41,7 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
     return null;
   }
 
-  const fps = Math.round(diagnostics.snapshot.fps);
+  const fps = Math.round(snapshot.fps);
   const color = fps >= QUEST_TARGET_FPS ? "#8cffb1" : "#ff6f75";
 
   return (

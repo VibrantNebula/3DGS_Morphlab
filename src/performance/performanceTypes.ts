@@ -48,6 +48,7 @@ export interface PerformanceDiagnosticsState {
   readonly setRendererPixelRatio: (value: number) => void;
   readonly setShowFpsOverlay: (enabled: boolean) => void;
   readonly setXrFoveationEnabled: (enabled: boolean) => void;
-  readonly snapshot: PerformanceSnapshot;
+  readonly snapshotStore: PerformanceSnapshotStore;
   readonly updateSnapshot: (snapshot: PerformanceSnapshot) => void;
 }
+import type { PerformanceSnapshotStore } from "./performanceSnapshotStore";
