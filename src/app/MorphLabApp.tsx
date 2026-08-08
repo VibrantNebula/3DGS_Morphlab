@@ -37,6 +37,8 @@ const xrStore = createXRStore({
 
 const DEMO_MORPH_PREWARM_PROGRESS = 0.002;
 const DEMO_MORPH_PREWARM_MS = 700;
+const CAMERA_EXPORT_READY_TIMEOUT_MS = 8_000;
+const CAMERA_EXPORT_READY_SETTLE_MS = 700;
 function exitVrSession() {
   void xrStore
     .getState()
@@ -59,18 +61,46 @@ export function MorphLabApp() {
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
+  const sceneReadyWaitersRef = useRef(new Set<() => void>());
+  const waitForNextSceneReady = useCallback(
+    (timeoutMs: number) =>
+      new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          sceneReadyWaitersRef.current.delete(finish);
+          resolve();
+        };
+
+        sceneReadyWaitersRef.current.add(finish);
+        window.setTimeout(finish, timeoutMs);
+      }),
+    [],
+  );
   const prepareHighQualityCameraExport = useCallback(async () => {
     const previousSettings = performanceDiagnostics.settings;
+    const shouldWaitForSceneReload =
+      previousSettings.forceLowResolution ||
+      !previousSettings.forceHighResolution ||
+      previousSettings.lodEnabled;
+    const sceneReadyPromise = shouldWaitForSceneReload
+      ? waitForNextSceneReady(CAMERA_EXPORT_READY_TIMEOUT_MS)
+      : Promise.resolve();
+
     performanceDiagnostics.setForceLowResolution(false);
     performanceDiagnostics.setForceHighResolution(true);
-    performanceDiagnostics.setLodEnabled(true);
-    await wait(1200);
+    performanceDiagnostics.setLodEnabled(false);
+    await sceneReadyPromise;
+    await wait(CAMERA_EXPORT_READY_SETTLE_MS);
     return () => {
       performanceDiagnostics.setForceHighResolution(previousSettings.forceHighResolution);
       performanceDiagnostics.setForceLowResolution(previousSettings.forceLowResolution);
       performanceDiagnostics.setLodEnabled(previousSettings.lodEnabled);
     };
-  }, [performanceDiagnostics]);
+  }, [performanceDiagnostics, waitForNextSceneReady]);
   const cameraPathRecorder = useCameraPathRecorder({
     prepareHighQualityExport: prepareHighQualityCameraExport,
   });
@@ -86,6 +116,17 @@ export function MorphLabApp() {
     defaultSceneId: environment.defaultSceneId,
     scenes,
   });
+  const markSceneReady = useCallback(
+    (metrics: Parameters<typeof menu.markSceneReady>[0]) => {
+      menu.markSceneReady(metrics);
+      const waiters = Array.from(sceneReadyWaitersRef.current);
+      sceneReadyWaitersRef.current.clear();
+      for (const resolve of waiters) {
+        resolve();
+      }
+    },
+    [menu.markSceneReady],
+  );
 
   useEffect(() => {
     document.title = `${environment.appName} v${environment.appVersion}`;
@@ -285,7 +326,7 @@ export function MorphLabApp() {
               onError={menu.markSceneError}
               onLoadDuration={performanceDiagnostics.recordSceneLoad}
               onLoading={menu.markSceneLoading}
-              onReady={menu.markSceneReady}
+              onReady={markSceneReady}
               performanceSettings={performanceDiagnostics.settings}
               targetScene={morphTargetScene}
             />
@@ -299,7 +340,7 @@ export function MorphLabApp() {
               onError={menu.markSceneError}
               onLoadDuration={performanceDiagnostics.recordSceneLoad}
               onLoading={menu.markSceneLoading}
-              onReady={menu.markSceneReady}
+              onReady={markSceneReady}
               scene={activeScene}
               splatEffects={splatEffects}
               webcamHandField={webcamHandField}

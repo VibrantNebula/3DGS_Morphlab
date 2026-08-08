@@ -103,6 +103,7 @@ export function MorphScene({
       behindFoveate: 0.2,
       coneFoveate: 0.4,
     });
+    sparkRenderer.name = "MorphLab.SparkRenderer";
     rendererRef.current = sparkRenderer;
     threeScene.add(sparkRenderer);
 
@@ -213,10 +214,13 @@ function createMaskedSplatMesh({
 }) {
   const maskControls = createMorphMaskModifierControls(role);
   maskControls.update(settings);
+  const effectiveLod = Boolean(
+    sourceUrl.endsWith(".rad") && scene.lod && performanceSettings.lodEnabled,
+  );
   const mesh = new SplatMesh({
-    lod: Boolean(sourceUrl.endsWith(".rad") && scene.lod && performanceSettings.lodEnabled),
+    lod: effectiveLod,
     objectModifier: maskControls.modifier,
-    paged: Boolean(sourceUrl.endsWith(".rad") && scene.paged),
+    paged: Boolean(effectiveLod && scene.paged),
     url: sourceUrl,
   });
   mesh.name = `MorphLab.Morph${role === "source" ? "Source" : "Target"}`;

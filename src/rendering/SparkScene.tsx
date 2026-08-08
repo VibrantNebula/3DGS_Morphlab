@@ -66,7 +66,7 @@ export function SparkScene({
         MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
       )
     : 1;
-  const effectivePaged = Boolean(scene?.paged && (!forceLowResolution || usesRadAsset));
+  const effectivePaged = Boolean(scene?.paged && effectiveLod);
 
   useEffect(() => {
     const animatedSettings = splatEffects.getAnimatedSettings();
@@ -134,6 +134,7 @@ export function SparkScene({
       behindFoveate: 0.2,
       coneFoveate: 0.4,
     });
+    sparkRenderer.name = "MorphLab.SparkRenderer";
     rendererRef.current = sparkRenderer;
     threeScene.add(sparkRenderer);
 

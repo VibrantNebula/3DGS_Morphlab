@@ -2,6 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
   type Camera,
+  type Object3D,
   PerspectiveCamera,
   type Scene,
   Vector2,
@@ -21,6 +22,9 @@ export interface CameraPathControllerProps {
 }
 
 const TARGET_DISTANCE_METERS = 5;
+const EXPORT_PATH_PREFETCH_SAMPLES = 8;
+const EXPORT_WARMUP_MIN_FRAMES = 45;
+const EXPORT_WARMUP_MIN_MS = 1_500;
 
 export function CameraPathController({ onRegister }: CameraPathControllerProps) {
   const { camera, gl, scene } = useThree();
@@ -106,6 +110,7 @@ async function exportCameraPath({
     gl.setPixelRatio(1);
     gl.setSize(clip.output.width, clip.output.height, false);
     applyExportCameraAspect(camera, clip.output.width / clip.output.height);
+    await warmUpExportRender({ camera, clip, gl, scene });
     stream = canvas.captureStream(clip.fps);
 
     const chunks: Blob[] = [];
@@ -183,6 +188,93 @@ function animateCameraPath({
       resolve();
     };
     requestAnimationFrame(step);
+  });
+}
+
+async function warmUpExportRender({
+  camera,
+  clip,
+  gl,
+  scene,
+}: {
+  readonly camera: Camera;
+  readonly clip: CameraPathClip;
+  readonly gl: WebGLRenderer;
+  readonly scene: Scene;
+}) {
+  await warmUpCameraPathSamples({ camera, clip, gl, scene });
+
+  const startedAtMs = performance.now();
+  let frameCount = 0;
+  while (
+    frameCount < EXPORT_WARMUP_MIN_FRAMES ||
+    performance.now() - startedAtMs < EXPORT_WARMUP_MIN_MS
+  ) {
+    applyCameraFrame(camera, clip, 0);
+    await updateSparkRenderers(scene, camera);
+    gl.render(scene, camera);
+    frameCount += 1;
+    await nextAnimationFrame();
+  }
+}
+
+async function warmUpCameraPathSamples({
+  camera,
+  clip,
+  gl,
+  scene,
+}: {
+  readonly camera: Camera;
+  readonly clip: CameraPathClip;
+  readonly gl: WebGLRenderer;
+  readonly scene: Scene;
+}) {
+  const sampleCount = Math.min(
+    EXPORT_PATH_PREFETCH_SAMPLES,
+    Math.max(2, Math.ceil(clip.durationSeconds)),
+  );
+  for (let index = 0; index < sampleCount; index += 1) {
+    const progress = sampleCount <= 1 ? 0 : index / (sampleCount - 1);
+    applyCameraFrame(camera, clip, clip.durationSeconds * progress);
+    await updateSparkRenderers(scene, camera);
+    gl.render(scene, camera);
+    await nextAnimationFrame();
+  }
+}
+
+async function updateSparkRenderers(scene: Scene, camera: Camera) {
+  const renderers = readSparkRenderers(scene);
+  if (renderers.length === 0) {
+    return;
+  }
+
+  try {
+    await Promise.all(renderers.map((renderer) => renderer.update({ camera, scene })));
+  } catch (error: unknown) {
+    console.warn("Morph Lab could not pre-warm Spark before camera export.", error);
+  }
+}
+
+function readSparkRenderers(scene: Scene): SparkRendererLike[] {
+  const renderers: SparkRendererLike[] = [];
+  scene.traverse((object) => {
+    if (isSparkRendererLike(object)) {
+      renderers.push(object);
+    }
+  });
+  return renderers;
+}
+
+function isSparkRendererLike(object: Object3D): object is Object3D & SparkRendererLike {
+  return (
+    object.name === "MorphLab.SparkRenderer" &&
+    typeof (object as unknown as SparkRendererLike).update === "function"
+  );
+}
+
+function nextAnimationFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve());
   });
 }
 
@@ -266,4 +358,8 @@ function readRecorderOptions(): {
 
 function degreesToRadians(value: number): number {
   return (value * Math.PI) / 180;
+}
+
+interface SparkRendererLike {
+  update(args: { readonly camera: Camera; readonly scene: Scene }): Promise<void>;
 }
