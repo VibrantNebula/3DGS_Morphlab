@@ -15,8 +15,28 @@ import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
 const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode }[] = [
   { value: "serpentLattice" },
+  { value: "braidedRibbonTunnel" },
+  { value: "radialRibbonBloom" },
+  { value: "ribbonPortalBloom" },
+  { value: "domainRibbonCurl" },
+  { value: "ribbonRosetteField" },
+  { value: "latticeVortexCurtain" },
   { value: "girihTiles" },
+  { value: "breathingGirihLattice" },
+  { value: "girihBloomTunnel" },
+  { value: "girihWaveCascade" },
+  { value: "spiralGirihCurtain" },
   { value: "chrysanthemumTunnel" },
+  { value: "domainTunnelWeave" },
+  { value: "echoingRosetteTunnel" },
+  { value: "foldedSilkGrid" },
+  { value: "doubleHelixLattice" },
+  { value: "moebiusBloomLattice" },
+  { value: "breathingKleinGrid" },
+  { value: "auroraRibbonVeil" },
+  { value: "cellularRibbonBloom" },
+  { value: "kleinRibbonBloom" },
+  { value: "harmonicKleinBloom" },
   { value: "squareIfs" },
   { value: "hexIfs" },
   { value: "truchetMaze" },
@@ -157,6 +177,28 @@ export function MorphEffectsPanel({
               <option value="serpentLattice">Ribbon Lattice Reveal (WIP)</option>
               <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
               <option value="chrysanthemumTunnel">Radial Bloom Tunnel Reveal (WIP)</option>
+            </optgroup>
+            <optgroup label="Favorite Field Variants">
+              <option value="braidedRibbonTunnel">Braided Ribbon Tunnel Reveal (WIP)</option>
+              <option value="radialRibbonBloom">Radial Ribbon Bloom Reveal (WIP)</option>
+              <option value="ribbonPortalBloom">Ribbon Portal Bloom Reveal (WIP)</option>
+              <option value="domainRibbonCurl">Domain Ribbon Curl Reveal (WIP)</option>
+              <option value="ribbonRosetteField">Ribbon Rosette Field Reveal (WIP)</option>
+              <option value="latticeVortexCurtain">Lattice Vortex Curtain Reveal (WIP)</option>
+              <option value="breathingGirihLattice">Breathing Girih Lattice Reveal (WIP)</option>
+              <option value="girihBloomTunnel">Girih Bloom Tunnel Reveal (WIP)</option>
+              <option value="girihWaveCascade">Girih Wave Cascade Reveal (WIP)</option>
+              <option value="spiralGirihCurtain">Spiral Girih Curtain Reveal (WIP)</option>
+              <option value="domainTunnelWeave">Domain Tunnel Weave Reveal (WIP)</option>
+              <option value="echoingRosetteTunnel">Echoing Rosette Tunnel Reveal (WIP)</option>
+              <option value="foldedSilkGrid">Folded Silk Grid Reveal (WIP)</option>
+              <option value="doubleHelixLattice">Double Helix Lattice Reveal (WIP)</option>
+              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (WIP)</option>
+              <option value="breathingKleinGrid">Breathing Klein Grid Reveal (WIP)</option>
+              <option value="auroraRibbonVeil">Aurora Ribbon Veil Reveal (WIP)</option>
+              <option value="cellularRibbonBloom">Cellular Ribbon Bloom Reveal (WIP)</option>
+              <option value="kleinRibbonBloom">Klein Ribbon Bloom Reveal (WIP)</option>
+              <option value="harmonicKleinBloom">Harmonic Klein Bloom Reveal (WIP)</option>
             </optgroup>
             <optgroup label="IFS & Tessellation Reveals">
               <option value="squareIfs">Square IFS Reveal (WIP)</option>
@@ -424,8 +466,28 @@ function readMorphMaskMode(value: string): MorphMaskMode {
     case "flowerOfLife":
     case "chrysanthemumTunnel":
     case "serpentLattice":
+    case "braidedRibbonTunnel":
+    case "radialRibbonBloom":
+    case "ribbonPortalBloom":
+    case "domainRibbonCurl":
+    case "ribbonRosetteField":
+    case "latticeVortexCurtain":
     case "girihTiles":
+    case "breathingGirihLattice":
+    case "girihBloomTunnel":
+    case "girihWaveCascade":
+    case "spiralGirihCurtain":
     case "breathingGrid":
+    case "domainTunnelWeave":
+    case "echoingRosetteTunnel":
+    case "foldedSilkGrid":
+    case "doubleHelixLattice":
+    case "moebiusBloomLattice":
+    case "breathingKleinGrid":
+    case "auroraRibbonVeil":
+    case "cellularRibbonBloom":
+    case "kleinRibbonBloom":
+    case "harmonicKleinBloom":
     case "arabicStarEight":
     case "arabicStarTen":
     case "arabicStarTwelve":

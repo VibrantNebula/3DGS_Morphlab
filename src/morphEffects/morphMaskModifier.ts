@@ -198,12 +198,95 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return clamp(field, 0.0, 1.0);
             }
 
+            float morphLabFavoriteField(float variant, vec3 p, float time) {
+              vec2 q = p.xz;
+              float radius = max(length(q), 0.001);
+              float angle = atan(q.y, q.x);
+              float y = p.y;
+              float breathe = 0.5 + 0.5 * sin(time * 0.8 + radius * 1.7);
+              float field = 0.0;
+              if (variant < 0.5) {
+                float braidA = morphLabLine(sin(angle * 5.0 + radius * 6.0 - time * 1.4), 0.13);
+                float braidB = morphLabLine(sin(angle * -4.0 + radius * 5.2 + time * 1.1), 0.11);
+                field = max(braidA, braidB) * (0.45 + 0.55 * morphLabFbm(q * 1.4 + time * 0.08));
+              } else if (variant < 1.5) {
+                field = morphLabLine(sin(log(radius + 0.04) * 8.0 + angle * 7.0 - time * 1.8), 0.17);
+                field = max(field, morphLabCircleStroke(q, 0.35 + 0.18 * sin(time + y), 0.045));
+              } else if (variant < 2.5) {
+                float ring = morphLabCircleStroke(q, fract(radius * 1.7 - time * 0.25) * 0.9 + 0.1, 0.05);
+                field = max(ring, morphLabLine(sin(angle * 9.0 + time), 0.12));
+              } else if (variant < 3.5) {
+                vec2 warp = vec2(morphLabFbm(q * 1.6 + time * 0.1), morphLabFbm(q.yx * 1.8 - time * 0.09));
+                field = morphLabLine(sin((q.x + warp.x) * 5.5 + (q.y + warp.y) * 3.5 + time), 0.16);
+              } else if (variant < 4.5) {
+                vec2 folded = morphLabFoldHex(q * 2.2 + time * 0.04);
+                field = max(morphLabCircleStroke(folded, 0.23 + 0.06 * breathe, 0.035), morphLabLine(sin(angle * 8.0 + radius * 4.0), 0.12));
+              } else if (variant < 5.5) {
+                vec2 folded = morphLabFoldSquare(q * 2.6 + vec2(time * 0.04, -time * 0.03));
+                field = max(morphLabLine(folded.x - folded.y, 0.055), morphLabLine(folded.x + folded.y - 0.42, 0.05));
+              } else if (variant < 6.5) {
+                vec2 folded = morphLabFoldHex(q * 2.1);
+                float girih = max(morphLabLine(sin((folded.x + folded.y) * 22.0 + time), 0.18), morphLabCircleStroke(folded, 0.26 + 0.05 * breathe, 0.035));
+                field = girih * (0.65 + 0.35 * sin(y * 3.0 + time));
+              } else if (variant < 7.5) {
+                vec2 folded = morphLabFoldHex(q * 1.9 + time * 0.03);
+                field = max(morphLabCircleStroke(folded, 0.2 + 0.12 * sin(radius * 4.0 - time), 0.04), morphLabLine(sin(angle * 10.0 + radius * 5.0), 0.1));
+              } else if (variant < 8.5) {
+                vec2 folded = morphLabFoldHex(q * 2.4);
+                field = max(morphLabLine(sin(folded.x * 26.0 + time), 0.16), morphLabLine(sin(folded.y * 26.0 - time * 0.8), 0.16));
+              } else if (variant < 9.5) {
+                float spiral = morphLabLine(sin(radius * 7.0 + angle * 12.0 - time * 1.2), 0.14);
+                vec2 folded = morphLabFoldHex(q * 1.5);
+                field = max(spiral, morphLabCircleStroke(folded, 0.28, 0.035));
+              } else if (variant < 10.5) {
+                vec2 warp = q + vec2(sin(q.y * 2.4 + time), cos(q.x * 2.1 - time)) * 0.32;
+                field = morphLabLine(sin(log(length(warp) + 0.05) * 9.0 + atan(warp.y, warp.x) * 6.0), 0.14);
+              } else if (variant < 11.5) {
+                float rings = morphLabLine(sin(radius * 10.0 - time * 1.5), 0.13);
+                float petals = morphLabLine(sin(angle * 12.0 + sin(radius * 3.0 + time) * 2.0), 0.12);
+                field = max(rings, petals);
+              } else if (variant < 12.5) {
+                vec2 folded = morphLabFoldSquare(q * 1.8 + morphLabFbm(q + time * 0.07) * 0.18);
+                field = max(morphLabLine(folded.x, 0.06), morphLabLine(folded.y, 0.06)) * (0.7 + 0.3 * breathe);
+              } else if (variant < 13.5) {
+                float helixA = morphLabLine(sin(y * 4.0 + angle * 3.0 + time * 1.2), 0.13);
+                float helixB = morphLabLine(sin(y * 4.0 - angle * 3.0 - time * 1.1), 0.13);
+                field = max(helixA, helixB) * (1.0 - smoothstep(0.4, 5.5, radius));
+              } else if (variant < 14.5) {
+                float foldedAngle = abs(fract((angle + 3.14159) / 6.28318 * 6.0 + 0.5) - 0.5);
+                field = morphLabLine(sin((radius + foldedAngle) * 9.0 + y * 2.0 - time), 0.14);
+              } else if (variant < 15.5) {
+                vec3 k = vec3(sin(p.z + time), cos(p.x - time * 0.8), sin(p.y + radius));
+                float klein = sin((p.x * k.x + p.y * k.y + p.z * k.z) * 3.4 + time);
+                field = morphLabLine(klein, 0.16);
+              } else if (variant < 16.5) {
+                vec2 aurora = q + vec2(morphLabFbm(q + time * 0.08), morphLabFbm(q.yx - time * 0.06));
+                field = smoothstep(0.35, 0.95, morphLabFbm(aurora * 2.0 + vec2(0.0, y * 0.4)));
+              } else if (variant < 17.5) {
+                vec2 cell = abs(fract(q * 3.2 + time * 0.04) - 0.5);
+                float cellular = 1.0 - smoothstep(0.1, 0.38, length(cell));
+                field = max(cellular, morphLabLine(sin((cell.x - cell.y) * 30.0 + time), 0.18));
+              } else if (variant < 18.5) {
+                float klein = sin(p.x * 3.0 + sin(p.z * 2.2 + time) + cos(p.y * 2.0 - time));
+                float ribbon = morphLabLine(sin(angle * 5.0 + radius * 7.0 + time), 0.13);
+                field = max(morphLabLine(klein, 0.16), ribbon);
+              } else {
+                float harmonic = sin(p.x * 2.1 + time) + sin(p.y * 2.7 - time * 0.7) + sin(p.z * 2.4 + radius);
+                float tunnel = morphLabLine(sin(log(radius + 0.05) * 10.0 + harmonic), 0.17);
+                field = max(tunnel, morphLabCircleStroke(q, 0.45 + 0.08 * sin(harmonic), 0.04));
+              }
+              return clamp(field, 0.0, 1.0);
+            }
+
             float morphLabExperimentalField(float mode, vec3 center, vec3 pivot, float time) {
               vec3 p = center - pivot;
               float idlePhase = time * 0.2;
               p.xz += vec2(sin(idlePhase * 1.3), cos(idlePhase * 1.1)) * 0.2;
               p.y += sin(idlePhase * 1.7 + length(p.xz)) * 0.08;
               float frequency = 2.5;
+              if (mode > 49.5) {
+                return morphLabFavoriteField(mode - 50.0, p, time);
+              }
               if (mode < 1.5) {
                 vec2 q = morphLabFoldSquare(p.xz * frequency + time * 0.05);
                 return clamp(1.0 - length(q) * 2.2 + 0.2 * sin(p.y * 3.0 + time), 0.0, 1.0);
@@ -567,6 +650,46 @@ function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
       return 48;
     case "orbitTrapMandala":
       return 49;
+    case "braidedRibbonTunnel":
+      return 50;
+    case "radialRibbonBloom":
+      return 51;
+    case "ribbonPortalBloom":
+      return 52;
+    case "domainRibbonCurl":
+      return 53;
+    case "ribbonRosetteField":
+      return 54;
+    case "latticeVortexCurtain":
+      return 55;
+    case "breathingGirihLattice":
+      return 56;
+    case "girihBloomTunnel":
+      return 57;
+    case "girihWaveCascade":
+      return 58;
+    case "spiralGirihCurtain":
+      return 59;
+    case "domainTunnelWeave":
+      return 60;
+    case "echoingRosetteTunnel":
+      return 61;
+    case "foldedSilkGrid":
+      return 62;
+    case "doubleHelixLattice":
+      return 63;
+    case "moebiusBloomLattice":
+      return 64;
+    case "breathingKleinGrid":
+      return 65;
+    case "auroraRibbonVeil":
+      return 66;
+    case "cellularRibbonBloom":
+      return 67;
+    case "kleinRibbonBloom":
+      return 68;
+    case "harmonicKleinBloom":
+      return 69;
   }
 }
 
