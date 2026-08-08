@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
   LOCAL_EFFECT_RADIUS_MIN_METERS,
@@ -12,9 +12,9 @@ import type {
   SplatEffectsState,
 } from "../../splatEffects/splatEffectTypes";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
+import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
 const SPLAT_EFFECT_MODE_OPTIONS: readonly { readonly value: SplatEffectMode }[] = [
-  { value: "off" },
   { value: "twist" },
   { value: "volumetricKaleidoscope" },
   { value: "screenKaleidoscope" },
@@ -100,486 +100,438 @@ export function SplatEffectsPanel({
   const twist = settings.twist;
   const volumetric = settings.volumetricKaleidoscope;
   const screen = settings.screenKaleidoscope;
+  const lastActiveModeRef = useRef<SplatEffectMode>("girihDecagon");
+  const displacementEnabled = settings.mode !== "off";
+
+  if (settings.mode !== "off") {
+    lastActiveModeRef.current = settings.mode;
+  }
+
+  const selectedEffectMode = settings.mode === "off" ? lastActiveModeRef.current : settings.mode;
+  const setDisplacementEnabled = (enabled: boolean) => {
+    splatEffects.setMode(enabled ? lastActiveModeRef.current : "off");
+  };
+  const selectEffectMode = (mode: SplatEffectMode) => {
+    if (mode === "off") {
+      splatEffects.setMode("off");
+      return;
+    }
+    lastActiveModeRef.current = mode;
+    splatEffects.setMode(mode);
+  };
 
   return (
     <div className="perf-panel__settings" aria-label="Splat effect settings">
-      <details className="perf-panel__subdetails" open>
-        <summary>Effect Mode</summary>
-        <div className="perf-panel__subsettings">
-          <select
-            aria-label="Effect Mode"
-            className="desktop-hud__select"
-            id="splat-effect-mode"
-            onChange={(event) =>
-              splatEffects.setMode(readSplatEffectMode(event.currentTarget.value))
-            }
-            value={settings.mode}
-          >
-            <option value="off">Off</option>
-            <optgroup label="Core Spatial Effects">
-              <option value="twist">Volumetric Twist (Prototype)</option>
-              <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope (Prototype)</option>
-              <option value="screenKaleidoscope">2D Kaleidoscope Placeholder (Prototype)</option>
-            </optgroup>
-            <optgroup label="Fractal Tessellations">
-              <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
-              <option value="squareKaleidoscopicIfs">
-                Square Tiled Kaleidoscopic IFS (Prototype)
-              </option>
-              <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS (Prototype)</option>
-              <option value="fractalTruchetMaze">Fractal Truchet Maze (Prototype)</option>
-              <option value="periodicDomainWarpedTessellation">
-                Periodic Domain Warped Tessellation (Prototype)
-              </option>
-              <option value="polarLogRadialTunnel">Polar / Log Radial Tunnel (Prototype)</option>
-            </optgroup>
-            <optgroup label="Recursive Geometry">
-              <option value="flowerOfLifeLattice">
-                Recursive Flower of Life Lattice (Prototype)
-              </option>
-              <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala (Prototype)</option>
-              <option value="apollonianCirclePackingTessellation">
-                Apollonian Circle Packing Tessellation (Prototype)
-              </option>
-              <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling (Prototype)</option>
-              <option value="recursiveSquareTempleTessellation">
-                Recursive Square Temple Tessellation (Prototype)
-              </option>
-              <option value="apollonianFlowerOfLife">Apollonian Flower of Life (Prototype)</option>
-            </optgroup>
-            <optgroup label="Ornamental Motion Fields">
-              <option value="breathingOvalNet">Breathing Oval Net (Prototype)</option>
-              <option value="radialBloomTunnel">Radial Bloom Tunnel (Prototype)</option>
-              <option value="flowingRibbonLattice">Flowing Ribbon Lattice (Prototype)</option>
-              <option value="ornamentalCarpetWarp">Ornamental Carpet Warp (Prototype)</option>
-              <option value="geometricGlyphCathedral">Geometric Glyph Cathedral (Prototype)</option>
-              <option value="radialRibbonCarpetHybrid">
-                Radial Ribbon Carpet Hybrid (Prototype)
-              </option>
-            </optgroup>
-            <optgroup label="Girih Tiles">
-              <option value="girihDecagon">Girih Decagon (Prototype)</option>
-              <option value="girihPentagon">Girih Pentagon (Prototype)</option>
-              <option value="girihRhombus">Girih Rhombus (Prototype)</option>
-              <option value="girihBowTie">Girih Bow Tie (Prototype)</option>
-              <option value="girihElongatedHexagon">Girih Elongated Hexagon (Prototype)</option>
-              <option value="girihTileSet">Girih Tile Set (Prototype)</option>
-            </optgroup>
-            <optgroup label="Wallpaper Symmetry">
-              <option value="wallpaperP4m">Wallpaper p4m (Prototype)</option>
-              <option value="wallpaperP6m">Wallpaper p6m (Prototype)</option>
-              <option value="wallpaperPmm">Wallpaper pmm (Prototype)</option>
-              <option value="wallpaperCmm">Wallpaper cmm (Prototype)</option>
-              <option value="wallpaperP4g">Wallpaper p4g (Prototype)</option>
-              <option value="wallpaperP3m1">Wallpaper p3m1 (Prototype)</option>
-              <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid (Prototype)</option>
-            </optgroup>
-            <optgroup label="Star Geometry">
-              <option value="arabicStarEight">Arabic 8 Point Star (Prototype)</option>
-              <option value="arabicStarTen">Arabic 10 Point Star (Prototype)</option>
-              <option value="arabicStarTwelve">Arabic 12 Point Star (Prototype)</option>
-              <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
-              <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
-            </optgroup>
-            <optgroup label="Deep Fractal & Noise">
-              <option value="mandelbulbBloom">Mandelbulb Bloom (Prototype)</option>
-              <option value="mengerTunnel">Menger Tunnel (Prototype)</option>
-              <option value="juliaOrbitWeb">Julia Orbit Web (Prototype)</option>
-              <option value="kleinBottleFlow">Klein Bottle Flow (Prototype)</option>
-              <option value="hypercubeLattice">Hypercube Lattice (Prototype)</option>
-              <option value="strangeAttractorFog">Strange Attractor Field (Prototype)</option>
-              <option value="lyapunovGarden">Lyapunov Garden (Prototype)</option>
-              <option value="voronoiNebula">Voronoi Nebula (Prototype)</option>
-              <option value="ridgedNoiseTemple">Ridged Noise Temple (Prototype)</option>
-              <option value="curlStorm">Curl Storm (Prototype)</option>
-              <option value="quaternionRose">Quaternion Rose (Prototype)</option>
-              <option value="recursiveTorusKnots">Recursive Torus Knots (Prototype)</option>
-              <option value="perlinMarbleVeins">Perlin Marble Veins (Prototype)</option>
-              <option value="cellularPulseField">Cellular Pulse Field (Prototype)</option>
-              <option value="interferenceMoire">Interference Moire (Prototype)</option>
-              <option value="phyllotaxisVortex">Phyllotaxis Vortex (Prototype)</option>
-              <option value="cantorDustVeil">Cantor Dust Veil (Prototype)</option>
-              <option value="dragonCurveLattice">Dragon Curve Lattice (Prototype)</option>
-              <option value="lissajousKnotField">Lissajous Knot Field (Prototype)</option>
-              <option value="reactionDiffusionSkin">Reaction Diffusion Skin (Prototype)</option>
-              <option value="worleyCrackleShells">Worley Crackle Shells (Prototype)</option>
-              <option value="simplexAurora">Simplex Aurora (Prototype)</option>
-              <option value="logarithmicShellCascade">Logarithmic Shell Cascade (Prototype)</option>
-              <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
-              <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
-            </optgroup>
-          </select>
-          <SelectorStepperButtons
-            ariaLabel="Cycle displacement effect modes"
-            onChange={splatEffects.setMode}
-            options={SPLAT_EFFECT_MODE_OPTIONS}
-            value={settings.mode}
-          />
-        </div>
-      </details>
+      <ToggleStatusLabel enabled={displacementEnabled}>
+        <input
+          checked={displacementEnabled}
+          onChange={(event) => setDisplacementEnabled(event.currentTarget.checked)}
+          type="checkbox"
+        />
+        {displacementEnabled ? "Displacement Enabled" : "Displacement Disabled"}
+      </ToggleStatusLabel>
 
-      <details className="perf-panel__subdetails" open>
-        <summary>Timeline</summary>
-        <div className="perf-panel__subsettings">
-          <div className="splat-effect-transport">
-            <button
-              type="button"
-              onClick={timeline.isPlaying ? splatEffects.pause : splatEffects.play}
-            >
-              {timeline.isPlaying ? "Pause" : "Play"}
-            </button>
-            <button type="button" onClick={splatEffects.restart}>
-              Restart
-            </button>
+      <label className="desktop-hud__select-label" htmlFor="splat-effect-mode">
+        Effect Mode
+      </label>
+      <select
+        aria-label="Effect Mode"
+        className="desktop-hud__select"
+        id="splat-effect-mode"
+        onChange={(event) => selectEffectMode(readSplatEffectMode(event.currentTarget.value))}
+        value={selectedEffectMode}
+      >
+        <EffectModeOptions />
+      </select>
+      <SelectorStepperButtons
+        ariaLabel="Cycle displacement effect modes"
+        onChange={selectEffectMode}
+        options={SPLAT_EFFECT_MODE_OPTIONS}
+        value={selectedEffectMode}
+      />
+
+      {!displacementEnabled ? (
+        <p className="perf-panel__note">
+          Choose a displacement recipe, then enable it to animate splat-space effects.
+        </p>
+      ) : null}
+
+      {displacementEnabled ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>Timeline</summary>
+          <div className="perf-panel__subsettings">
+            <div className="splat-effect-transport">
+              <button
+                type="button"
+                onClick={timeline.isPlaying ? splatEffects.pause : splatEffects.play}
+              >
+                {timeline.isPlaying ? "Pause" : "Play"}
+              </button>
+              <button type="button" onClick={splatEffects.restart}>
+                Restart
+              </button>
+            </div>
+            <ControlRow label={`Progress ${(timeline.progress * 100).toFixed(0)}%`}>
+              <input
+                max="1"
+                min="0"
+                onChange={(event) => splatEffects.seekProgress(event.currentTarget.valueAsNumber)}
+                step="0.01"
+                type="range"
+                value={timeline.progress}
+              />
+            </ControlRow>
+            <ControlRow label={`Duration ${timeline.durationSeconds.toFixed(1)}s`}>
+              <input
+                max="60"
+                min="0.25"
+                onChange={(event) =>
+                  splatEffects.setTimelineValue(
+                    "durationSeconds",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.25"
+                type="range"
+                value={timeline.durationSeconds}
+              />
+            </ControlRow>
+            <label className="perf-panel__control">
+              <span>Playback</span>
+              <select
+                onChange={(event) =>
+                  splatEffects.setTimelineValue(
+                    "playbackMode",
+                    readPlaybackMode(event.currentTarget.value),
+                  )
+                }
+                value={timeline.playbackMode}
+              >
+                <option value="cosineLoop">Cosine Loop (WIP)</option>
+                <option value="boomerang">Boomerang (WIP)</option>
+                <option value="seamlessLoop">Seamless Loop (WIP)</option>
+                <option value="loop">Loop (WIP)</option>
+                <option value="once">Once (WIP)</option>
+              </select>
+              <SelectorStepperButtons
+                ariaLabel="Cycle displacement playback modes"
+                onChange={(value) => splatEffects.setTimelineValue("playbackMode", value)}
+                options={SPLAT_EFFECT_PLAYBACK_OPTIONS}
+                value={timeline.playbackMode}
+              />
+            </label>
           </div>
-          <ControlRow label={`Progress ${(timeline.progress * 100).toFixed(0)}%`}>
-            <input
-              max="1"
-              min="0"
-              onChange={(event) => splatEffects.seekProgress(event.currentTarget.valueAsNumber)}
-              step="0.01"
-              type="range"
-              value={timeline.progress}
-            />
-          </ControlRow>
-          <ControlRow label={`Duration ${timeline.durationSeconds.toFixed(1)}s`}>
-            <input
-              max="60"
-              min="0.25"
-              onChange={(event) =>
-                splatEffects.setTimelineValue("durationSeconds", event.currentTarget.valueAsNumber)
-              }
-              step="0.25"
-              type="range"
-              value={timeline.durationSeconds}
-            />
-          </ControlRow>
-          <label className="perf-panel__control">
-            <span>Playback</span>
-            <select
-              onChange={(event) =>
-                splatEffects.setTimelineValue(
-                  "playbackMode",
-                  readPlaybackMode(event.currentTarget.value),
-                )
-              }
-              value={timeline.playbackMode}
-            >
-              <option value="cosineLoop">Cosine Loop (WIP)</option>
-              <option value="boomerang">Boomerang (WIP)</option>
-              <option value="seamlessLoop">Seamless Loop (WIP)</option>
-              <option value="loop">Loop (WIP)</option>
-              <option value="once">Once (WIP)</option>
-            </select>
-            <SelectorStepperButtons
-              ariaLabel="Cycle displacement playback modes"
-              onChange={(value) => splatEffects.setTimelineValue("playbackMode", value)}
-              options={SPLAT_EFFECT_PLAYBACK_OPTIONS}
-              value={timeline.playbackMode}
-            />
-          </label>
-        </div>
-      </details>
+        </details>
+      ) : null}
 
-      <details className="perf-panel__subdetails" open={isFractalTessellationMode(settings.mode)}>
-        <summary>{readFractalTessellationLabel(settings.mode)}</summary>
-        <div className="perf-panel__subsettings">
-          <p className="perf-panel__note">
-            True splat-space displacement and color. Uses the shared timeline; no screen overlay.
-          </p>
-          <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
-            <input
-              max={SCENE_EFFECT_RADIUS_MAX_METERS}
-              min={SCENE_EFFECT_RADIUS_MIN_METERS}
-              onChange={(event) =>
-                splatEffects.setFractalBreathingValue(
-                  "radiusMeters",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="0.05"
-              type="range"
-              value={fractal.radiusMeters}
+      {displacementEnabled && isFractalTessellationMode(settings.mode) ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>{readFractalTessellationLabel(settings.mode)}</summary>
+          <div className="perf-panel__subsettings">
+            <p className="perf-panel__note">
+              True splat-space displacement and color. Uses the shared timeline; no screen overlay.
+            </p>
+            <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
+              <input
+                max={SCENE_EFFECT_RADIUS_MAX_METERS}
+                min={SCENE_EFFECT_RADIUS_MIN_METERS}
+                onChange={(event) =>
+                  splatEffects.setFractalBreathingValue(
+                    "radiusMeters",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={fractal.radiusMeters}
+              />
+            </ControlRow>
+            <ControlRow label={`Displacement ${fractal.displacementMeters.toFixed(2)}m`}>
+              <input
+                max="4.5"
+                min="0"
+                onChange={(event) =>
+                  splatEffects.setFractalBreathingValue(
+                    "displacementMeters",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.01"
+                type="range"
+                value={fractal.displacementMeters}
+              />
+            </ControlRow>
+            <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
+              <input
+                max="16"
+                min="-1"
+                onChange={(event) =>
+                  splatEffects.setFractalBreathingValue(
+                    "frequency",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={fractal.frequency}
+              />
+            </ControlRow>
+            <ControlRow label={`Color ${fractal.colorIntensity.toFixed(2)}`}>
+              <input
+                max="1"
+                min="0"
+                onChange={(event) =>
+                  splatEffects.setFractalBreathingValue(
+                    "colorIntensity",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.01"
+                type="range"
+                value={fractal.colorIntensity}
+              />
+            </ControlRow>
+            <VectorNumberFields
+              labels={["Center X", "Center Y", "Center Z"]}
+              onChange={(field, value) => splatEffects.setFractalBreathingValue(field, value)}
+              values={fractal}
             />
-          </ControlRow>
-          <ControlRow label={`Displacement ${fractal.displacementMeters.toFixed(2)}m`}>
-            <input
-              max="4.5"
-              min="0"
-              onChange={(event) =>
-                splatEffects.setFractalBreathingValue(
-                  "displacementMeters",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="0.01"
-              type="range"
-              value={fractal.displacementMeters}
-            />
-          </ControlRow>
-          <ControlRow label={`Frequency ${fractal.frequency.toFixed(2)}`}>
-            <input
-              max="16"
-              min="-1"
-              onChange={(event) =>
-                splatEffects.setFractalBreathingValue(
-                  "frequency",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="0.05"
-              type="range"
-              value={fractal.frequency}
-            />
-          </ControlRow>
-          <ControlRow label={`Color ${fractal.colorIntensity.toFixed(2)}`}>
-            <input
-              max="1"
-              min="0"
-              onChange={(event) =>
-                splatEffects.setFractalBreathingValue(
-                  "colorIntensity",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="0.01"
-              type="range"
-              value={fractal.colorIntensity}
-            />
-          </ControlRow>
-          <VectorNumberFields
-            labels={["Center X", "Center Y", "Center Z"]}
-            onChange={(field, value) => splatEffects.setFractalBreathingValue(field, value)}
-            values={fractal}
-          />
-          <label className="perf-panel__toggle">
-            <input
-              checked={fractal.debugField}
-              onChange={(event) =>
-                splatEffects.setFractalBreathingValue("debugField", event.currentTarget.checked)
-              }
-              type="checkbox"
-            />
-            {fractal.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
-          </label>
-        </div>
-      </details>
+            <ToggleStatusLabel enabled={fractal.debugField}>
+              <input
+                checked={fractal.debugField}
+                onChange={(event) =>
+                  splatEffects.setFractalBreathingValue("debugField", event.currentTarget.checked)
+                }
+                type="checkbox"
+              />
+              {fractal.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
+            </ToggleStatusLabel>
+          </div>
+        </details>
+      ) : null}
 
-      <details className="perf-panel__subdetails" open={settings.mode === "twist"}>
-        <summary>Volumetric Twist (Prototype)</summary>
-        <div className="perf-panel__subsettings">
-          <AxisSelect
-            includeXyz
-            label="Axis"
-            onChange={(axis) => splatEffects.setTwistValue("axis", axis)}
-            value={twist.axis}
-          />
-          <ControlRow label={`Ramp Start ${twist.strengthStart.toFixed(3)}`}>
-            <input
-              max="0.12"
-              min="-0.12"
-              onChange={(event) =>
-                splatEffects.setTwistValue("strengthStart", event.currentTarget.valueAsNumber)
-              }
-              step="0.001"
-              type="range"
-              value={twist.strengthStart}
+      {displacementEnabled && settings.mode === "twist" ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>Volumetric Twist (Prototype)</summary>
+          <div className="perf-panel__subsettings">
+            <AxisSelect
+              includeXyz
+              label="Axis"
+              onChange={(axis) => splatEffects.setTwistValue("axis", axis)}
+              value={twist.axis}
             />
-          </ControlRow>
-          <ControlRow label={`Ramp End ${twist.strengthEnd.toFixed(3)}`}>
-            <input
-              max="0.12"
-              min="-0.12"
-              onChange={(event) =>
-                splatEffects.setTwistValue("strengthEnd", event.currentTarget.valueAsNumber)
-              }
-              step="0.001"
-              type="range"
-              value={twist.strengthEnd}
+            <ControlRow label={`Ramp Start ${twist.strengthStart.toFixed(3)}`}>
+              <input
+                max="0.12"
+                min="-0.12"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("strengthStart", event.currentTarget.valueAsNumber)
+                }
+                step="0.001"
+                type="range"
+                value={twist.strengthStart}
+              />
+            </ControlRow>
+            <ControlRow label={`Ramp End ${twist.strengthEnd.toFixed(3)}`}>
+              <input
+                max="0.12"
+                min="-0.12"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("strengthEnd", event.currentTarget.valueAsNumber)
+                }
+                step="0.001"
+                type="range"
+                value={twist.strengthEnd}
+              />
+            </ControlRow>
+            <ControlRow label={`Effect Scale ${twist.effectScale.toFixed(2)}x`}>
+              <input
+                max="4"
+                min="0.05"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("effectScale", event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={twist.effectScale}
+              />
+            </ControlRow>
+            <ControlRow label={`Emitters ${twist.emitterCount}`}>
+              <input
+                max="6"
+                min="1"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("emitterCount", event.currentTarget.valueAsNumber)
+                }
+                step="1"
+                type="range"
+                value={twist.emitterCount}
+              />
+            </ControlRow>
+            <ControlRow label={`Emitter Radius ${twist.emitterRadius.toFixed(2)}m`}>
+              <input
+                max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+                min="0"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("emitterRadius", event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={twist.emitterRadius}
+              />
+            </ControlRow>
+            <ControlRow label={`Influence Radius ${twist.influenceRadius.toFixed(2)}m`}>
+              <input
+                max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+                min={LOCAL_EFFECT_RADIUS_MIN_METERS}
+                onChange={(event) =>
+                  splatEffects.setTwistValue("influenceRadius", event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={twist.influenceRadius}
+              />
+            </ControlRow>
+            <ControlRow label={`Falloff ${twist.falloff.toFixed(2)}`}>
+              <input
+                max="8"
+                min="0.25"
+                onChange={(event) =>
+                  splatEffects.setTwistValue("falloff", event.currentTarget.valueAsNumber)
+                }
+                step="0.25"
+                type="range"
+                value={twist.falloff}
+              />
+            </ControlRow>
+            <VectorNumberFields
+              labels={["Center X", "Center Y", "Center Z"]}
+              onChange={(field, value) => splatEffects.setTwistValue(field, value)}
+              values={twist}
             />
-          </ControlRow>
-          <ControlRow label={`Effect Scale ${twist.effectScale.toFixed(2)}x`}>
-            <input
-              max="4"
-              min="0.05"
-              onChange={(event) =>
-                splatEffects.setTwistValue("effectScale", event.currentTarget.valueAsNumber)
-              }
-              step="0.05"
-              type="range"
-              value={twist.effectScale}
-            />
-          </ControlRow>
-          <ControlRow label={`Emitters ${twist.emitterCount}`}>
-            <input
-              max="6"
-              min="1"
-              onChange={(event) =>
-                splatEffects.setTwistValue("emitterCount", event.currentTarget.valueAsNumber)
-              }
-              step="1"
-              type="range"
-              value={twist.emitterCount}
-            />
-          </ControlRow>
-          <ControlRow label={`Emitter Radius ${twist.emitterRadius.toFixed(2)}m`}>
-            <input
-              max={LOCAL_EFFECT_RADIUS_MAX_METERS}
-              min="0"
-              onChange={(event) =>
-                splatEffects.setTwistValue("emitterRadius", event.currentTarget.valueAsNumber)
-              }
-              step="0.05"
-              type="range"
-              value={twist.emitterRadius}
-            />
-          </ControlRow>
-          <ControlRow label={`Influence Radius ${twist.influenceRadius.toFixed(2)}m`}>
-            <input
-              max={LOCAL_EFFECT_RADIUS_MAX_METERS}
-              min={LOCAL_EFFECT_RADIUS_MIN_METERS}
-              onChange={(event) =>
-                splatEffects.setTwistValue("influenceRadius", event.currentTarget.valueAsNumber)
-              }
-              step="0.05"
-              type="range"
-              value={twist.influenceRadius}
-            />
-          </ControlRow>
-          <ControlRow label={`Falloff ${twist.falloff.toFixed(2)}`}>
-            <input
-              max="8"
-              min="0.25"
-              onChange={(event) =>
-                splatEffects.setTwistValue("falloff", event.currentTarget.valueAsNumber)
-              }
-              step="0.25"
-              type="range"
-              value={twist.falloff}
-            />
-          </ControlRow>
-          <VectorNumberFields
-            labels={["Center X", "Center Y", "Center Z"]}
-            onChange={(field, value) => splatEffects.setTwistValue(field, value)}
-            values={twist}
-          />
-          <label className="perf-panel__toggle">
-            <input
-              checked={twist.debugField}
-              onChange={(event) =>
-                splatEffects.setTwistValue("debugField", event.currentTarget.checked)
-              }
-              type="checkbox"
-            />
-            {twist.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
-          </label>
-          <label className="perf-panel__toggle">
-            <input
-              checked={twist.debugTint}
-              onChange={(event) =>
-                splatEffects.setTwistValue("debugTint", event.currentTarget.checked)
-              }
-              type="checkbox"
-            />
-            {twist.debugTint ? "Debug Tint Enabled" : "Debug Tint Disabled"}
-          </label>
-        </div>
-      </details>
+            <ToggleStatusLabel enabled={twist.debugField}>
+              <input
+                checked={twist.debugField}
+                onChange={(event) =>
+                  splatEffects.setTwistValue("debugField", event.currentTarget.checked)
+                }
+                type="checkbox"
+              />
+              {twist.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
+            </ToggleStatusLabel>
+            <ToggleStatusLabel enabled={twist.debugTint}>
+              <input
+                checked={twist.debugTint}
+                onChange={(event) =>
+                  splatEffects.setTwistValue("debugTint", event.currentTarget.checked)
+                }
+                type="checkbox"
+              />
+              {twist.debugTint ? "Debug Tint Enabled" : "Debug Tint Disabled"}
+            </ToggleStatusLabel>
+          </div>
+        </details>
+      ) : null}
 
-      <details className="perf-panel__subdetails" open={settings.mode === "volumetricKaleidoscope"}>
-        <summary>3DGS-Aware Kaleidoscope (Prototype)</summary>
-        <div className="perf-panel__subsettings">
-          <p className="perf-panel__note">
-            Duplicates the active splat volume into real 3D sectors. Expect extra draw and memory
-            cost.
-          </p>
-          <AxisSelect
-            includeXyz
-            label="Axis"
-            onChange={(axis) => splatEffects.setVolumetricKaleidoscopeValue("axis", axis)}
-            preferYFirst
-            value={volumetric.axis}
-          />
-          <label className="perf-panel__toggle">
-            <input
-              checked={volumetric.mirrorAlternateInstances}
-              onChange={(event) =>
-                splatEffects.setVolumetricKaleidoscopeValue(
-                  "mirrorAlternateInstances",
-                  event.currentTarget.checked,
-                )
-              }
-              type="checkbox"
+      {displacementEnabled && settings.mode === "volumetricKaleidoscope" ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>3DGS-Aware Kaleidoscope (Prototype)</summary>
+          <div className="perf-panel__subsettings">
+            <p className="perf-panel__note">
+              Duplicates the active splat volume into real 3D sectors. Expect extra draw and memory
+              cost.
+            </p>
+            <AxisSelect
+              includeXyz
+              label="Axis"
+              onChange={(axis) => splatEffects.setVolumetricKaleidoscopeValue("axis", axis)}
+              preferYFirst
+              value={volumetric.axis}
             />
-            {volumetric.mirrorAlternateInstances
-              ? "Mirror Alternate Sectors Enabled"
-              : "Mirror Alternate Sectors Disabled"}
-          </label>
-          <ControlRow label={`Instances ${volumetric.instanceCount}`}>
-            <input
-              max="6"
-              min="1"
-              onChange={(event) =>
-                splatEffects.setVolumetricKaleidoscopeValue(
-                  "instanceCount",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="1"
-              type="range"
-              value={volumetric.instanceCount}
+            <ToggleStatusLabel enabled={volumetric.mirrorAlternateInstances}>
+              <input
+                checked={volumetric.mirrorAlternateInstances}
+                onChange={(event) =>
+                  splatEffects.setVolumetricKaleidoscopeValue(
+                    "mirrorAlternateInstances",
+                    event.currentTarget.checked,
+                  )
+                }
+                type="checkbox"
+              />
+              {volumetric.mirrorAlternateInstances
+                ? "Mirror Alternate Sectors Enabled"
+                : "Mirror Alternate Sectors Disabled"}
+            </ToggleStatusLabel>
+            <ControlRow label={`Instances ${volumetric.instanceCount}`}>
+              <input
+                max="6"
+                min="1"
+                onChange={(event) =>
+                  splatEffects.setVolumetricKaleidoscopeValue(
+                    "instanceCount",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="1"
+                type="range"
+                value={volumetric.instanceCount}
+              />
+            </ControlRow>
+            <ControlRow label={`Phase ${volumetric.phaseDegrees.toFixed(0)} deg`}>
+              <input
+                max="180"
+                min="-180"
+                onChange={(event) =>
+                  splatEffects.setVolumetricKaleidoscopeValue(
+                    "phaseDegrees",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="1"
+                type="range"
+                value={volumetric.phaseDegrees}
+              />
+            </ControlRow>
+            <VectorNumberFields
+              labels={["Pivot X", "Pivot Y", "Pivot Z"]}
+              onChange={(field, value) => splatEffects.setVolumetricKaleidoscopeValue(field, value)}
+              values={volumetric}
             />
-          </ControlRow>
-          <ControlRow label={`Phase ${volumetric.phaseDegrees.toFixed(0)} deg`}>
-            <input
-              max="180"
-              min="-180"
-              onChange={(event) =>
-                splatEffects.setVolumetricKaleidoscopeValue(
-                  "phaseDegrees",
-                  event.currentTarget.valueAsNumber,
-                )
-              }
-              step="1"
-              type="range"
-              value={volumetric.phaseDegrees}
-            />
-          </ControlRow>
-          <VectorNumberFields
-            labels={["Pivot X", "Pivot Y", "Pivot Z"]}
-            onChange={(field, value) => splatEffects.setVolumetricKaleidoscopeValue(field, value)}
-            values={volumetric}
-          />
-          <label className="perf-panel__toggle">
-            <input
-              checked={volumetric.debugField}
-              onChange={(event) =>
-                splatEffects.setVolumetricKaleidoscopeValue(
-                  "debugField",
-                  event.currentTarget.checked,
-                )
-              }
-              type="checkbox"
-            />
-            {volumetric.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
-          </label>
-        </div>
-      </details>
+            <ToggleStatusLabel enabled={volumetric.debugField}>
+              <input
+                checked={volumetric.debugField}
+                onChange={(event) =>
+                  splatEffects.setVolumetricKaleidoscopeValue(
+                    "debugField",
+                    event.currentTarget.checked,
+                  )
+                }
+                type="checkbox"
+              />
+              {volumetric.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
+            </ToggleStatusLabel>
+          </div>
+        </details>
+      ) : null}
 
-      <details className="perf-panel__subdetails" open={settings.mode === "screenKaleidoscope"}>
-        <summary>2D Kaleidoscope Placeholder</summary>
-        <div className="perf-panel__subsettings">
-          <p className="perf-panel__note">
-            Reserved for a future stereo-safe postprocess pass. It is intentionally not active yet.
-          </p>
-          <Metric label="Sides" value={screen.sides.toString()} />
-          <Metric
-            label="Center"
-            value={`${screen.centerX.toFixed(2)}, ${screen.centerY.toFixed(2)}`}
-          />
-          <Metric label="Angle" value={`${screen.angleDegrees.toFixed(0)} deg`} />
-        </div>
-      </details>
+      {displacementEnabled && settings.mode === "screenKaleidoscope" ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>2D Kaleidoscope Placeholder</summary>
+          <div className="perf-panel__subsettings">
+            <p className="perf-panel__note">
+              Reserved for a future stereo-safe postprocess pass. It is intentionally not active
+              yet.
+            </p>
+            <Metric label="Sides" value={screen.sides.toString()} />
+            <Metric
+              label="Center"
+              value={`${screen.centerX.toFixed(2)}, ${screen.centerY.toFixed(2)}`}
+            />
+            <Metric label="Angle" value={`${screen.angleDegrees.toFixed(0)} deg`} />
+          </div>
+        </details>
+      ) : null}
 
       <button type="button" onClick={splatEffects.resetEffects}>
         Reset Splat Effects
@@ -667,6 +619,99 @@ function ControlRow({ children, label }: { readonly children: ReactNode; readonl
       <span>{label}</span>
       {children}
     </div>
+  );
+}
+
+function EffectModeOptions() {
+  return (
+    <>
+      <optgroup label="Core Spatial Effects">
+        <option value="twist">Volumetric Twist (Prototype)</option>
+        <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope (Prototype)</option>
+        <option value="screenKaleidoscope">2D Kaleidoscope Placeholder (Prototype)</option>
+      </optgroup>
+      <optgroup label="Fractal Tessellations">
+        <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
+        <option value="squareKaleidoscopicIfs">Square Tiled Kaleidoscopic IFS (Prototype)</option>
+        <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS (Prototype)</option>
+        <option value="fractalTruchetMaze">Fractal Truchet Maze (Prototype)</option>
+        <option value="periodicDomainWarpedTessellation">
+          Periodic Domain Warped Tessellation (Prototype)
+        </option>
+        <option value="polarLogRadialTunnel">Polar / Log Radial Tunnel (Prototype)</option>
+      </optgroup>
+      <optgroup label="Recursive Geometry">
+        <option value="flowerOfLifeLattice">Recursive Flower of Life Lattice (Prototype)</option>
+        <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala (Prototype)</option>
+        <option value="apollonianCirclePackingTessellation">
+          Apollonian Circle Packing Tessellation (Prototype)
+        </option>
+        <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling (Prototype)</option>
+        <option value="recursiveSquareTempleTessellation">
+          Recursive Square Temple Tessellation (Prototype)
+        </option>
+        <option value="apollonianFlowerOfLife">Apollonian Flower of Life (Prototype)</option>
+      </optgroup>
+      <optgroup label="Ornamental Motion Fields">
+        <option value="breathingOvalNet">Breathing Oval Net (Prototype)</option>
+        <option value="radialBloomTunnel">Radial Bloom Tunnel (Prototype)</option>
+        <option value="flowingRibbonLattice">Flowing Ribbon Lattice (Prototype)</option>
+        <option value="ornamentalCarpetWarp">Ornamental Carpet Warp (Prototype)</option>
+        <option value="geometricGlyphCathedral">Geometric Glyph Cathedral (Prototype)</option>
+        <option value="radialRibbonCarpetHybrid">Radial Ribbon Carpet Hybrid (Prototype)</option>
+      </optgroup>
+      <optgroup label="Girih Tiles">
+        <option value="girihDecagon">Girih Decagon (Prototype)</option>
+        <option value="girihPentagon">Girih Pentagon (Prototype)</option>
+        <option value="girihRhombus">Girih Rhombus (Prototype)</option>
+        <option value="girihBowTie">Girih Bow Tie (Prototype)</option>
+        <option value="girihElongatedHexagon">Girih Elongated Hexagon (Prototype)</option>
+        <option value="girihTileSet">Girih Tile Set (Prototype)</option>
+      </optgroup>
+      <optgroup label="Wallpaper Symmetry">
+        <option value="wallpaperP4m">Wallpaper p4m (Prototype)</option>
+        <option value="wallpaperP6m">Wallpaper p6m (Prototype)</option>
+        <option value="wallpaperPmm">Wallpaper pmm (Prototype)</option>
+        <option value="wallpaperCmm">Wallpaper cmm (Prototype)</option>
+        <option value="wallpaperP4g">Wallpaper p4g (Prototype)</option>
+        <option value="wallpaperP3m1">Wallpaper p3m1 (Prototype)</option>
+        <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid (Prototype)</option>
+      </optgroup>
+      <optgroup label="Star Geometry">
+        <option value="arabicStarEight">Arabic 8 Point Star (Prototype)</option>
+        <option value="arabicStarTen">Arabic 10 Point Star (Prototype)</option>
+        <option value="arabicStarTwelve">Arabic 12 Point Star (Prototype)</option>
+        <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
+        <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
+      </optgroup>
+      <optgroup label="Deep Fractal & Noise">
+        <option value="mandelbulbBloom">Mandelbulb Bloom (Prototype)</option>
+        <option value="mengerTunnel">Menger Tunnel (Prototype)</option>
+        <option value="juliaOrbitWeb">Julia Orbit Web (Prototype)</option>
+        <option value="kleinBottleFlow">Klein Bottle Flow (Prototype)</option>
+        <option value="hypercubeLattice">Hypercube Lattice (Prototype)</option>
+        <option value="strangeAttractorFog">Strange Attractor Field (Prototype)</option>
+        <option value="lyapunovGarden">Lyapunov Garden (Prototype)</option>
+        <option value="voronoiNebula">Voronoi Nebula (Prototype)</option>
+        <option value="ridgedNoiseTemple">Ridged Noise Temple (Prototype)</option>
+        <option value="curlStorm">Curl Storm (Prototype)</option>
+        <option value="quaternionRose">Quaternion Rose (Prototype)</option>
+        <option value="recursiveTorusKnots">Recursive Torus Knots (Prototype)</option>
+        <option value="perlinMarbleVeins">Perlin Marble Veins (Prototype)</option>
+        <option value="cellularPulseField">Cellular Pulse Field (Prototype)</option>
+        <option value="interferenceMoire">Interference Moire (Prototype)</option>
+        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Prototype)</option>
+        <option value="cantorDustVeil">Cantor Dust Veil (Prototype)</option>
+        <option value="dragonCurveLattice">Dragon Curve Lattice (Prototype)</option>
+        <option value="lissajousKnotField">Lissajous Knot Field (Prototype)</option>
+        <option value="reactionDiffusionSkin">Reaction Diffusion Skin (Prototype)</option>
+        <option value="worleyCrackleShells">Worley Crackle Shells (Prototype)</option>
+        <option value="simplexAurora">Simplex Aurora (Prototype)</option>
+        <option value="logarithmicShellCascade">Logarithmic Shell Cascade (Prototype)</option>
+        <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
+        <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
+      </optgroup>
+    </>
   );
 }
 

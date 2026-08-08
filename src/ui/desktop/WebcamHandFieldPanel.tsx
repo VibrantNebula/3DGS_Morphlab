@@ -7,6 +7,7 @@ import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes"
 import type { SplatEffectMode } from "../../splatEffects/splatEffectTypes";
 import { HandSkeletonOverlay } from "./HandSkeletonOverlay";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
+import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
 const HAND_TRACKING_BACKEND_OPTIONS = [{ value: "mediaPipe" }, { value: "motionProxy" }] as const;
 
@@ -26,7 +27,6 @@ export function WebcamHandFieldPanel({
   const settings = webcamHandField.settings;
   const debug = webcamHandField.debug;
   const previewRef = useRef<HTMLVideoElement | null>(null);
-  const isActive = settings.enabled && webcamHandField.status === "active";
   const previewX = 1 - debug.normalizedX;
   const markerStyle: CSSProperties = {
     left: `${previewX * 100}%`,
@@ -75,19 +75,31 @@ export function WebcamHandFieldPanel({
         options={HAND_TRACKING_BACKEND_OPTIONS}
         value={settings.backend}
       />
-      <button
-        aria-pressed={isActive}
-        type="button"
-        onClick={() => {
-          if (settings.enabled) {
+      <ToggleStatusLabel enabled={settings.enabled}>
+        <input
+          checked={settings.enabled}
+          onChange={(event) => {
+            if (!event.currentTarget.checked) {
+              webcamHandField.stop();
+              return;
+            }
+            void webcamHandField.start();
+          }}
+          type="checkbox"
+        />
+        {settings.enabled ? "Webcam Hand Field Enabled" : "Webcam Hand Field Disabled"}
+      </ToggleStatusLabel>
+      {settings.enabled && webcamHandField.status !== "active" ? (
+        <button
+          type="button"
+          onClick={() => {
             webcamHandField.stop();
-            return;
-          }
-          void webcamHandField.start();
-        }}
-      >
-        {isActive ? "Disable Webcam Hand Field" : "Enable Webcam Hand Field"}
-      </button>
+            void webcamHandField.start();
+          }}
+        >
+          Restart Webcam Tracking
+        </button>
+      ) : null}
       <dl className="perf-panel__metrics">
         <Metric label="Status" value={webcamHandField.status} />
         <Metric label="Backend" value={formatBackend(debug.backend)} />

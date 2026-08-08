@@ -11,6 +11,7 @@ import type {
 } from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
+import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
 const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode }[] = [
   { value: "serpentLattice" },
@@ -106,14 +107,14 @@ export function MorphEffectsPanel({
 
   return (
     <div className="perf-panel__settings" aria-label="Morph effect settings">
-      <ToggleLabel enabled={settings.enabled}>
+      <ToggleStatusLabel enabled={settings.enabled}>
         <input
           checked={settings.enabled}
           onChange={(event) => toggleEnabled(event.currentTarget.checked)}
           type="checkbox"
         />
         {settings.enabled ? "Morph Enabled" : "Morph Disabled"}
-      </ToggleLabel>
+      </ToggleStatusLabel>
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
         Target Reality
       </label>
@@ -317,7 +318,7 @@ export function MorphEffectsPanel({
           value={settings.durationSeconds}
         />
       </ControlRow>
-      <ToggleLabel enabled={settings.assetMode === "forceLR"}>
+      <ToggleStatusLabel enabled={settings.assetMode === "forceLR"}>
         <input
           checked={settings.assetMode === "forceLR"}
           onChange={(event) =>
@@ -329,25 +330,25 @@ export function MorphEffectsPanel({
           type="checkbox"
         />
         {settings.assetMode === "forceLR" ? "Force LR Enabled" : "Force LR Disabled"}
-      </ToggleLabel>
-      <ToggleLabel enabled={settings.invert}>
+      </ToggleStatusLabel>
+      <ToggleStatusLabel enabled={settings.invert}>
         <input
           checked={settings.invert}
           onChange={(event) => morphEffects.setValue("invert", event.currentTarget.checked)}
           type="checkbox"
         />
         {settings.invert ? "Invert Reveal Enabled" : "Invert Reveal Disabled"}
-      </ToggleLabel>
-      <ToggleLabel enabled={settings.debugField}>
+      </ToggleStatusLabel>
+      <ToggleStatusLabel enabled={settings.debugField}>
         <input
           checked={settings.debugField}
           onChange={(event) => morphEffects.setValue("debugField", event.currentTarget.checked)}
           type="checkbox"
         />
         {settings.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
-      </ToggleLabel>
+      </ToggleStatusLabel>
       {isExperimental ? (
-        <ToggleLabel enabled={settings.reverseFractalDirection}>
+        <ToggleStatusLabel enabled={settings.reverseFractalDirection}>
           <input
             checked={settings.reverseFractalDirection}
             onChange={(event) =>
@@ -358,7 +359,7 @@ export function MorphEffectsPanel({
           {settings.reverseFractalDirection
             ? "Reverse Fractal Direction Enabled"
             : "Reverse Fractal Direction Disabled"}
-        </ToggleLabel>
+        </ToggleStatusLabel>
       ) : null}
       <VectorNumberFields
         labels={["Center X", "Center Y", "Center Z"]}
@@ -522,20 +523,5 @@ function ControlRow({
       <span>{label}</span>
       {children}
     </div>
-  );
-}
-
-function ToggleLabel({
-  children,
-  enabled,
-}: {
-  readonly children: ReactNode;
-  readonly enabled: boolean;
-}) {
-  return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: ToggleLabel always wraps a checkbox input.
-    <label className={`perf-panel__toggle perf-panel__toggle--${enabled ? "enabled" : "disabled"}`}>
-      {children}
-    </label>
   );
 }
