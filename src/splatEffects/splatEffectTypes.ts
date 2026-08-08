@@ -133,6 +133,7 @@ export interface SplatEffectTimelineSettings {
 
 export interface SplatEffectsState {
   readonly getAnimatedSettings: () => SplatEffectSettings;
+  readonly getSettings: () => SplatEffectSettings;
   readonly pause: () => void;
   readonly play: () => void;
   readonly resetEffects: () => void;
@@ -160,5 +161,6 @@ export interface SplatEffectsState {
     value: VolumetricKaleidoscopeSettings[Field],
   ) => void;
   readonly settings: SplatEffectSettings;
+  readonly subscribeSettings: (listener: () => void) => () => void;
   readonly tick: (deltaSeconds: number) => void;
 }

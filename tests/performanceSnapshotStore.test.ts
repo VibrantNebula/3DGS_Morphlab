@@ -18,4 +18,16 @@ describe("PerformanceSnapshotStore", () => {
     store.update({ ...snapshot, fps: 90 });
     expect(listener).toHaveBeenCalledOnce();
   });
+
+  it("does not notify subscribers when the snapshot identity is unchanged", () => {
+    const store = new PerformanceSnapshotStore();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const snapshot = { ...INITIAL_PERFORMANCE_SNAPSHOT, fps: 72 };
+
+    store.update(snapshot);
+    store.update(snapshot);
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
 });

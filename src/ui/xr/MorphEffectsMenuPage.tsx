@@ -5,6 +5,7 @@ import {
   SCENE_EFFECT_RADIUS_MIN_METERS,
 } from "../../config/effectScale";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
+import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
@@ -23,7 +24,7 @@ export function MorphEffectsMenuPage({
   readonly onImportScene: () => void;
   readonly scenes: readonly SceneDefinition[];
 }) {
-  const settings = morphEffects.settings;
+  const settings = useMorphEffectSettings(morphEffects);
   const targetScene = scenes.find((scene) => scene.id === settings.targetSceneId) ?? null;
   const targetRealityIsSelected = Boolean(targetScene);
 

@@ -9,6 +9,7 @@ import type {
   MorphMaskMode,
   MorphShaderStyle,
 } from "../../morphEffects/morphEffectTypes";
+import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SceneDefinition } from "../../types/scene";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
@@ -110,7 +111,7 @@ export function MorphEffectsPanel({
   readonly onImportScene: () => void;
   readonly scenes: readonly SceneDefinition[];
 }) {
-  const settings = morphEffects.settings;
+  const settings = useMorphEffectSettings(morphEffects);
   const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
   const isExperimental = mode === "experimental";
   const targetRealityIsSelected = Boolean(settings.targetSceneId);

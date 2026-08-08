@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { readTimelineProgress } from "../animation/timeline";
+import { ExternalSnapshotStore, useExternalSnapshot } from "../services/ExternalSnapshotStore";
 import { clampMorphEffectSettings, cloneDefaultMorphEffectSettings } from "./morphEffectMath";
 import type { MorphEffectSettings, MorphEffectsState } from "./morphEffectTypes";
 
@@ -8,12 +9,17 @@ const UI_REFRESH_MS = 100;
 export function useMorphEffects(): MorphEffectsState {
   const [settings, setSettings] = useState(cloneDefaultMorphEffectSettings);
   const settingsRef = useRef(settings);
+  const settingsStore = useRef(new ExternalSnapshotStore(settings)).current;
   const lastUiRefreshMsRef = useRef(0);
 
-  const commitSettings = useCallback((nextSettings: MorphEffectSettings) => {
-    settingsRef.current = nextSettings;
-    setSettings(nextSettings);
-  }, []);
+  const commitSettings = useCallback(
+    (nextSettings: MorphEffectSettings) => {
+      settingsRef.current = nextSettings;
+      settingsStore.update(nextSettings);
+      setSettings(nextSettings);
+    },
+    [settingsStore],
+  );
 
   const updateSettings = useCallback(
     (readNextSettings: (current: MorphEffectSettings) => MorphEffectSettings) => {
@@ -73,35 +79,41 @@ export function useMorphEffects(): MorphEffectsState {
     [updateSettings],
   );
 
-  const tick = useCallback((deltaSeconds: number) => {
-    const current = settingsRef.current;
-    if (!current.enabled || current.playbackMode !== "play") {
-      return;
-    }
+  const tick = useCallback(
+    (deltaSeconds: number) => {
+      const current = settingsRef.current;
+      if (!current.enabled || current.playbackMode !== "play") {
+        return;
+      }
 
-    const nextElapsedSeconds = current.elapsedSeconds + Math.max(0, deltaSeconds);
-    const nextProgress = readTimelineProgress({
-      durationSeconds: current.durationSeconds,
-      elapsedSeconds: nextElapsedSeconds,
-      playbackMode: current.playbackCurve,
-    });
-    const onceComplete =
-      current.playbackCurve === "once" &&
-      nextElapsedSeconds >= Math.max(0.25, current.durationSeconds);
-    const nextSettings = {
-      ...current,
-      elapsedSeconds: onceComplete ? current.durationSeconds : nextElapsedSeconds,
-      playbackMode: onceComplete ? "manual" : current.playbackMode,
-      progress: onceComplete ? 1 : nextProgress,
-    } satisfies MorphEffectSettings;
-    settingsRef.current = nextSettings;
+      const nextElapsedSeconds = current.elapsedSeconds + Math.max(0, deltaSeconds);
+      const nextProgress = readTimelineProgress({
+        durationSeconds: current.durationSeconds,
+        elapsedSeconds: nextElapsedSeconds,
+        playbackMode: current.playbackCurve,
+      });
+      const onceComplete =
+        current.playbackCurve === "once" &&
+        nextElapsedSeconds >= Math.max(0.25, current.durationSeconds);
+      const nextSettings = {
+        ...current,
+        elapsedSeconds: onceComplete ? current.durationSeconds : nextElapsedSeconds,
+        playbackMode: onceComplete ? "manual" : current.playbackMode,
+        progress: onceComplete ? 1 : nextProgress,
+      } satisfies MorphEffectSettings;
+      settingsRef.current = nextSettings;
 
-    const nowMs = performance.now();
-    if (nowMs - lastUiRefreshMsRef.current >= UI_REFRESH_MS || onceComplete) {
-      lastUiRefreshMsRef.current = nowMs;
-      setSettings(nextSettings);
-    }
-  }, []);
+      const nowMs = performance.now();
+      if (nowMs - lastUiRefreshMsRef.current >= UI_REFRESH_MS || onceComplete) {
+        lastUiRefreshMsRef.current = nowMs;
+        settingsStore.update(nextSettings);
+        if (onceComplete) {
+          setSettings(nextSettings);
+        }
+      }
+    },
+    [settingsStore],
+  );
 
   const getSettings = useCallback(() => settingsRef.current, []);
 
@@ -114,8 +126,16 @@ export function useMorphEffects(): MorphEffectsState {
       seekProgress,
       setValue,
       settings,
+      subscribeSettings: settingsStore.subscribe,
       tick,
     }),
-    [getSettings, pause, play, reset, seekProgress, setValue, settings, tick],
+    [getSettings, pause, play, reset, seekProgress, setValue, settings, settingsStore, tick],
   );
+}
+
+export function useMorphEffectSettings(state: MorphEffectsState): MorphEffectSettings {
+  return useExternalSnapshot({
+    getSnapshot: state.getSettings,
+    subscribe: state.subscribeSettings,
+  });
 }

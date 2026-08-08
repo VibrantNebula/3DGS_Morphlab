@@ -62,6 +62,7 @@ export function XRMenu({
   const previousRecenterSignalRef = useRef(menu.recenterSignal);
   const menuPoseRef = useRef({
     direction: new Vector3(),
+    euler: new Euler(),
     position: new Vector3(),
     quaternion: new Quaternion(),
   });
@@ -219,6 +220,7 @@ function readMenuPose(
   },
   target: {
     direction: Vector3;
+    euler: Euler;
     position: Vector3;
     quaternion: Quaternion;
   },
@@ -237,6 +239,6 @@ function readMenuPose(
   target.position.y += MENU_VERTICAL_OFFSET;
 
   const yawRadians = Math.atan2(-target.direction.x, -target.direction.z);
-  target.quaternion.setFromEuler(new Euler(0, yawRadians, 0, "YXZ"));
+  target.quaternion.setFromEuler(target.euler.set(0, yawRadians, 0, "YXZ"));
   return target;
 }

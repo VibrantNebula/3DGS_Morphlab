@@ -72,6 +72,12 @@ export function MorphScene({
 
   useEffect(() => {
     settingsRef.current = morphEffects.settings;
+    if (
+      morphEffects.settings.playbackMode === "play" ||
+      morphEffects.settings.idleAnimationAmount > 0
+    ) {
+      return;
+    }
     for (const controls of maskControlsRef.current) {
       controls.update(settingsRef.current);
     }

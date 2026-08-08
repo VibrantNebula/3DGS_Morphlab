@@ -1,26 +1,13 @@
-import { useSyncExternalStore } from "react";
+import { ExternalSnapshotStore, useExternalSnapshot } from "../services/ExternalSnapshotStore";
 import { INITIAL_PERFORMANCE_SNAPSHOT } from "./performanceDefaults";
 import type { PerformanceSnapshot } from "./performanceTypes";
 
-export class PerformanceSnapshotStore {
-  private readonly listeners = new Set<() => void>();
-  private snapshot: PerformanceSnapshot = INITIAL_PERFORMANCE_SNAPSHOT;
-
-  readonly getSnapshot = (): PerformanceSnapshot => this.snapshot;
-
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
-
-  readonly update = (snapshot: PerformanceSnapshot): void => {
-    this.snapshot = snapshot;
-    for (const listener of this.listeners) {
-      listener();
-    }
-  };
+export class PerformanceSnapshotStore extends ExternalSnapshotStore<PerformanceSnapshot> {
+  constructor() {
+    super(INITIAL_PERFORMANCE_SNAPSHOT);
+  }
 }
 
 export function usePerformanceSnapshot(store: PerformanceSnapshotStore): PerformanceSnapshot {
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  return useExternalSnapshot(store);
 }

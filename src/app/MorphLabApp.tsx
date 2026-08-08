@@ -256,8 +256,8 @@ export function MorphLabApp() {
           />
           <MorphEffectDebug
             anchorOffset={sceneAnchor.offset}
+            morphEffects={morphEffects}
             scene={activeScene}
-            settings={morphEffects.settings}
           />
           {morphShouldRender ? (
             <MorphScene

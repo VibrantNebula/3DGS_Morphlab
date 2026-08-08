@@ -1,19 +1,21 @@
 import { useMemo } from "react";
 import { Euler, Quaternion } from "three";
-import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
+import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
+import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import type { SceneDefinition } from "../types/scene";
 
 export function MorphEffectDebug({
   anchorOffset,
+  morphEffects,
   scene,
-  settings,
 }: {
   readonly anchorOffset: SceneAnchorOffset;
+  readonly morphEffects: MorphEffectsState;
   readonly scene: SceneDefinition | null;
-  readonly settings: MorphEffectSettings;
 }) {
+  const settings = useMorphEffectSettings(morphEffects);
   const anchorRotation = anchorOffsetToRadians(anchorOffset);
   const anchorRotationEuler = useMemo(
     () =>

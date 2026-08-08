@@ -74,6 +74,9 @@ export function SparkScene({
     const animatedSettings = splatEffects.getAnimatedSettings();
     splatEffectsRef.current = animatedSettings;
     webcamHandSettingsRef.current = webcamHandField.settings;
+    if (animatedSettings.timeline.isPlaying || webcamHandField.settings.enabled) {
+      return;
+    }
     twistControlsRef.current?.update(animatedSettings, webcamHandField.settings);
     markSplatMeshesDirty(splatMeshesRef.current);
     if (animatedSettings.mode === "volumetricKaleidoscope") {

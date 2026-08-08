@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
+import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
+import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
 import {
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
@@ -91,7 +93,7 @@ function DemoQuickControls({
 }
 
 function MorphDemoControls({ morphEffects }: { readonly morphEffects: MorphEffectsState }) {
-  const settings = morphEffects.settings;
+  const settings = useMorphEffectSettings(morphEffects);
   const cycleMorphEffect = (direction: -1 | 1) => {
     const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
     morphEffects.setValue("maskMode", nextMode);
@@ -148,7 +150,7 @@ function DisplacementDemoControls({
 }: {
   readonly splatEffects: SplatEffectsState;
 }) {
-  const settings = splatEffects.settings;
+  const settings = useSplatEffectSettings(splatEffects);
   const fractal = settings.fractalBreathing;
   const selectedMode =
     settings.mode === "off" ? (DEMO_DISPLACEMENT_EFFECTS[0] ?? "girihDecagon") : settings.mode;

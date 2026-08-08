@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { ExternalSnapshotStore, useExternalSnapshot } from "../services/ExternalSnapshotStore";
 import {
   clampSplatEffectSettings,
   cloneDefaultSplatEffectSettings,
@@ -9,6 +10,7 @@ import type {
   FractalBreathingSettings,
   ScreenKaleidoscopeSettings,
   SplatEffectMode,
+  SplatEffectSettings,
   SplatEffectTimelineSettings,
   SplatEffectsState,
   TwistEffectSettings,
@@ -20,12 +22,17 @@ const UI_TIMELINE_REFRESH_MS = 100;
 export function useSplatEffects(): SplatEffectsState {
   const [settings, setSettings] = useState(cloneDefaultSplatEffectSettings);
   const settingsRef = useRef(settings);
+  const settingsStore = useRef(new ExternalSnapshotStore(settings)).current;
   const lastUiRefreshMsRef = useRef(0);
 
-  const commitSettings = useCallback((nextSettings: typeof settings) => {
-    settingsRef.current = nextSettings;
-    setSettings(nextSettings);
-  }, []);
+  const commitSettings = useCallback(
+    (nextSettings: typeof settings) => {
+      settingsRef.current = nextSettings;
+      settingsStore.update(nextSettings);
+      setSettings(nextSettings);
+    },
+    [settingsStore],
+  );
 
   const updateSettings = useCallback(
     (readNextSettings: (current: typeof settings) => typeof settings) => {
@@ -161,44 +168,52 @@ export function useSplatEffects(): SplatEffectsState {
     [updateSettings],
   );
 
-  const tick = useCallback((deltaSeconds: number) => {
-    const current = settingsRef.current;
-    if (!current.timeline.isPlaying || current.mode === "off") {
-      return;
-    }
+  const tick = useCallback(
+    (deltaSeconds: number) => {
+      const current = settingsRef.current;
+      if (!current.timeline.isPlaying || current.mode === "off") {
+        return;
+      }
 
-    const elapsedSeconds = current.timeline.elapsedSeconds + Math.max(0, deltaSeconds);
-    const progress = readTimelineProgress({ ...current.timeline, elapsedSeconds });
-    const isPlaying =
-      current.timeline.playbackMode === "once"
-        ? elapsedSeconds < current.timeline.durationSeconds
-        : current.timeline.isPlaying;
-    const nextSettings = {
-      ...current,
-      timeline: {
-        ...current.timeline,
-        elapsedSeconds,
-        isPlaying,
-        progress,
-      },
-    };
-    settingsRef.current = nextSettings;
+      const elapsedSeconds = current.timeline.elapsedSeconds + Math.max(0, deltaSeconds);
+      const progress = readTimelineProgress({ ...current.timeline, elapsedSeconds });
+      const isPlaying =
+        current.timeline.playbackMode === "once"
+          ? elapsedSeconds < current.timeline.durationSeconds
+          : current.timeline.isPlaying;
+      const nextSettings = {
+        ...current,
+        timeline: {
+          ...current.timeline,
+          elapsedSeconds,
+          isPlaying,
+          progress,
+        },
+      };
+      settingsRef.current = nextSettings;
 
-    const nowMs = performance.now();
-    if (nowMs - lastUiRefreshMsRef.current >= UI_TIMELINE_REFRESH_MS || !isPlaying) {
-      lastUiRefreshMsRef.current = nowMs;
-      setSettings(nextSettings);
-    }
-  }, []);
+      const nowMs = performance.now();
+      if (nowMs - lastUiRefreshMsRef.current >= UI_TIMELINE_REFRESH_MS || !isPlaying) {
+        lastUiRefreshMsRef.current = nowMs;
+        settingsStore.update(nextSettings);
+        if (!isPlaying) {
+          setSettings(nextSettings);
+        }
+      }
+    },
+    [settingsStore],
+  );
 
   const getAnimatedSettings = useCallback(
     () => createAnimatedSplatEffectSettings(settingsRef.current),
     [],
   );
+  const getSettings = useCallback(() => settingsRef.current, []);
 
   return useMemo(
     () => ({
       getAnimatedSettings,
+      getSettings,
       pause,
       play,
       resetEffects,
@@ -211,10 +226,12 @@ export function useSplatEffects(): SplatEffectsState {
       setTwistValue,
       setVolumetricKaleidoscopeValue,
       settings,
+      subscribeSettings: settingsStore.subscribe,
       tick,
     }),
     [
       getAnimatedSettings,
+      getSettings,
       pause,
       play,
       resetEffects,
@@ -227,7 +244,15 @@ export function useSplatEffects(): SplatEffectsState {
       setTwistValue,
       setVolumetricKaleidoscopeValue,
       settings,
+      settingsStore,
       tick,
     ],
   );
+}
+
+export function useSplatEffectSettings(state: SplatEffectsState): SplatEffectSettings {
+  return useExternalSnapshot({
+    getSnapshot: state.getSettings,
+    subscribe: state.subscribeSettings,
+  });
 }

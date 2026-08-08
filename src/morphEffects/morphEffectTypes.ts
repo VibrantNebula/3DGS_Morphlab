@@ -109,5 +109,6 @@ export interface MorphEffectsState {
     value: MorphEffectSettings[Field],
   ) => void;
   readonly settings: MorphEffectSettings;
+  readonly subscribeSettings: (listener: () => void) => () => void;
   readonly tick: (deltaSeconds: number) => void;
 }

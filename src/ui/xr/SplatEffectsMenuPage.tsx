@@ -9,6 +9,7 @@ import type {
   SplatEffectPlaybackMode,
   SplatEffectsState,
 } from "../../splatEffects/splatEffectTypes";
+import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
 import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
@@ -20,7 +21,7 @@ export function SplatEffectsMenuPage({
   readonly onBack: () => void;
   readonly splatEffects: SplatEffectsState;
 }) {
-  const settings = splatEffects.settings;
+  const settings = useSplatEffectSettings(splatEffects);
   const timeline = settings.timeline;
   const twist = settings.twist;
   const volumetric = settings.volumetricKaleidoscope;

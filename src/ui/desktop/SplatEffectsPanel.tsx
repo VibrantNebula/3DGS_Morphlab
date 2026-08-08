@@ -11,6 +11,7 @@ import type {
   SplatEffectPlaybackMode,
   SplatEffectsState,
 } from "../../splatEffects/splatEffectTypes";
+import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
@@ -91,7 +92,7 @@ export function SplatEffectsPanel({
 }: {
   readonly splatEffects: SplatEffectsState;
 }) {
-  const settings = splatEffects.settings;
+  const settings = useSplatEffectSettings(splatEffects);
   const timeline = settings.timeline;
   const fractal = settings.fractalBreathing;
   const twist = settings.twist;
