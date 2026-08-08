@@ -1,3 +1,4 @@
+import { SCENE_EFFECT_RADIUS_MAX_METERS } from "../config/effectScale";
 import type { MorphEffectSettings } from "./morphEffectTypes";
 
 export const DEFAULT_MORPH_EFFECT_SETTINGS: MorphEffectSettings = {
@@ -14,7 +15,7 @@ export const DEFAULT_MORPH_EFFECT_SETTINGS: MorphEffectSettings = {
   playbackMode: "manual",
   playbackCurve: "once",
   progress: 0,
-  radiusMeters: 1000,
+  radiusMeters: SCENE_EFFECT_RADIUS_MAX_METERS,
   reverseFractalDirection: false,
   shaderStyle: "clean",
   softnessMeters: 0.5,

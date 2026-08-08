@@ -1,3 +1,7 @@
+import {
+  LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
+  SCENE_EFFECT_RADIUS_DEFAULT_METERS,
+} from "../config/effectScale";
 import type { SplatEffectSettings } from "./splatEffectTypes";
 
 export const MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES = 6;
@@ -11,7 +15,7 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     debugField: false,
     displacementMeters: 0.18,
     frequency: 1.8,
-    radiusMeters: 50,
+    radiusMeters: SCENE_EFFECT_RADIUS_DEFAULT_METERS,
   },
   matrixRain: {
     activeAlpha: 0.82,
@@ -44,10 +48,10 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     debugField: false,
     debugTint: false,
     emitterCount: 1,
-    emitterRadius: 0.45,
+    emitterRadius: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
     effectScale: 1,
     falloff: 2,
-    influenceRadius: 2.5,
+    influenceRadius: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
     strengthEnd: 0.035,
     strengthStart: -0.035,
   },

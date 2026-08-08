@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import type { TimelinePlaybackMode } from "../../animation/timeline";
+import {
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type {
   MorphEffectsState,
   MorphMaskMode,
@@ -272,8 +276,8 @@ export function MorphEffectsPanel({
       />
       <ControlRow label={`Radius ${settings.radiusMeters.toFixed(2)}m`}>
         <input
-          max="1000"
-          min="0.05"
+          max={SCENE_EFFECT_RADIUS_MAX_METERS}
+          min={SCENE_EFFECT_RADIUS_MIN_METERS}
           onChange={(event) =>
             morphEffects.setValue("radiusMeters", event.currentTarget.valueAsNumber)
           }

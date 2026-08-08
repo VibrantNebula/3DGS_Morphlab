@@ -1,4 +1,8 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { SplatEffectMode } from "../../splatEffects/splatEffectTypes";
 import { HandSkeletonOverlay } from "./HandSkeletonOverlay";
@@ -157,8 +161,8 @@ export function WebcamHandFieldPanel({
       </select>
       <ControlRow label={`Radius ${settings.radiusMeters.toFixed(2)}m`}>
         <input
-          max="20"
-          min="0.1"
+          max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+          min={LOCAL_EFFECT_RADIUS_MIN_METERS}
           onChange={(event) =>
             webcamHandField.setSetting("radiusMeters", event.currentTarget.valueAsNumber)
           }

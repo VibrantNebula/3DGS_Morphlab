@@ -1,3 +1,7 @@
+import {
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../config/effectScale";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "./morphEffectDefaults";
 import type { MorphEffectSettings } from "./morphEffectTypes";
 
@@ -15,7 +19,11 @@ export function clampMorphEffectSettings(settings: MorphEffectSettings): MorphEf
     elapsedSeconds: Math.max(0, settings.elapsedSeconds),
     idleAnimationAmount: clamp(settings.idleAnimationAmount, 0, 3),
     progress: clamp(settings.progress, 0, 1),
-    radiusMeters: clamp(settings.radiusMeters, 0.05, 1000),
+    radiusMeters: clamp(
+      settings.radiusMeters,
+      SCENE_EFFECT_RADIUS_MIN_METERS,
+      SCENE_EFFECT_RADIUS_MAX_METERS,
+    ),
     softnessMeters: clamp(settings.softnessMeters, 0.01, 4),
   };
 }

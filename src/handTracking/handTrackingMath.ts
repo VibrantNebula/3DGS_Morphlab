@@ -1,4 +1,8 @@
 import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+} from "../config/effectScale";
+import {
   DEFAULT_WEBCAM_HAND_FIELD_SETTINGS,
   WEBCAM_HAND_SCENE_HEIGHT_METERS,
   WEBCAM_HAND_SCENE_WIDTH_METERS,
@@ -24,7 +28,11 @@ export function clampWebcamHandFieldSettings(
     gestureInfluence: clamp(settings.gestureInfluence, 0, 2),
     openness: clamp(settings.openness, 0, 1),
     pinchStrength: clamp(settings.pinchStrength, 0, 1),
-    radiusMeters: clamp(settings.radiusMeters, 0.1, 20),
+    radiusMeters: clamp(
+      settings.radiusMeters,
+      LOCAL_EFFECT_RADIUS_MIN_METERS,
+      LOCAL_EFFECT_RADIUS_MAX_METERS,
+    ),
     secondaryCenterX: clamp(settings.secondaryCenterX, -10, 10),
     secondaryCenterY: clamp(settings.secondaryCenterY, -10, 10),
     secondaryCenterZ: clamp(settings.secondaryCenterZ, -10, 10),

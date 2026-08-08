@@ -1,5 +1,6 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3 } from "three";
+import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import type { WebcamHandFieldSettings } from "../handTracking/handTrackingTypes";
 import { axisToIndex } from "./splatEffectMath";
 import type { SplatEffectSettings } from "./splatEffectTypes";
@@ -1244,7 +1245,8 @@ export function createTwistModifierControls(): TwistModifierControls {
       webcamHandGestureInfluenceUniform.value = webcamHandField?.gestureInfluence ?? 0;
       webcamHandOpennessUniform.value = webcamHandField?.openness ?? 0;
       webcamHandPinchStrengthUniform.value = webcamHandField?.pinchStrength ?? 0;
-      webcamHandRadiusUniform.value = webcamHandField?.radiusMeters ?? 2.5;
+      webcamHandRadiusUniform.value =
+        webcamHandField?.radiusMeters ?? LOCAL_EFFECT_RADIUS_DEFAULT_METERS;
       webcamHandSecondaryCenterUniform.value.set(
         webcamHandField?.secondaryCenterX ?? 0,
         webcamHandField?.secondaryCenterY ?? 0,

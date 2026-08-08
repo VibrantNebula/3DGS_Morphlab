@@ -4,6 +4,12 @@ import {
   readTimelineProgress,
 } from "../animation/timeline";
 import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../config/effectScale";
+import {
   DEFAULT_SPLAT_EFFECT_SETTINGS,
   MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
 } from "./splatEffectDefaults";
@@ -38,7 +44,11 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       debugField: settings.fractalBreathing.debugField,
       displacementMeters: clamp(settings.fractalBreathing.displacementMeters, 0, 4.5),
       frequency: clamp(settings.fractalBreathing.frequency, -1, 16),
-      radiusMeters: clamp(settings.fractalBreathing.radiusMeters, 0.1, 1000),
+      radiusMeters: clamp(
+        settings.fractalBreathing.radiusMeters,
+        SCENE_EFFECT_RADIUS_MIN_METERS,
+        SCENE_EFFECT_RADIUS_MAX_METERS,
+      ),
     },
     matrixRain: {
       activeAlpha: clamp(settings.matrixRain.activeAlpha, 0, 1),
@@ -71,10 +81,14 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       debugField: settings.twist.debugField,
       debugTint: settings.twist.debugTint,
       emitterCount: Math.round(clamp(settings.twist.emitterCount, 1, 6)),
-      emitterRadius: clamp(settings.twist.emitterRadius, 0, 3),
+      emitterRadius: clamp(settings.twist.emitterRadius, 0, LOCAL_EFFECT_RADIUS_MAX_METERS),
       effectScale: clamp(settings.twist.effectScale, 0.05, 4),
       falloff: clamp(settings.twist.falloff, 0.25, 8),
-      influenceRadius: clamp(settings.twist.influenceRadius, 0.05, 4),
+      influenceRadius: clamp(
+        settings.twist.influenceRadius,
+        LOCAL_EFFECT_RADIUS_MIN_METERS,
+        LOCAL_EFFECT_RADIUS_MAX_METERS,
+      ),
       strengthEnd: clamp(settings.twist.strengthEnd, -0.12, 0.12),
       strengthStart: clamp(settings.twist.strengthStart, -0.12, 0.12),
     },

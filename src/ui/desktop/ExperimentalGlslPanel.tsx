@@ -1,4 +1,9 @@
 import type { ReactNode } from "react";
+import {
+  SCENE_EFFECT_RADIUS_DEFAULT_METERS,
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 
 export function ExperimentalGlslPanel({
@@ -25,7 +30,7 @@ export function ExperimentalGlslPanel({
     splatEffects.setFractalBreathingValue("colorIntensity", 1);
     splatEffects.setFractalBreathingValue("displacementMeters", 0.85);
     splatEffects.setFractalBreathingValue("frequency", 4.25);
-    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.setFractalBreathingValue("radiusMeters", SCENE_EFFECT_RADIUS_DEFAULT_METERS);
     splatEffects.restart();
   };
   const togglePassiveCurlNoise = () => {
@@ -39,7 +44,7 @@ export function ExperimentalGlslPanel({
     splatEffects.setFractalBreathingValue("colorIntensity", 0.65);
     splatEffects.setFractalBreathingValue("displacementMeters", 0.55);
     splatEffects.setFractalBreathingValue("frequency", 2.6);
-    splatEffects.setFractalBreathingValue("radiusMeters", 50);
+    splatEffects.setFractalBreathingValue("radiusMeters", SCENE_EFFECT_RADIUS_DEFAULT_METERS);
     splatEffects.restart();
   };
   const toggleMatrixRain = () => {
@@ -52,7 +57,7 @@ export function ExperimentalGlslPanel({
     splatEffects.setFractalBreathingValue("colorIntensity", 1);
     splatEffects.setFractalBreathingValue("displacementMeters", 1.2);
     splatEffects.setFractalBreathingValue("frequency", 5.5);
-    splatEffects.setFractalBreathingValue("radiusMeters", 1000);
+    splatEffects.setFractalBreathingValue("radiusMeters", SCENE_EFFECT_RADIUS_DEFAULT_METERS);
     splatEffects.restart();
   };
 
@@ -79,8 +84,8 @@ export function ExperimentalGlslPanel({
         }
       >
         <input
-          max="1000"
-          min="0.1"
+          max={SCENE_EFFECT_RADIUS_MAX_METERS}
+          min={SCENE_EFFECT_RADIUS_MIN_METERS}
           onChange={(event) =>
             splatEffects.setFractalBreathingValue("radiusMeters", event.currentTarget.valueAsNumber)
           }

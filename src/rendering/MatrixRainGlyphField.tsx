@@ -12,6 +12,7 @@ import {
   ShaderMaterial,
   type Texture,
 } from "three";
+import { SCENE_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
@@ -71,7 +72,7 @@ export function MatrixRainGlyphField({
         uAtlasGrid: { value: MATRIX_GLYPH_ATLAS_GRID },
         uBrightness: { value: 1 },
         uColumnCount: { value: MATRIX_RAIN_COLUMN_COUNT },
-        uCoverageRadius: { value: 50 },
+        uCoverageRadius: { value: SCENE_EFFECT_RADIUS_DEFAULT_METERS },
         uFallSpeed: { value: 1.2 },
         uGlyphDensity: { value: 5.5 },
         uGlyphSequenceLength: { value: MATRIX_GLYPH_SEQUENCE_LENGTH },
@@ -226,7 +227,7 @@ const MATRIX_RAIN_VERTEX_SHADER = `
   }
 
   void main() {
-    float radius = clamp(uCoverageRadius, 8.0, 64.0);
+    float radius = clamp(uCoverageRadius, 8.0, 1000.0);
     float density = max(abs(uGlyphDensity), 0.35);
     float columnIndex = instanceGridPosition.x;
     float rowIndex = instanceGridPosition.y;

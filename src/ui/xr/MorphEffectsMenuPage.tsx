@@ -1,5 +1,9 @@
 import { Text } from "@react-three/drei";
 import type { TimelinePlaybackMode } from "../../animation/timeline";
+import {
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { XRButton } from "./XRButton";
@@ -138,8 +142,8 @@ export function MorphEffectsMenuPage({
       />
       <XRSlider
         label="Radius"
-        max={1000}
-        min={0.05}
+        max={SCENE_EFFECT_RADIUS_MAX_METERS}
+        min={SCENE_EFFECT_RADIUS_MIN_METERS}
         onChange={(value) => morphEffects.setValue("radiusMeters", value)}
         position={[0, -0.315, 0.03]}
         step={0.05}

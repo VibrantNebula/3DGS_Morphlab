@@ -1,4 +1,8 @@
 import { Text } from "@react-three/drei";
+import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type {
   SplatEffectAxis,
   SplatEffectMode,
@@ -175,7 +179,7 @@ export function SplatEffectsMenuPage({
       />
       <XRSlider
         label="Emitter Radius"
-        max={3}
+        max={LOCAL_EFFECT_RADIUS_MAX_METERS}
         min={0}
         onChange={(value) => splatEffects.setTwistValue("emitterRadius", value)}
         position={[0, -0.545, 0.03]}
@@ -185,8 +189,8 @@ export function SplatEffectsMenuPage({
       />
       <XRSlider
         label="Influence Radius"
-        max={4}
-        min={0.05}
+        max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+        min={LOCAL_EFFECT_RADIUS_MIN_METERS}
         onChange={(value) => splatEffects.setTwistValue("influenceRadius", value)}
         position={[0, -0.605, 0.03]}
         step={0.05}

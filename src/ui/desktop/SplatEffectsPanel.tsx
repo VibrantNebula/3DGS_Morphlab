@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+  SCENE_EFFECT_RADIUS_MAX_METERS,
+  SCENE_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import type {
   SplatEffectAxis,
   SplatEffectMode,
@@ -212,8 +218,8 @@ export function SplatEffectsPanel({
           </p>
           <ControlRow label={`Radius ${fractal.radiusMeters.toFixed(2)}m`}>
             <input
-              max="1000"
-              min="0.1"
+              max={SCENE_EFFECT_RADIUS_MAX_METERS}
+              min={SCENE_EFFECT_RADIUS_MIN_METERS}
               onChange={(event) =>
                 splatEffects.setFractalBreathingValue(
                   "radiusMeters",
@@ -347,7 +353,7 @@ export function SplatEffectsPanel({
           </ControlRow>
           <ControlRow label={`Emitter Radius ${twist.emitterRadius.toFixed(2)}m`}>
             <input
-              max="3"
+              max={LOCAL_EFFECT_RADIUS_MAX_METERS}
               min="0"
               onChange={(event) =>
                 splatEffects.setTwistValue("emitterRadius", event.currentTarget.valueAsNumber)
@@ -359,8 +365,8 @@ export function SplatEffectsPanel({
           </ControlRow>
           <ControlRow label={`Influence Radius ${twist.influenceRadius.toFixed(2)}m`}>
             <input
-              max="4"
-              min="0.05"
+              max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+              min={LOCAL_EFFECT_RADIUS_MIN_METERS}
               onChange={(event) =>
                 splatEffects.setTwistValue("influenceRadius", event.currentTarget.valueAsNumber)
               }

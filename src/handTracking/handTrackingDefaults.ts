@@ -1,3 +1,4 @@
+import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import type { WebcamHandFieldSettings } from "./handTrackingTypes";
 
 export const WEBCAM_HAND_SAMPLE_WIDTH = 96;
@@ -24,7 +25,7 @@ export const DEFAULT_WEBCAM_HAND_FIELD_SETTINGS: WebcamHandFieldSettings = {
   gestureInfluence: 1,
   openness: 0,
   pinchStrength: 0,
-  radiusMeters: 4.5,
+  radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
   secondaryCenterX: 0,
   secondaryCenterY: 1.25,
   secondaryCenterZ: 0,
