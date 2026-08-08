@@ -26,13 +26,19 @@ export function MorphEffectsPanel({
   const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
   const isExperimental = mode === "experimental";
   const targetRealityIsSelected = Boolean(settings.targetSceneId);
+  const toggleEnabled = (enabled: boolean) => {
+    if (enabled) {
+      morphEffects.setValue("maskMode", isExperimental ? settings.maskMode : "radial");
+    }
+    morphEffects.setValue("enabled", enabled);
+  };
 
   return (
     <div className="perf-panel__settings" aria-label="Morph effect settings">
       <ToggleLabel enabled={settings.enabled}>
         <input
           checked={settings.enabled}
-          onChange={(event) => morphEffects.setValue("enabled", event.currentTarget.checked)}
+          onChange={(event) => toggleEnabled(event.currentTarget.checked)}
           type="checkbox"
         />
         {settings.enabled ? "Morph Enabled" : "Morph Disabled"}
@@ -172,7 +178,16 @@ export function MorphEffectsPanel({
         <button
           disabled={!targetRealityIsSelected}
           type="button"
-          onClick={settings.playbackMode === "play" ? morphEffects.pause : morphEffects.play}
+          onClick={
+            settings.playbackMode === "play"
+              ? morphEffects.pause
+              : () => {
+                  if (!isExperimental) {
+                    morphEffects.setValue("maskMode", "radial");
+                  }
+                  morphEffects.play();
+                }
+          }
         >
           {settings.playbackMode === "play" ? "Pause" : "Play"}
         </button>

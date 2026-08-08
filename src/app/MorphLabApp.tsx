@@ -36,7 +36,6 @@ const xrStore = createXRStore({
 
 const DEMO_MORPH_PREWARM_PROGRESS = 0.002;
 const DEMO_MORPH_PREWARM_MS = 700;
-
 function exitVrSession() {
   void xrStore
     .getState()
@@ -61,6 +60,11 @@ export function MorphLabApp() {
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
   const webcamHandField = useWebcamHandField();
+  const previousEffectActivityRef = useRef({
+    morph: false,
+    splat: false,
+    webcam: false,
+  });
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
     scenes,
@@ -140,6 +144,42 @@ export function MorphLabApp() {
     sceneAssetMode,
   ].join(":");
   const applySceneSettings = sceneAnchor.applySceneSettings;
+
+  useEffect(() => {
+    const currentActivity = {
+      morph: morphEffects.settings.enabled,
+      splat: splatEffects.settings.mode !== "off",
+      webcam: webcamHandField.settings.enabled,
+    };
+    const previousActivity = previousEffectActivityRef.current;
+    previousEffectActivityRef.current = currentActivity;
+
+    if (currentActivity.splat && !previousActivity.splat) {
+      morphEffects.setValue("enabled", false);
+      webcamHandField.stop();
+      return;
+    }
+
+    if (currentActivity.webcam && !previousActivity.webcam) {
+      morphEffects.setValue("enabled", false);
+      splatEffects.pause();
+      splatEffects.setMode("off");
+      return;
+    }
+
+    if (currentActivity.morph && !previousActivity.morph) {
+      splatEffects.pause();
+      splatEffects.setMode("off");
+      webcamHandField.stop();
+    }
+  }, [
+    morphEffects,
+    morphEffects.settings.enabled,
+    splatEffects,
+    splatEffects.settings.mode,
+    webcamHandField,
+    webcamHandField.settings.enabled,
+  ]);
 
   useEffect(() => {
     if (defaultSceneAlignmentsAppliedRef.current || scenes.length === 0) {

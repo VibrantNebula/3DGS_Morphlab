@@ -199,6 +199,10 @@ canvas {
   padding-right: 118px;
 }
 
+.desktop-hud__summary-label--active {
+  color: #6dff9d;
+}
+
 .desktop-hud .desktop-hud__summary-button {
   position: absolute;
   top: 50%;
