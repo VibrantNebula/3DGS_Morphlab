@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { SplatEffectMode } from "../../splatEffects/splatEffectTypes";
+import { HandSkeletonOverlay } from "./HandSkeletonOverlay";
 
 const HAND_FRACTAL_OPTIONS: readonly { readonly label: string; readonly value: SplatEffectMode }[] =
   [
@@ -42,9 +43,26 @@ export function WebcamHandFieldPanel({
   return (
     <div className="perf-panel__settings" aria-label="Experimental webcam hand field settings">
       <p className="perf-panel__note">
-        Prototype webcam hand proxy. It uses cheap browser camera motion tracking to drive a
-        volumetric splat displacement field.
+        Prototype webcam hand field. MediaPipe landmarks drive a volumetric splat displacement
+        field, with motion proxy fallback when the model is unavailable.
       </p>
+      <label className="desktop-hud__select-label" htmlFor="webcam-hand-backend">
+        Tracking Backend
+      </label>
+      <select
+        className="desktop-hud__select"
+        id="webcam-hand-backend"
+        onChange={(event) =>
+          webcamHandField.setSetting(
+            "backend",
+            event.currentTarget.value === "mediaPipe" ? "mediaPipe" : "motionProxy",
+          )
+        }
+        value={settings.backend}
+      >
+        <option value="mediaPipe">MediaPipe Landmarks</option>
+        <option value="motionProxy">Motion Proxy</option>
+      </select>
       <button
         aria-pressed={isActive}
         type="button"
@@ -60,7 +78,15 @@ export function WebcamHandFieldPanel({
       </button>
       <dl className="perf-panel__metrics">
         <Metric label="Status" value={webcamHandField.status} />
+        <Metric label="Backend" value={formatBackend(debug.backend)} />
         <Metric label="Confidence" value={`${Math.round(settings.confidence * 100)}%`} />
+        <Metric label="Gesture" value={debug.gestureName} />
+        <Metric
+          label="Gesture Confidence"
+          value={`${Math.round(debug.gestureConfidence * 100)}%`}
+        />
+        <Metric label="Openness" value={`${Math.round(debug.openness * 100)}%`} />
+        <Metric label="Pinch" value={`${Math.round(debug.pinchStrength * 100)}%`} />
         <Metric label="Tracked Center" value={formatCenter(settings)} />
       </dl>
       <div className="webcam-hand-debug" aria-label="Webcam hand pose debug">
@@ -82,14 +108,18 @@ export function WebcamHandFieldPanel({
           <span className="webcam-hand-debug__axis webcam-hand-debug__axis--x" />
           <span className="webcam-hand-debug__axis webcam-hand-debug__axis--y" />
           <span className="webcam-hand-debug__field" style={fieldStyle} />
-          <span className="webcam-hand-debug__marker" style={markerStyle}>
-            <span className="webcam-hand-debug__palm" />
-            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--one" />
-            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--two" />
-            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--three" />
-            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--four" />
-            <span className="webcam-hand-debug__finger webcam-hand-debug__finger--five" />
-          </span>
+          {debug.landmarks.length >= 21 ? (
+            <HandSkeletonOverlay landmarks={debug.landmarks} />
+          ) : (
+            <span className="webcam-hand-debug__marker" style={markerStyle}>
+              <span className="webcam-hand-debug__palm" />
+              <span className="webcam-hand-debug__finger webcam-hand-debug__finger--one" />
+              <span className="webcam-hand-debug__finger webcam-hand-debug__finger--two" />
+              <span className="webcam-hand-debug__finger webcam-hand-debug__finger--three" />
+              <span className="webcam-hand-debug__finger webcam-hand-debug__finger--four" />
+              <span className="webcam-hand-debug__finger webcam-hand-debug__finger--five" />
+            </span>
+          )}
         </div>
         <dl className="perf-panel__metrics">
           <Metric label="Motion Coverage" value={`${(debug.activePixelRatio * 100).toFixed(1)}%`} />
@@ -139,6 +169,18 @@ export function WebcamHandFieldPanel({
           step="0.01"
           type="range"
           value={settings.displacementMeters}
+        />
+      </ControlRow>
+      <ControlRow label={`Gesture Influence ${settings.gestureInfluence.toFixed(2)}`}>
+        <input
+          max="2"
+          min="0"
+          onChange={(event) =>
+            webcamHandField.setSetting("gestureInfluence", event.currentTarget.valueAsNumber)
+          }
+          step="0.01"
+          type="range"
+          value={settings.gestureInfluence}
         />
       </ControlRow>
       <ControlRow label={`Sensitivity ${settings.sensitivity.toFixed(2)}`}>
@@ -211,6 +253,10 @@ function formatCenter(settings: {
   readonly centerZ: number;
 }) {
   return `${settings.centerX.toFixed(2)}, ${settings.centerY.toFixed(2)}, ${settings.centerZ.toFixed(2)}`;
+}
+
+function formatBackend(backend: string) {
+  return backend === "mediaPipe" ? "MediaPipe" : "Motion Proxy";
 }
 
 function getConfidenceClass(confidence: number) {

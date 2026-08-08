@@ -45,6 +45,9 @@ export function createTwistModifierControls(): TwistModifierControls {
   const webcamHandDisplacementUniform = dyno.dynoFloat(0);
   const webcamHandEnabledUniform = dyno.dynoFloat(0);
   const webcamHandFractalModeUniform = dyno.dynoInt(4);
+  const webcamHandGestureInfluenceUniform = dyno.dynoFloat(1);
+  const webcamHandOpennessUniform = dyno.dynoFloat(0);
+  const webcamHandPinchStrengthUniform = dyno.dynoFloat(0);
   const webcamHandRadiusUniform = dyno.dynoFloat(2.5);
   const webcamHandTimeUniform = dyno.dynoFloat(0);
 
@@ -867,6 +870,9 @@ export function createTwistModifierControls(): TwistModifierControls {
           webcamHandDisplacement: "float",
           webcamHandEnabled: "float",
           webcamHandFractalMode: "int",
+          webcamHandGestureInfluence: "float",
+          webcamHandOpenness: "float",
+          webcamHandPinchStrength: "float",
           webcamHandRadius: "float",
           webcamHandTime: "float",
         },
@@ -1043,7 +1049,14 @@ export function createTwistModifierControls(): TwistModifierControls {
 
           if (${inputs.webcamHandEnabled} > 0.5 && ${inputs.webcamHandConfidence} > 0.002) {
             vec3 handP = ${outputs.gsplat}.center - ${inputs.webcamHandCenter};
-            float safeHandRadius = max(${inputs.webcamHandRadius}, 0.0001);
+            float handIntent = clamp(${inputs.webcamHandGestureInfluence}, 0.0, 2.0);
+            float pinchFocus = mix(
+              1.0,
+              0.42,
+              clamp(${inputs.webcamHandPinchStrength} * handIntent, 0.0, 1.0)
+            );
+            float opennessBoost = 1.0 + clamp(${inputs.webcamHandOpenness} * handIntent, 0.0, 1.8) * 0.85;
+            float safeHandRadius = max(${inputs.webcamHandRadius} * pinchFocus, 0.0001);
             float handFalloff = 1.0 - smoothstep(safeHandRadius * 0.35, safeHandRadius, length(handP));
             float handPhase = ${inputs.webcamHandTime} * 0.85 + ${inputs.fractalProgress} * 6.28318530718;
             float handField = ${inputs.webcamHandFractalMode} == 4
@@ -1067,13 +1080,14 @@ export function createTwistModifierControls(): TwistModifierControls {
             vec3 handRadial = normalize(handP + vec3(0.0001, 0.0002, 0.0003));
             vec3 handOffset = normalize(handCurl + handRadial * 0.45) *
               ${inputs.webcamHandDisplacement} *
-              handWeight;
+              handWeight *
+              opennessBoost;
 
             ${outputs.gsplat}.center = ${outputs.gsplat}.center + handOffset;
             ${outputs.gsplat}.rgba.rgb = mix(
               ${outputs.gsplat}.rgba.rgb,
               morphLabPalette(handField + ${inputs.fractalTime} * 0.12),
-              clamp(handWeight * 0.55, 0.0, 0.65)
+              clamp(handWeight * (0.45 + ${inputs.webcamHandOpenness} * 0.35), 0.0, 0.75)
             );
           }
         `),
@@ -1112,6 +1126,9 @@ export function createTwistModifierControls(): TwistModifierControls {
         webcamHandDisplacement: webcamHandDisplacementUniform,
         webcamHandEnabled: webcamHandEnabledUniform,
         webcamHandFractalMode: webcamHandFractalModeUniform,
+        webcamHandGestureInfluence: webcamHandGestureInfluenceUniform,
+        webcamHandOpenness: webcamHandOpennessUniform,
+        webcamHandPinchStrength: webcamHandPinchStrengthUniform,
         webcamHandRadius: webcamHandRadiusUniform,
         webcamHandTime: webcamHandTimeUniform,
       });
@@ -1159,6 +1176,9 @@ export function createTwistModifierControls(): TwistModifierControls {
       webcamHandFractalModeUniform.value = webcamHandField
         ? readModifierMode(webcamHandField.fractalMode)
         : 4;
+      webcamHandGestureInfluenceUniform.value = webcamHandField?.gestureInfluence ?? 0;
+      webcamHandOpennessUniform.value = webcamHandField?.openness ?? 0;
+      webcamHandPinchStrengthUniform.value = webcamHandField?.pinchStrength ?? 0;
       webcamHandRadiusUniform.value = webcamHandField?.radiusMeters ?? 2.5;
       webcamHandTimeUniform.value = runtimeSeconds;
     },

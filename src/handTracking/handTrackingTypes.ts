@@ -1,21 +1,43 @@
 import type { SplatEffectMode } from "../splatEffects/splatEffectTypes";
 
-export type WebcamHandTrackerStatus = "idle" | "requesting" | "active" | "unsupported" | "error";
+export type WebcamHandTrackerBackend = "mediaPipe" | "motionProxy";
+
+export type WebcamHandTrackerStatus =
+  | "idle"
+  | "requesting"
+  | "loading-model"
+  | "active"
+  | "unsupported"
+  | "error";
+
+export interface WebcamHandLandmark {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
 
 export interface WebcamHandSample {
   readonly activePixelRatio: number;
   readonly activity: number;
   readonly confidence: number;
+  readonly gestureConfidence: number;
   readonly normalizedX: number;
   readonly normalizedY: number;
+  readonly openness: number;
+  readonly pinchStrength: number;
 }
 
 export interface WebcamHandDebugState extends WebcamHandSample {
+  readonly backend: WebcamHandTrackerBackend;
+  readonly gestureName: string;
+  readonly handedness: string;
+  readonly landmarks: readonly WebcamHandLandmark[];
   readonly sampleHeight: number;
   readonly sampleWidth: number;
 }
 
 export interface WebcamHandFieldSettings {
+  readonly backend: WebcamHandTrackerBackend;
   readonly centerX: number;
   readonly centerY: number;
   readonly centerZ: number;
@@ -23,6 +45,9 @@ export interface WebcamHandFieldSettings {
   readonly displacementMeters: number;
   readonly enabled: boolean;
   readonly fractalMode: SplatEffectMode;
+  readonly gestureInfluence: number;
+  readonly openness: number;
+  readonly pinchStrength: number;
   readonly radiusMeters: number;
   readonly sensitivity: number;
   readonly smoothing: number;

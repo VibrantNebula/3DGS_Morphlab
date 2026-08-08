@@ -28,8 +28,11 @@ describe("handTrackingMath", () => {
         activePixelRatio: 0.2,
         activity: 0.8,
         confidence: 1,
+        gestureConfidence: 1,
         normalizedX: 1,
         normalizedY: 0,
+        openness: 0.8,
+        pinchStrength: 0.1,
       },
       settings: DEFAULT_WEBCAM_HAND_FIELD_SETTINGS,
     });
@@ -44,12 +47,18 @@ describe("handTrackingMath", () => {
       ...DEFAULT_WEBCAM_HAND_FIELD_SETTINGS,
       confidence: 2,
       displacementMeters: 99,
+      gestureInfluence: 99,
+      openness: 99,
+      pinchStrength: -99,
       radiusMeters: 0,
       smoothing: 2,
     });
 
     expect(settings.confidence).toBe(1);
     expect(settings.displacementMeters).toBe(8);
+    expect(settings.gestureInfluence).toBe(2);
+    expect(settings.openness).toBe(1);
+    expect(settings.pinchStrength).toBe(0);
     expect(settings.radiusMeters).toBe(0.1);
     expect(settings.smoothing).toBe(0.95);
   });

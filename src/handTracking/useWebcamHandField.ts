@@ -9,7 +9,6 @@ import {
   type WebcamHandFrame,
   clampWebcamHandFieldSettings,
   mapSampleToFieldCenter,
-  readWebcamHandSample,
   smoothWebcamHandSample,
 } from "./handTrackingMath";
 import type {
@@ -17,15 +16,36 @@ import type {
   WebcamHandFieldSettings,
   WebcamHandFieldState,
   WebcamHandSample,
+  WebcamHandTrackerBackend,
   WebcamHandTrackerStatus,
 } from "./handTrackingTypes";
+import {
+  type MediaPipeGestureRecognizer,
+  createMediaPipeGestureRecognizer,
+  disposeMediaPipeGestureRecognizer,
+  readMediaPipeHandReadout,
+} from "./mediaPipeHandTracking";
+import { readMotionProxyHandReadout } from "./motionProxyHandTracking";
 
 const EMPTY_WEBCAM_HAND_SAMPLE: WebcamHandSample = {
   activePixelRatio: 0,
   activity: 0,
   confidence: 0,
+  gestureConfidence: 0,
   normalizedX: 0.5,
   normalizedY: 0.5,
+  openness: 0,
+  pinchStrength: 0,
+};
+
+const EMPTY_WEBCAM_HAND_DEBUG: WebcamHandDebugState = {
+  ...EMPTY_WEBCAM_HAND_SAMPLE,
+  backend: "motionProxy",
+  gestureName: "none",
+  handedness: "unknown",
+  landmarks: [],
+  sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
+  sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
 };
 
 export function useWebcamHandField(): WebcamHandFieldState {
@@ -33,14 +53,12 @@ export function useWebcamHandField(): WebcamHandFieldState {
   const [status, setStatus] = useState<WebcamHandTrackerStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
-  const [debug, setDebug] = useState<WebcamHandDebugState>({
-    ...EMPTY_WEBCAM_HAND_SAMPLE,
-    sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
-    sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
-  });
+  const [debug, setDebug] = useState<WebcamHandDebugState>(EMPTY_WEBCAM_HAND_DEBUG);
+  const activeBackendRef = useRef<WebcamHandTrackerBackend>("motionProxy");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previousFrameRef = useRef<WebcamHandFrame | null>(null);
   const rafRef = useRef<number | null>(null);
+  const recognizerRef = useRef<MediaPipeGestureRecognizer | null>(null);
   const sampleRef = useRef<WebcamHandSample>(EMPTY_WEBCAM_HAND_SAMPLE);
   const settingsRef = useRef(settings);
   const streamRef = useRef<MediaStream | null>(null);
@@ -71,17 +89,22 @@ export function useWebcamHandField(): WebcamHandFieldState {
     for (const track of streamRef.current?.getTracks() ?? []) {
       track.stop();
     }
+    disposeMediaPipeGestureRecognizer(recognizerRef.current);
+    recognizerRef.current = null;
+    activeBackendRef.current = "motionProxy";
     streamRef.current = null;
     setPreviewStream(null);
     videoRef.current = null;
     previousFrameRef.current = null;
     sampleRef.current = EMPTY_WEBCAM_HAND_SAMPLE;
-    setDebug({
-      ...EMPTY_WEBCAM_HAND_SAMPLE,
-      sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
-      sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
+    setDebug({ ...EMPTY_WEBCAM_HAND_DEBUG, backend: settingsRef.current.backend });
+    commitSettings({
+      ...settingsRef.current,
+      confidence: 0,
+      enabled: false,
+      openness: 0,
+      pinchStrength: 0,
     });
-    commitSettings({ ...settingsRef.current, confidence: 0, enabled: false });
     setStatus("idle");
   }, [commitSettings]);
 
@@ -91,25 +114,25 @@ export function useWebcamHandField(): WebcamHandFieldState {
     const context = canvas?.getContext("2d", { willReadFrequently: true });
     const nowMs = performance.now();
 
-    if (
-      video &&
-      canvas &&
-      context &&
-      nowMs - lastSampleMsRef.current >= WEBCAM_HAND_SAMPLE_INTERVAL_MS
-    ) {
+    if (video && nowMs - lastSampleMsRef.current >= WEBCAM_HAND_SAMPLE_INTERVAL_MS) {
       lastSampleMsRef.current = nowMs;
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const image = context.getImageData(0, 0, canvas.width, canvas.height);
-      const currentFrame = {
-        data: new Uint8ClampedArray(image.data),
-        height: canvas.height,
-        width: canvas.width,
-      };
-      const nextSample = readWebcamHandSample({
-        current: currentFrame,
-        previous: previousFrameRef.current,
-        sensitivity: settingsRef.current.sensitivity,
+      const hasMediaPipeRecognizer = recognizerRef.current !== null;
+      const mediaPipeReadout = readMediaPipeReadoutSafely({
+        recognizer: recognizerRef.current,
+        video,
       });
+      const fallbackReadout =
+        !mediaPipeReadout && !hasMediaPipeRecognizer && canvas && context
+          ? readMotionProxyHandReadout({
+              canvas,
+              context,
+              previousFrame: previousFrameRef.current,
+              sensitivity: settingsRef.current.sensitivity,
+              video,
+            })
+          : null;
+      const nextSample =
+        mediaPipeReadout?.sample ?? fallbackReadout?.sample ?? EMPTY_WEBCAM_HAND_SAMPLE;
       const smoothedSample = smoothWebcamHandSample({
         current: sampleRef.current,
         next: nextSample,
@@ -121,16 +144,27 @@ export function useWebcamHandField(): WebcamHandFieldState {
       });
 
       sampleRef.current = smoothedSample;
-      previousFrameRef.current = currentFrame;
+      previousFrameRef.current = fallbackReadout?.frame ?? previousFrameRef.current;
       setDebug({
         ...smoothedSample,
-        sampleHeight: canvas.height,
-        sampleWidth: canvas.width,
+        backend:
+          mediaPipeReadout?.debug.backend ??
+          fallbackReadout?.debug.backend ??
+          activeBackendRef.current,
+        gestureName:
+          mediaPipeReadout?.debug.gestureName ?? fallbackReadout?.debug.gestureName ?? "No Hand",
+        handedness:
+          mediaPipeReadout?.debug.handedness ?? fallbackReadout?.debug.handedness ?? "unknown",
+        landmarks: mediaPipeReadout?.debug.landmarks ?? fallbackReadout?.debug.landmarks ?? [],
+        sampleHeight: canvas?.height ?? WEBCAM_HAND_SAMPLE_HEIGHT,
+        sampleWidth: canvas?.width ?? WEBCAM_HAND_SAMPLE_WIDTH,
       });
       commitSettings({
         ...settingsRef.current,
         ...center,
         confidence: smoothedSample.confidence,
+        openness: smoothedSample.openness,
+        pinchStrength: smoothedSample.pinchStrength,
       });
     }
 
@@ -171,7 +205,27 @@ export function useWebcamHandField(): WebcamHandFieldState {
       canvasRef.current = canvas;
       previousFrameRef.current = null;
       lastSampleMsRef.current = 0;
+      let backend = settingsRef.current.backend;
+
+      if (backend === "mediaPipe") {
+        setStatus("loading-model");
+        try {
+          recognizerRef.current = await createMediaPipeGestureRecognizer();
+          activeBackendRef.current = "mediaPipe";
+        } catch (error: unknown) {
+          recognizerRef.current = null;
+          backend = "motionProxy";
+          activeBackendRef.current = "motionProxy";
+          setErrorMessage(
+            `MediaPipe hand model unavailable; using motion proxy. ${readErrorMessage(error)}`,
+          );
+        }
+      } else {
+        activeBackendRef.current = "motionProxy";
+      }
+
       commitSettings({ ...settingsRef.current, enabled: true });
+      setDebug({ ...EMPTY_WEBCAM_HAND_DEBUG, backend });
       setStatus("active");
       rafRef.current = requestAnimationFrame(sampleLoop);
     } catch (error: unknown) {
@@ -196,4 +250,26 @@ export function useWebcamHandField(): WebcamHandFieldState {
     }),
     [debug, errorMessage, previewStream, settings, setSetting, start, status, stop],
   );
+}
+
+function readMediaPipeReadoutSafely({
+  recognizer,
+  video,
+}: {
+  readonly recognizer: MediaPipeGestureRecognizer | null;
+  readonly video: HTMLVideoElement;
+}) {
+  if (!recognizer) {
+    return null;
+  }
+
+  try {
+    return readMediaPipeHandReadout({ recognizer, video });
+  } catch {
+    return null;
+  }
+}
+
+function readErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Unknown model load error.";
 }

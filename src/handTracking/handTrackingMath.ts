@@ -21,6 +21,9 @@ export function clampWebcamHandFieldSettings(
     centerZ: clamp(settings.centerZ, -10, 10),
     confidence: clamp(settings.confidence, 0, 1),
     displacementMeters: clamp(settings.displacementMeters, 0, 8),
+    gestureInfluence: clamp(settings.gestureInfluence, 0, 2),
+    openness: clamp(settings.openness, 0, 1),
+    pinchStrength: clamp(settings.pinchStrength, 0, 1),
     radiusMeters: clamp(settings.radiusMeters, 0.1, 20),
     sensitivity: clamp(settings.sensitivity, 0, 1),
     smoothing: clamp(settings.smoothing, 0, 0.95),
@@ -79,8 +82,11 @@ export function readWebcamHandSample({
     activePixelRatio,
     activity,
     confidence,
+    gestureConfidence: confidence,
     normalizedX: clamp(weightedX / totalWeight / Math.max(1, current.width - 1), 0, 1),
     normalizedY: clamp(weightedY / totalWeight / Math.max(1, current.height - 1), 0, 1),
+    openness: confidence,
+    pinchStrength: 0,
   };
 }
 
@@ -100,8 +106,11 @@ export function smoothWebcamHandSample({
     activePixelRatio: readValue(current.activePixelRatio, next.activePixelRatio),
     activity: readValue(current.activity, next.activity),
     confidence: readValue(current.confidence, next.confidence),
+    gestureConfidence: readValue(current.gestureConfidence, next.gestureConfidence),
     normalizedX: readValue(current.normalizedX, next.normalizedX),
     normalizedY: readValue(current.normalizedY, next.normalizedY),
+    openness: readValue(current.openness, next.openness),
+    pinchStrength: readValue(current.pinchStrength, next.pinchStrength),
   };
 }
 
@@ -141,8 +150,11 @@ function createEmptySample(): WebcamHandSample {
     activePixelRatio: 0,
     activity: 0,
     confidence: 0,
+    gestureConfidence: 0,
     normalizedX: 0.5,
     normalizedY: 0.5,
+    openness: 0,
+    pinchStrength: 0,
   };
 }
 

@@ -610,6 +610,26 @@ canvas {
   height: 100%;
 }
 
+.webcam-hand-debug__skeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.webcam-hand-debug__skeleton line {
+  stroke: #8cffb1;
+  stroke-linecap: round;
+  stroke-width: 0.95;
+}
+
+.webcam-hand-debug__skeleton circle {
+  fill: #d8ffe3;
+  stroke: rgb(3 9 13 / 76%);
+  stroke-width: 0.42;
+}
+
 .webcam-hand-debug__field,
 .webcam-hand-debug__marker {
   position: absolute;
