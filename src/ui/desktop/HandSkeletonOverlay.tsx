@@ -25,14 +25,16 @@ const HAND_CONNECTIONS: readonly (readonly [number, number])[] = [
 ];
 
 export function HandSkeletonOverlay({
+  handIndex = 0,
   landmarks,
 }: {
+  readonly handIndex?: number;
   readonly landmarks: readonly WebcamHandLandmark[];
 }) {
   return (
     <svg
       aria-hidden="true"
-      className="webcam-hand-debug__skeleton"
+      className={`webcam-hand-debug__skeleton webcam-hand-debug__skeleton--${handIndex + 1}`}
       focusable="false"
       viewBox="0 0 100 100"
     >

@@ -43,6 +43,7 @@ const EMPTY_WEBCAM_HAND_DEBUG: WebcamHandDebugState = {
   backend: "motionProxy",
   gestureName: "none",
   handedness: "unknown",
+  hands: [],
   landmarks: [],
   sampleHeight: WEBCAM_HAND_SAMPLE_HEIGHT,
   sampleWidth: WEBCAM_HAND_SAMPLE_WIDTH,
@@ -59,6 +60,7 @@ export function useWebcamHandField(): WebcamHandFieldState {
   const previousFrameRef = useRef<WebcamHandFrame | null>(null);
   const rafRef = useRef<number | null>(null);
   const recognizerRef = useRef<MediaPipeGestureRecognizer | null>(null);
+  const secondarySampleRef = useRef<WebcamHandSample>(EMPTY_WEBCAM_HAND_SAMPLE);
   const sampleRef = useRef<WebcamHandSample>(EMPTY_WEBCAM_HAND_SAMPLE);
   const settingsRef = useRef(settings);
   const streamRef = useRef<MediaStream | null>(null);
@@ -96,6 +98,7 @@ export function useWebcamHandField(): WebcamHandFieldState {
     setPreviewStream(null);
     videoRef.current = null;
     previousFrameRef.current = null;
+    secondarySampleRef.current = EMPTY_WEBCAM_HAND_SAMPLE;
     sampleRef.current = EMPTY_WEBCAM_HAND_SAMPLE;
     setDebug({ ...EMPTY_WEBCAM_HAND_DEBUG, backend: settingsRef.current.backend });
     commitSettings({
@@ -104,6 +107,9 @@ export function useWebcamHandField(): WebcamHandFieldState {
       enabled: false,
       openness: 0,
       pinchStrength: 0,
+      secondaryConfidence: 0,
+      secondaryOpenness: 0,
+      secondaryPinchStrength: 0,
     });
     setStatus("idle");
   }, [commitSettings]);
@@ -131,19 +137,30 @@ export function useWebcamHandField(): WebcamHandFieldState {
               video,
             })
           : null;
-      const nextSample =
-        mediaPipeReadout?.sample ?? fallbackReadout?.sample ?? EMPTY_WEBCAM_HAND_SAMPLE;
+      const primaryNextSample =
+        mediaPipeReadout?.hands[0] ?? fallbackReadout?.sample ?? EMPTY_WEBCAM_HAND_SAMPLE;
+      const secondaryNextSample = mediaPipeReadout?.hands[1] ?? EMPTY_WEBCAM_HAND_SAMPLE;
       const smoothedSample = smoothWebcamHandSample({
         current: sampleRef.current,
-        next: nextSample,
+        next: primaryNextSample,
+        smoothing: settingsRef.current.smoothing,
+      });
+      const smoothedSecondarySample = smoothWebcamHandSample({
+        current: secondarySampleRef.current,
+        next: secondaryNextSample,
         smoothing: settingsRef.current.smoothing,
       });
       const center = mapSampleToFieldCenter({
         sample: smoothedSample,
         settings: settingsRef.current,
       });
+      const secondaryCenter = mapSampleToFieldCenter({
+        sample: smoothedSecondarySample,
+        settings: settingsRef.current,
+      });
 
       sampleRef.current = smoothedSample;
+      secondarySampleRef.current = smoothedSecondarySample;
       previousFrameRef.current = fallbackReadout?.frame ?? previousFrameRef.current;
       setDebug({
         ...smoothedSample,
@@ -155,6 +172,7 @@ export function useWebcamHandField(): WebcamHandFieldState {
           mediaPipeReadout?.debug.gestureName ?? fallbackReadout?.debug.gestureName ?? "No Hand",
         handedness:
           mediaPipeReadout?.debug.handedness ?? fallbackReadout?.debug.handedness ?? "unknown",
+        hands: mediaPipeReadout?.debug.hands ?? fallbackReadout?.debug.hands ?? [],
         landmarks: mediaPipeReadout?.debug.landmarks ?? fallbackReadout?.debug.landmarks ?? [],
         sampleHeight: canvas?.height ?? WEBCAM_HAND_SAMPLE_HEIGHT,
         sampleWidth: canvas?.width ?? WEBCAM_HAND_SAMPLE_WIDTH,
@@ -165,6 +183,12 @@ export function useWebcamHandField(): WebcamHandFieldState {
         confidence: smoothedSample.confidence,
         openness: smoothedSample.openness,
         pinchStrength: smoothedSample.pinchStrength,
+        secondaryCenterX: secondaryCenter.centerX,
+        secondaryCenterY: secondaryCenter.centerY,
+        secondaryCenterZ: secondaryCenter.centerZ,
+        secondaryConfidence: smoothedSecondarySample.confidence,
+        secondaryOpenness: smoothedSecondarySample.openness,
+        secondaryPinchStrength: smoothedSecondarySample.pinchStrength,
       });
     }
 

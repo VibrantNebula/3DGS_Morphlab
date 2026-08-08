@@ -25,6 +25,12 @@ export const DEFAULT_WEBCAM_HAND_FIELD_SETTINGS: WebcamHandFieldSettings = {
   openness: 0,
   pinchStrength: 0,
   radiusMeters: 4.5,
+  secondaryCenterX: 0,
+  secondaryCenterY: 1.25,
+  secondaryCenterZ: 0,
+  secondaryConfidence: 0,
+  secondaryOpenness: 0,
+  secondaryPinchStrength: 0,
   sensitivity: 0.75,
   smoothing: 0.58,
 };

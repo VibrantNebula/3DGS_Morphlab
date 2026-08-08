@@ -49,6 +49,10 @@ export function createTwistModifierControls(): TwistModifierControls {
   const webcamHandOpennessUniform = dyno.dynoFloat(0);
   const webcamHandPinchStrengthUniform = dyno.dynoFloat(0);
   const webcamHandRadiusUniform = dyno.dynoFloat(2.5);
+  const webcamHandSecondaryCenterUniform = dyno.dynoVec3(new Vector3());
+  const webcamHandSecondaryConfidenceUniform = dyno.dynoFloat(0);
+  const webcamHandSecondaryOpennessUniform = dyno.dynoFloat(0);
+  const webcamHandSecondaryPinchStrengthUniform = dyno.dynoFloat(0);
   const webcamHandTimeUniform = dyno.dynoFloat(0);
 
   const modifier = dyno.dynoBlock(
@@ -874,6 +878,10 @@ export function createTwistModifierControls(): TwistModifierControls {
           webcamHandOpenness: "float",
           webcamHandPinchStrength: "float",
           webcamHandRadius: "float",
+          webcamHandSecondaryCenter: "vec3",
+          webcamHandSecondaryConfidence: "float",
+          webcamHandSecondaryOpenness: "float",
+          webcamHandSecondaryPinchStrength: "float",
           webcamHandTime: "float",
         },
         outTypes: { gsplat: dyno.Gsplat },
@@ -1090,6 +1098,59 @@ export function createTwistModifierControls(): TwistModifierControls {
               clamp(handWeight * (0.45 + ${inputs.webcamHandOpenness} * 0.35), 0.0, 0.75)
             );
           }
+
+          if (${inputs.webcamHandEnabled} > 0.5 && ${inputs.webcamHandSecondaryConfidence} > 0.002) {
+            vec3 secondaryHandP = ${outputs.gsplat}.center - ${inputs.webcamHandSecondaryCenter};
+            float secondaryHandIntent = clamp(${inputs.webcamHandGestureInfluence}, 0.0, 2.0);
+            float secondaryPinchFocus = mix(
+              1.0,
+              0.42,
+              clamp(${inputs.webcamHandSecondaryPinchStrength} * secondaryHandIntent, 0.0, 1.0)
+            );
+            float secondaryOpennessBoost = 1.0 + clamp(${inputs.webcamHandSecondaryOpenness} * secondaryHandIntent, 0.0, 1.8) * 0.85;
+            float safeSecondaryHandRadius = max(${inputs.webcamHandRadius} * secondaryPinchFocus, 0.0001);
+            float secondaryHandFalloff = 1.0 - smoothstep(
+              safeSecondaryHandRadius * 0.35,
+              safeSecondaryHandRadius,
+              length(secondaryHandP)
+            );
+            float secondaryHandPhase = ${inputs.webcamHandTime} * 0.85 + ${inputs.fractalProgress} * 6.28318530718 + 1.57079632679;
+            float secondaryHandField = ${inputs.webcamHandFractalMode} == 4
+              ? morphLabFractalBreathField(
+                  secondaryHandP / safeSecondaryHandRadius,
+                  secondaryHandPhase,
+                  ${inputs.fractalFrequency}
+                )
+              : morphLabTessellationField(
+                  ${inputs.webcamHandFractalMode},
+                  secondaryHandP / safeSecondaryHandRadius,
+                  secondaryHandPhase,
+                  ${inputs.fractalFrequency}
+                );
+            float secondaryHandWeight =
+              secondaryHandField * secondaryHandFalloff * ${inputs.webcamHandSecondaryConfidence};
+            vec3 secondaryHandCurl = morphLabCurlNoiseVector(
+              secondaryHandP / safeSecondaryHandRadius,
+              secondaryHandPhase,
+              ${inputs.fractalFrequency}
+            );
+            vec3 secondaryHandRadial = normalize(secondaryHandP + vec3(0.0001, 0.0002, 0.0003));
+            vec3 secondaryHandOffset = normalize(secondaryHandCurl + secondaryHandRadial * 0.45) *
+              ${inputs.webcamHandDisplacement} *
+              secondaryHandWeight *
+              secondaryOpennessBoost;
+
+            ${outputs.gsplat}.center = ${outputs.gsplat}.center + secondaryHandOffset;
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              morphLabPalette(secondaryHandField + ${inputs.fractalTime} * 0.12 + 0.23),
+              clamp(
+                secondaryHandWeight * (0.45 + ${inputs.webcamHandSecondaryOpenness} * 0.35),
+                0.0,
+                0.75
+              )
+            );
+          }
         `),
       });
 
@@ -1130,6 +1191,10 @@ export function createTwistModifierControls(): TwistModifierControls {
         webcamHandOpenness: webcamHandOpennessUniform,
         webcamHandPinchStrength: webcamHandPinchStrengthUniform,
         webcamHandRadius: webcamHandRadiusUniform,
+        webcamHandSecondaryCenter: webcamHandSecondaryCenterUniform,
+        webcamHandSecondaryConfidence: webcamHandSecondaryConfidenceUniform,
+        webcamHandSecondaryOpenness: webcamHandSecondaryOpennessUniform,
+        webcamHandSecondaryPinchStrength: webcamHandSecondaryPinchStrengthUniform,
         webcamHandTime: webcamHandTimeUniform,
       });
     },
@@ -1180,6 +1245,14 @@ export function createTwistModifierControls(): TwistModifierControls {
       webcamHandOpennessUniform.value = webcamHandField?.openness ?? 0;
       webcamHandPinchStrengthUniform.value = webcamHandField?.pinchStrength ?? 0;
       webcamHandRadiusUniform.value = webcamHandField?.radiusMeters ?? 2.5;
+      webcamHandSecondaryCenterUniform.value.set(
+        webcamHandField?.secondaryCenterX ?? 0,
+        webcamHandField?.secondaryCenterY ?? 0,
+        webcamHandField?.secondaryCenterZ ?? 0,
+      );
+      webcamHandSecondaryConfidenceUniform.value = webcamHandField?.secondaryConfidence ?? 0;
+      webcamHandSecondaryOpennessUniform.value = webcamHandField?.secondaryOpenness ?? 0;
+      webcamHandSecondaryPinchStrengthUniform.value = webcamHandField?.secondaryPinchStrength ?? 0;
       webcamHandTimeUniform.value = runtimeSeconds;
     },
   };

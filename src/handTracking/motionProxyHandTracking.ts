@@ -5,6 +5,7 @@ export interface MotionProxyHandReadout {
     readonly backend: "motionProxy";
     readonly gestureName: string;
     readonly handedness: "motion";
+    readonly hands: readonly [];
     readonly landmarks: readonly [];
   };
   readonly frame: WebcamHandFrame;
@@ -42,6 +43,7 @@ export function readMotionProxyHandReadout({
       backend: "motionProxy",
       gestureName: sample.confidence > 0.08 ? "Motion Proxy" : "No Hand",
       handedness: "motion",
+      hands: [],
       landmarks: [],
     },
     frame,

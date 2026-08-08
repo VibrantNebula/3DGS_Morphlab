@@ -51,6 +51,12 @@ describe("handTrackingMath", () => {
       openness: 99,
       pinchStrength: -99,
       radiusMeters: 0,
+      secondaryCenterX: 99,
+      secondaryCenterY: -99,
+      secondaryCenterZ: 99,
+      secondaryConfidence: 2,
+      secondaryOpenness: 2,
+      secondaryPinchStrength: -1,
       smoothing: 2,
     });
 
@@ -60,6 +66,12 @@ describe("handTrackingMath", () => {
     expect(settings.openness).toBe(1);
     expect(settings.pinchStrength).toBe(0);
     expect(settings.radiusMeters).toBe(0.1);
+    expect(settings.secondaryCenterX).toBe(10);
+    expect(settings.secondaryCenterY).toBe(-10);
+    expect(settings.secondaryCenterZ).toBe(10);
+    expect(settings.secondaryConfidence).toBe(1);
+    expect(settings.secondaryOpenness).toBe(1);
+    expect(settings.secondaryPinchStrength).toBe(0);
     expect(settings.smoothing).toBe(0.95);
   });
 });

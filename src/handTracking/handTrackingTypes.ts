@@ -27,11 +27,15 @@ export interface WebcamHandSample {
   readonly pinchStrength: number;
 }
 
-export interface WebcamHandDebugState extends WebcamHandSample {
-  readonly backend: WebcamHandTrackerBackend;
+export interface WebcamHandTrackedHand extends WebcamHandSample {
   readonly gestureName: string;
   readonly handedness: string;
   readonly landmarks: readonly WebcamHandLandmark[];
+}
+
+export interface WebcamHandDebugState extends WebcamHandTrackedHand {
+  readonly backend: WebcamHandTrackerBackend;
+  readonly hands: readonly WebcamHandTrackedHand[];
   readonly sampleHeight: number;
   readonly sampleWidth: number;
 }
@@ -49,6 +53,12 @@ export interface WebcamHandFieldSettings {
   readonly openness: number;
   readonly pinchStrength: number;
   readonly radiusMeters: number;
+  readonly secondaryCenterX: number;
+  readonly secondaryCenterY: number;
+  readonly secondaryCenterZ: number;
+  readonly secondaryConfidence: number;
+  readonly secondaryOpenness: number;
+  readonly secondaryPinchStrength: number;
   readonly sensitivity: number;
   readonly smoothing: number;
 }

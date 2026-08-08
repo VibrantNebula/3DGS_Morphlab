@@ -79,6 +79,8 @@ export function WebcamHandFieldPanel({
       <dl className="perf-panel__metrics">
         <Metric label="Status" value={webcamHandField.status} />
         <Metric label="Backend" value={formatBackend(debug.backend)} />
+        <Metric label="Hands" value={`${debug.hands.length}`} />
+        <Metric label="Handedness" value={debug.handedness} />
         <Metric label="Confidence" value={`${Math.round(settings.confidence * 100)}%`} />
         <Metric label="Gesture" value={debug.gestureName} />
         <Metric
@@ -108,8 +110,14 @@ export function WebcamHandFieldPanel({
           <span className="webcam-hand-debug__axis webcam-hand-debug__axis--x" />
           <span className="webcam-hand-debug__axis webcam-hand-debug__axis--y" />
           <span className="webcam-hand-debug__field" style={fieldStyle} />
-          {debug.landmarks.length >= 21 ? (
-            <HandSkeletonOverlay landmarks={debug.landmarks} />
+          {debug.hands.length > 0 ? (
+            debug.hands.map((hand, index) => (
+              <HandSkeletonOverlay
+                handIndex={index}
+                key={`${hand.handedness}-${index}`}
+                landmarks={hand.landmarks}
+              />
+            ))
           ) : (
             <span className="webcam-hand-debug__marker" style={markerStyle}>
               <span className="webcam-hand-debug__palm" />

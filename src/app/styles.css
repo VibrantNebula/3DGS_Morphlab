@@ -630,6 +630,14 @@ canvas {
   stroke-width: 0.42;
 }
 
+.webcam-hand-debug__skeleton--2 line {
+  stroke: #74d7ff;
+}
+
+.webcam-hand-debug__skeleton--2 circle {
+  fill: #c9f2ff;
+}
+
 .webcam-hand-debug__field,
 .webcam-hand-debug__marker {
   position: absolute;

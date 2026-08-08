@@ -7,6 +7,7 @@ import type {
   WebcamHandDebugState,
   WebcamHandLandmark,
   WebcamHandSample,
+  WebcamHandTrackedHand,
 } from "./handTrackingTypes";
 
 const FALLBACK_LANDMARK: WebcamHandLandmark = { x: 0.5, y: 0.5, z: 0 };
@@ -57,8 +58,9 @@ interface MediaPipeTasksVisionModule {
 export interface MediaPipeHandReadout {
   readonly debug: Pick<
     WebcamHandDebugState,
-    "backend" | "gestureName" | "handedness" | "landmarks"
+    "backend" | "gestureName" | "handedness" | "landmarks" | "hands"
   >;
+  readonly hands: readonly WebcamHandTrackedHand[];
   readonly sample: WebcamHandSample;
 }
 
@@ -72,7 +74,7 @@ export async function createMediaPipeGestureRecognizer(): Promise<MediaPipeGestu
 
   return vision.GestureRecognizer.createFromOptions(filesetResolver, {
     baseOptions: { modelAssetPath: MEDIAPIPE_GESTURE_RECOGNIZER_MODEL_URL },
-    numHands: 1,
+    numHands: 2,
     runningMode: "VIDEO",
   });
 }
@@ -91,9 +93,54 @@ export function readMediaPipeHandReadout({
   readonly video: HTMLVideoElement;
 }): MediaPipeHandReadout | null {
   const result = recognizer.recognizeForVideo(video, performance.now());
-  const rawLandmarks = result.landmarks?.[0];
+  const hands =
+    result.landmarks
+      ?.map((rawLandmarks, index) =>
+        readTrackedHand({
+          handedness: result.handednesses?.[index]?.[0] ?? result.handedness?.[index]?.[0],
+          rawLandmarks,
+          topGesture: result.gestures?.[index]?.[0],
+        }),
+      )
+      .filter((hand): hand is WebcamHandTrackedHand => hand !== null) ?? [];
 
-  if (!rawLandmarks || rawLandmarks.length < 21) {
+  const primaryHand = hands[0];
+  if (!primaryHand) {
+    return null;
+  }
+
+  return {
+    debug: {
+      backend: "mediaPipe",
+      gestureName: primaryHand.gestureName,
+      handedness: formatHandedness(hands),
+      hands,
+      landmarks: primaryHand.landmarks,
+    },
+    hands,
+    sample: {
+      activePixelRatio: hands.reduce((total, hand) => total + hand.activePixelRatio, 0),
+      activity: Math.max(...hands.map((hand) => hand.activity)),
+      confidence: Math.max(...hands.map((hand) => hand.confidence)),
+      gestureConfidence: Math.max(...hands.map((hand) => hand.gestureConfidence)),
+      normalizedX: primaryHand.normalizedX,
+      normalizedY: primaryHand.normalizedY,
+      openness: Math.max(...hands.map((hand) => hand.openness)),
+      pinchStrength: Math.max(...hands.map((hand) => hand.pinchStrength)),
+    },
+  };
+}
+
+function readTrackedHand({
+  handedness,
+  rawLandmarks,
+  topGesture,
+}: {
+  readonly handedness: MediaPipeCategory | undefined;
+  readonly rawLandmarks: readonly MediaPipeLandmark[];
+  readonly topGesture: MediaPipeCategory | undefined;
+}): WebcamHandTrackedHand | null {
+  if (rawLandmarks.length < 21) {
     return null;
   }
 
@@ -103,8 +150,6 @@ export function readMediaPipeHandReadout({
     z: landmark.z ?? 0,
   }));
   const palmCenter = readPalmCenter(landmarks);
-  const topGesture = result.gestures?.[0]?.[0];
-  const handedness = result.handednesses?.[0]?.[0] ?? result.handedness?.[0]?.[0];
   const gestureConfidence = clamp(topGesture?.score ?? 0.72, 0, 1);
   const openness = readHandOpenness(landmarks);
   const pinchStrength = readPinchStrength(landmarks);
@@ -115,23 +160,22 @@ export function readMediaPipeHandReadout({
   );
 
   return {
-    debug: {
-      backend: "mediaPipe",
-      gestureName: topGesture?.categoryName ?? topGesture?.displayName ?? "Hand",
-      handedness: handedness?.categoryName ?? handedness?.displayName ?? "unknown",
-      landmarks,
-    },
-    sample: {
-      activePixelRatio: Math.max(0.01, openness * 0.04 + pinchStrength * 0.02),
-      activity: clamp(openness * 0.65 + pinchStrength * 0.35, 0, 1),
-      confidence,
-      gestureConfidence,
-      normalizedX: palmCenter.x,
-      normalizedY: palmCenter.y,
-      openness,
-      pinchStrength,
-    },
+    activePixelRatio: Math.max(0.01, openness * 0.04 + pinchStrength * 0.02),
+    activity: clamp(openness * 0.65 + pinchStrength * 0.35, 0, 1),
+    confidence,
+    gestureConfidence,
+    gestureName: topGesture?.categoryName ?? topGesture?.displayName ?? "Hand",
+    handedness: handedness?.categoryName ?? handedness?.displayName ?? "unknown",
+    landmarks,
+    normalizedX: palmCenter.x,
+    normalizedY: palmCenter.y,
+    openness,
+    pinchStrength,
   };
+}
+
+function formatHandedness(hands: readonly WebcamHandTrackedHand[]): string {
+  return hands.map((hand) => hand.handedness).join(" + ");
 }
 
 function readPalmCenter(landmarks: readonly WebcamHandLandmark[]) {

@@ -25,6 +25,12 @@ export function clampWebcamHandFieldSettings(
     openness: clamp(settings.openness, 0, 1),
     pinchStrength: clamp(settings.pinchStrength, 0, 1),
     radiusMeters: clamp(settings.radiusMeters, 0.1, 20),
+    secondaryCenterX: clamp(settings.secondaryCenterX, -10, 10),
+    secondaryCenterY: clamp(settings.secondaryCenterY, -10, 10),
+    secondaryCenterZ: clamp(settings.secondaryCenterZ, -10, 10),
+    secondaryConfidence: clamp(settings.secondaryConfidence, 0, 1),
+    secondaryOpenness: clamp(settings.secondaryOpenness, 0, 1),
+    secondaryPinchStrength: clamp(settings.secondaryPinchStrength, 0, 1),
     sensitivity: clamp(settings.sensitivity, 0, 1),
     smoothing: clamp(settings.smoothing, 0, 0.95),
   };
