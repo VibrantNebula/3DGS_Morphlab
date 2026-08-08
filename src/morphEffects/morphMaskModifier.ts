@@ -200,6 +200,9 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
 
             float morphLabExperimentalField(float mode, vec3 center, vec3 pivot, float time) {
               vec3 p = center - pivot;
+              float idlePhase = time * 0.2;
+              p.xz += vec2(sin(idlePhase * 1.3), cos(idlePhase * 1.1)) * 0.2;
+              p.y += sin(idlePhase * 1.7 + length(p.xz)) * 0.08;
               float frequency = 2.5;
               if (mode < 1.5) {
                 vec2 q = morphLabFoldSquare(p.xz * frequency + time * 0.05);

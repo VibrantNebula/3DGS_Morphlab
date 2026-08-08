@@ -93,10 +93,16 @@ function DemoQuickControls({
 function MorphDemoControls({ morphEffects }: { readonly morphEffects: MorphEffectsState }) {
   const settings = morphEffects.settings;
   const cycleMorphEffect = (direction: -1 | 1) => {
-    morphEffects.setValue(
-      "maskMode",
-      cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction),
-    );
+    const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
+    morphEffects.setValue("maskMode", nextMode);
+    morphEffects.setValue("enabled", true);
+    morphEffects.setValue("playbackMode", "manual");
+    if (settings.progress <= 0.001 || settings.progress >= 0.999) {
+      morphEffects.seekProgress(0.5);
+    }
+    if (settings.idleAnimationAmount <= 0) {
+      morphEffects.setValue("idleAnimationAmount", 1);
+    }
   };
 
   return (
