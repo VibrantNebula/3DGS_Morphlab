@@ -14,17 +14,22 @@ interface FrameRect {
 }
 
 export function CompositionOverlay({
+  cinematicMode = false,
   output,
 }: {
+  readonly cinematicMode?: boolean;
   readonly output: CameraOutputSettings;
 }) {
-  const [viewportSize, setViewportSize] = useState<ViewportSize>(() => readViewportSize());
+  const bottomInsetPixels = cinematicMode ? 388 : 0;
+  const [viewportSize, setViewportSize] = useState<ViewportSize>(() =>
+    readViewportSize(bottomInsetPixels),
+  );
 
   useEffect(() => {
-    const handleResize = () => setViewportSize(readViewportSize());
+    const handleResize = () => setViewportSize(readViewportSize(bottomInsetPixels));
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [bottomInsetPixels]);
 
   const frame = useMemo(() => readFrameRect(viewportSize, output), [output, viewportSize]);
   const guides = output.guides;
@@ -33,7 +38,10 @@ export function CompositionOverlay({
   }
 
   return (
-    <div className="composition-overlay" aria-hidden="true">
+    <div
+      aria-hidden="true"
+      className={`composition-overlay ${cinematicMode ? "composition-overlay--cinematic" : ""}`}
+    >
       {guides.dimOutsideFrame ? <CompositionMasks frame={frame} viewport={viewportSize} /> : null}
       <div
         className="composition-overlay__frame"
@@ -125,13 +133,13 @@ function readFrameRect(viewport: ViewportSize, output: CameraOutputSettings): Fr
   };
 }
 
-function readViewportSize(): ViewportSize {
+function readViewportSize(bottomInsetPixels = 0): ViewportSize {
   if (typeof window === "undefined") {
     return { height: 1, width: 1 };
   }
 
   return {
-    height: window.innerHeight,
+    height: Math.max(1, window.innerHeight - bottomInsetPixels),
     width: window.innerWidth,
   };
 }

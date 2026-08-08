@@ -31,9 +31,14 @@ export function CameraPathController({ onRegister }: CameraPathControllerProps) 
 
   const controller = useMemo<CameraPathControllerApi>(
     () => ({
+      applyFrame: (clip, timeSeconds) => {
+        applyCameraFrame(camera, clip, timeSeconds);
+        gl.render(scene, camera);
+      },
       captureCurrentKeyframe: (timeSeconds) => captureCurrentKeyframe(camera, timeSeconds),
       exportPath: (clip) => exportCameraPath({ camera, clip, gl, scene }),
-      previewPath: (clip) => previewCameraPath({ camera, clip, gl, scene }),
+      previewPath: (clip, startTimeSeconds = 0) =>
+        previewCameraPath({ camera, clip, gl, scene, startTimeSeconds }),
     }),
     [camera, gl, scene],
   );
@@ -74,19 +79,28 @@ async function previewCameraPath({
   clip,
   gl,
   scene,
+  startTimeSeconds,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
+  readonly startTimeSeconds: number;
 }) {
   const original = captureCameraPose(camera);
   const originalRenderer = captureRendererSize(gl);
 
   try {
     prepareOutputRenderer({ camera, clip, gl });
-    await warmUpExportRender({ camera, clip, gl, scene });
-    await animateCameraPath({ camera, clip, gl, scene, shouldHoldFinalFrame: false });
+    await warmUpExportRender({ camera, clip, gl, scene, startTimeSeconds });
+    await animateCameraPath({
+      camera,
+      clip,
+      gl,
+      scene,
+      shouldHoldFinalFrame: false,
+      startTimeSeconds,
+    });
   } finally {
     restoreCameraPose(camera, original);
     restoreRendererSize(gl, originalRenderer);
@@ -116,7 +130,7 @@ async function exportCameraPath({
 
   try {
     prepareOutputRenderer({ camera, clip, gl });
-    await warmUpExportRender({ camera, clip, gl, scene });
+    await warmUpExportRender({ camera, clip, gl, scene, startTimeSeconds: 0 });
     stream = canvas.captureStream(clip.fps);
 
     const chunks: Blob[] = [];
@@ -135,7 +149,14 @@ async function exportCameraPath({
     });
 
     recorder.start();
-    await animateCameraPath({ camera, clip, gl, scene, shouldHoldFinalFrame: true });
+    await animateCameraPath({
+      camera,
+      clip,
+      gl,
+      scene,
+      shouldHoldFinalFrame: true,
+      startTimeSeconds: 0,
+    });
     recorder.stop();
     await recordingDone;
 
@@ -178,20 +199,23 @@ function animateCameraPath({
   gl,
   scene,
   shouldHoldFinalFrame,
+  startTimeSeconds,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
   readonly shouldHoldFinalFrame: boolean;
+  readonly startTimeSeconds: number;
 }): Promise<void> {
   const startedAtMs = performance.now();
-  const durationMs = clip.durationSeconds * 1000;
+  const safeStartTime = Math.min(clip.durationSeconds, Math.max(0, startTimeSeconds));
+  const durationMs = Math.max(0, clip.durationSeconds - safeStartTime) * 1000;
 
   return new Promise((resolve) => {
     const step = () => {
       const elapsedMs = performance.now() - startedAtMs;
-      const timeSeconds = Math.min(clip.durationSeconds, elapsedMs / 1000);
+      const timeSeconds = Math.min(clip.durationSeconds, safeStartTime + elapsedMs / 1000);
       applyCameraFrame(camera, clip, timeSeconds);
       gl.render(scene, camera);
 
@@ -216,13 +240,15 @@ async function warmUpExportRender({
   clip,
   gl,
   scene,
+  startTimeSeconds,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
+  readonly startTimeSeconds: number;
 }) {
-  await warmUpCameraPathSamples({ camera, clip, gl, scene });
+  await warmUpCameraPathSamples({ camera, clip, gl, scene, startTimeSeconds });
 
   const startedAtMs = performance.now();
   let frameCount = 0;
@@ -230,7 +256,7 @@ async function warmUpExportRender({
     frameCount < EXPORT_WARMUP_MIN_FRAMES ||
     performance.now() - startedAtMs < EXPORT_WARMUP_MIN_MS
   ) {
-    applyCameraFrame(camera, clip, 0);
+    applyCameraFrame(camera, clip, startTimeSeconds);
     await updateSparkRenderers(scene, camera);
     gl.render(scene, camera);
     frameCount += 1;
@@ -243,11 +269,13 @@ async function warmUpCameraPathSamples({
   clip,
   gl,
   scene,
+  startTimeSeconds,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
+  readonly startTimeSeconds: number;
 }) {
   const sampleCount = Math.min(
     EXPORT_PATH_PREFETCH_SAMPLES,
@@ -255,7 +283,11 @@ async function warmUpCameraPathSamples({
   );
   for (let index = 0; index < sampleCount; index += 1) {
     const progress = sampleCount <= 1 ? 0 : index / (sampleCount - 1);
-    applyCameraFrame(camera, clip, clip.durationSeconds * progress);
+    applyCameraFrame(
+      camera,
+      clip,
+      startTimeSeconds + (clip.durationSeconds - startTimeSeconds) * progress,
+    );
     await updateSparkRenderers(scene, camera);
     gl.render(scene, camera);
     await nextAnimationFrame();

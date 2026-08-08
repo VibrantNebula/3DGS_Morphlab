@@ -15,6 +15,7 @@ export interface InterpolatedCameraFrame {
 }
 
 export interface CameraTrackSnapshot {
+  readonly targetDistanceMeters: number;
   readonly panDegrees: number;
   readonly tiltDegrees: number;
 }
@@ -92,7 +93,24 @@ export function readCameraTrackSnapshot(keyframe: CameraKeyframe): CameraTrackSn
   const horizontalLength = Math.hypot(direction.x, direction.z);
   return {
     panDegrees: radiansToDegrees(Math.atan2(direction.x, -direction.z)),
+    targetDistanceMeters: Math.max(0.001, Math.hypot(direction.x, direction.y, direction.z)),
     tiltDegrees: radiansToDegrees(Math.atan2(direction.y, horizontalLength)),
+  };
+}
+
+export function targetFromPanTilt(
+  position: CameraVector3,
+  panDegrees: number,
+  tiltDegrees: number,
+  targetDistanceMeters: number,
+): CameraVector3 {
+  const pan = degreesToRadians(panDegrees);
+  const tilt = degreesToRadians(tiltDegrees);
+  const horizontalDistance = Math.cos(tilt) * targetDistanceMeters;
+  return {
+    x: position.x + Math.sin(pan) * horizontalDistance,
+    y: position.y + Math.sin(tilt) * targetDistanceMeters,
+    z: position.z - Math.cos(pan) * horizontalDistance,
   };
 }
 
@@ -168,4 +186,8 @@ function makeEven(value: number): number {
 
 function radiansToDegrees(value: number): number {
   return (value * 180) / Math.PI;
+}
+
+function degreesToRadians(value: number): number {
+  return (value * Math.PI) / 180;
 }

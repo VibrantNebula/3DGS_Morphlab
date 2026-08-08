@@ -38,6 +38,13 @@ export function CameraPathPanel({
         Desktop capture prototype. Continuous ramps preserve speed through intermediate keyframes;
         choose easing only when a segment should intentionally accelerate or settle.
       </p>
+      <button
+        className="camera-path-panel__editor-button"
+        onClick={() => cameraPathRecorder.setCinematicMode(true)}
+        type="button"
+      >
+        Open Cinematic Editor
+      </button>
       <div className="splat-effect-transport">
         <button type="button" onClick={cameraPathRecorder.addCurrentKeyframe}>
           Add Current View

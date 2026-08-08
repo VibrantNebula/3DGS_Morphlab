@@ -276,7 +276,9 @@ export function MorphLabApp() {
   );
 
   return (
-    <main className="app-shell">
+    <main
+      className={`app-shell ${cameraPathRecorder.isCinematicMode ? "app-shell--cinematic" : ""}`}
+    >
       <output className="mobile-gate">
         <div className="mobile-gate__panel">
           <h1>Morph Lab</h1>

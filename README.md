@@ -45,6 +45,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - Rendering diagnostics and optional FPS overlay.
 - Experimental displacement effects.
 - Experimental morph effects and demo presets.
+- Cinematic Camera editor: editable XYZ/PTZ/FOV/roll keyframes, timeline scrubbing, per-segment ramps, composition guides, preview, JSON paths, and ZIP video export.
 - Quest controls:
   - left stick Y: fly along left-controller ray
   - left stick X: snap turn
@@ -58,6 +59,10 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - RAD is still experimental in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
 - World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
 - Vite bundle size warnings are known and should be addressed before a broader public release.
+
+## Cinematic Camera
+
+Open `Cinematic Camera` in the desktop HUD, then choose `Open Cinematic Editor`. The lower dock is the live editor: click a track diamond to edit a keyframe; click a ramp curve between diamonds to choose the interpolation; click or drag the playhead to scrub. `Preview From Playhead` uses the same high-quality scene preparation as export.
 
 ## Project Layout
 

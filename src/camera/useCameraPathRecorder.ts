@@ -50,8 +50,11 @@ export interface CameraPathRecorderState {
   readonly fps: number;
   readonly frameCount: number;
   readonly isBusy: boolean;
+  readonly isCinematicMode: boolean;
   readonly keyframes: readonly CameraKeyframe[];
   readonly outputSettings: CameraOutputSettings;
+  readonly playheadTimeSeconds: number;
+  readonly selectedKeyframeId: string | null;
   readonly statusMessage: string;
   readonly addCurrentKeyframe: () => void;
   readonly clearKeyframes: () => void;
@@ -66,8 +69,13 @@ export interface CameraPathRecorderState {
   readonly setFps: (fps: number) => void;
   readonly setKeyframeRamp: (id: string, rampToNext: CameraPathRampMode) => void;
   readonly setKeyframeTime: (id: string, timeSeconds: number) => void;
+  readonly setKeyframeValues: (id: string, values: Partial<Omit<CameraKeyframe, "id">>) => void;
+  readonly setCinematicMode: (enabled: boolean) => void;
   readonly setOutputAspectRatio: (aspectRatio: CameraOutputAspectRatio) => void;
   readonly setOutputResolution: (resolution: CameraOutputResolution) => void;
+  readonly setPlayheadTimeSeconds: (timeSeconds: number) => void;
+  readonly setSelectedKeyframeId: (id: string | null) => void;
+  readonly updateSelectedKeyframeFromCurrentView: () => void;
 }
 
 export function useCameraPathRecorder(
@@ -81,6 +89,7 @@ export function useCameraPathRecorder(
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
   const [fps, setFpsState] = useState(DEFAULT_FPS);
   const [isBusy, setIsBusy] = useState(false);
+  const [isCinematicMode, setCinematicMode] = useState(false);
   const [keyframes, setKeyframes] = useState<readonly CameraKeyframe[]>([]);
   const [outputAspectRatio, setOutputAspectRatioState] = useState<CameraOutputAspectRatio>(
     DEFAULT_OUTPUT_ASPECT_RATIO,
@@ -88,6 +97,8 @@ export function useCameraPathRecorder(
   const [outputResolution, setOutputResolutionState] =
     useState<CameraOutputResolution>(DEFAULT_OUTPUT_RESOLUTION);
   const [statusMessage, setStatusMessage] = useState("Add at least two camera keyframes.");
+  const [playheadTimeSeconds, setPlayheadTimeSecondsState] = useState(0);
+  const [selectedKeyframeId, setSelectedKeyframeId] = useState<string | null>(null);
 
   const frameCount = Math.max(1, Math.round(durationSeconds * fps));
   const outputSettings = useMemo<CameraOutputSettings>(() => {
@@ -132,6 +143,8 @@ export function useCameraPathRecorder(
 
       const timeSeconds = readNextKeyframeTime(current, durationSeconds);
       const keyframe = controller.captureCurrentKeyframe(timeSeconds);
+      setSelectedKeyframeId(keyframe.id);
+      setPlayheadTimeSecondsState(timeSeconds);
       setStatusMessage(`Captured camera keyframe at ${timeSeconds.toFixed(1)}s.`);
       return sortCameraKeyframes([...current, keyframe]);
     });
@@ -145,6 +158,8 @@ export function useCameraPathRecorder(
       return null;
     });
     setKeyframes([]);
+    setSelectedKeyframeId(null);
+    setPlayheadTimeSecondsState(0);
     setStatusMessage("Camera path cleared.");
   }, []);
 
@@ -163,7 +178,7 @@ export function useCameraPathRecorder(
           : undefined;
 
       try {
-        await controller.previewPath(clip);
+        await controller.previewPath(clip, playheadTimeSeconds);
         setStatusMessage("Preview complete.");
       } finally {
         restoreRenderSettings?.();
@@ -174,7 +189,7 @@ export function useCameraPathRecorder(
         setStatusMessage("Camera preview failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, isBusy, keyframes.length, options.prepareHighQualityRender]);
+  }, [clip, isBusy, keyframes.length, options.prepareHighQualityRender, playheadTimeSeconds]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;
@@ -253,6 +268,8 @@ export function useCameraPathRecorder(
         });
         setFpsState(Math.round(clamp(loadedClip.fps, 12, 60)));
         setKeyframes(sortCameraKeyframes(loadedClip.keyframes));
+        setSelectedKeyframeId(loadedClip.keyframes[0]?.id ?? null);
+        setPlayheadTimeSecondsState(0);
         setOutputAspectRatioState(loadedClip.output.aspectRatio);
         setOutputResolutionState(loadedClip.output.resolution);
         setStatusMessage(`Loaded camera path JSON from ${file.name}.`);
@@ -314,6 +331,53 @@ export function useCameraPathRecorder(
     [durationSeconds],
   );
 
+  const setKeyframeValues = useCallback(
+    (id: string, values: Partial<Omit<CameraKeyframe, "id">>) => {
+      setKeyframes((current) =>
+        sortCameraKeyframes(
+          current.map((keyframe) =>
+            keyframe.id === id
+              ? {
+                  ...keyframe,
+                  ...values,
+                  timeSeconds: clamp(
+                    values.timeSeconds ?? keyframe.timeSeconds,
+                    0,
+                    durationSeconds,
+                  ),
+                }
+              : keyframe,
+          ),
+        ),
+      );
+    },
+    [durationSeconds],
+  );
+
+  const setPlayheadTimeSeconds = useCallback(
+    (timeSeconds: number) => {
+      const nextTime = clamp(timeSeconds, 0, durationSeconds);
+      setPlayheadTimeSecondsState(nextTime);
+      controllerRef.current?.applyFrame(clip, nextTime);
+    },
+    [clip, durationSeconds],
+  );
+
+  const updateSelectedKeyframeFromCurrentView = useCallback(() => {
+    const controller = controllerRef.current;
+    if (!controller || !selectedKeyframeId) {
+      return;
+    }
+    const captured = controller.captureCurrentKeyframe(playheadTimeSeconds);
+    setKeyframeValues(selectedKeyframeId, {
+      fovDegrees: captured.fovDegrees,
+      position: captured.position,
+      rollDegrees: captured.rollDegrees,
+      target: captured.target,
+    });
+    setStatusMessage("Updated the selected keyframe from the current camera view.");
+  }, [playheadTimeSeconds, selectedKeyframeId, setKeyframeValues]);
+
   const setOutputAspectRatio = useCallback((value: CameraOutputAspectRatio) => {
     setOutputAspectRatioState(value);
   }, []);
@@ -335,9 +399,11 @@ export function useCameraPathRecorder(
     fps,
     frameCount,
     isBusy,
+    isCinematicMode,
     keyframes,
     loadCameraPathFile,
     outputSettings,
+    playheadTimeSeconds,
     preview,
     registerController,
     removeKeyframe,
@@ -346,9 +412,15 @@ export function useCameraPathRecorder(
     setFps,
     setKeyframeRamp,
     setKeyframeTime,
+    setKeyframeValues,
+    setCinematicMode,
     setOutputAspectRatio,
     setOutputResolution,
+    setPlayheadTimeSeconds,
+    selectedKeyframeId,
+    setSelectedKeyframeId,
     statusMessage,
+    updateSelectedKeyframeFromCurrentView,
   };
 }
 

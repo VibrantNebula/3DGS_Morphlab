@@ -68,7 +68,8 @@ export interface CameraPathDocument {
 }
 
 export interface CameraPathControllerApi {
+  readonly applyFrame: (clip: CameraPathClip, timeSeconds: number) => void;
   readonly captureCurrentKeyframe: (timeSeconds: number) => CameraKeyframe;
   readonly exportPath: (clip: CameraPathClip) => Promise<CameraPathVideoExportResult>;
-  readonly previewPath: (clip: CameraPathClip) => Promise<void>;
+  readonly previewPath: (clip: CameraPathClip, startTimeSeconds?: number) => Promise<void>;
 }

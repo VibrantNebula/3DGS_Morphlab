@@ -12,6 +12,7 @@ import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { CameraPathPanel } from "./CameraPathPanel";
+import { CinematicTimelineEditor } from "./CinematicTimelineEditor";
 import { CompositionOverlay } from "./CompositionOverlay";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
@@ -87,9 +88,17 @@ export function DesktopHud({
   return (
     <>
       <DesktopFpsOverlay diagnostics={performance} />
-      <CompositionOverlay output={cameraPathRecorder.outputSettings} />
+      <CompositionOverlay
+        cinematicMode={cameraPathRecorder.isCinematicMode}
+        output={cameraPathRecorder.outputSettings}
+      />
+      {cameraPathRecorder.isCinematicMode ? (
+        <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
+      ) : null}
       <aside
-        className={`desktop-hud desktop-hud--${controlsVisible ? "expanded" : "collapsed"}`}
+        className={`desktop-hud desktop-hud--${controlsVisible ? "expanded" : "collapsed"} ${
+          cameraPathRecorder.isCinematicMode ? "desktop-hud--cinematic-hidden" : ""
+        }`}
         aria-label="Morph Lab controls"
       >
         <header className="desktop-hud__topbar">
