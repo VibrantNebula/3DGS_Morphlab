@@ -7,6 +7,7 @@ const MOVE_SPEED_METERS_PER_SECOND = 1.8;
 const FAST_MOVE_MULTIPLIER = 3;
 const MOUSE_LOOK_RADIANS_PER_PIXEL = 0.0025;
 const MAX_LOOK_PITCH_RADIANS = MathUtils.degToRad(86);
+const WORLD_FORWARD = new Vector3(0, 0, -1);
 
 const MOVEMENT_KEYS = new Set<string>([
   "KeyW",
@@ -27,6 +28,10 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
   const { camera, gl } = useThree();
   const session = useXR((state) => state.session);
   const isPointerDragging = useRef(false);
+  const flattenedCameraQuaternionRef = useRef(new Quaternion());
+  const forwardRef = useRef(new Vector3());
+  const lookEulerRef = useRef(new Euler());
+  const movementRef = useRef(new Vector3());
   const pitchRadians = useRef(camera.rotation.x);
   const pressedKeys = useRef<Set<string>>(new Set());
   const yawRadians = useRef(camera.rotation.y);
@@ -73,7 +78,7 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
 
       event.preventDefault();
       canvas.focus({ preventScroll: true });
-      syncLookAnglesFromCamera(camera.quaternion, yawRadians, pitchRadians);
+      syncLookAnglesFromCamera(camera.quaternion, yawRadians, pitchRadians, lookEulerRef.current);
       isPointerDragging.current = true;
       canvas.setPointerCapture(event.pointerId);
     };
@@ -90,7 +95,9 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
         -MAX_LOOK_PITCH_RADIANS,
         MAX_LOOK_PITCH_RADIANS,
       );
-      camera.quaternion.setFromEuler(new Euler(pitchRadians.current, yawRadians.current, 0, "YXZ"));
+      camera.quaternion.setFromEuler(
+        lookEulerRef.current.set(pitchRadians.current, yawRadians.current, 0, "YXZ"),
+      );
     };
 
     const handlePointerUp = (event: PointerEvent) => {
@@ -124,11 +131,17 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
     }
 
     const updateStartedAtMs = performance.now();
-    const move = readMovementVector(pressedKeys.current);
+    const move = readMovementVector(pressedKeys.current, movementRef.current);
     if (move.lengthSq() > 0) {
       const speed = readMoveSpeed(pressedKeys.current);
       move.normalize();
-      move.applyQuaternion(flattenCameraQuaternion(camera.quaternion));
+      move.applyQuaternion(
+        flattenCameraQuaternion(
+          camera.quaternion,
+          flattenedCameraQuaternionRef.current,
+          forwardRef.current,
+        ),
+      );
       move.multiplyScalar(deltaSeconds * speed);
       camera.position.add(move);
     }
@@ -139,8 +152,8 @@ export function DesktopKeyboardRig({ onControlsUpdateMeasured }: DesktopKeyboard
   return null;
 }
 
-function readMovementVector(pressedKeys: ReadonlySet<string>): Vector3 {
-  return new Vector3(
+function readMovementVector(pressedKeys: ReadonlySet<string>, target: Vector3): Vector3 {
+  return target.set(
     Number(pressedKeys.has("KeyD")) - Number(pressedKeys.has("KeyA")),
     Number(pressedKeys.has("KeyE")) - Number(pressedKeys.has("KeyQ")),
     Number(pressedKeys.has("KeyS")) - Number(pressedKeys.has("KeyW")),
@@ -153,22 +166,27 @@ function readMoveSpeed(pressedKeys: ReadonlySet<string>): number {
     : MOVE_SPEED_METERS_PER_SECOND;
 }
 
-function flattenCameraQuaternion(cameraQuaternion: Quaternion): Quaternion {
-  const forward = new Vector3(0, 0, -1).applyQuaternion(cameraQuaternion);
+function flattenCameraQuaternion(
+  cameraQuaternion: Quaternion,
+  target: Quaternion,
+  forward: Vector3,
+): Quaternion {
+  forward.copy(WORLD_FORWARD).applyQuaternion(cameraQuaternion);
   forward.y = 0;
   if (forward.lengthSq() < 0.0001) {
-    return new Quaternion();
+    return target.identity();
   }
   forward.normalize();
-  return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+  return target.setFromUnitVectors(WORLD_FORWARD, forward);
 }
 
 function syncLookAnglesFromCamera(
   cameraQuaternion: Quaternion,
   yawRadians: MutableRefObject<number>,
   pitchRadians: MutableRefObject<number>,
+  rotation: Euler,
 ) {
-  const rotation = new Euler().setFromQuaternion(cameraQuaternion, "YXZ");
+  rotation.setFromQuaternion(cameraQuaternion, "YXZ");
   yawRadians.current = rotation.y;
   pitchRadians.current = rotation.x;
 }

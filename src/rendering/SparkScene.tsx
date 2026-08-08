@@ -83,14 +83,18 @@ export function SparkScene({
   }, [splatEffects, webcamHandField.settings]);
 
   useFrame(({ clock }) => {
+    const currentSettings = splatEffectsRef.current;
+    const currentHandSettings = webcamHandSettingsRef.current;
+    if (!currentSettings.timeline.isPlaying && !currentHandSettings.enabled) {
+      return;
+    }
+
     const animatedSettings = splatEffects.getAnimatedSettings();
     splatEffectsRef.current = animatedSettings;
     webcamHandSettingsRef.current = webcamHandField.settings;
     twistControlsRef.current?.update(animatedSettings, webcamHandField.settings, clock.elapsedTime);
-    if (animatedSettings.timeline.isPlaying || webcamHandField.settings.enabled) {
-      markSplatMeshesDirty(splatMeshesRef.current);
-    }
-    if (animatedSettings.mode === "volumetricKaleidoscope") {
+    markSplatMeshesDirty(splatMeshesRef.current);
+    if (animatedSettings.timeline.isPlaying && animatedSettings.mode === "volumetricKaleidoscope") {
       applyVolumetricKaleidoscopeLayout(
         effectInstanceRootsRef.current,
         animatedSettings.volumetricKaleidoscope,

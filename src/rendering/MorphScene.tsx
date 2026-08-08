@@ -52,9 +52,14 @@ export function MorphScene({
   const targetUrl = targetScene ? selectMorphSceneAssetUrl(targetScene) : null;
 
   useFrame(() => {
-    settingsRef.current = morphEffects.settings;
+    const currentSettings = morphEffects.getSettings();
+    if (currentSettings.playbackMode !== "play" && currentSettings.idleAnimationAmount <= 0) {
+      return;
+    }
+
+    settingsRef.current = currentSettings;
     for (const controls of maskControlsRef.current) {
-      controls.update(settingsRef.current);
+      controls.update(currentSettings);
     }
     markSplatMeshesDirty(meshesRef.current);
   });

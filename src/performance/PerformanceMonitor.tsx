@@ -4,20 +4,16 @@ import { useEffect, useRef } from "react";
 import type { Object3D, WebGLRenderer } from "three";
 import { FPS_WINDOW_MS, PERFORMANCE_SAMPLE_INTERVAL_MS } from "./performanceDefaults";
 import type { PerformanceDiagnosticsState } from "./performanceTypes";
+import { RollingFrameStats } from "./rollingFrameStats";
 
 export interface PerformanceMonitorProps {
   readonly diagnostics: PerformanceDiagnosticsState;
 }
 
-interface FpsSample {
-  readonly fps: number;
-  readonly timeMs: number;
-}
-
 export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
   const { gl, scene } = useThree();
   const session = useXR((state) => state.session);
-  const samples = useRef<FpsSample[]>([]);
+  const frameStats = useRef(new RollingFrameStats(FPS_WINDOW_MS));
   const lastUiUpdateMs = useRef(0);
 
   useEffect(() => {
@@ -30,9 +26,7 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
 
   useFrame((_, deltaSeconds) => {
     const nowMs = performance.now();
-    const fps = deltaSeconds > 0 ? 1 / deltaSeconds : 0;
-    samples.current.push({ fps, timeMs: nowMs });
-    samples.current = samples.current.filter((sample) => nowMs - sample.timeMs <= FPS_WINDOW_MS);
+    frameStats.current.record(nowMs, deltaSeconds);
 
     if (nowMs - lastUiUpdateMs.current < PERFORMANCE_SAMPLE_INTERVAL_MS) {
       return;
@@ -51,8 +45,8 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
       controlsUpdateMs: 0,
       drawCalls: renderInfo.calls,
       frameTimeMs: deltaSeconds * 1000,
-      fps,
-      fps30sAverage: averageFps(samples.current),
+      fps: frameStats.current.liveFps,
+      fps30sAverage: frameStats.current.averageFps,
       geometries: memoryInfo.geometries,
       gpuPrimitives: renderInfo.triangles,
       jsHeapBytes: readJsHeapBytes(),
@@ -71,13 +65,6 @@ export function PerformanceMonitor({ diagnostics }: PerformanceMonitorProps) {
   });
 
   return null;
-}
-
-function averageFps(samples: readonly FpsSample[]): number {
-  if (samples.length === 0) {
-    return 0;
-  }
-  return samples.reduce((sum, sample) => sum + sample.fps, 0) / samples.length;
 }
 
 function countSceneNodes(root: Object3D): {

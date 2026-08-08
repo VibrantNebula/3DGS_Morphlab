@@ -99,6 +99,7 @@ export interface MorphEffectSettings {
 }
 
 export interface MorphEffectsState {
+  readonly getSettings: () => MorphEffectSettings;
   readonly pause: () => void;
   readonly play: () => void;
   readonly reset: () => void;

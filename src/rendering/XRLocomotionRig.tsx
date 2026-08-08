@@ -14,6 +14,14 @@ const Y_TOGGLE_COMPONENT = "y-button";
 const RIGHT_A_COMPONENT = "a-button";
 const RIGHT_B_COMPONENT = "b-button";
 const WORLD_FORWARD = new Vector3(0, 0, -1);
+const WORLD_UP = new Vector3(0, 1, 0);
+
+interface LocomotionScratch {
+  readonly forward: Vector3;
+  readonly move: Vector3;
+  readonly rayQuaternion: Quaternion;
+  readonly snapQuaternion: Quaternion;
+}
 
 const playerScaleController = new PlayerScaleController({
   deadzone: 0.25,
@@ -51,6 +59,12 @@ export function XRLocomotionRig({
   const previousPreserveViewSignal = useRef(preserveViewSignal);
   const previousSceneId = useRef(sceneAnchor.activeSceneId);
   const sceneScale = useRef(1);
+  const scratchRef = useRef<LocomotionScratch>({
+    forward: new Vector3(),
+    move: new Vector3(),
+    rayQuaternion: new Quaternion(),
+    snapQuaternion: new Quaternion(),
+  });
 
   useEffect(() => {
     void resetSignal;
@@ -129,6 +143,7 @@ export function XRLocomotionRig({
         leftController?.object,
         camera.quaternion,
         leftThumbstick.yAxis ?? 0,
+        scratchRef.current,
       );
       if (move.lengthSq() > 0.0001) {
         move.multiplyScalar(deltaSeconds * MOVE_SPEED);
@@ -141,7 +156,7 @@ export function XRLocomotionRig({
       : snapTurnController.consumeThumbstickAxis(leftThumbstick?.xAxis ?? 0);
     if (snapRadians !== null) {
       origin.quaternion.premultiply(
-        new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), snapRadians),
+        scratchRef.current.snapQuaternion.setFromAxisAngle(WORLD_UP, snapRadians),
       );
     }
 
@@ -165,41 +180,54 @@ function readControllerRayMoveVector(
   controllerObject: Object3D | undefined,
   fallbackCameraQuaternion: Quaternion,
   rawYAxis: number,
+  scratch: LocomotionScratch,
 ): Vector3 {
   const yAxis = applyDeadzone(rawYAxis);
   if (yAxis === 0) {
-    return new Vector3();
+    return scratch.move.set(0, 0, 0);
   }
 
-  const rayQuaternion = readControllerRayQuaternion(controllerObject, fallbackCameraQuaternion);
-  const forward = WORLD_FORWARD.clone().applyQuaternion(rayQuaternion).normalize();
-  return forward.multiplyScalar(-yAxis);
+  const rayQuaternion = readControllerRayQuaternion(
+    controllerObject,
+    fallbackCameraQuaternion,
+    scratch,
+  );
+  return scratch.move
+    .copy(WORLD_FORWARD)
+    .applyQuaternion(rayQuaternion)
+    .normalize()
+    .multiplyScalar(-yAxis);
 }
 
 function readControllerRayQuaternion(
   controllerObject: Object3D | undefined,
   fallbackCameraQuaternion: Quaternion,
+  scratch: LocomotionScratch,
 ): Quaternion {
   if (!controllerObject) {
-    return flattenQuaternion(fallbackCameraQuaternion);
+    return flattenQuaternion(fallbackCameraQuaternion, scratch.rayQuaternion, scratch.forward);
   }
 
   controllerObject.updateWorldMatrix(true, false);
-  return controllerObject.getWorldQuaternion(new Quaternion());
+  return controllerObject.getWorldQuaternion(scratch.rayQuaternion);
 }
 
 function applyDeadzone(value: number): number {
   return Math.abs(value) < INPUT_DEADZONE ? 0 : value;
 }
 
-function flattenQuaternion(quaternion: Quaternion): Quaternion {
-  const forward = WORLD_FORWARD.clone().applyQuaternion(quaternion);
+function flattenQuaternion(
+  quaternion: Quaternion,
+  target: Quaternion,
+  forward: Vector3,
+): Quaternion {
+  forward.copy(WORLD_FORWARD).applyQuaternion(quaternion);
   forward.y = 0;
   if (forward.lengthSq() < 0.0001) {
-    return new Quaternion();
+    return target.identity();
   }
   forward.normalize();
-  return new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), forward);
+  return target.setFromUnitVectors(WORLD_FORWARD, forward);
 }
 
 function applyOriginViewAnchor(

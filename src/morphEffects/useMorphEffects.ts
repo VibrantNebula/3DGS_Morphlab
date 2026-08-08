@@ -103,8 +103,11 @@ export function useMorphEffects(): MorphEffectsState {
     }
   }, []);
 
+  const getSettings = useCallback(() => settingsRef.current, []);
+
   return useMemo(
     () => ({
+      getSettings,
       pause,
       play,
       reset,
@@ -113,6 +116,6 @@ export function useMorphEffects(): MorphEffectsState {
       settings,
       tick,
     }),
-    [pause, play, reset, seekProgress, setValue, settings, tick],
+    [getSettings, pause, play, reset, seekProgress, setValue, settings, tick],
   );
 }

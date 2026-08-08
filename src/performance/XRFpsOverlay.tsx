@@ -14,6 +14,9 @@ export interface XRFpsOverlayProps {
 
 export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
   const groupRef = useRef<Group>(null);
+  const cameraPositionRef = useRef(new Vector3());
+  const cameraQuaternionRef = useRef(new Quaternion());
+  const offsetRef = useRef(new Vector3());
   const { camera } = useThree();
   const session = useXR((state) => state.session);
 
@@ -23,10 +26,12 @@ export function XRFpsOverlay({ diagnostics }: XRFpsOverlayProps) {
       return;
     }
 
-    const cameraPosition = camera.getWorldPosition(new Vector3());
-    const cameraQuaternion = camera.getWorldQuaternion(new Quaternion());
-    const offset = new Vector3(0, 0.28, -OVERLAY_DISTANCE).applyQuaternion(cameraQuaternion);
-    group.position.copy(cameraPosition.add(offset));
+    const cameraPosition = camera.getWorldPosition(cameraPositionRef.current);
+    const cameraQuaternion = camera.getWorldQuaternion(cameraQuaternionRef.current);
+    const offset = offsetRef.current
+      .set(0, 0.28, -OVERLAY_DISTANCE)
+      .applyQuaternion(cameraQuaternion);
+    group.position.copy(cameraPosition).add(offset);
     group.quaternion.copy(cameraQuaternion);
   });
 

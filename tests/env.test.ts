@@ -5,6 +5,7 @@ describe("readAppEnvironment", () => {
   it("uses defaults when optional env values are absent", () => {
     const environment = readAppEnvironment({} as ImportMetaEnv);
     expect(environment.appName).toBe("Morph Lab");
+    expect(environment.appVersion).toMatch(/^\d+\.\d+\.\d+/);
     expect(environment.sceneCatalogUrl).toBe("/config/scenes.json");
     expect(environment.defaultSceneId).toBeNull();
     expect(environment.hmdTestItems).toHaveLength(3);
