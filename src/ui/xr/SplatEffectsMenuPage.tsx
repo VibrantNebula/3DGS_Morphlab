@@ -444,12 +444,6 @@ function modeLabel(mode: SplatEffectMode): string {
       return "Star 16";
     case "arabicRosetteCeiling":
       return "Rosette";
-    case "fractalFireRing":
-      return "Fire";
-    case "passiveCurlNoise":
-      return "Curl";
-    case "matrixRain":
-      return "Matrix";
     case "mandelbulbBloom":
       return "Mandelbulb";
     case "mengerTunnel":
@@ -547,9 +541,6 @@ function isFractalMode(mode: SplatEffectMode): boolean {
     mode === "arabicStarTwelve" ||
     mode === "arabicStarSixteen" ||
     mode === "arabicRosetteCeiling" ||
-    mode === "fractalFireRing" ||
-    mode === "passiveCurlNoise" ||
-    mode === "matrixRain" ||
     isDeepFractalMode(mode)
   );
 }
@@ -657,12 +648,6 @@ function nextFractalMode(mode: SplatEffectMode): SplatEffectMode {
     case "arabicStarSixteen":
       return "arabicRosetteCeiling";
     case "arabicRosetteCeiling":
-      return "fractalFireRing";
-    case "fractalFireRing":
-      return "passiveCurlNoise";
-    case "passiveCurlNoise":
-      return "matrixRain";
-    case "matrixRain":
       return "mandelbulbBloom";
     case "mandelbulbBloom":
       return "mengerTunnel";

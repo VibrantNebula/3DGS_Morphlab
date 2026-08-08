@@ -10,13 +10,11 @@ import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAss
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import type { XRMenuState } from "../xr/useXRMenu";
-import { ExperimentalGlslPanel } from "./ExperimentalGlslPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
+import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { SplatEffectsPanel } from "./SplatEffectsPanel";
 import { WebcamHandFieldPanel } from "./WebcamHandFieldPanel";
-
-const EXPERIMENTAL_GLSL_MODES = new Set(["fractalFireRing", "matrixRain", "passiveCurlNoise"]);
 
 export interface DesktopHudProps {
   readonly catalogError: string | null;
@@ -60,9 +58,7 @@ export function DesktopHud({
   const [controlsVisible, setControlsVisible] = useState(true);
   const [displacementOpen, setDisplacementOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
-  const splatEffectFamily = readSplatEffectFamily(splatEffects.settings.mode);
-  const displacementActive = splatEffectFamily === "displacement";
-  const experimentalGlslActive = splatEffectFamily === "experimentalGlsl";
+  const displacementActive = splatEffects.settings.mode !== "off";
   const webcamActive = webcamHandField.settings.enabled;
   const experimentalMorphActive =
     morphEffects.settings.enabled && morphEffects.settings.maskMode !== "radial";
@@ -139,6 +135,12 @@ export function DesktopHud({
                     </option>
                   ))}
                 </select>
+                <SelectorStepperButtons
+                  ariaLabel="Cycle realities"
+                  onChange={menu.selectScene}
+                  options={scenes.map((scene) => ({ value: scene.id }))}
+                  value={menu.selectedSceneId ?? ""}
+                />
 
                 <div className="desktop-hud__actions">
                   <button type="button" onClick={menu.loadPreviousScene}>
@@ -179,15 +181,6 @@ export function DesktopHud({
                 </EffectSummaryLabel>
               </summary>
               <SplatEffectsPanel splatEffects={splatEffects} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={experimentalGlslActive}>
-                  Experimental GLSL
-                </EffectSummaryLabel>
-              </summary>
-              <ExperimentalGlslPanel splatEffects={splatEffects} />
             </details>
 
             <details className="desktop-hud__details">
@@ -271,13 +264,6 @@ function EffectSummaryLabel({
       {children}
     </span>
   );
-}
-
-function readSplatEffectFamily(mode: string): "displacement" | "experimentalGlsl" | "off" {
-  if (mode === "off") {
-    return "off";
-  }
-  return EXPERIMENTAL_GLSL_MODES.has(mode) ? "experimentalGlsl" : "displacement";
 }
 
 interface FactProps {

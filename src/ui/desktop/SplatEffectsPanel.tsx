@@ -11,6 +11,83 @@ import type {
   SplatEffectPlaybackMode,
   SplatEffectsState,
 } from "../../splatEffects/splatEffectTypes";
+import { SelectorStepperButtons } from "./SelectorStepperButtons";
+
+const SPLAT_EFFECT_MODE_OPTIONS: readonly { readonly value: SplatEffectMode }[] = [
+  { value: "off" },
+  { value: "twist" },
+  { value: "volumetricKaleidoscope" },
+  { value: "screenKaleidoscope" },
+  { value: "fractalBreathing" },
+  { value: "squareKaleidoscopicIfs" },
+  { value: "hexKaleidoscopicIfs" },
+  { value: "fractalTruchetMaze" },
+  { value: "periodicDomainWarpedTessellation" },
+  { value: "polarLogRadialTunnel" },
+  { value: "flowerOfLifeLattice" },
+  { value: "sierpinskiMirrorMandala" },
+  { value: "apollonianCirclePackingTessellation" },
+  { value: "kochSnowflakeHexTiling" },
+  { value: "recursiveSquareTempleTessellation" },
+  { value: "apollonianFlowerOfLife" },
+  { value: "breathingOvalNet" },
+  { value: "radialBloomTunnel" },
+  { value: "flowingRibbonLattice" },
+  { value: "ornamentalCarpetWarp" },
+  { value: "geometricGlyphCathedral" },
+  { value: "radialRibbonCarpetHybrid" },
+  { value: "girihDecagon" },
+  { value: "girihPentagon" },
+  { value: "girihRhombus" },
+  { value: "girihBowTie" },
+  { value: "girihElongatedHexagon" },
+  { value: "girihTileSet" },
+  { value: "wallpaperP4m" },
+  { value: "wallpaperP6m" },
+  { value: "wallpaperPmm" },
+  { value: "wallpaperCmm" },
+  { value: "wallpaperP4g" },
+  { value: "wallpaperP3m1" },
+  { value: "wallpaperMosqueHybrid" },
+  { value: "arabicStarEight" },
+  { value: "arabicStarTen" },
+  { value: "arabicStarTwelve" },
+  { value: "arabicStarSixteen" },
+  { value: "arabicRosetteCeiling" },
+  { value: "mandelbulbBloom" },
+  { value: "mengerTunnel" },
+  { value: "juliaOrbitWeb" },
+  { value: "kleinBottleFlow" },
+  { value: "hypercubeLattice" },
+  { value: "strangeAttractorFog" },
+  { value: "lyapunovGarden" },
+  { value: "voronoiNebula" },
+  { value: "ridgedNoiseTemple" },
+  { value: "curlStorm" },
+  { value: "quaternionRose" },
+  { value: "recursiveTorusKnots" },
+  { value: "perlinMarbleVeins" },
+  { value: "cellularPulseField" },
+  { value: "interferenceMoire" },
+  { value: "phyllotaxisVortex" },
+  { value: "cantorDustVeil" },
+  { value: "dragonCurveLattice" },
+  { value: "lissajousKnotField" },
+  { value: "reactionDiffusionSkin" },
+  { value: "worleyCrackleShells" },
+  { value: "simplexAurora" },
+  { value: "logarithmicShellCascade" },
+  { value: "kaleidoNoiseCathedral" },
+  { value: "orbitTrapMandala" },
+];
+
+const SPLAT_EFFECT_PLAYBACK_OPTIONS: readonly { readonly value: SplatEffectPlaybackMode }[] = [
+  { value: "cosineLoop" },
+  { value: "boomerang" },
+  { value: "seamlessLoop" },
+  { value: "loop" },
+  { value: "once" },
+];
 
 export function SplatEffectsPanel({
   splatEffects,
@@ -104,11 +181,6 @@ export function SplatEffectsPanel({
               <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
               <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
             </optgroup>
-            <optgroup label="Experimental GLSL">
-              <option value="fractalFireRing">Fractal Fire Ring (Prototype)</option>
-              <option value="passiveCurlNoise">Passive Curl Noise (Prototype)</option>
-              <option value="matrixRain">Matrix Rain (Prototype)</option>
-            </optgroup>
             <optgroup label="Deep Fractal & Noise">
               <option value="mandelbulbBloom">Mandelbulb Bloom (Prototype)</option>
               <option value="mengerTunnel">Menger Tunnel (Prototype)</option>
@@ -137,19 +209,12 @@ export function SplatEffectsPanel({
               <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
             </optgroup>
           </select>
-        </div>
-      </details>
-
-      <details className="perf-panel__subdetails" open={settings.mode === "fractalFireRing"}>
-        <summary>Experimental GLSL</summary>
-        <div className="perf-panel__subsettings">
-          <p className="perf-panel__note">
-            Fractal Fire Ring ports the fire-field idea into splat space. It reuses the shared
-            fractal controls below for radius, displacement, frequency, color, center, and debug.
-          </p>
-          <button type="button" onClick={() => splatEffects.setMode("fractalFireRing")}>
-            Enable Fractal Fire Ring
-          </button>
+          <SelectorStepperButtons
+            ariaLabel="Cycle displacement effect modes"
+            onChange={splatEffects.setMode}
+            options={SPLAT_EFFECT_MODE_OPTIONS}
+            value={settings.mode}
+          />
         </div>
       </details>
 
@@ -206,6 +271,12 @@ export function SplatEffectsPanel({
               <option value="loop">Loop (WIP)</option>
               <option value="once">Once (WIP)</option>
             </select>
+            <SelectorStepperButtons
+              ariaLabel="Cycle displacement playback modes"
+              onChange={(value) => splatEffects.setTimelineValue("playbackMode", value)}
+              options={SPLAT_EFFECT_PLAYBACK_OPTIONS}
+              value={timeline.playbackMode}
+            />
           </label>
         </div>
       </details>
@@ -641,9 +712,6 @@ function readSplatEffectMode(value: string): SplatEffectMode {
     value === "arabicStarTwelve" ||
     value === "arabicStarSixteen" ||
     value === "arabicRosetteCeiling" ||
-    value === "fractalFireRing" ||
-    value === "passiveCurlNoise" ||
-    value === "matrixRain" ||
     value === "mandelbulbBloom" ||
     value === "mengerTunnel" ||
     value === "juliaOrbitWeb" ||
@@ -716,9 +784,6 @@ function isFractalTessellationMode(mode: SplatEffectMode): boolean {
     mode === "arabicStarTwelve" ||
     mode === "arabicStarSixteen" ||
     mode === "arabicRosetteCeiling" ||
-    mode === "fractalFireRing" ||
-    mode === "passiveCurlNoise" ||
-    mode === "matrixRain" ||
     isDeepFractalNoiseMode(mode)
   );
 }
@@ -827,12 +892,6 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
       return "Arabic 16 Point Star (Prototype)";
     case "arabicRosetteCeiling":
       return "Arabic Rosette Ceiling (Prototype)";
-    case "fractalFireRing":
-      return "Fractal Fire Ring (Prototype)";
-    case "passiveCurlNoise":
-      return "Passive Curl Noise (Prototype)";
-    case "matrixRain":
-      return "Matrix Rain (Prototype)";
     case "mandelbulbBloom":
       return "Mandelbulb Bloom (Prototype)";
     case "mengerTunnel":

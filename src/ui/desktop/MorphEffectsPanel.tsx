@@ -10,6 +10,73 @@ import type {
   MorphShaderStyle,
 } from "../../morphEffects/morphEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { SelectorStepperButtons } from "./SelectorStepperButtons";
+
+const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode }[] = [
+  { value: "serpentLattice" },
+  { value: "girihTiles" },
+  { value: "chrysanthemumTunnel" },
+  { value: "squareIfs" },
+  { value: "hexIfs" },
+  { value: "truchetMaze" },
+  { value: "domainWarp" },
+  { value: "flowerOfLife" },
+  { value: "breathingGrid" },
+  { value: "fractalVortex" },
+  { value: "crystalMosaic" },
+  { value: "recursiveEye" },
+  { value: "fractalCircuit" },
+  { value: "recursiveLightning" },
+  { value: "recursiveRosette" },
+  { value: "domainMelt" },
+  { value: "sacredSpiral" },
+  { value: "stainedGlassWeb" },
+  { value: "dendriteBloom" },
+  { value: "mandelbulbBloom" },
+  { value: "mengerTunnel" },
+  { value: "juliaOrbitWeb" },
+  { value: "kleinBottleFlow" },
+  { value: "hypercubeLattice" },
+  { value: "strangeAttractorFog" },
+  { value: "lyapunovGarden" },
+  { value: "voronoiNebula" },
+  { value: "ridgedNoiseTemple" },
+  { value: "curlStorm" },
+  { value: "quaternionRose" },
+  { value: "recursiveTorusKnots" },
+  { value: "perlinMarbleVeins" },
+  { value: "cellularPulseField" },
+  { value: "interferenceMoire" },
+  { value: "phyllotaxisVortex" },
+  { value: "cantorDustVeil" },
+  { value: "dragonCurveLattice" },
+  { value: "lissajousKnotField" },
+  { value: "reactionDiffusionSkin" },
+  { value: "worleyCrackleShells" },
+  { value: "simplexAurora" },
+  { value: "logarithmicShellCascade" },
+  { value: "kaleidoNoiseCathedral" },
+  { value: "orbitTrapMandala" },
+  { value: "arabicStarEight" },
+  { value: "arabicStarTen" },
+  { value: "arabicStarTwelve" },
+  { value: "arabicStarSixteen" },
+  { value: "arabicRosetteCeiling" },
+];
+
+const MORPH_PLAYBACK_OPTIONS: readonly { readonly value: TimelinePlaybackMode }[] = [
+  { value: "once" },
+  { value: "cosineLoop" },
+  { value: "boomerang" },
+  { value: "seamlessLoop" },
+  { value: "loop" },
+];
+
+const MORPH_SHADER_STYLE_OPTIONS: readonly { readonly value: MorphShaderStyle }[] = [
+  { value: "clean" },
+  { value: "fire" },
+  { value: "plasma" },
+];
 
 type MorphPanelMode = "experimental" | "standard";
 
@@ -63,6 +130,12 @@ export function MorphEffectsPanel({
           </option>
         ))}
       </select>
+      <SelectorStepperButtons
+        ariaLabel="Cycle target realities"
+        onChange={(value) => morphEffects.setValue("targetSceneId", value)}
+        options={selectableScenes.map((scene) => ({ value: scene.id }))}
+        value={settings.targetSceneId ?? ""}
+      />
       <button type="button" onClick={onImportScene}>
         Import Scene
       </button>
@@ -141,6 +214,12 @@ export function MorphEffectsPanel({
               <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal (WIP)</option>
             </optgroup>
           </select>
+          <SelectorStepperButtons
+            ariaLabel="Cycle experimental morph effects"
+            onChange={(value) => morphEffects.setValue("maskMode", value)}
+            options={EXPERIMENTAL_MORPH_MODE_OPTIONS}
+            value={settings.maskMode}
+          />
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-playback">
             Experimental Playback Type
           </label>
@@ -158,6 +237,12 @@ export function MorphEffectsPanel({
             <option value="seamlessLoop">Seamless Loop (WIP)</option>
             <option value="loop">Loop (WIP)</option>
           </select>
+          <SelectorStepperButtons
+            ariaLabel="Cycle experimental playback modes"
+            onChange={(value) => morphEffects.setValue("playbackCurve", value)}
+            options={MORPH_PLAYBACK_OPTIONS}
+            value={settings.playbackCurve}
+          />
         </>
       ) : (
         <>
@@ -176,6 +261,12 @@ export function MorphEffectsPanel({
             <option value="fire">Fire Edge</option>
             <option value="plasma">Plasma Edge</option>
           </select>
+          <SelectorStepperButtons
+            ariaLabel="Cycle radial shader styles"
+            onChange={(value) => morphEffects.setValue("shaderStyle", value)}
+            options={MORPH_SHADER_STYLE_OPTIONS}
+            value={settings.shaderStyle}
+          />
         </>
       )}
       <div className="splat-effect-transport">

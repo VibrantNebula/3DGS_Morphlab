@@ -17,15 +17,6 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     frequency: 1.8,
     radiusMeters: SCENE_EFFECT_RADIUS_DEFAULT_METERS,
   },
-  matrixRain: {
-    activeAlpha: 0.82,
-    activeScale: 0.72,
-    crawlStrength: 0.65,
-    dormantAlpha: 0.08,
-    dormantScale: 0.18,
-    revealBoost: 2.2,
-    snowSuppression: 0.55,
-  },
   mode: "off",
   screenKaleidoscope: {
     angleDegrees: 0,

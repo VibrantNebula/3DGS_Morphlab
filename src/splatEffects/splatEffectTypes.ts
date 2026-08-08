@@ -15,7 +15,6 @@ export type SplatEffectMode =
   | "geometricGlyphCathedral"
   | "flowerOfLifeLattice"
   | "fractalBreathing"
-  | "fractalFireRing"
   | "fractalTruchetMaze"
   | "girihBowTie"
   | "girihDecagon"
@@ -25,7 +24,6 @@ export type SplatEffectMode =
   | "girihTileSet"
   | "hexKaleidoscopicIfs"
   | "kochSnowflakeHexTiling"
-  | "matrixRain"
   | "mandelbulbBloom"
   | "mengerTunnel"
   | "juliaOrbitWeb"
@@ -52,7 +50,6 @@ export type SplatEffectMode =
   | "kaleidoNoiseCathedral"
   | "orbitTrapMandala"
   | "ornamentalCarpetWarp"
-  | "passiveCurlNoise"
   | "wallpaperCmm"
   | "wallpaperMosqueHybrid"
   | "wallpaperP3m1"
@@ -106,16 +103,6 @@ export interface FractalBreathingSettings {
   readonly radiusMeters: number;
 }
 
-export interface MatrixRainSettings {
-  readonly activeAlpha: number;
-  readonly activeScale: number;
-  readonly crawlStrength: number;
-  readonly dormantAlpha: number;
-  readonly dormantScale: number;
-  readonly revealBoost: number;
-  readonly snowSuppression: number;
-}
-
 export interface VolumetricKaleidoscopeSettings {
   readonly axis: SplatEffectAxis;
   readonly centerX: number;
@@ -129,7 +116,6 @@ export interface VolumetricKaleidoscopeSettings {
 
 export interface SplatEffectSettings {
   readonly fractalBreathing: FractalBreathingSettings;
-  readonly matrixRain: MatrixRainSettings;
   readonly mode: SplatEffectMode;
   readonly screenKaleidoscope: ScreenKaleidoscopeSettings;
   readonly timeline: SplatEffectTimelineSettings;
@@ -164,10 +150,6 @@ export interface SplatEffectsState {
   readonly setFractalBreathingValue: <Field extends keyof FractalBreathingSettings>(
     field: Field,
     value: FractalBreathingSettings[Field],
-  ) => void;
-  readonly setMatrixRainValue: <Field extends keyof MatrixRainSettings>(
-    field: Field,
-    value: MatrixRainSettings[Field],
   ) => void;
   readonly setTwistValue: <Field extends keyof TwistEffectSettings>(
     field: Field,

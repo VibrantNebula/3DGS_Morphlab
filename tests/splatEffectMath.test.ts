@@ -75,7 +75,6 @@ describe("splatEffectMath", () => {
         frequency: 16,
         radiusMeters: 1000,
       },
-      matrixRain: DEFAULT_SPLAT_EFFECT_SETTINGS.matrixRain,
       mode: "volumetricKaleidoscope",
       screenKaleidoscope: {
         angleDegrees: 180,

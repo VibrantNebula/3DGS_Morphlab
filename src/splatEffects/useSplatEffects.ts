@@ -7,7 +7,6 @@ import {
 } from "./splatEffectMath";
 import type {
   FractalBreathingSettings,
-  MatrixRainSettings,
   ScreenKaleidoscopeSettings,
   SplatEffectMode,
   SplatEffectTimelineSettings,
@@ -97,16 +96,6 @@ export function useSplatEffects(): SplatEffectsState {
       updateSettings((current) => ({
         ...current,
         fractalBreathing: { ...current.fractalBreathing, [field]: value },
-      }));
-    },
-    [updateSettings],
-  );
-
-  const setMatrixRainValue = useCallback(
-    <Field extends keyof MatrixRainSettings>(field: Field, value: MatrixRainSettings[Field]) => {
-      updateSettings((current) => ({
-        ...current,
-        matrixRain: { ...current.matrixRain, [field]: value },
       }));
     },
     [updateSettings],
@@ -217,7 +206,6 @@ export function useSplatEffects(): SplatEffectsState {
       seekProgress,
       setMode,
       setFractalBreathingValue,
-      setMatrixRainValue,
       setScreenKaleidoscopeValue,
       setTimelineValue,
       setTwistValue,
@@ -234,7 +222,6 @@ export function useSplatEffects(): SplatEffectsState {
       seekProgress,
       setMode,
       setFractalBreathingValue,
-      setMatrixRainValue,
       setScreenKaleidoscopeValue,
       setTimelineValue,
       setTwistValue,

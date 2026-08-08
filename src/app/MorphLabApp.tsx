@@ -10,7 +10,6 @@ import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
 import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
-import { MatrixRainGlyphField } from "../rendering/MatrixRainGlyphField";
 import { MorphEffectDebug } from "../rendering/MorphEffectDebug";
 import { MorphEffectTimelineDriver } from "../rendering/MorphEffectTimelineDriver";
 import { MorphScene } from "../rendering/MorphScene";
@@ -248,11 +247,6 @@ export function MorphLabApp() {
           <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
           <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
           <SplatEffectDebug
-            anchorOffset={sceneAnchor.offset}
-            scene={activeScene}
-            splatEffects={splatEffects}
-          />
-          <MatrixRainGlyphField
             anchorOffset={sceneAnchor.offset}
             scene={activeScene}
             splatEffects={splatEffects}

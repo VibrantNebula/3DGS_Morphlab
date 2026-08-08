@@ -6,6 +6,9 @@ import {
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
 import type { SplatEffectMode } from "../../splatEffects/splatEffectTypes";
 import { HandSkeletonOverlay } from "./HandSkeletonOverlay";
+import { SelectorStepperButtons } from "./SelectorStepperButtons";
+
+const HAND_TRACKING_BACKEND_OPTIONS = [{ value: "mediaPipe" }, { value: "motionProxy" }] as const;
 
 const HAND_FRACTAL_OPTIONS: readonly { readonly label: string; readonly value: SplatEffectMode }[] =
   [
@@ -13,7 +16,6 @@ const HAND_FRACTAL_OPTIONS: readonly { readonly label: string; readonly value: S
     { label: "Girih Decagon", value: "girihDecagon" },
     { label: "Chrysanthemum Tunnel", value: "radialBloomTunnel" },
     { label: "Domain Warp", value: "periodicDomainWarpedTessellation" },
-    { label: "Passive Curl Noise", value: "passiveCurlNoise" },
   ];
 
 export function WebcamHandFieldPanel({
@@ -67,6 +69,12 @@ export function WebcamHandFieldPanel({
         <option value="mediaPipe">MediaPipe Landmarks</option>
         <option value="motionProxy">Motion Proxy</option>
       </select>
+      <SelectorStepperButtons
+        ariaLabel="Cycle webcam tracking backends"
+        onChange={(value) => webcamHandField.setSetting("backend", value)}
+        options={HAND_TRACKING_BACKEND_OPTIONS}
+        value={settings.backend}
+      />
       <button
         aria-pressed={isActive}
         type="button"
@@ -159,6 +167,12 @@ export function WebcamHandFieldPanel({
           </option>
         ))}
       </select>
+      <SelectorStepperButtons
+        ariaLabel="Cycle webcam fractal influence modes"
+        onChange={(value) => webcamHandField.setSetting("fractalMode", value)}
+        options={HAND_FRACTAL_OPTIONS}
+        value={settings.fractalMode}
+      />
       <ControlRow label={`Radius ${settings.radiusMeters.toFixed(2)}m`}>
         <input
           max={LOCAL_EFFECT_RADIUS_MAX_METERS}
