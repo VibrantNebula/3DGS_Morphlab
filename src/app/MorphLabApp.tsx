@@ -53,6 +53,7 @@ export function MorphLabApp() {
   const [demoFocusPanel, setDemoFocusPanel] = useState<DemoFocusPanel | null>(null);
   const [demoFocusSignal, setDemoFocusSignal] = useState(0);
   const [demoRunning, setDemoRunning] = useState(false);
+  const [activeDemoPresetId, setActiveDemoPresetId] = useState<string | null>(null);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
   const performanceDiagnostics = usePerformanceDiagnostics();
@@ -209,6 +210,7 @@ export function MorphLabApp() {
         setDemoFadeVisible,
         setDemoFocusSignal,
         setDemoRunning,
+        setActiveDemoPresetId,
         splatEffects,
       });
     },
@@ -334,7 +336,14 @@ export function MorphLabApp() {
         splatEffects={splatEffects}
         webcamHandField={webcamHandField}
       />
-      <DemoPresetPanel busy={demoRunning} onApplyPreset={applyDemoPreset} presets={DEMO_PRESETS} />
+      <DemoPresetPanel
+        activePresetId={activeDemoPresetId}
+        busy={demoRunning}
+        morphEffects={morphEffects}
+        onApplyPreset={applyDemoPreset}
+        presets={DEMO_PRESETS}
+        splatEffects={splatEffects}
+      />
       <div
         aria-hidden="true"
         className={`demo-fade demo-fade--${demoFadeVisible ? "visible" : "hidden"}`}
@@ -353,6 +362,7 @@ async function runDemoPreset({
   setDemoFadeVisible,
   setDemoFocusSignal,
   setDemoRunning,
+  setActiveDemoPresetId,
   splatEffects,
 }: {
   readonly applySceneSettings: (settings: NonNullable<DemoPreset["sceneAlignment"]>) => void;
@@ -364,9 +374,11 @@ async function runDemoPreset({
   readonly setDemoFadeVisible: (visible: boolean) => void;
   readonly setDemoFocusSignal: (readNext: (value: number) => number) => void;
   readonly setDemoRunning: (running: boolean) => void;
+  readonly setActiveDemoPresetId: (presetId: string | null) => void;
   readonly splatEffects: ReturnType<typeof useSplatEffects>;
 }) {
   setDemoRunning(true);
+  setActiveDemoPresetId(preset.id);
   try {
     setDemoFocusPanel(preset.focusPanel);
     resetDemoRuntimeState({ morphEffects, performanceDiagnostics, splatEffects });

@@ -280,12 +280,13 @@ canvas {
 }
 
 .demo-presets__toggle:hover,
-.demo-presets__actions button:hover {
+.demo-presets__actions button:hover,
+.demo-presets__cycler button:hover {
   background: #102233;
 }
 
 .demo-presets__panel {
-  width: min(280px, calc(100vw - 40px));
+  width: min(340px, calc(100vw - 40px));
   padding: 14px;
   border: 1px solid rgb(170 190 210 / 18%);
   border-radius: 12px;
@@ -314,6 +315,12 @@ canvas {
   cursor: pointer;
 }
 
+.demo-presets__actions .demo-presets__action-button--active {
+  border-color: rgb(109 255 157 / 45%);
+  background: rgb(14 36 26 / 84%);
+  color: #8cffb1;
+}
+
 .demo-presets__actions button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -324,6 +331,63 @@ canvas {
   color: #8fa1b4;
   font-size: 11px;
   line-height: 1.35;
+}
+
+.demo-presets__quick {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(170 190 210 / 14%);
+}
+
+.demo-presets__quick strong {
+  display: block;
+  color: #f4f7fa;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.demo-presets__eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #8fa1b4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.demo-presets__cycler {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.demo-presets__cycler button {
+  min-height: 38px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 8px;
+  background: #071018;
+  color: #f4f7fa;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.demo-presets__slider {
+  display: grid;
+  gap: 6px;
+  color: #c8d2de;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.demo-presets__slider input {
+  width: 100%;
+  accent-color: #4aa3ff;
 }
 
 .demo-fade {
