@@ -77,4 +77,17 @@ describe("cameraPathPackage", () => {
     expect(String.fromCharCode(...bytes.slice(0, 4))).toBe("PK\u0003\u0004");
     expect(String.fromCharCode(...bytes.slice(-22, -18))).toBe("PK\u0005\u0006");
   });
+
+  it("packages fallback video formats with ZIP filenames", async () => {
+    const video: CameraPathVideoExportResult = {
+      blob: new Blob([new Uint8Array([5, 6, 7, 8])], { type: "video/webm" }),
+      fileName: "morph-lab-camera-path-1080x1920-123.webm",
+      mimeType: "video/webm",
+    };
+
+    const result = await createCameraPathZip({ clip: SAMPLE_CLIP, video });
+    URL.revokeObjectURL(result.objectUrl);
+
+    expect(result.fileName).toBe("morph-lab-camera-path-1080x1920-123.zip");
+  });
 });

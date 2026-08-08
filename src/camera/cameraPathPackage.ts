@@ -39,7 +39,7 @@ export async function createCameraPathZip({
     { data: videoBytes, name: video.fileName },
     { data: documentBytes, name: CAMERA_PATH_ENTRY_NAME },
   ]);
-  const fileName = video.fileName.replace(/\.mp4$/i, ".zip");
+  const fileName = video.fileName.replace(/\.[a-z0-9]+$/i, ".zip");
 
   return {
     fileName,

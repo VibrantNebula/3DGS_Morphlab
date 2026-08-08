@@ -144,7 +144,7 @@ export function CameraPathPanel({
           onClick={cameraPathRecorder.exportVideo}
           type="button"
         >
-          Export MP4 ZIP
+          Export Video ZIP
         </button>
       </div>
       <div className="splat-effect-transport">
@@ -167,8 +167,8 @@ export function CameraPathPanel({
       <p className="perf-panel__note">
         Export target: {output.width.toLocaleString()} x {output.height.toLocaleString()} at{" "}
         {cameraPathRecorder.fps} FPS,{" "}
-        {(cameraPathRecorder.exportSettings.videoBitsPerSecond / 1_000_000).toFixed(0)} Mbps MP4. HQ
-        splats: {cameraPathRecorder.exportSettings.preferHighQualitySplats ? "On" : "Off"}.
+        {(cameraPathRecorder.exportSettings.videoBitsPerSecond / 1_000_000).toFixed(0)} Mbps video.
+        HQ splats: {cameraPathRecorder.exportSettings.preferHighQualitySplats ? "On" : "Off"}.
       </p>
       {cameraPathRecorder.exportResult ? (
         <a

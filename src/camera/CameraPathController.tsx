@@ -95,7 +95,7 @@ async function exportCameraPath({
   const canvas = gl.domElement;
   const recorderOptions = readRecorderOptions();
   if (!canvas.captureStream || !recorderOptions) {
-    throw new Error("This browser does not support MP4 canvas video export.");
+    throw new Error("This browser does not support canvas video export.");
   }
 
   const original = captureCameraPose(camera);
@@ -246,7 +246,7 @@ function restoreCameraPose(camera: Camera, pose: ReturnType<typeof captureCamera
 }
 
 function readRecorderOptions(): {
-  readonly extension: "mp4";
+  readonly extension: "mp4" | "webm";
   readonly mimeType: string;
 } | null {
   if (typeof MediaRecorder === "undefined") {
@@ -256,6 +256,9 @@ function readRecorderOptions(): {
   const candidates = [
     { extension: "mp4", mimeType: "video/mp4;codecs=avc1.42E01E" },
     { extension: "mp4", mimeType: "video/mp4" },
+    { extension: "webm", mimeType: "video/webm;codecs=vp9" },
+    { extension: "webm", mimeType: "video/webm;codecs=vp8" },
+    { extension: "webm", mimeType: "video/webm" },
   ] as const;
 
   return candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate.mimeType)) ?? null;
