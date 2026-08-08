@@ -58,8 +58,22 @@ export function MorphLabApp() {
   const [activeDemoPresetId, setActiveDemoPresetId] = useState<string | null>(null);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
-  const cameraPathRecorder = useCameraPathRecorder();
   const performanceDiagnostics = usePerformanceDiagnostics();
+  const prepareHighQualityCameraExport = useCallback(async () => {
+    const previousSettings = performanceDiagnostics.settings;
+    performanceDiagnostics.setForceLowResolution(false);
+    performanceDiagnostics.setForceHighResolution(true);
+    performanceDiagnostics.setLodEnabled(true);
+    await wait(1200);
+    return () => {
+      performanceDiagnostics.setForceHighResolution(previousSettings.forceHighResolution);
+      performanceDiagnostics.setForceLowResolution(previousSettings.forceLowResolution);
+      performanceDiagnostics.setLodEnabled(previousSettings.lodEnabled);
+    };
+  }, [performanceDiagnostics]);
+  const cameraPathRecorder = useCameraPathRecorder({
+    prepareHighQualityExport: prepareHighQualityCameraExport,
+  });
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
   const webcamHandField = useWebcamHandField();

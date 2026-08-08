@@ -25,6 +25,11 @@ export interface CameraOutputSettings {
   readonly width: number;
 }
 
+export interface CameraVideoExportSettings {
+  readonly preferHighQualitySplats: boolean;
+  readonly videoBitsPerSecond: number;
+}
+
 export interface CameraKeyframe {
   readonly id: string;
   readonly timeSeconds: number;
@@ -37,6 +42,7 @@ export interface CameraKeyframe {
 
 export interface CameraPathClip {
   readonly durationSeconds: number;
+  readonly exportSettings: CameraVideoExportSettings;
   readonly fps: number;
   readonly keyframes: readonly CameraKeyframe[];
   readonly output: CameraOutputSettings;
@@ -48,8 +54,21 @@ export interface CameraPathExportResult {
   readonly objectUrl: string;
 }
 
+export interface CameraPathVideoExportResult {
+  readonly blob: Blob;
+  readonly fileName: string;
+  readonly mimeType: string;
+}
+
+export interface CameraPathDocument {
+  readonly app: "Morph Lab";
+  readonly clip: CameraPathClip;
+  readonly createdAt: string;
+  readonly schemaVersion: 1;
+}
+
 export interface CameraPathControllerApi {
   readonly captureCurrentKeyframe: (timeSeconds: number) => CameraKeyframe;
-  readonly exportPath: (clip: CameraPathClip) => Promise<CameraPathExportResult>;
+  readonly exportPath: (clip: CameraPathClip) => Promise<CameraPathVideoExportResult>;
   readonly previewPath: (clip: CameraPathClip) => Promise<void>;
 }

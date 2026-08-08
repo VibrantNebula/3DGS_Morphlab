@@ -13,7 +13,7 @@ import type {
   CameraKeyframe,
   CameraPathClip,
   CameraPathControllerApi,
-  CameraPathExportResult,
+  CameraPathVideoExportResult,
 } from "./cameraPathTypes";
 
 export interface CameraPathControllerProps {
@@ -91,11 +91,11 @@ async function exportCameraPath({
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
-}): Promise<CameraPathExportResult> {
+}): Promise<CameraPathVideoExportResult> {
   const canvas = gl.domElement;
   const recorderOptions = readRecorderOptions();
   if (!canvas.captureStream || !recorderOptions) {
-    throw new Error("This browser does not support canvas video export.");
+    throw new Error("This browser does not support MP4 canvas video export.");
   }
 
   const original = captureCameraPose(camera);
@@ -105,10 +105,14 @@ async function exportCameraPath({
   try {
     gl.setPixelRatio(1);
     gl.setSize(clip.output.width, clip.output.height, false);
+    applyExportCameraAspect(camera, clip.output.width / clip.output.height);
     stream = canvas.captureStream(clip.fps);
 
     const chunks: Blob[] = [];
-    const recorder = new MediaRecorder(stream, { mimeType: recorderOptions.mimeType });
+    const recorder = new MediaRecorder(stream, {
+      mimeType: recorderOptions.mimeType,
+      videoBitsPerSecond: clip.exportSettings.videoBitsPerSecond,
+    });
     const recordingDone = new Promise<void>((resolve, reject) => {
       recorder.addEventListener("dataavailable", (event) => {
         if (event.data.size > 0) {
@@ -126,11 +130,11 @@ async function exportCameraPath({
 
     const blob = new Blob(chunks, { type: recorderOptions.mimeType });
     return {
+      blob,
       fileName: `morph-lab-camera-path-${clip.output.width}x${clip.output.height}-${Date.now()}.${
         recorderOptions.extension
       }`,
       mimeType: recorderOptions.mimeType,
-      objectUrl: URL.createObjectURL(blob),
     };
   } finally {
     if (stream) {
@@ -201,10 +205,20 @@ function applyCameraFrame(camera: Camera, clip: CameraPathClip, timeSeconds: num
 
 function captureCameraPose(camera: Camera) {
   return {
+    aspect: camera instanceof PerspectiveCamera ? camera.aspect : 1,
     fovDegrees: camera instanceof PerspectiveCamera ? camera.fov : 75,
     position: camera.position.clone(),
     quaternion: camera.quaternion.clone(),
   };
+}
+
+function applyExportCameraAspect(camera: Camera, aspect: number) {
+  if (!(camera instanceof PerspectiveCamera)) {
+    return;
+  }
+
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
 }
 
 function captureRendererSize(gl: WebGLRenderer) {
@@ -225,13 +239,14 @@ function restoreCameraPose(camera: Camera, pose: ReturnType<typeof captureCamera
   camera.position.copy(pose.position);
   camera.quaternion.copy(pose.quaternion);
   if (camera instanceof PerspectiveCamera) {
+    camera.aspect = pose.aspect;
     camera.fov = pose.fovDegrees;
     camera.updateProjectionMatrix();
   }
 }
 
 function readRecorderOptions(): {
-  readonly extension: "mp4" | "webm";
+  readonly extension: "mp4";
   readonly mimeType: string;
 } | null {
   if (typeof MediaRecorder === "undefined") {
@@ -241,8 +256,6 @@ function readRecorderOptions(): {
   const candidates = [
     { extension: "mp4", mimeType: "video/mp4;codecs=avc1.42E01E" },
     { extension: "mp4", mimeType: "video/mp4" },
-    { extension: "webm", mimeType: "video/webm;codecs=vp9" },
-    { extension: "webm", mimeType: "video/webm" },
   ] as const;
 
   return candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate.mimeType)) ?? null;

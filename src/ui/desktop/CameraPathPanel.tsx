@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import type { CameraPathRampMode } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import { CameraOutputFramingPanel } from "./CameraOutputFramingPanel";
@@ -19,9 +19,21 @@ export function CameraPathPanel({
 }) {
   const keyframes = cameraPathRecorder.keyframes;
   const output = cameraPathRecorder.outputSettings;
+  const pathInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <div className="perf-panel__settings" aria-label="Cinematic camera path settings">
+      <input
+        accept=".json,application/json"
+        aria-label="Load camera path JSON"
+        hidden
+        onChange={(event) => {
+          cameraPathRecorder.loadCameraPathFile(event.currentTarget.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+        ref={pathInputRef}
+        type="file"
+      />
       <p className="perf-panel__note">
         Desktop capture prototype. Continuous ramps preserve speed through intermediate keyframes;
         choose easing only when a segment should intentionally accelerate or settle.
@@ -132,13 +144,31 @@ export function CameraPathPanel({
           onClick={cameraPathRecorder.exportVideo}
           type="button"
         >
-          Export Video
+          Export MP4 ZIP
+        </button>
+      </div>
+      <div className="splat-effect-transport">
+        <button
+          disabled={keyframes.length === 0 || cameraPathRecorder.isBusy}
+          onClick={cameraPathRecorder.downloadCameraPathJson}
+          type="button"
+        >
+          Save Path JSON
+        </button>
+        <button
+          disabled={cameraPathRecorder.isBusy}
+          onClick={() => pathInputRef.current?.click()}
+          type="button"
+        >
+          Load Path JSON
         </button>
       </div>
       <p className="perf-panel__note">{cameraPathRecorder.statusMessage}</p>
       <p className="perf-panel__note">
         Export target: {output.width.toLocaleString()} x {output.height.toLocaleString()} at{" "}
-        {cameraPathRecorder.fps} FPS.
+        {cameraPathRecorder.fps} FPS,{" "}
+        {(cameraPathRecorder.exportSettings.videoBitsPerSecond / 1_000_000).toFixed(0)} Mbps MP4. HQ
+        splats: {cameraPathRecorder.exportSettings.preferHighQualitySplats ? "On" : "Off"}.
       </p>
       {cameraPathRecorder.exportResult ? (
         <a

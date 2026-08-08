@@ -1,5 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { readOutputDimensions, sortCameraKeyframes } from "./cameraPathMath";
+import {
+  createCameraPathDocument,
+  createCameraPathZip,
+  readCameraPathDocumentFile,
+  serializeCameraPathDocument,
+} from "./cameraPathPackage";
 import type {
   CameraCompositionGuides,
   CameraKeyframe,
@@ -10,10 +16,13 @@ import type {
   CameraPathControllerApi,
   CameraPathExportResult,
   CameraPathRampMode,
+  CameraVideoExportSettings,
 } from "./cameraPathTypes";
 
 const DEFAULT_DURATION_SECONDS = 6;
 const DEFAULT_FPS = 30;
+const DEFAULT_VIDEO_BITS_PER_SECOND = 30_000_000;
+const DEFAULT_PREFER_HIGH_QUALITY_SPLATS = true;
 const MAX_KEYFRAMES = 12;
 const DEFAULT_OUTPUT_ASPECT_RATIO: CameraOutputAspectRatio = "16:9";
 const DEFAULT_OUTPUT_RESOLUTION: CameraOutputResolution = "1080p";
@@ -23,11 +32,20 @@ const DEFAULT_COMPOSITION_GUIDES: CameraCompositionGuides = {
   enabled: false,
   thirdsEnabled: true,
 };
+const DEFAULT_EXPORT_SETTINGS: CameraVideoExportSettings = {
+  preferHighQualitySplats: DEFAULT_PREFER_HIGH_QUALITY_SPLATS,
+  videoBitsPerSecond: DEFAULT_VIDEO_BITS_PER_SECOND,
+};
+
+export interface CameraPathRecorderOptions {
+  readonly prepareHighQualityExport?: () => Promise<(() => void) | undefined>;
+}
 
 export interface CameraPathRecorderState {
   readonly canExport: boolean;
   readonly canPreview: boolean;
   readonly durationSeconds: number;
+  readonly exportSettings: CameraVideoExportSettings;
   readonly exportResult: CameraPathExportResult | null;
   readonly fps: number;
   readonly frameCount: number;
@@ -37,7 +55,9 @@ export interface CameraPathRecorderState {
   readonly statusMessage: string;
   readonly addCurrentKeyframe: () => void;
   readonly clearKeyframes: () => void;
+  readonly downloadCameraPathJson: () => void;
   readonly exportVideo: () => void;
+  readonly loadCameraPathFile: (file: File | null) => void;
   readonly preview: () => void;
   readonly registerController: (controller: CameraPathControllerApi | null) => void;
   readonly removeKeyframe: (id: string) => void;
@@ -50,10 +70,14 @@ export interface CameraPathRecorderState {
   readonly setOutputResolution: (resolution: CameraOutputResolution) => void;
 }
 
-export function useCameraPathRecorder(): CameraPathRecorderState {
+export function useCameraPathRecorder(
+  options: CameraPathRecorderOptions = {},
+): CameraPathRecorderState {
   const controllerRef = useRef<CameraPathControllerApi | null>(null);
   const [compositionGuides, setCompositionGuides] = useState(DEFAULT_COMPOSITION_GUIDES);
   const [durationSeconds, setDurationSecondsState] = useState(DEFAULT_DURATION_SECONDS);
+  const [exportSettings, setExportSettings] =
+    useState<CameraVideoExportSettings>(DEFAULT_EXPORT_SETTINGS);
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
   const [fps, setFpsState] = useState(DEFAULT_FPS);
   const [isBusy, setIsBusy] = useState(false);
@@ -79,11 +103,12 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
   const clip = useMemo<CameraPathClip>(
     () => ({
       durationSeconds,
+      exportSettings,
       fps,
       keyframes: sortCameraKeyframes(keyframes),
       output: outputSettings,
     }),
-    [durationSeconds, fps, keyframes, outputSettings],
+    [durationSeconds, exportSettings, fps, keyframes, outputSettings],
   );
   const canPreview = keyframes.length >= 2 && !isBusy;
   const canExport = canPreview;
@@ -154,19 +179,80 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
       return null;
     });
     setIsBusy(true);
-    setStatusMessage(`Recording ${frameCount} frames at ${fps} FPS...`);
-    void controller
-      .exportPath(clip)
-      .then((result) => {
+    setStatusMessage(
+      `Preparing HQ scene and recording ${frameCount.toLocaleString()} frames at ${fps} FPS...`,
+    );
+    void (async () => {
+      const restoreExportSettings =
+        clip.exportSettings.preferHighQualitySplats && options.prepareHighQualityExport
+          ? await options.prepareHighQualityExport()
+          : undefined;
+
+      try {
+        const video = await controller.exportPath(clip);
+        const result = await createCameraPathZip({ clip, video });
         setExportResult(result);
         setStatusMessage(`Export ready: ${result.fileName}`);
-      })
+      } finally {
+        restoreExportSettings?.();
+      }
+    })()
       .catch((error: unknown) => {
         console.error("Morph Lab camera export failed.", error);
-        setStatusMessage("Camera export failed.");
+        setStatusMessage(error instanceof Error ? error.message : "Camera export failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, fps, frameCount, isBusy, keyframes.length]);
+  }, [clip, fps, frameCount, isBusy, keyframes.length, options]);
+
+  const downloadCameraPathJson = useCallback(() => {
+    if (keyframes.length === 0) {
+      setStatusMessage("Add at least one camera keyframe before saving JSON.");
+      return;
+    }
+
+    const pathDocument = createCameraPathDocument(clip);
+    const blob = new Blob([serializeCameraPathDocument(pathDocument)], {
+      type: "application/json",
+    });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `morph-lab-camera-path-${Date.now()}.json`;
+    link.href = objectUrl;
+    link.click();
+    URL.revokeObjectURL(objectUrl);
+    setStatusMessage("Camera path JSON saved.");
+  }, [clip, keyframes.length]);
+
+  const loadCameraPathFile = useCallback((file: File | null) => {
+    if (!file) {
+      return;
+    }
+
+    setIsBusy(true);
+    setStatusMessage(`Loading camera path JSON: ${file.name}`);
+    void readCameraPathDocumentFile(file)
+      .then((document) => {
+        const loadedClip = document.clip;
+        setCompositionGuides(loadedClip.output.guides);
+        setDurationSecondsState(clamp(loadedClip.durationSeconds, 1, 60));
+        setExportSettings({
+          preferHighQualitySplats: loadedClip.exportSettings.preferHighQualitySplats,
+          videoBitsPerSecond: Math.round(
+            clamp(loadedClip.exportSettings.videoBitsPerSecond, 1_000_000, 100_000_000),
+          ),
+        });
+        setFpsState(Math.round(clamp(loadedClip.fps, 12, 60)));
+        setKeyframes(sortCameraKeyframes(loadedClip.keyframes));
+        setOutputAspectRatioState(loadedClip.output.aspectRatio);
+        setOutputResolutionState(loadedClip.output.resolution);
+        setStatusMessage(`Loaded camera path JSON from ${file.name}.`);
+      })
+      .catch((error: unknown) => {
+        console.error("Morph Lab camera path JSON load failed.", error);
+        setStatusMessage("Camera path JSON failed to load.");
+      })
+      .finally(() => setIsBusy(false));
+  }, []);
 
   const removeKeyframe = useCallback((id: string) => {
     setKeyframes((current) => current.filter((keyframe) => keyframe.id !== id));
@@ -232,12 +318,15 @@ export function useCameraPathRecorder(): CameraPathRecorderState {
     canPreview,
     clearKeyframes,
     durationSeconds,
+    downloadCameraPathJson,
+    exportSettings,
     exportResult,
     exportVideo,
     fps,
     frameCount,
     isBusy,
     keyframes,
+    loadCameraPathFile,
     outputSettings,
     preview,
     registerController,

@@ -1,0 +1,213 @@
+import type {
+  CameraCompositionGuides,
+  CameraKeyframe,
+  CameraOutputAspectRatio,
+  CameraOutputResolution,
+  CameraPathClip,
+  CameraPathDocument,
+  CameraPathExportResult,
+  CameraPathRampMode,
+  CameraPathVideoExportResult,
+  CameraVector3,
+} from "./cameraPathTypes";
+import { createZipBlob } from "./zipWriter";
+
+const CAMERA_PATH_ENTRY_NAME = "camera-path.json";
+const ZIP_MIME_TYPE = "application/zip";
+
+const ASPECT_RATIOS: readonly CameraOutputAspectRatio[] = ["16:9", "9:16", "1:1", "5:4"];
+const RESOLUTIONS: readonly CameraOutputResolution[] = ["4k", "1080p", "720p", "480p"];
+const RAMP_MODES: readonly CameraPathRampMode[] = [
+  "continuous",
+  "easeIn",
+  "easeInOut",
+  "easeOut",
+  "hold",
+];
+
+export async function createCameraPathZip({
+  clip,
+  video,
+}: {
+  readonly clip: CameraPathClip;
+  readonly video: CameraPathVideoExportResult;
+}): Promise<CameraPathExportResult> {
+  const document = createCameraPathDocument(clip);
+  const documentBytes = new TextEncoder().encode(serializeCameraPathDocument(document));
+  const videoBytes = new Uint8Array(await video.blob.arrayBuffer());
+  const zip = createZipBlob([
+    { data: videoBytes, name: video.fileName },
+    { data: documentBytes, name: CAMERA_PATH_ENTRY_NAME },
+  ]);
+  const fileName = video.fileName.replace(/\.mp4$/i, ".zip");
+
+  return {
+    fileName,
+    mimeType: ZIP_MIME_TYPE,
+    objectUrl: URL.createObjectURL(zip),
+  };
+}
+
+export function createCameraPathDocument(clip: CameraPathClip): CameraPathDocument {
+  return {
+    app: "Morph Lab",
+    clip,
+    createdAt: new Date().toISOString(),
+    schemaVersion: 1,
+  };
+}
+
+export function serializeCameraPathDocument(document: CameraPathDocument): string {
+  return `${JSON.stringify(document, null, 2)}\n`;
+}
+
+export async function readCameraPathDocumentFile(file: File): Promise<CameraPathDocument> {
+  const text = await file.text();
+  const parsed = JSON.parse(text) as unknown;
+  return parseCameraPathDocument(parsed);
+}
+
+export function parseCameraPathDocument(value: unknown): CameraPathDocument {
+  if (!isRecord(value)) {
+    throw new Error("Camera path JSON must be an object.");
+  }
+  if (value.app !== "Morph Lab" || value.schemaVersion !== 1) {
+    throw new Error("Camera path JSON is not a supported Morph Lab camera path.");
+  }
+
+  return {
+    app: "Morph Lab",
+    clip: parseCameraPathClip(value.clip),
+    createdAt: readString(value.createdAt, "createdAt"),
+    schemaVersion: 1,
+  };
+}
+
+function parseCameraPathClip(value: unknown): CameraPathClip {
+  if (!isRecord(value)) {
+    throw new Error("Camera path clip must be an object.");
+  }
+
+  return {
+    durationSeconds: readFiniteNumber(value.durationSeconds, "durationSeconds"),
+    exportSettings: {
+      preferHighQualitySplats: readBoolean(
+        readRecord(value.exportSettings, "exportSettings").preferHighQualitySplats,
+        "preferHighQualitySplats",
+      ),
+      videoBitsPerSecond: readFiniteNumber(
+        readRecord(value.exportSettings, "exportSettings").videoBitsPerSecond,
+        "videoBitsPerSecond",
+      ),
+    },
+    fps: readFiniteNumber(value.fps, "fps"),
+    keyframes: readArray(value.keyframes, "keyframes").map(parseCameraKeyframe),
+    output: {
+      aspectRatio: readEnum(value.output, "output", "aspectRatio", ASPECT_RATIOS),
+      guides: parseCompositionGuides(readRecord(value.output, "output").guides),
+      height: readFiniteNumber(readRecord(value.output, "output").height, "output.height"),
+      resolution: readEnum(value.output, "output", "resolution", RESOLUTIONS),
+      width: readFiniteNumber(readRecord(value.output, "output").width, "output.width"),
+    },
+  };
+}
+
+function parseCameraKeyframe(value: unknown): CameraKeyframe {
+  if (!isRecord(value)) {
+    throw new Error("Camera keyframe must be an object.");
+  }
+
+  return {
+    fovDegrees: readFiniteNumber(value.fovDegrees, "fovDegrees"),
+    id: readString(value.id, "id"),
+    position: parseVector3(value.position, "position"),
+    rampToNext: readEnumValue(value.rampToNext, "rampToNext", RAMP_MODES),
+    rollDegrees: readFiniteNumber(value.rollDegrees, "rollDegrees"),
+    target: parseVector3(value.target, "target"),
+    timeSeconds: readFiniteNumber(value.timeSeconds, "timeSeconds"),
+  };
+}
+
+function parseVector3(value: unknown, fieldName: string): CameraVector3 {
+  if (!isRecord(value)) {
+    throw new Error(`${fieldName} must be an object.`);
+  }
+
+  return {
+    x: readFiniteNumber(value.x, `${fieldName}.x`),
+    y: readFiniteNumber(value.y, `${fieldName}.y`),
+    z: readFiniteNumber(value.z, `${fieldName}.z`),
+  };
+}
+
+function parseCompositionGuides(value: unknown): CameraCompositionGuides {
+  if (!isRecord(value)) {
+    throw new Error("composition guides must be an object.");
+  }
+
+  return {
+    centerCrossEnabled: readBoolean(value.centerCrossEnabled, "centerCrossEnabled"),
+    dimOutsideFrame: readBoolean(value.dimOutsideFrame, "dimOutsideFrame"),
+    enabled: readBoolean(value.enabled, "enabled"),
+    thirdsEnabled: readBoolean(value.thirdsEnabled, "thirdsEnabled"),
+  };
+}
+
+function readEnum<TValue extends string>(
+  objectValue: unknown,
+  objectName: string,
+  fieldName: string,
+  values: readonly TValue[],
+): TValue {
+  return readEnumValue(readRecord(objectValue, objectName)[fieldName], fieldName, values);
+}
+
+function readEnumValue<TValue extends string>(
+  value: unknown,
+  fieldName: string,
+  values: readonly TValue[],
+): TValue {
+  if (typeof value === "string" && values.includes(value as TValue)) {
+    return value as TValue;
+  }
+  throw new Error(`${fieldName} is not supported.`);
+}
+
+function readRecord(value: unknown, fieldName: string): Record<string, unknown> {
+  if (isRecord(value)) {
+    return value;
+  }
+  throw new Error(`${fieldName} must be an object.`);
+}
+
+function readArray(value: unknown, fieldName: string): readonly unknown[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  throw new Error(`${fieldName} must be an array.`);
+}
+
+function readString(value: unknown, fieldName: string): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  throw new Error(`${fieldName} must be text.`);
+}
+
+function readBoolean(value: unknown, fieldName: string): boolean {
+  if (typeof value === "boolean") {
+    return value;
+  }
+  throw new Error(`${fieldName} must be true or false.`);
+}
+
+function readFiniteNumber(value: unknown, fieldName: string): number {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  throw new Error(`${fieldName} must be a number.`);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
