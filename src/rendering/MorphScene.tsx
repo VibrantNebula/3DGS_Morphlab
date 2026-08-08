@@ -1,18 +1,25 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+import { useFrame } from "@react-three/fiber";
+import { SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
-import { Euler, Group } from "three";
+import { Group } from "three";
 import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import {
   type MorphMaskModifierControls,
   type MorphMaskRole,
   createMorphMaskModifierControls,
 } from "../morphEffects/morphMaskModifier";
-import type { PerformanceSettings } from "../performance/performanceTypes";
-import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import { selectMorphSceneAssetUrl } from "../services/sceneAssetSelection";
 import type { SceneDefinition } from "../types/scene";
+import {
+  readAssetFileName,
+  readSplatAssetMetrics,
+  readSplatCount,
+  sumKnownFileSizes,
+} from "./splatAssetMetrics";
+import { disposeSplatMeshes, markSplatMeshesDirty } from "./splatMeshLifecycle";
+import { useSceneAnchorGroup } from "./useSceneAnchorGroup";
+import { useSparkRenderer } from "./useSparkRenderer";
 
 export interface MorphSceneProps {
   readonly anchorOffset: SceneAnchorOffset;
@@ -27,7 +34,7 @@ export interface MorphSceneProps {
     readonly progressPercent: number | null;
     readonly splatCount: number | null;
   }) => void;
-  readonly performanceSettings: PerformanceSettings;
+  readonly lodEnabled: boolean;
   readonly targetScene: SceneDefinition | null;
 }
 
@@ -39,15 +46,14 @@ export function MorphScene({
   onLoadDuration,
   onLoading,
   onReady,
-  performanceSettings,
+  lodEnabled,
   targetScene,
 }: MorphSceneProps) {
-  const { gl, scene: threeScene } = useThree();
-  const anchorGroupRef = useRef<Group | null>(null);
+  const anchorGroup = useSceneAnchorGroup("MorphLab.MorphSceneAnchor", anchorOffset);
   const maskControlsRef = useRef<MorphMaskModifierControls[]>([]);
   const meshesRef = useRef<SplatMesh[]>([]);
-  const rendererRef = useRef<SparkRenderer | null>(null);
   const settingsRef = useRef(morphEffects.settings);
+  useSparkRenderer();
   const sourceUrl = currentScene ? selectMorphSceneAssetUrl(currentScene) : null;
   const targetUrl = targetScene ? selectMorphSceneAssetUrl(targetScene) : null;
 
@@ -73,55 +79,8 @@ export function MorphScene({
   }, [morphEffects.settings]);
 
   useEffect(() => {
-    const anchorGroup = new Group();
-    anchorGroup.name = "MorphLab.MorphSceneAnchor";
-    anchorGroupRef.current = anchorGroup;
-    threeScene.add(anchorGroup);
-
-    return () => {
-      threeScene.remove(anchorGroup);
-      anchorGroupRef.current = null;
-    };
-  }, [threeScene]);
-
-  useEffect(() => {
-    const anchorGroup = anchorGroupRef.current;
-    if (!anchorGroup) {
-      return;
-    }
-
-    const rotation = anchorOffsetToRadians(anchorOffset);
-    anchorGroup.position.set(anchorOffset.xMeters, anchorOffset.yMeters, anchorOffset.zMeters);
-    anchorGroup.quaternion.setFromEuler(
-      new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
-    );
-    anchorGroup.scale.setScalar(anchorOffset.sceneScale);
-  }, [anchorOffset]);
-
-  useEffect(() => {
-    const sparkRenderer = new SparkRenderer({
-      renderer: gl,
-      maxStdDev: Math.sqrt(4),
-      pagedExtSplats: true,
-      coneFov0: 70,
-      coneFov: 120,
-      behindFoveate: 0.2,
-      coneFoveate: 0.4,
-    });
-    sparkRenderer.name = "MorphLab.SparkRenderer";
-    rendererRef.current = sparkRenderer;
-    threeScene.add(sparkRenderer);
-
-    return () => {
-      threeScene.remove(sparkRenderer);
-      rendererRef.current = null;
-    };
-  }, [gl, threeScene]);
-
-  useEffect(() => {
     let active = true;
-    const anchorGroup = anchorGroupRef.current;
-    if (!currentScene || !targetScene || !sourceUrl || !targetUrl || !anchorGroup) {
+    if (!currentScene || !targetScene || !sourceUrl || !targetUrl) {
       return;
     }
 
@@ -130,56 +89,61 @@ export function MorphScene({
     const container = new Group();
     container.name = "MorphLab.MorphEffectRoot";
     const sourceInstance = createMaskedSplatMesh({
+      lodEnabled,
       role: "source",
       scene: currentScene,
       settings: settingsRef.current,
       sourceUrl,
-      performanceSettings,
     });
     const targetInstance = createMaskedSplatMesh({
+      lodEnabled,
       role: "target",
       scene: targetScene,
       settings: settingsRef.current,
       sourceUrl: targetUrl,
-      performanceSettings,
     });
     const instances = [sourceInstance, targetInstance];
     maskControlsRef.current = instances.map((instance) => instance.maskControls);
     meshesRef.current = instances.map((instance) => instance.mesh);
     container.add(sourceInstance.mesh, targetInstance.mesh);
+    let disposed = false;
+    const dispose = () => {
+      if (disposed) {
+        return;
+      }
+      disposed = true;
+      disposeSplatMeshes(instances.map(({ mesh }) => mesh));
+    };
 
     void Promise.all([
-      sourceInstance.mesh.initialized,
-      targetInstance.mesh.initialized,
-      readFileSize(sourceUrl),
-      readFileSize(targetUrl),
+      Promise.all([sourceInstance.mesh.initialized, targetInstance.mesh.initialized]),
+      Promise.all([readSplatAssetMetrics(sourceUrl), readSplatAssetMetrics(targetUrl)]),
     ])
-      .then((results) => {
-        onLoadDuration(performance.now() - loadStartedAtMs);
-        const fileSizeBytes = readTotalFileSize(results.slice(-2));
+      .then(([, assetMetrics]) => {
         if (!active) {
-          disposeMeshes(instances.map((instance) => instance.mesh));
           return;
         }
 
+        onLoadDuration(performance.now() - loadStartedAtMs);
         anchorGroup.add(container);
-        const splatCount = instances.reduce(
-          (total, instance) => total + (readSplatCount(instance.mesh) ?? 0),
-          0,
-        );
+        const splatCount = instances.reduce<number | null>((total, instance, index) => {
+          const count = readSplatCount(instance.mesh) ?? assetMetrics[index]?.splatCount ?? null;
+          return count === null ? total : (total ?? 0) + count;
+        }, null);
         onReady({
-          fileSizeBytes,
-          message: `Morphing ${readFileName(sourceUrl)} → ${readFileName(targetUrl)}.`,
+          fileSizeBytes: sumKnownFileSizes(assetMetrics),
+          message: `Morphing ${readAssetFileName(sourceUrl)} → ${readAssetFileName(targetUrl)}.`,
           progressPercent: 100,
           splatCount,
         });
       })
       .catch((error: unknown) => {
-        onLoadDuration(performance.now() - loadStartedAtMs);
-        disposeMeshes(instances.map((instance) => instance.mesh));
-        if (active) {
-          onError(error instanceof Error ? error.message : "Morph scene failed to load.");
+        if (!active) {
+          return;
         }
+        onLoadDuration(performance.now() - loadStartedAtMs);
+        dispose();
+        onError(error instanceof Error ? error.message : "Morph scene failed to load.");
       });
 
     return () => {
@@ -187,15 +151,16 @@ export function MorphScene({
       anchorGroup.remove(container);
       maskControlsRef.current = [];
       meshesRef.current = [];
-      requestAnimationFrame(() => disposeMeshes(instances.map((instance) => instance.mesh)));
+      requestAnimationFrame(dispose);
     };
   }, [
+    anchorGroup,
     currentScene,
     onError,
     onLoadDuration,
     onLoading,
     onReady,
-    performanceSettings,
+    lodEnabled,
     sourceUrl,
     targetScene,
     targetUrl,
@@ -205,13 +170,13 @@ export function MorphScene({
 }
 
 function createMaskedSplatMesh({
-  performanceSettings,
+  lodEnabled,
   role,
   scene,
   settings,
   sourceUrl,
 }: {
-  readonly performanceSettings: PerformanceSettings;
+  readonly lodEnabled: boolean;
   readonly role: MorphMaskRole;
   readonly scene: SceneDefinition;
   readonly settings: MorphEffectsState["settings"];
@@ -219,9 +184,7 @@ function createMaskedSplatMesh({
 }) {
   const maskControls = createMorphMaskModifierControls(role);
   maskControls.update(settings);
-  const effectiveLod = Boolean(
-    sourceUrl.endsWith(".rad") && scene.lod && performanceSettings.lodEnabled,
-  );
+  const effectiveLod = Boolean(sourceUrl.endsWith(".rad") && scene.lod && lodEnabled);
   const mesh = new SplatMesh({
     lod: effectiveLod,
     objectModifier: maskControls.modifier,
@@ -233,71 +196,4 @@ function createMaskedSplatMesh({
   mesh.quaternion.set(...scene.transform.rotationQuaternion).normalize();
   mesh.scale.setScalar(scene.transform.uniformScale);
   return { maskControls, mesh };
-}
-
-function disposeMeshes(meshes: readonly SplatMesh[]) {
-  for (const mesh of meshes) {
-    mesh.dispose();
-  }
-}
-
-function markSplatMeshesDirty(meshes: readonly SplatMesh[]) {
-  for (const mesh of meshes) {
-    mesh.updateVersion();
-  }
-}
-
-async function readFileSize(sourceUrl: string): Promise<number | null> {
-  const response = await fetch(sourceUrl, { method: "HEAD" }).catch(() => null);
-  if (!response?.ok) {
-    return null;
-  }
-
-  const contentLength = response.headers.get("content-length");
-  if (!contentLength) {
-    return null;
-  }
-
-  const fileSizeBytes = Number(contentLength);
-  return Number.isFinite(fileSizeBytes) ? fileSizeBytes : null;
-}
-
-function readTotalFileSize(values: readonly unknown[]): number | null {
-  const sizes = values.filter((value): value is number => typeof value === "number");
-  return sizes.length > 0 ? sizes.reduce((total, value) => total + value, 0) : null;
-}
-
-function readSplatCount(mesh: SplatMesh | null): number | null {
-  if (!mesh) {
-    return null;
-  }
-
-  const candidates = [
-    readNestedNumber(mesh, ["splats", "lodSplats", "numSplats"]),
-    readNestedNumber(mesh, ["splats", "numSplats"]),
-    readNestedNumber(mesh, ["packedSplats", "numSplats"]),
-    readNestedNumber(mesh, ["extSplats", "numSplats"]),
-  ];
-
-  return candidates.find((value) => value !== null) ?? null;
-}
-
-function readFileName(sourceUrl: string): string {
-  return sourceUrl.split("/").pop() ?? sourceUrl;
-}
-
-function readNestedNumber(value: unknown, path: readonly string[]): number | null {
-  let cursor = value;
-  for (const key of path) {
-    if (!isRecord(cursor)) {
-      return null;
-    }
-    cursor = cursor[key];
-  }
-
-  return typeof cursor === "number" && Number.isFinite(cursor) ? cursor : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }

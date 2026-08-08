@@ -196,11 +196,7 @@ export function MorphLabApp() {
           ? "plain"
           : "modified",
   ].join(":");
-  const morphSceneTopology = [
-    activeScene?.id ?? "none",
-    morphTargetScene?.id ?? "none",
-    sceneAssetMode,
-  ].join(":");
+  const morphSceneTopology = [activeScene?.id ?? "none", morphTargetScene?.id ?? "none"].join(":");
   const applySceneSettings = sceneAnchor.applySceneSettings;
 
   useEffect(() => {
@@ -329,7 +325,7 @@ export function MorphLabApp() {
               onLoadDuration={performanceDiagnostics.recordSceneLoad}
               onLoading={menu.markSceneLoading}
               onReady={markSceneReady}
-              performanceSettings={performanceDiagnostics.settings}
+              lodEnabled={performanceDiagnostics.settings.lodEnabled}
               targetScene={morphTargetScene}
             />
           ) : (

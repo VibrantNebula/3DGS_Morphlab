@@ -1,9 +1,8 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+import { useFrame } from "@react-three/fiber";
+import { SplatMesh } from "@sparkjsdev/spark";
 import { useEffect, useRef } from "react";
-import { Euler, Group, type Object3D } from "three";
+import { Group, type Object3D } from "three";
 import type { WebcamHandFieldState } from "../handTracking/handTrackingTypes";
-import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import { selectSceneAssetUrl } from "../services/sceneAssetSelection";
 import { MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES } from "../splatEffects/splatEffectDefaults";
@@ -11,6 +10,10 @@ import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { createTwistModifierControls } from "../splatEffects/twistSplatModifier";
 import { applyVolumetricKaleidoscopeLayout } from "../splatEffects/volumetricKaleidoscopeLayout";
 import type { SceneDefinition } from "../types/scene";
+import { readAssetFileName, readSplatAssetMetrics, readSplatCount } from "./splatAssetMetrics";
+import { disposeSplatMeshes, markSplatMeshesDirty } from "./splatMeshLifecycle";
+import { useSceneAnchorGroup } from "./useSceneAnchorGroup";
+import { useSparkRenderer } from "./useSparkRenderer";
 
 export interface SparkSceneProps {
   readonly anchorOffset: SceneAnchorOffset;
@@ -44,14 +47,13 @@ export function SparkScene({
   splatEffects,
   webcamHandField,
 }: SparkSceneProps) {
-  const { gl, scene: threeScene } = useThree();
-  const anchorGroupRef = useRef<Group | null>(null);
+  const anchorGroup = useSceneAnchorGroup("MorphLab.SceneAnchor", anchorOffset);
   const effectInstanceRootsRef = useRef<Object3D[]>([]);
   const splatMeshesRef = useRef<SplatMesh[]>([]);
   const splatEffectsRef = useRef(splatEffects.settings);
   const webcamHandSettingsRef = useRef(webcamHandField.settings);
   const twistControlsRef = useRef<ReturnType<typeof createTwistModifierControls> | null>(null);
-  const rendererRef = useRef<SparkRenderer | null>(null);
+  useSparkRenderer();
   const activeSourceUrl = scene
     ? selectSceneAssetUrl(scene, { forceHighResolution, forceLowResolution })
     : null;
@@ -103,59 +105,12 @@ export function SparkScene({
   });
 
   useEffect(() => {
-    const anchorGroup = new Group();
-    anchorGroup.name = "MorphLab.SceneAnchor";
-    anchorGroupRef.current = anchorGroup;
-    threeScene.add(anchorGroup);
-
-    return () => {
-      threeScene.remove(anchorGroup);
-      anchorGroupRef.current = null;
-    };
-  }, [threeScene]);
-
-  useEffect(() => {
-    const anchorGroup = anchorGroupRef.current;
-    if (!anchorGroup) {
-      return;
-    }
-
-    const rotation = anchorOffsetToRadians(anchorOffset);
-    anchorGroup.position.set(anchorOffset.xMeters, anchorOffset.yMeters, anchorOffset.zMeters);
-    anchorGroup.quaternion.setFromEuler(
-      new Euler(rotation.pitchRadians, rotation.yawRadians, rotation.rollRadians, "YXZ"),
-    );
-    anchorGroup.scale.setScalar(anchorOffset.sceneScale);
-  }, [anchorOffset]);
-
-  useEffect(() => {
-    const sparkRenderer = new SparkRenderer({
-      renderer: gl,
-      maxStdDev: Math.sqrt(4),
-      pagedExtSplats: true,
-      coneFov0: 70,
-      coneFov: 120,
-      behindFoveate: 0.2,
-      coneFoveate: 0.4,
-    });
-    sparkRenderer.name = "MorphLab.SparkRenderer";
-    rendererRef.current = sparkRenderer;
-    threeScene.add(sparkRenderer);
-
-    return () => {
-      threeScene.remove(sparkRenderer);
-      rendererRef.current = null;
-    };
-  }, [gl, threeScene]);
-
-  useEffect(() => {
     let active = true;
-    const anchorGroup = anchorGroupRef.current;
-    if (!scene || !anchorGroup || !activeSourceUrl) {
+    if (!scene || !activeSourceUrl) {
       return;
     }
 
-    const activeFileName = readFileName(activeSourceUrl);
+    const activeFileName = readAssetFileName(activeSourceUrl);
     onLoading(`${scene.label} (${activeFileName})`);
     const loadStartedAtMs = performance.now();
     const container = new Group();
@@ -187,19 +142,25 @@ export function SparkScene({
     for (const { instanceRoot } of meshes) {
       container.add(instanceRoot);
     }
+    let disposed = false;
+    const dispose = () => {
+      if (disposed) {
+        return;
+      }
+      disposed = true;
+      disposeSplatMeshes(meshes.map(({ mesh }) => mesh));
+    };
 
     void Promise.all([
-      ...meshes.map(({ mesh }) => mesh.initialized),
-      readSceneAssetMetrics(activeSourceUrl),
+      Promise.all(meshes.map(({ mesh }) => mesh.initialized)),
+      readSplatAssetMetrics(activeSourceUrl),
     ])
-      .then((results) => {
-        onLoadDuration(performance.now() - loadStartedAtMs);
-        const assetMetrics = results.at(-1) as SceneAssetMetrics;
+      .then(([, assetMetrics]) => {
         if (!active) {
-          disposeMeshes(meshes.map(({ mesh }) => mesh));
           return;
         }
 
+        onLoadDuration(performance.now() - loadStartedAtMs);
         anchorGroup.add(container);
         const splatCount = readSplatCount(meshes[0]?.mesh ?? null);
         onReady({
@@ -213,11 +174,12 @@ export function SparkScene({
         });
       })
       .catch((error: unknown) => {
-        onLoadDuration(performance.now() - loadStartedAtMs);
-        disposeMeshes(meshes.map(({ mesh }) => mesh));
-        if (active) {
-          onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);
+        if (!active) {
+          return;
         }
+        onLoadDuration(performance.now() - loadStartedAtMs);
+        dispose();
+        onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);
       });
 
     return () => {
@@ -226,10 +188,11 @@ export function SparkScene({
       effectInstanceRootsRef.current = [];
       splatMeshesRef.current = [];
       twistControlsRef.current = null;
-      disposeMeshes(meshes.map(({ mesh }) => mesh));
+      dispose();
     };
   }, [
     activeSourceUrl,
+    anchorGroup,
     effectiveLod,
     effectivePaged,
     onError,
@@ -286,116 +249,4 @@ function createSplatMesh({
   subjectRoot.add(mesh);
   instanceRoot.add(subjectRoot);
   return { instanceRoot, mesh };
-}
-
-function disposeMeshes(meshes: readonly SplatMesh[]) {
-  for (const mesh of meshes) {
-    mesh.dispose();
-  }
-}
-
-function markSplatMeshesDirty(meshes: readonly SplatMesh[]) {
-  for (const mesh of meshes) {
-    mesh.updateVersion();
-  }
-}
-
-interface SceneAssetMetrics {
-  readonly fileSizeBytes: number | null;
-  readonly splatCount: number | null;
-}
-
-async function readSceneAssetMetrics(sourceUrl: string): Promise<SceneAssetMetrics> {
-  if (sourceUrl.endsWith(".rad")) {
-    const radMetrics = await readRadManifestMetrics(sourceUrl);
-    if (radMetrics.fileSizeBytes !== null || radMetrics.splatCount !== null) {
-      return radMetrics;
-    }
-  }
-
-  return {
-    fileSizeBytes: await readFileSize(sourceUrl),
-    splatCount: null,
-  };
-}
-
-async function readRadManifestMetrics(sourceUrl: string): Promise<SceneAssetMetrics> {
-  const response = await fetch(sourceUrl).catch(() => null);
-  if (!response?.ok) {
-    return { fileSizeBytes: null, splatCount: null };
-  }
-
-  const bytes = await response.arrayBuffer().catch(() => null);
-  if (!bytes) {
-    return { fileSizeBytes: null, splatCount: null };
-  }
-
-  const text = new TextDecoder().decode(bytes);
-  const jsonStart = text.indexOf("{");
-  const jsonEnd = text.lastIndexOf("}");
-  if (jsonStart < 0 || jsonEnd <= jsonStart) {
-    return { fileSizeBytes: bytes.byteLength, splatCount: null };
-  }
-
-  try {
-    const manifest = JSON.parse(text.slice(jsonStart, jsonEnd + 1)) as unknown;
-    const chunkBytes = readNestedNumber(manifest, ["allChunkBytes"]);
-    const splatCount = readNestedNumber(manifest, ["count"]);
-    return {
-      fileSizeBytes: chunkBytes === null ? bytes.byteLength : chunkBytes + bytes.byteLength,
-      splatCount,
-    };
-  } catch {
-    return { fileSizeBytes: bytes.byteLength, splatCount: null };
-  }
-}
-
-async function readFileSize(sourceUrl: string): Promise<number | null> {
-  const response = await fetch(sourceUrl, { method: "HEAD" }).catch(() => null);
-  if (!response?.ok) {
-    return null;
-  }
-
-  const contentLength = response.headers.get("content-length");
-  if (!contentLength) {
-    return null;
-  }
-
-  const fileSizeBytes = Number(contentLength);
-  return Number.isFinite(fileSizeBytes) && fileSizeBytes > 0 ? fileSizeBytes : null;
-}
-
-function readSplatCount(mesh: SplatMesh | null): number | null {
-  if (!mesh) {
-    return null;
-  }
-
-  const candidates = [
-    readNestedNumber(mesh, ["splats", "lodSplats", "numSplats"]),
-    readNestedNumber(mesh, ["splats", "numSplats"]),
-    readNestedNumber(mesh, ["packedSplats", "numSplats"]),
-    readNestedNumber(mesh, ["extSplats", "numSplats"]),
-  ];
-
-  return candidates.find((value) => value !== null && value > 0) ?? null;
-}
-
-function readFileName(sourceUrl: string): string {
-  return sourceUrl.split("/").pop() ?? sourceUrl;
-}
-
-function readNestedNumber(value: unknown, path: readonly string[]): number | null {
-  let cursor = value;
-  for (const key of path) {
-    if (!isRecord(cursor)) {
-      return null;
-    }
-    cursor = cursor[key];
-  }
-
-  return typeof cursor === "number" && Number.isFinite(cursor) ? cursor : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
