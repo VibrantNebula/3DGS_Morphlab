@@ -48,6 +48,19 @@ Also reuse:
 
 Morphing requires two simultaneously loaded splat trees. Use low-resolution morph assets and dispose/promote deterministically at completion.
 
+### Audio reactivity
+
+Also reuse:
+
+- `src/audio/*`
+- `src/rendering/AudioAnalysisDriver.tsx`
+- the audio field in `src/splatEffects/twistSplatModifier.ts`
+
+Mount one analysis driver inside the R3F canvas. Keep capture permission calls in direct user actions.
+The engine deliberately does not connect its source to an audio destination. If your renderer exposes a
+fragment hook, a true `discard` gate can replace Morph Lab's per-splat alpha gate; do not claim GPU
+culling from alpha alone.
+
 ## Scene Contract
 
 Each `SceneDefinition` needs:
@@ -80,6 +93,7 @@ Validate catalogs through `sceneCatalogService`; do not pass unchecked JSON into
 6. Test desktop and Quest XR separately.
 7. Verify 72 FPS target using on-device diagnostics.
 8. Run `typecheck`, `lint`, `test`, and `build`.
+9. Start/stop microphone and system capture repeatedly; permissions, cancellation, and ended shares fail visibly.
 
 ## Asset Distribution
 

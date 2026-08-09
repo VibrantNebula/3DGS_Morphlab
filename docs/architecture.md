@@ -22,6 +22,7 @@ env -> scene catalog -> MorphLabApp coordinator
 scene selection -> asset policy -> Spark renderer -> SplatMesh lifecycle
 alignment state -> stable anchor Group -> splat content
 effect config -> frame-local modifier state -> splat update/dirty
+audio stream -> Web Audio FFT -> mutable 16-bin frame -> splat modifier uniforms
 diagnostic samples -> external snapshot store -> diagnostics UI only
 ```
 
@@ -37,6 +38,7 @@ diagnostic samples -> external snapshot store -> diagnostics UI only
 | `splatEffects` | displacement configuration and modifiers | scene navigation |
 | `morphEffects` | source/target blend configuration and modifiers | catalog ownership |
 | `performance` | sampling and isolated snapshots | root render cadence |
+| `audio` | permissioned capture, FFT analysis, smoothed frame data | rendering, scene navigation |
 | `ui/desktop`, `ui/xr` | display and command dispatch | business/render logic |
 | `demo` | removable preset orchestration | core scene semantics |
 
@@ -45,6 +47,7 @@ diagnostic samples -> external snapshot store -> diagnostics UI only
 - Low-frequency product state: React hooks in the owning subsystem.
 - Frame-frequency animation: mutable refs exposed through `getSettings()`.
 - Throttled live UI: `ExternalSnapshotStore` + `useSyncExternalStore`.
+- Audio analysis: mutable preallocated frame at render cadence; UI snapshot throttled to 10 Hz.
 - Async readiness: `SceneReadinessCoordinator`; timeout/failure rejects explicitly.
 - Demo runs: cancellable `useDemoPresetRunner`; stale async work must not mutate a newer run.
 
@@ -76,6 +79,7 @@ Do not lift timeline progress, FPS samples, or hand-tracking frames into `MorphL
 - Prefer shader/splat modifier math over CPU object animation.
 - Treat splat density, stereo fill rate, and Spark sorting as primary GPU costs.
 - Keep diagnostics throttled and UI draw calls modest.
+- Keep audio analysis at one 1024-point FFT and 16 GPU spectrum uniforms; never allocate per frame.
 
 ## First Files To Read
 

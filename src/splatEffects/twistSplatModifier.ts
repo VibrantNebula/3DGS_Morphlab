@@ -1,5 +1,6 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
-import { Vector3 } from "three";
+import { Vector3, Vector4 } from "three";
+import type { AudioReactiveFrame, AudioReactiveSettings } from "../audio/audioReactiveTypes";
 import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import type { WebcamHandFieldSettings } from "../handTracking/handTrackingTypes";
 import { axisToIndex } from "./splatEffectMath";
@@ -11,6 +12,8 @@ export interface TwistModifierControls {
     settings: SplatEffectSettings,
     webcamHandField?: WebcamHandFieldSettings,
     runtimeSeconds?: number,
+    audioSettings?: AudioReactiveSettings,
+    audioFrame?: AudioReactiveFrame,
   ) => void;
 }
 
@@ -48,6 +51,25 @@ export function createTwistModifierControls(): TwistModifierControls {
   const webcamHandSecondaryOpennessUniform = dyno.dynoFloat(0);
   const webcamHandSecondaryPinchStrengthUniform = dyno.dynoFloat(0);
   const webcamHandTimeUniform = dyno.dynoFloat(0);
+  const audioBandUniform = dyno.dynoInt(0);
+  const audioCenterUniform = dyno.dynoVec3(new Vector3());
+  const audioColorIntensityUniform = dyno.dynoFloat(0);
+  const audioDisplacementUniform = dyno.dynoFloat(0);
+  const audioEnabledUniform = dyno.dynoFloat(0);
+  const audioGateSoftnessUniform = dyno.dynoFloat(0.04);
+  const audioGateThresholdUniform = dyno.dynoFloat(0.1);
+  const audioLevelsUniform = dyno.dynoVec4(new Vector4());
+  const audioMeltDistanceUniform = dyno.dynoFloat(0);
+  const audioMeltThresholdUniform = dyno.dynoFloat(0.8);
+  const audioModeUniform = dyno.dynoInt(0);
+  const audioRadiusUniform = dyno.dynoFloat(30);
+  const audioRippleFrequencyUniform = dyno.dynoFloat(2.4);
+  const audioRippleSpeedUniform = dyno.dynoFloat(1.2);
+  const audioSpectrum0Uniform = dyno.dynoVec4(new Vector4());
+  const audioSpectrum1Uniform = dyno.dynoVec4(new Vector4());
+  const audioSpectrum2Uniform = dyno.dynoVec4(new Vector4());
+  const audioSpectrum3Uniform = dyno.dynoVec4(new Vector4());
+  const audioTimeUniform = dyno.dynoFloat(0);
 
   const modifier = dyno.dynoBlock(
     { gsplat: dyno.Gsplat },
@@ -752,9 +774,61 @@ export function createTwistModifierControls(): TwistModifierControls {
               ) + normalize(p + vec3(0.0001)) * 0.7);
               return direction * displacement * field;
             }
+
+            float morphLabVec4At(vec4 values, int index) {
+              if (index == 0) return values.x;
+              if (index == 1) return values.y;
+              if (index == 2) return values.z;
+              return values.w;
+            }
+
+            float morphLabSpectrumBin(vec4 spectrum0, vec4 spectrum1, vec4 spectrum2, vec4 spectrum3, int index) {
+              int safeIndex = clamp(index, 0, 15);
+              if (safeIndex < 4) return morphLabVec4At(spectrum0, safeIndex);
+              if (safeIndex < 8) return morphLabVec4At(spectrum1, safeIndex - 4);
+              if (safeIndex < 12) return morphLabVec4At(spectrum2, safeIndex - 8);
+              return morphLabVec4At(spectrum3, safeIndex - 12);
+            }
+
+            float morphLabSpectrumAt(vec4 spectrum0, vec4 spectrum1, vec4 spectrum2, vec4 spectrum3, float position) {
+              float scaled = clamp(position, 0.0, 1.0) * 15.0;
+              int lowerIndex = int(floor(scaled));
+              int upperIndex = min(lowerIndex + 1, 15);
+              return mix(
+                morphLabSpectrumBin(spectrum0, spectrum1, spectrum2, spectrum3, lowerIndex),
+                morphLabSpectrumBin(spectrum0, spectrum1, spectrum2, spectrum3, upperIndex),
+                fract(scaled)
+              );
+            }
+
+            float morphLabAudioBand(vec4 levels, int band) {
+              if (band == 1) return levels.y;
+              if (band == 2) return levels.z;
+              if (band == 3) return levels.w;
+              return levels.x;
+            }
           `),
         ],
         inTypes: {
+          audioBand: "int",
+          audioCenter: "vec3",
+          audioColorIntensity: "float",
+          audioDisplacement: "float",
+          audioEnabled: "float",
+          audioGateSoftness: "float",
+          audioGateThreshold: "float",
+          audioLevels: "vec4",
+          audioMeltDistance: "float",
+          audioMeltThreshold: "float",
+          audioMode: "int",
+          audioRadius: "float",
+          audioRippleFrequency: "float",
+          audioRippleSpeed: "float",
+          audioSpectrum0: "vec4",
+          audioSpectrum1: "vec4",
+          audioSpectrum2: "vec4",
+          audioSpectrum3: "vec4",
+          audioTime: "float",
           debugColor: "vec3",
           debugOpacity: "float",
           debugVisuals: "float",
@@ -987,10 +1061,102 @@ export function createTwistModifierControls(): TwistModifierControls {
               )
             );
           }
+
+          if (${inputs.audioEnabled} > 0.5) {
+            vec3 audioP = ${outputs.gsplat}.center - ${inputs.audioCenter};
+            float audioDistance = length(audioP);
+            float safeAudioRadius = max(${inputs.audioRadius}, 0.0001);
+            float audioFalloff = 1.0 - smoothstep(
+              safeAudioRadius * 0.72,
+              safeAudioRadius,
+              audioDistance
+            );
+            float radialSpectrum = morphLabSpectrumAt(
+              ${inputs.audioSpectrum0},
+              ${inputs.audioSpectrum1},
+              ${inputs.audioSpectrum2},
+              ${inputs.audioSpectrum3},
+              audioDistance / safeAudioRadius
+            );
+            float selectedBand = morphLabAudioBand(${inputs.audioLevels}, ${inputs.audioBand});
+            float localIntensity = clamp(mix(selectedBand, radialSpectrum, 0.68), 0.0, 1.0);
+            vec3 audioDirection = normalize(audioP + vec3(0.0001, 0.0002, 0.0003));
+
+            if (${inputs.audioMode} == 0) {
+              float ripple = sin(
+                audioDistance * ${inputs.audioRippleFrequency} -
+                ${inputs.audioTime} * ${inputs.audioRippleSpeed} * 6.28318530718
+              );
+              ${outputs.gsplat}.center = ${outputs.gsplat}.center +
+                audioDirection * ripple * ${inputs.audioDisplacement} * localIntensity * audioFalloff;
+            } else if (${inputs.audioMode} == 1) {
+              vec3 pulseDirection = morphLabCurlNoiseVector(
+                audioP / safeAudioRadius,
+                ${inputs.audioTime} * ${inputs.audioRippleSpeed},
+                ${inputs.audioRippleFrequency}
+              );
+              ${outputs.gsplat}.center = ${outputs.gsplat}.center +
+                normalize(audioDirection + pulseDirection * 0.8) *
+                ${inputs.audioDisplacement} * localIntensity * audioFalloff;
+            } else if (${inputs.audioMode} == 2) {
+              float gateSoftness = max(${inputs.audioGateSoftness}, 0.0001);
+              float gateAlpha = smoothstep(
+                ${inputs.audioGateThreshold} - gateSoftness,
+                ${inputs.audioGateThreshold} + gateSoftness,
+                localIntensity
+              );
+              ${outputs.gsplat}.rgba.a = ${outputs.gsplat}.rgba.a * mix(
+                1.0,
+                gateAlpha,
+                audioFalloff
+              );
+            } else if (${inputs.audioMode} == 3) {
+              float bassLevel = ${inputs.audioLevels}.x;
+              float meltTrigger = smoothstep(
+                ${inputs.audioMeltThreshold},
+                min(${inputs.audioMeltThreshold} + 0.08, 1.0),
+                bassLevel
+              );
+              float meltVariation = 0.35 + 0.65 * morphLabFbm2(
+                audioP.xz * max(${inputs.audioRippleFrequency}, 0.15) +
+                vec2(${inputs.audioTime} * 0.11, -${inputs.audioTime} * 0.07)
+              );
+              ${outputs.gsplat}.center.y = ${outputs.gsplat}.center.y -
+                ${inputs.audioMeltDistance} * meltTrigger * meltVariation * audioFalloff;
+            }
+
+            vec3 audioColor = morphLabPalette(
+              radialSpectrum + selectedBand * 0.65 + ${inputs.audioTime} * 0.08
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              audioColor,
+              clamp(${inputs.audioColorIntensity} * localIntensity * audioFalloff, 0.0, 1.0)
+            );
+          }
         `),
       });
 
       return deformDyno.apply({
+        audioBand: audioBandUniform,
+        audioCenter: audioCenterUniform,
+        audioColorIntensity: audioColorIntensityUniform,
+        audioDisplacement: audioDisplacementUniform,
+        audioEnabled: audioEnabledUniform,
+        audioGateSoftness: audioGateSoftnessUniform,
+        audioGateThreshold: audioGateThresholdUniform,
+        audioLevels: audioLevelsUniform,
+        audioMeltDistance: audioMeltDistanceUniform,
+        audioMeltThreshold: audioMeltThresholdUniform,
+        audioMode: audioModeUniform,
+        audioRadius: audioRadiusUniform,
+        audioRippleFrequency: audioRippleFrequencyUniform,
+        audioRippleSpeed: audioRippleSpeedUniform,
+        audioSpectrum0: audioSpectrum0Uniform,
+        audioSpectrum1: audioSpectrum1Uniform,
+        audioSpectrum2: audioSpectrum2Uniform,
+        audioSpectrum3: audioSpectrum3Uniform,
+        audioTime: audioTimeUniform,
         debugColor: debugColorUniform,
         debugOpacity: debugOpacityUniform,
         debugVisuals: debugVisualsUniform,
@@ -1031,7 +1197,8 @@ export function createTwistModifierControls(): TwistModifierControls {
 
   return {
     modifier,
-    update: (settings, webcamHandField, runtimeSeconds = 0) => {
+    update: (settings, webcamHandField, runtimeSeconds, audioSettings, audioFrame) => {
+      const currentRuntimeSeconds = runtimeSeconds ?? 0;
       const twist = settings.twist;
       const fractal = settings.fractalBreathing;
       modeUniform.value = readModifierMode(settings.mode);
@@ -1075,9 +1242,78 @@ export function createTwistModifierControls(): TwistModifierControls {
       webcamHandSecondaryConfidenceUniform.value = webcamHandField?.secondaryConfidence ?? 0;
       webcamHandSecondaryOpennessUniform.value = webcamHandField?.secondaryOpenness ?? 0;
       webcamHandSecondaryPinchStrengthUniform.value = webcamHandField?.secondaryPinchStrength ?? 0;
-      webcamHandTimeUniform.value = runtimeSeconds;
+      webcamHandTimeUniform.value = currentRuntimeSeconds;
+      audioEnabledUniform.value = audioSettings?.enabled ? 1 : 0;
+      audioModeUniform.value = readAudioMode(audioSettings?.effectMode);
+      audioBandUniform.value = readAudioBand(audioSettings?.band);
+      audioCenterUniform.value.set(
+        audioSettings?.centerX ?? 0,
+        audioSettings?.centerY ?? 0,
+        audioSettings?.centerZ ?? 0,
+      );
+      audioColorIntensityUniform.value = audioSettings?.colorIntensity ?? 0;
+      audioDisplacementUniform.value = audioSettings?.displacementMeters ?? 0;
+      audioGateSoftnessUniform.value = audioSettings?.gateSoftness ?? 0.04;
+      audioGateThresholdUniform.value = audioSettings?.gateThreshold ?? 0.1;
+      audioLevelsUniform.value.set(
+        audioFrame?.bass ?? 0,
+        audioFrame?.mid ?? 0,
+        audioFrame?.treble ?? 0,
+        audioFrame?.full ?? 0,
+      );
+      audioMeltDistanceUniform.value = audioSettings?.meltDistanceMeters ?? 0;
+      audioMeltThresholdUniform.value = audioSettings?.meltThreshold ?? 0.8;
+      audioRadiusUniform.value = audioSettings?.radiusMeters ?? LOCAL_EFFECT_RADIUS_DEFAULT_METERS;
+      audioRippleFrequencyUniform.value = audioSettings?.rippleFrequency ?? 2.4;
+      audioRippleSpeedUniform.value = audioSettings?.rippleSpeed ?? 1.2;
+      setSpectrumVector(audioSpectrum0Uniform.value, audioFrame?.spectrum, 0);
+      setSpectrumVector(audioSpectrum1Uniform.value, audioFrame?.spectrum, 4);
+      setSpectrumVector(audioSpectrum2Uniform.value, audioFrame?.spectrum, 8);
+      setSpectrumVector(audioSpectrum3Uniform.value, audioFrame?.spectrum, 12);
+      audioTimeUniform.value = currentRuntimeSeconds;
     },
   };
+}
+
+function setSpectrumVector(
+  target: Vector4,
+  spectrum: Float32Array | undefined,
+  offset: number,
+): void {
+  target.set(
+    spectrum?.[offset] ?? 0,
+    spectrum?.[offset + 1] ?? 0,
+    spectrum?.[offset + 2] ?? 0,
+    spectrum?.[offset + 3] ?? 0,
+  );
+}
+
+function readAudioBand(band: AudioReactiveSettings["band"] | undefined): number {
+  switch (band) {
+    case "mid":
+      return 1;
+    case "treble":
+      return 2;
+    case "full":
+      return 3;
+    case "bass":
+    case undefined:
+      return 0;
+  }
+}
+
+function readAudioMode(mode: AudioReactiveSettings["effectMode"] | undefined): number {
+  switch (mode) {
+    case "displacementPulse":
+      return 1;
+    case "frequencyGate":
+      return 2;
+    case "splatMelt":
+      return 3;
+    case "cymaticsRipple":
+    case undefined:
+      return 0;
+  }
 }
 
 function readModifierMode(mode: SplatEffectSettings["mode"]): number {

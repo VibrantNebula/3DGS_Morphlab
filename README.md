@@ -44,6 +44,8 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - Per-scene alignment offsets and saved anchor viewpoints.
 - Rendering diagnostics and optional FPS overlay.
 - Experimental displacement effects.
+- Microphone and browser-supported system-audio analysis with splat-space cymatics, pulse,
+  frequency-gate, and bass-melt modes.
 - Experimental morph effects and demo presets.
 - Cinematic Camera editor: editable XYZ/PTZ/FOV/roll keyframes, timeline scrubbing, per-segment ramps, composition guides, preview, JSON paths, and ZIP video export.
 - Quest controls:
@@ -65,6 +67,17 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 
 Open `Cinematic Camera` in the desktop HUD, then choose `Open Cinematic Editor`. The lower dock is the live editor: click a track diamond to edit a keyframe; click a ramp curve between diamonds to choose the interpolation; click or drag the playhead to scrub. `Preview From Playhead` uses the same high-quality scene preparation as export.
 
+## Audio Reactivity
+
+Open `Audio Reactivity`, then choose `Use Microphone` or `Capture System Audio`. Capture requires
+`localhost` or HTTPS and an explicit browser permission. System-audio capture depends on the browser,
+operating system, and selected share target; microphone input is the reliable Quest path.
+
+Audio is analyzed locally with Web Audio and is never uploaded or connected to an output node. The
+render loop receives a fixed 16-bin spectrum and bass/mid/treble/full levels without per-frame React
+updates. `Frequency Gate` changes per-splat alpha; it is a visual cull, not a guaranteed reduction in
+Spark sorting or GPU work because Spark does not expose a fragment-shader discard hook here.
+
 ## Project Layout
 
 - `src/app`: application shell
@@ -74,6 +87,7 @@ Open `Cinematic Camera` in the desktop HUD, then choose `Open Cinematic Editor`.
 - `src/rendering`: Three, Spark, XR rigs, scene lifecycle
 - `src/sceneAnchor`: scene alignment state and math
 - `src/performance`: diagnostics and FPS overlays
+- `src/audio`: audio capture, FFT analysis, smoothing, and frame-safe state
 - `src/splatEffects`: displacement effects
 - `src/morphEffects`: morph/reveal effects
 - `src/ui/desktop`: browser HUD

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 export interface EffectActivity {
+  readonly audio: boolean;
   readonly morph: boolean;
   readonly splat: boolean;
   readonly webcam: boolean;
@@ -9,12 +10,15 @@ export interface EffectActivity {
 type ActivatedEffect = keyof EffectActivity;
 
 export interface ExclusiveEffectModeOptions extends EffectActivity {
+  readonly disableAudio: () => void;
   readonly disableMorph: () => void;
   readonly disableSplat: () => void;
   readonly disableWebcam: () => void;
 }
 
 export function useExclusiveEffectMode({
+  audio,
+  disableAudio,
   disableMorph,
   disableSplat,
   disableWebcam,
@@ -23,13 +27,14 @@ export function useExclusiveEffectMode({
   webcam,
 }: ExclusiveEffectModeOptions): void {
   const previousActivityRef = useRef<EffectActivity>({
+    audio: false,
     morph: false,
     splat: false,
     webcam: false,
   });
 
   useEffect(() => {
-    const currentActivity = { morph, splat, webcam };
+    const currentActivity = { audio, morph, splat, webcam };
     const activatedEffect = readActivatedEffect(previousActivityRef.current, currentActivity);
     previousActivityRef.current = currentActivity;
 
@@ -38,16 +43,23 @@ export function useExclusiveEffectMode({
       disableWebcam();
       return;
     }
+    if (activatedEffect === "audio") {
+      disableMorph();
+      disableWebcam();
+      return;
+    }
     if (activatedEffect === "webcam") {
+      disableAudio();
       disableMorph();
       disableSplat();
       return;
     }
     if (activatedEffect === "morph") {
+      disableAudio();
       disableSplat();
       disableWebcam();
     }
-  }, [disableMorph, disableSplat, disableWebcam, morph, splat, webcam]);
+  }, [audio, disableAudio, disableMorph, disableSplat, disableWebcam, morph, splat, webcam]);
 }
 
 export function readActivatedEffect(
@@ -56,6 +68,9 @@ export function readActivatedEffect(
 ): ActivatedEffect | null {
   if (current.splat && !previous.splat) {
     return "splat";
+  }
+  if (current.audio && !previous.audio) {
+    return "audio";
   }
   if (current.webcam && !previous.webcam) {
     return "webcam";

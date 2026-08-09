@@ -18,6 +18,7 @@ export function MainMenuPage({
   menu,
   nextScene,
   onAnchor,
+  onAudio,
   onEffects,
   onExitVr,
   onImportScene,
@@ -30,6 +31,7 @@ export function MainMenuPage({
   readonly menu: XRMenuState;
   readonly nextScene: SceneDefinition | null;
   readonly onAnchor: () => void;
+  readonly onAudio: () => void;
   readonly onEffects: () => void;
   readonly onExitVr: () => void;
   readonly onImportScene: () => void;
@@ -107,6 +109,14 @@ export function MainMenuPage({
         onActivate={onAnchor}
         position={[0.13, -0.325, 0.025]}
         width={0.31}
+      />
+      <XRButton
+        fontSize={0.019}
+        height={0.075}
+        label="Audio"
+        onActivate={onAudio}
+        position={[-0.24, -0.495, 0.025]}
+        width={0.28}
       />
       <XRButton
         fontSize={0.019}

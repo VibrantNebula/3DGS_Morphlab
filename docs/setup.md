@@ -48,3 +48,10 @@ Do not switch public Vercel back to RAD until every `.rad` manifest and `.radc` 
 - Frontend-only changes do not require scene re-uploads.
 
 The tracked sample library is large. A source-only downstream integration should host its own assets, replace the catalog URLs, and avoid copying `public/assets/world-labs-scenes` unless redistribution rights and repository size are acceptable.
+
+## Audio Capture
+
+- Microphone: available on `localhost` or HTTPS after user permission.
+- System audio: browser/OS dependent; choose a tab or display with audio sharing enabled.
+- Quest: use microphone input unless the Quest Browser exposes system-audio sharing.
+- Captured audio stays in the browser and is not played back or uploaded by Morph Lab.

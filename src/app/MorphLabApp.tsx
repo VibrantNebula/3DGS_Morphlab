@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { XR, createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAudioReactivity } from "../audio/useAudioReactivity";
 import { CameraPathController } from "../camera/CameraPathController";
 import { useCameraPathRecorder } from "../camera/useCameraPathRecorder";
 import { readAppEnvironment } from "../config/env";
@@ -12,6 +13,7 @@ import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
+import { AudioAnalysisDriver } from "../rendering/AudioAnalysisDriver";
 import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
 import { MorphEffectDebug } from "../rendering/MorphEffectDebug";
 import { MorphEffectTimelineDriver } from "../rendering/MorphEffectTimelineDriver";
@@ -88,6 +90,7 @@ export function MorphLabApp() {
   });
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
+  const audioReactivity = useAudioReactivity();
   const webcamHandField = useWebcamHandField();
   const menu = useXRMenu({
     defaultSceneId: environment.defaultSceneId,
@@ -174,9 +177,11 @@ export function MorphLabApp() {
       ? `vol-${splatEffects.settings.volumetricKaleidoscope.instanceCount}`
       : webcamHandField.settings.enabled
         ? "webcam-hand"
-        : splatEffects.settings.mode === "off"
-          ? "plain"
-          : "modified",
+        : audioReactivity.settings.enabled
+          ? "audio-reactive"
+          : splatEffects.settings.mode === "off"
+            ? "plain"
+            : "modified",
   ].join(":");
   const morphSceneTopology = [activeScene?.id ?? "none", morphTargetScene?.id ?? "none"].join(":");
   const applySceneSettings = sceneAnchor.applySceneSettings;
@@ -188,8 +193,14 @@ export function MorphLabApp() {
     splatEffects.pause();
     splatEffects.setMode("off");
   }, [splatEffects.pause, splatEffects.setMode]);
+  const disableAudioReactivity = useCallback(
+    () => audioReactivity.setEnabled(false),
+    [audioReactivity.setEnabled],
+  );
 
   useExclusiveEffectMode({
+    audio: audioReactivity.settings.enabled,
+    disableAudio: disableAudioReactivity,
     disableMorph: disableMorphEffects,
     disableSplat: disableSplatEffects,
     disableWebcam: webcamHandField.stop,
@@ -244,6 +255,7 @@ export function MorphLabApp() {
         <XR store={xrStore}>
           <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
+          <AudioAnalysisDriver audio={audioReactivity} />
           <MorphEffectTimelineDriver morphEffects={morphEffects} />
           <SplatEffectTimelineDriver splatEffects={splatEffects} />
           <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
@@ -275,6 +287,7 @@ export function MorphLabApp() {
           ) : (
             <SparkScene
               key={splatSceneTopology}
+              audioReactivity={audioReactivity}
               anchorOffset={sceneAnchor.offset}
               forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
               forceLowResolution={performanceDiagnostics.settings.forceLowResolution}
@@ -299,6 +312,7 @@ export function MorphLabApp() {
           <XRFpsOverlay diagnostics={performanceDiagnostics} />
           <XRLoadingOverlay menu={menu} />
           <XRMenu
+            audioReactivity={audioReactivity}
             catalogError={catalog.errorMessage}
             currentScene={activeScene}
             environment={environment}
@@ -317,6 +331,7 @@ export function MorphLabApp() {
         </XR>
       </Canvas>
       <DesktopHud
+        audioReactivity={audioReactivity}
         catalogError={catalog.errorMessage}
         cameraPathRecorder={cameraPathRecorder}
         currentScene={activeScene}

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import {
+  readFrequencyRangeAverage,
+  smoothAudioLevel,
+  writeLogSpectrum,
+} from "../src/audio/audioReactiveMath";
+
+describe("audioReactiveMath", () => {
+  it("averages only bins inside the requested frequency range", () => {
+    const frequencyData = new Uint8Array([0, 0, 255, 127, 0, 0]);
+
+    expect(
+      readFrequencyRangeAverage(frequencyData, 1024, 1024, { minHz: 2, maxHz: 4 }),
+    ).toBeCloseTo((255 + 127) / 2 / 255);
+  });
+
+  it("uses the faster attack response and slower release response", () => {
+    const attack = smoothAudioLevel(0, 1, 1 / 60, 1, 0);
+    const release = smoothAudioLevel(1, 0, 1 / 60, 1, 0);
+
+    expect(attack).toBeGreaterThan(1 - release);
+    expect(attack).toBeGreaterThan(0);
+    expect(release).toBeLessThan(1);
+  });
+
+  it("writes a bounded logarithmic spectrum into a reusable target", () => {
+    const target = new Float32Array(16);
+    const frequencyData = new Uint8Array(512).fill(255);
+
+    writeLogSpectrum(target, frequencyData, 48_000, 1024, 2);
+
+    expect([...target]).toHaveLength(16);
+    expect([...target].every((value) => value === 1)).toBe(true);
+  });
+});

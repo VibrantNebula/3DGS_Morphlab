@@ -3,12 +3,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useXR } from "@react-three/xr";
 import { useRef, useState } from "react";
 import { Euler, type Group, Quaternion, Vector3 } from "three";
+import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { AppEnvironment } from "../../config/env";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { AudioReactivityMenuPage } from "./AudioReactivityMenuPage";
 import { MorphEffectsMenuPage } from "./MorphEffectsMenuPage";
 import { SplatEffectsMenuPage } from "./SplatEffectsMenuPage";
 import { AnchorMenuPage, MainMenuPage, PerformanceMenuPage } from "./XRMenuPages";
@@ -21,11 +23,13 @@ const MENU_EFFECTS_HEIGHT = 2.08;
 const MENU_HEIGHT = 0.93;
 const MENU_MORPH_HEIGHT = 1.05;
 const MENU_TALL_HEIGHT = 0.96;
+const MENU_AUDIO_HEIGHT = 1.12;
 const MENU_VERTICAL_OFFSET = -0.08;
 const MENU_WIDTH = 0.92;
-type XRMenuPage = "anchor" | "effects" | "main" | "morph" | "performance";
+type XRMenuPage = "anchor" | "audio" | "effects" | "main" | "morph" | "performance";
 
 export interface XRMenuProps {
+  readonly audioReactivity: AudioReactivityState;
   readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
   readonly environment: AppEnvironment;
@@ -43,6 +47,7 @@ export interface XRMenuProps {
 }
 
 export function XRMenu({
+  audioReactivity,
   catalogError,
   currentScene,
   environment,
@@ -103,13 +108,15 @@ export function XRMenu({
     <group ref={groupRef} position={[0, 1.42, -MENU_DISTANCE]}>
       <XRPanel
         height={
-          page === "effects"
-            ? MENU_EFFECTS_HEIGHT
-            : page === "morph"
-              ? MENU_MORPH_HEIGHT
-              : page === "anchor"
-                ? MENU_TALL_HEIGHT
-                : MENU_HEIGHT
+          page === "audio"
+            ? MENU_AUDIO_HEIGHT
+            : page === "effects"
+              ? MENU_EFFECTS_HEIGHT
+              : page === "morph"
+                ? MENU_MORPH_HEIGHT
+                : page === "anchor"
+                  ? MENU_TALL_HEIGHT
+                  : MENU_HEIGHT
         }
         width={MENU_WIDTH}
       >
@@ -120,6 +127,7 @@ export function XRMenu({
             menu={menu}
             nextScene={nextScene}
             onAnchor={() => setPage("anchor")}
+            onAudio={() => setPage("audio")}
             onEffects={() => setPage("effects")}
             onExitVr={onExitVr}
             onImportScene={onImportScene}
@@ -135,6 +143,9 @@ export function XRMenu({
             onBack={() => setPage("main")}
             performance={performance}
           />
+        ) : null}
+        {page === "audio" ? (
+          <AudioReactivityMenuPage audio={audioReactivity} onBack={() => setPage("main")} />
         ) : null}
         {page === "anchor" ? (
           <AnchorMenuPage
@@ -202,6 +213,8 @@ function pageTitle(page: XRMenuPage): string {
   switch (page) {
     case "anchor":
       return "Scene Alignment";
+    case "audio":
+      return "Audio Reactivity";
     case "effects":
       return "Displacement Effects";
     case "performance":

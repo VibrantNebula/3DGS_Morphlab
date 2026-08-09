@@ -12,7 +12,8 @@
 - Target: Quest 3 + desktop; XR-first; no DOM overlay menus in XR.
 - Rendering: 1 active splat scene; low draw calls; `MeshBasicMaterial`/cheap shaders; avoid blur/refraction/transmission/postFX.
 - Perf: Quest target 72 FPS; diagnostics cheap; asset density likely bottleneck; LoD user-controlled only.
-- Structure: `app/ config/ types/ services/ rendering/ sceneAnchor/ performance/ ui/{desktop,xr}/ tests/`.
+- Audio: Web Audio capture/FFT in `audio/`; preallocated frame data; throttled UI; no playback/feedback path.
+- Structure: `app/ audio/ config/ types/ services/ rendering/ sceneAnchor/ performance/ ui/{desktop,xr}/ tests/`.
 - Boundaries: UI renders/dispatches; services validate/fetch/math; rendering owns Three/Spark/XROrigin; config normalizes env.
 - XR UI: `XRPanel`, `XRButton`, `XRMenu`, `XRMenuPages`, `useXRMenu`; controller rays + desktop pointer.
 - XR controls: left stick Y flies along left-controller ray; left stick X snap-turn; left `Y` menu; right stick Y scale; right `A/B` prev/next.

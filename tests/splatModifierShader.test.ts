@@ -13,4 +13,14 @@ describe("splat effect modifier shader source", () => {
 
     expect(recursiveCalls).toHaveLength(0);
   });
+
+  it("keeps audio effects in splat space with spectrum, ripple, gate, and melt inputs", () => {
+    const source = readFileSync(SHADER_SOURCE_PATH, "utf8");
+
+    expect(source).toContain("morphLabSpectrumAt");
+    expect(source).toContain("audioDistance * ${inputs.audioRippleFrequency}");
+    expect(source).toContain("float gateAlpha = smoothstep");
+    expect(source).toContain("float bassLevel = ${inputs.audioLevels}.x");
+    expect(source).toContain("${outputs.gsplat}.center.y = ${outputs.gsplat}.center.y -");
+  });
 });

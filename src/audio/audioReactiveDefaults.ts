@@ -1,0 +1,40 @@
+import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
+import type { AudioReactiveFrame, AudioReactiveSettings } from "./audioReactiveTypes";
+
+export const AUDIO_SPECTRUM_BIN_COUNT = 16;
+export const AUDIO_UI_REFRESH_MS = 100;
+export const AUDIO_MIN_DECIBELS = -90;
+export const AUDIO_MAX_DECIBELS = -10;
+
+export const DEFAULT_AUDIO_REACTIVE_SETTINGS: AudioReactiveSettings = {
+  attack: 0.72,
+  band: "full",
+  centerX: 0,
+  centerY: 0,
+  centerZ: 0,
+  colorIntensity: 0.35,
+  displacementMeters: 0.35,
+  effectMode: "cymaticsRipple",
+  enabled: false,
+  gateSoftness: 0.08,
+  gateThreshold: 0.1,
+  inputGain: 1.4,
+  meltDistanceMeters: 1.5,
+  meltThreshold: 0.8,
+  radiusMeters: Math.max(30, LOCAL_EFFECT_RADIUS_DEFAULT_METERS),
+  release: 0.18,
+  rippleFrequency: 3.5,
+  rippleSpeed: 1.4,
+  smoothing: 0.35,
+};
+
+export function createSilentAudioFrame(): AudioReactiveFrame {
+  return {
+    bass: 0,
+    full: 0,
+    mid: 0,
+    peak: 0,
+    spectrum: new Float32Array(AUDIO_SPECTRUM_BIN_COUNT),
+    treble: 0,
+  };
+}
