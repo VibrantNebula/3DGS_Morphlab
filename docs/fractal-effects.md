@@ -38,9 +38,15 @@ The active path is `src/morphEffects/morphMaskModifier.ts`.
 2. `progress` is the reveal value from `0` to `1`.
 3. For the radial mask, `morphLabSphereMask` grows a reveal radius from `-softness` to `radius`.
 4. For non-radial masks, `morphLabExperimentalField(maskMode, center, pivot, time)` produces a scalar field and `progress` becomes a threshold through that field.
-5. The shader applies:
+5. `morphLabFractalRevealMask` preserves the strong opening, then stages in a secondary detail pass after roughly 25% progress:
+   - `morphLabRevealCoverage(progress)` keeps the first quarter close to the original reveal behavior, then slows the later threshold progression instead of exhausting the field too early.
+   - `morphLabRevealPatternThreshold(progress)` maps that authored coverage curve into the field threshold used by the base mask.
+   - A detail field samples the same mask at a warped/scaled coordinate (`pivot + p * (1.0 + detailStage * 0.72)`) with a later time phase.
+   - A filament term compares detail and base fields, adding evolving secondary strands in the middle and late timeline.
+   - The base and detail masks are combined with `max(...)` and mixed by `detailStage`, so 0-25% remains close to the original opening while 25-100% keeps developing.
+6. The shader applies:
    - `startBlend = smoothstep(0.0, 0.04, progress)` so progress near zero starts hidden.
-   - `completionBlend = smoothstep(0.9, 1.0, progress)` so the target is fully visible near the end.
+   - `completionBlend` uses `smoothstep(0.96, 1.0, progress)` for Fractal Reveals so the target is not forced fully visible until the end; regular morphs keep the existing `0.9-1.0` completion range.
    - per-splat alpha is multiplied by source/target role visibility.
 
 Implication: Fractal Reveals should manipulate `maskMode`, `progress`, `durationSeconds`, `radiusMeters`, `softnessMeters`, `center`, `reverseFractalDirection`, and optional shader edge style. Do not create a second black-fade renderer unless the morph architecture changes.
@@ -132,6 +138,7 @@ Geary Tiles Reveal family (`fractalTruchetMaze`) settings:
 - Large `radiusMeters` on dense scenes affects many splats and can increase update cost.
 - Negative shared `frequency` is clamped as valid legacy behavior but should not be used for new tiled families unless the field is explicitly designed for sign changes.
 - Morphing loads two scenes except black-source reveals. Fractal Reveals are cheaper than scene-to-scene morphs but still use morph modifier work on the target.
+- The staged Fractal Reveals detail pass adds extra field evaluations only when `maskMode > 0.5`. Keep future reveal improvements in the same shader path and avoid CPU-side staging.
 - WebGPU is not required. Keep effects compatible with the current WebGL/Spark/Dyno path.
 
 ## Variation Recipes

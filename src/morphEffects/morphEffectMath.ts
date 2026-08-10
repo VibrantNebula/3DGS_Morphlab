@@ -28,9 +28,32 @@ export function clampMorphEffectSettings(settings: MorphEffectSettings): MorphEf
   };
 }
 
+export function readFractalRevealCoverage(progress: number): number {
+  const p = clamp(progress, 0, 1);
+  const opening = smoothstep(0, 0.25, p) * 0.28;
+  const middle = smoothstep(0.25, 0.72, p) * 0.42;
+  const late = smoothstep(0.72, 1, p) * 0.3;
+  return clamp(opening + middle + late, 0, 1);
+}
+
+export function readFractalRevealFill(progress: number): number {
+  const p = clamp(progress, 0, 1);
+  return smoothstep(0.34, 0.94, p);
+}
+
+export function readFractalRevealCompletion(progress: number): number {
+  const p = clamp(progress, 0, 1);
+  return smoothstep(0.96, 1, p);
+}
+
 function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) {
     return min;
   }
   return Math.min(max, Math.max(min, value));
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
 }

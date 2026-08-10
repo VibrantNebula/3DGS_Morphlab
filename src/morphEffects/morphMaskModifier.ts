@@ -406,6 +406,78 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return clamp(max(morphLabCircleStroke(q, starRadius, 0.04), morphLabLine(sin(angle * points) * radius, 0.035)), 0.0, 1.0);
             }
 
+            float morphLabRevealCoverage(float progress) {
+              float p = clamp(progress, 0.0, 1.0);
+              float opening = smoothstep(0.0, 0.25, p) * 0.28;
+              float middle = smoothstep(0.25, 0.72, p) * 0.42;
+              float late = smoothstep(0.72, 1.0, p) * 0.3;
+              return clamp(opening + middle + late, 0.0, 1.0);
+            }
+
+            float morphLabRevealFillStage(float progress) {
+              return smoothstep(0.34, 0.94, clamp(progress, 0.0, 1.0));
+            }
+
+            float morphLabRevealPatternThreshold(float progress) {
+              return mix(0.98, -0.05, morphLabRevealCoverage(progress));
+            }
+
+            float morphLabFractalRevealMask(float mode, vec3 center, vec3 pivot, float time, float progress, float softness) {
+              vec3 p = center - pivot;
+              float safeSoftness = max(softness, 0.0001);
+              float baseField = morphLabExperimentalField(mode, center, pivot, time);
+              float patternThreshold = morphLabRevealPatternThreshold(progress);
+              float baseMask = smoothstep(
+                patternThreshold - safeSoftness * 0.72,
+                patternThreshold + safeSoftness * 0.72,
+                baseField
+              );
+
+              float detailStage = smoothstep(0.25, 0.86, progress);
+              vec3 detailCenter = pivot + p * (1.0 + detailStage * 0.86);
+              detailCenter.xz += normalize(p.xz + vec2(0.0001, 0.0002)) *
+                sin(length(p.xz) * 1.7 + time * 0.6) *
+                detailStage *
+                0.18;
+              float detailField = morphLabExperimentalField(
+                mode,
+                detailCenter,
+                pivot,
+                time + detailStage * 3.4
+              );
+              float detailThreshold = mix(0.92, 0.08, smoothstep(0.25, 0.95, progress));
+              float detailMask = smoothstep(
+                detailThreshold - safeSoftness * 0.52,
+                detailThreshold + safeSoftness * 0.52,
+                detailField
+              );
+              float filament = morphLabLine(
+                detailField - baseField + sin(length(p) * 1.4 + time + progress * 5.2) * 0.08,
+                0.12
+              );
+
+              float fillStage = morphLabRevealFillStage(progress);
+              vec3 fillCenter = pivot + p * (0.58 + fillStage * 0.5);
+              vec2 fillWarp = vec2(
+                morphLabFbm(fillCenter.xz * 0.38 + time * 0.035),
+                morphLabFbm(fillCenter.zx * 0.42 - time * 0.03)
+              );
+              float fillField = mix(
+                morphLabFbm(fillCenter.xz * 0.32 + fillWarp * 0.72),
+                1.0 - smoothstep(0.0, max(length(p), 0.001), length(fillCenter - pivot)),
+                0.22
+              );
+              float fillMask = smoothstep(
+                1.0 - fillStage,
+                1.0 - fillStage + safeSoftness * 1.45,
+                fillField
+              );
+
+              float stagedMask = max(baseMask, detailMask * (0.48 + filament * 0.52));
+              stagedMask = max(stagedMask, fillMask * fillStage * 0.92);
+              return clamp(mix(baseMask, stagedMask, detailStage), 0.0, 1.0);
+            }
+
             vec3 morphLabFireColor(vec3 center, vec3 pivot, float time, float edge) {
               vec3 p3 = center - pivot;
               vec2 p = vec2(length(p3.xz), p3.y) * 1.85;
@@ -452,17 +524,13 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
             );
             float targetMask = 1.0 - outsideMask;
             if (${inputs.maskMode} > 0.5) {
-              float field = morphLabExperimentalField(
+              targetMask = morphLabFractalRevealMask(
                 ${inputs.maskMode},
                 ${inputs.gsplat}.center,
                 ${inputs.center},
-                ${inputs.time}
-              );
-              float threshold = smoothstep(0.0, 1.0, ${inputs.progress});
-              targetMask = 1.0 - smoothstep(
-                threshold - max(${inputs.softness}, 0.0001),
-                threshold + max(${inputs.softness}, 0.0001),
-                field
+                ${inputs.time},
+                ${inputs.progress},
+                ${inputs.softness}
               );
               float radiusInfluence = 1.0 - smoothstep(
                 ${inputs.radius} - max(${inputs.softness}, 0.0001),
@@ -476,6 +544,9 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
             }
             float startBlend = smoothstep(0.0, 0.04, ${inputs.progress});
             float completionBlend = smoothstep(0.9, 1.0, ${inputs.progress});
+            if (${inputs.maskMode} > 0.5) {
+              completionBlend = smoothstep(0.96, 1.0, ${inputs.progress});
+            }
             targetMask = mix(0.0, targetMask, startBlend);
             targetMask = mix(targetMask, 1.0, completionBlend);
 
@@ -490,6 +561,19 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               abs(distanceToPivot - revealRadius)
             );
             edgeBand *= smoothstep(0.001, 0.04, ${inputs.progress}) * (1.0 - step(0.999, ${inputs.progress}));
+            if (${inputs.maskMode} > 0.5) {
+              float detailStage = smoothstep(0.25, 0.86, ${inputs.progress});
+              float detailEdge = morphLabLine(
+                morphLabExperimentalField(
+                  ${inputs.maskMode},
+                  ${inputs.gsplat}.center + normalize(${inputs.gsplat}.center - ${inputs.center} + vec3(0.0001)) * detailStage * 0.12,
+                  ${inputs.center},
+                  ${inputs.time} + detailStage * 3.4
+                ) - morphLabRevealPatternThreshold(${inputs.progress}),
+                max(${inputs.softness}, 0.0001) * 0.72
+              );
+              edgeBand = max(edgeBand, detailEdge * detailStage * (1.0 - step(0.999, ${inputs.progress})));
+            }
 
             vec3 shaderColor = ${outputs.gsplat}.rgba.rgb;
             if (${inputs.shaderStyle} > 1.5) {
