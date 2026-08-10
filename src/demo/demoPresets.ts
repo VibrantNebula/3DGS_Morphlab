@@ -7,6 +7,7 @@ import type {
   SplatEffectMode,
   SplatEffectTimelineSettings,
 } from "../splatEffects/splatEffectTypes";
+import { PRODUCT_TERMS } from "../ui/productTerminology";
 
 export type DemoFocusPanel = "displacement" | "experimentalMorph";
 
@@ -79,7 +80,7 @@ const GIRIH_DECAGON_DISPLACEMENT = {
 export const DEMO_PRESETS: readonly DemoPreset[] = [
   {
     id: "morph-reveal",
-    label: "Morph Reveal",
+    label: PRODUCT_TERMS.fractalReveal,
     mode: "morphReveal",
     currentSceneId: "modern-house-sunset-landscape",
     focusPanel: "experimentalMorph",
@@ -106,7 +107,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
   },
   {
     id: "idle-fractal-animation",
-    label: "Morph: Idle Fractals",
+    label: `${PRODUCT_TERMS.idleMorph}: Fractals`,
     mode: "instant",
     currentSceneId: "alchemists-secret-hideout",
     focusPanel: "experimentalMorph",

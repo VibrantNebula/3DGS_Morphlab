@@ -14,6 +14,7 @@ import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAss
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { AppStatusSurface } from "../AppStatusSurface";
+import { readFeatureCategoryTitle } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { AudioReactivityPanel } from "./AudioReactivityPanel";
 import { CameraPathPanel } from "./CameraPathPanel";
@@ -193,7 +194,7 @@ export function DesktopHud({
             >
               <summary className="desktop-hud__details-summary">
                 <EffectSummaryLabel active={experimentalMorphActive}>
-                  Fractal Reveals
+                  {readFeatureCategoryTitle("fractalReveals")}
                 </EffectSummaryLabel>
               </summary>
               <MorphEffectsPanel
@@ -207,7 +208,9 @@ export function DesktopHud({
 
             <details className="desktop-hud__details">
               <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={radialMorphActive}>Morph Effects</EffectSummaryLabel>
+                <EffectSummaryLabel active={radialMorphActive}>
+                  {readFeatureCategoryTitle("morphEffects")}
+                </EffectSummaryLabel>
               </summary>
               <MorphEffectsPanel
                 currentScene={currentScene}

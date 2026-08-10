@@ -10,6 +10,7 @@ import type { PerformanceDiagnosticsState } from "../../performance/performanceT
 import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { PRODUCT_TERMS } from "../productTerminology";
 import { AudioReactivityMenuPage } from "./AudioReactivityMenuPage";
 import { MorphEffectsMenuPage } from "./MorphEffectsMenuPage";
 import { SplatEffectsMenuPage } from "./SplatEffectsMenuPage";
@@ -220,7 +221,7 @@ function pageTitle(page: XRMenuPage): string {
     case "performance":
       return "Rendering & Perf";
     case "morph":
-      return "Morph Effects";
+      return PRODUCT_TERMS.morphEffects;
     case "main":
       return "Menu";
   }

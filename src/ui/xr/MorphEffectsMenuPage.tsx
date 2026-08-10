@@ -7,6 +7,7 @@ import {
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SceneDefinition } from "../../types/scene";
+import { readFractalRevealToggleLabel, readMorphToggleLabel } from "../productTerminology";
 import { XRButton } from "./XRButton";
 import { XRSlider } from "./XRSlider";
 import { XR_UI_RENDER_ORDER, XR_UI_TEXT_MATERIAL_PROPS } from "./xrUiRendering";
@@ -74,7 +75,7 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.017}
         height={0.06}
-        label={settings.enabled ? "Morph Enabled" : "Morph Disabled"}
+        label={readMorphToggleLabel(settings.enabled)}
         onActivate={() => morphEffects.setValue("enabled", !settings.enabled)}
         position={[-0.27, -0.01, 0.025]}
         selected={settings.enabled}
@@ -83,7 +84,7 @@ export function MorphEffectsMenuPage({
       <XRButton
         fontSize={0.013}
         height={0.06}
-        label={settings.sourceMode === "black" ? "Black Reveal On" : "Black Reveal Off"}
+        label={readFractalRevealToggleLabel(settings.sourceMode === "black")}
         onActivate={() =>
           morphEffects.setValue("sourceMode", settings.sourceMode === "black" ? "scene" : "black")
         }

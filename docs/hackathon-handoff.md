@@ -11,7 +11,7 @@ Recommended first demo:
 1. Open on desktop or mobile web.
 2. Confirm the first scene renders.
 3. Click `Demo`.
-4. Try `Morph: Idle Fractals`.
+4. Try `Idle Morph: Fractals`.
 5. Try `Scene Morph`.
 6. Try `Fractal Reveals` for a zero-to-one reveal from black.
 

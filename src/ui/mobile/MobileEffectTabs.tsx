@@ -8,6 +8,7 @@ import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../../types/scene";
+import { PRODUCT_TERMS, readFractalRevealToggleLabel } from "../productTerminology";
 import { EffectTitle, MobileSlider } from "./MobileHudControls";
 
 export function EffectsTab({ splatEffects }: { readonly splatEffects: SplatEffectsState }) {
@@ -237,8 +238,7 @@ export function FractalRevealsTab({
           onChange={(event) => enable(event.currentTarget.checked)}
           type="checkbox"
         />
-        Fractal Reveal{" "}
-        {settings.enabled && settings.sourceMode === "black" ? "Enabled" : "Disabled"}
+        {readFractalRevealToggleLabel(settings.enabled && settings.sourceMode === "black")}
       </label>
       <label>
         <span>Target reality</span>
@@ -305,7 +305,8 @@ export function FractalRevealsTab({
         </button>
       </div>
       <p className="mobile-hud__note">
-        Fractal Reveals animate from black to the target using the selected fractal mask.
+        {PRODUCT_TERMS.fractalReveals} animate from black to the target using the selected fractal
+        mask.
       </p>
     </section>
   );

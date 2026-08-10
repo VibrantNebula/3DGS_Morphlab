@@ -2,7 +2,7 @@
 
 Desktop and mobile web Gaussian Splat reality lab.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The `v0.8.4` release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
 
 ## Quick Start
 

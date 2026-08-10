@@ -11,6 +11,11 @@ import type {
 } from "../../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SceneDefinition } from "../../types/scene";
+import {
+  PRODUCT_TERMS,
+  readFractalRevealToggleLabel,
+  readMorphToggleLabel,
+} from "../productTerminology";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
@@ -135,16 +140,16 @@ export function MorphEffectsPanel({
         />
         {settings.enabled
           ? isFractalReveal
-            ? "Fractal Reveal Enabled"
-            : "Morph Enabled"
+            ? readFractalRevealToggleLabel(true)
+            : readMorphToggleLabel(true)
           : isFractalReveal
-            ? "Fractal Reveal Disabled"
-            : "Morph Disabled"}
+            ? readFractalRevealToggleLabel(false)
+            : readMorphToggleLabel(false)}
       </ToggleStatusLabel>
       {isFractalReveal ? (
         <p className="perf-panel__note">
-          Fractal Reveals animate from black to a target reality with cinematic zero-to-one progress
-          and fractal masks.
+          {PRODUCT_TERMS.fractalReveals} animate from black to a target reality with cinematic
+          zero-to-one progress and fractal masks.
         </p>
       ) : null}
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
@@ -185,7 +190,7 @@ export function MorphEffectsPanel({
             }
             value={settings.maskMode}
           >
-            <optgroup label="Featured Reveals">
+            <optgroup label="Featured Fractal Reveals">
               <option value="serpentLattice">Ribbon Lattice Reveal</option>
               <option value="girihTiles">Girih Tiles Reveal</option>
               <option value="chrysanthemumTunnel">Radial Bloom Tunnel Reveal</option>
@@ -211,13 +216,13 @@ export function MorphEffectsPanel({
               <option value="kleinRibbonBloom">Klein Ribbon Bloom Reveal</option>
               <option value="harmonicKleinBloom">Harmonic Klein Bloom Reveal</option>
             </optgroup>
-            <optgroup label="IFS & Tessellation Reveals">
+            <optgroup label="IFS & Tessellation Fractal Reveals">
               <option value="squareIfs">Square IFS Reveal</option>
               <option value="hexIfs">Hex IFS Reveal</option>
               <option value="truchetMaze">Truchet Maze Reveal</option>
               <option value="domainWarp">Domain Warp Reveal</option>
             </optgroup>
-            <optgroup label="Recursive Geometry Reveals">
+            <optgroup label="Recursive Geometry Fractal Reveals">
               <option value="flowerOfLife">Flower of Life Reveal</option>
               <option value="breathingGrid">Breathing Grid Reveal</option>
               <option value="fractalVortex">Fractal Vortex Reveal</option>
@@ -231,7 +236,7 @@ export function MorphEffectsPanel({
               <option value="stainedGlassWeb">Stained Glass Web Reveal</option>
               <option value="dendriteBloom">Dendrite Bloom Reveal</option>
             </optgroup>
-            <optgroup label="Deep Fractal & Noise Reveals">
+            <optgroup label="Deep Noise Fractal Reveals">
               <option value="mandelbulbBloom">Mandelbulb Bloom Reveal</option>
               <option value="mengerTunnel">Menger Tunnel Reveal</option>
               <option value="juliaOrbitWeb">Julia Orbit Web Reveal</option>
@@ -263,7 +268,7 @@ export function MorphEffectsPanel({
               <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal</option>
               <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal</option>
             </optgroup>
-            <optgroup label="Star Geometry Reveals">
+            <optgroup label="Star Geometry Fractal Reveals">
               <option value="arabicStarEight">Arabic 8 Point Star Reveal</option>
               <option value="arabicStarTen">Arabic 10 Point Star Reveal</option>
               <option value="arabicStarTwelve">Arabic 12 Point Star Reveal</option>

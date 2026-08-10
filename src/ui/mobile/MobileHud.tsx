@@ -7,6 +7,7 @@ import type { PerformanceDiagnosticsState } from "../../performance/performanceT
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { AppStatusSurface } from "../AppStatusSurface";
+import { PRODUCT_TERMS } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { EffectsTab, FractalRevealsTab, MorphTab } from "./MobileEffectTabs";
 import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
@@ -113,6 +114,6 @@ export function MobileHud({
 
 function readTabLabel(tab: MobileTab): string {
   if (tab === "effects") return "FX";
-  if (tab === "reveals") return "Reveals";
+  if (tab === "reveals") return PRODUCT_TERMS.fractalReveals;
   return tab.charAt(0).toUpperCase() + tab.slice(1);
 }

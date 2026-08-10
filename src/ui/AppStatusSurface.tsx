@@ -6,6 +6,7 @@ import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectMode, SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
+import { PRODUCT_TERMS } from "./productTerminology";
 import type { XRMenuState } from "./xr/useXRMenu";
 
 export function AppStatusSurface({
@@ -167,21 +168,21 @@ export function readMorphStatusChip(settings: MorphEffectSettings): StatusChip |
     return {
       label:
         settings.playbackMode === "play"
-          ? `${pattern} · Fractal Reveal · Playing · ${progress}`
-          : `${pattern} · Fractal Reveal · ${progress}`,
+          ? `${pattern} · ${PRODUCT_TERMS.fractalReveal} · Playing · ${progress}`
+          : `${pattern} · ${PRODUCT_TERMS.fractalReveal} · ${progress}`,
       tone: settings.playbackMode === "play" ? "active" : "default",
     };
   }
 
   if (settings.playbackMode === "play") {
     return {
-      label: `${pattern} · Morph Playback · ${progress}`,
+      label: `${pattern} · ${PRODUCT_TERMS.morphPlayback} · ${progress}`,
       tone: "active",
     };
   }
 
   return {
-    label: `Idle Morph · ${pattern} · ${progress}`,
+    label: `${PRODUCT_TERMS.idleMorph} · ${pattern} · ${progress}`,
     tone: "default",
   };
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AppEnvironment } from "../config/env";
+import { PRODUCT_TERMS } from "./productTerminology";
 
 const PROJECT_GITHUB_URL = "https://github.com/VibrantNebula/3DGS_Morphlab";
 const FRACTAL_DOCS_URL = `${PROJECT_GITHUB_URL}/blob/v0.7.0/mobile-universal-input/docs/fractal-effects.md`;
@@ -72,11 +73,11 @@ export function HelpAbout({
             </p>
           </HelpSection>
 
-          <HelpSection title="Reveals vs Morph Effects">
+          <HelpSection title={`${PRODUCT_TERMS.fractalReveals} vs ${PRODUCT_TERMS.morphEffects}`}>
             <p>
-              Fractal Reveals are zero-to-one creation tools that reveal a target scene from black
-              with fractal masks. Morph Effects are spatial or volumetric transformations between
-              scenes or through a scene.
+              {PRODUCT_TERMS.fractalReveals} are zero-to-one creation tools that reveal a target
+              scene from black with fractal masks. {PRODUCT_TERMS.morphEffects} are spatial or
+              volumetric transformations between scenes or through a scene.
             </p>
             <a href={FRACTAL_DOCS_URL} rel="noreferrer" target="_blank">
               Read the fractal effects documentation
