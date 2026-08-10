@@ -54,9 +54,9 @@ export function DemosTab({
   readonly presets: readonly DemoPreset[];
 }) {
   return (
-    <section className="mobile-hud__section mobile-hud__demo-list">
+    <section aria-busy={busy} className="mobile-hud__section mobile-hud__demo-list">
       {presets.map((preset) => (
-        <button disabled={busy} key={preset.id} onClick={() => onApplyPreset(preset)} type="button">
+        <button key={preset.id} onClick={() => onApplyPreset(preset)} type="button">
           {preset.label}
         </button>
       ))}

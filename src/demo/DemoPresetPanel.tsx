@@ -43,7 +43,7 @@ export function DemoPresetPanel({
         Demo
       </button>
       {open ? (
-        <div className="demo-presets__panel">
+        <div aria-busy={busy} className="demo-presets__panel">
           <h2>Demos</h2>
           <div className="demo-presets__actions">
             {presets.map((preset) => (
@@ -51,7 +51,6 @@ export function DemoPresetPanel({
                 className={
                   preset.id === activePresetId ? "demo-presets__action-button--active" : undefined
                 }
-                disabled={busy}
                 key={preset.id}
                 type="button"
                 onClick={() => onApplyPreset(preset)}

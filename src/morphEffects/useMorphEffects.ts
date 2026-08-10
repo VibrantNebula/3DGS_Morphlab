@@ -5,6 +5,7 @@ import { clampMorphEffectSettings, cloneDefaultMorphEffectSettings } from "./mor
 import type { MorphEffectSettings, MorphEffectsState } from "./morphEffectTypes";
 
 const UI_REFRESH_MS = 100;
+const MAX_PLAYBACK_DELTA_SECONDS = 0.1;
 
 export function useMorphEffects(): MorphEffectsState {
   const [settings, setSettings] = useState(cloneDefaultMorphEffectSettings);
@@ -86,7 +87,8 @@ export function useMorphEffects(): MorphEffectsState {
         return;
       }
 
-      const nextElapsedSeconds = current.elapsedSeconds + Math.max(0, deltaSeconds);
+      const nextElapsedSeconds =
+        current.elapsedSeconds + Math.min(Math.max(0, deltaSeconds), MAX_PLAYBACK_DELTA_SECONDS);
       const nextProgress = readTimelineProgress({
         durationSeconds: current.durationSeconds,
         elapsedSeconds: nextElapsedSeconds,

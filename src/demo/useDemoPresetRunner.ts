@@ -119,14 +119,25 @@ async function runPreset({
     }
     applyPerformanceSettings(performance, preset);
 
-    if (preset.mode === "morphTransition" || preset.mode === "morphReveal") {
+    if (preset.mode === "morphReveal") {
+      resetMorphState(morphEffects);
+      menu.loadSceneById(preset.currentSceneId);
+      applyMorphSettings(morphEffects, preset, { progress: 0, playbackMode: "manual" });
+      applySplatEffectSettings(splatEffects, preset);
+      morphEffects.seekProgress(0);
+      morphEffects.setValue("sourceMode", "black");
+      morphEffects.setValue("enabled", true);
+      setFadeVisible(false);
+      morphEffects.play();
+      setFocusSignal((value) => value + 1);
+      return;
+    }
+
+    if (preset.mode === "morphTransition") {
       setFadeVisible(true);
       await delay(450);
       if (!isCurrent()) return;
-      morphEffects.setValue("enabled", false);
-      morphEffects.setValue("targetSceneId", null);
-      morphEffects.setValue("progress", 0);
-      morphEffects.setValue("elapsedSeconds", 0);
+      resetMorphState(morphEffects);
       menu.loadSceneById(preset.currentSceneId);
       await delay(900);
       if (!isCurrent()) return;
@@ -170,6 +181,7 @@ function resetRuntimeState({
 }) {
   morphEffects.setValue("enabled", false);
   morphEffects.setValue("targetSceneId", null);
+  morphEffects.setValue("playbackMode", "manual");
   morphEffects.setValue("progress", 0);
   morphEffects.setValue("elapsedSeconds", 0);
   morphEffects.setValue("sourceMode", "scene");
@@ -178,21 +190,25 @@ function resetRuntimeState({
   performance.setForceLowResolution(false);
 }
 
-function applyMorphSettings(morphEffects: MorphEffectsState, preset: DemoPreset) {
+function applyMorphSettings(
+  morphEffects: MorphEffectsState,
+  preset: DemoPreset,
+  overrides: Partial<Pick<NonNullable<DemoPreset["morph"]>, "playbackMode" | "progress">> = {},
+) {
   if (!preset.morph) {
-    morphEffects.setValue("enabled", false);
-    morphEffects.setValue("targetSceneId", null);
-    morphEffects.setValue("progress", 0);
-    morphEffects.setValue("elapsedSeconds", 0);
+    resetMorphState(morphEffects);
     return;
   }
+
+  const progress = overrides.progress ?? preset.morph.progress;
+  const playbackMode = overrides.playbackMode ?? preset.morph.playbackMode;
 
   morphEffects.setValue("targetSceneId", preset.targetSceneId);
   morphEffects.setValue("maskMode", preset.morph.maskMode);
   morphEffects.setValue("playbackCurve", preset.morph.playbackCurve);
-  morphEffects.setValue("playbackMode", preset.morph.playbackMode);
-  morphEffects.setValue("progress", preset.morph.progress);
-  morphEffects.setValue("elapsedSeconds", preset.morph.progress * preset.morph.durationSeconds);
+  morphEffects.setValue("playbackMode", playbackMode);
+  morphEffects.setValue("progress", progress);
+  morphEffects.setValue("elapsedSeconds", progress * preset.morph.durationSeconds);
   morphEffects.setValue("durationSeconds", preset.morph.durationSeconds);
   morphEffects.setValue("assetMode", preset.morph.assetMode);
   morphEffects.setValue("invert", preset.morph.invert);
@@ -206,6 +222,10 @@ function applyMorphSettings(morphEffects: MorphEffectsState, preset: DemoPreset)
   morphEffects.setValue("sourceMode", preset.morph.sourceMode);
   morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
   morphEffects.setValue("enabled", preset.morph.enabled);
+}
+
+function resetMorphState(morphEffects: MorphEffectsState) {
+  morphEffects.reset();
 }
 
 function applySplatEffectSettings(splatEffects: SplatEffectsState, preset: DemoPreset) {
