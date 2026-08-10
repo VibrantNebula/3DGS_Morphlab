@@ -1,7 +1,7 @@
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import { useAudioReactiveSnapshot } from "../audio/useAudioReactivity";
 import type { CameraPathRecorderState } from "../camera/useCameraPathRecorder";
-import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
+import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectMode, SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
@@ -118,20 +118,9 @@ function readStatusChips({
 }: StatusChipInput): readonly StatusChip[] {
   const chips: StatusChip[] = [];
 
-  if (morphSettings.enabled && morphSettings.sourceMode === "black") {
-    chips.push({
-      label: `Reveal ${formatPercent(morphSettings.progress)} · ${formatModeLabel(
-        morphSettings.maskMode,
-      )}${morphSettings.playbackMode === "play" ? " playing" : ""}`,
-      tone: morphSettings.playbackMode === "play" ? "active" : "default",
-    });
-  } else if (morphSettings.enabled) {
-    chips.push({
-      label: `Morph ${formatPercent(morphSettings.progress)} · ${formatModeLabel(
-        morphSettings.maskMode,
-      )}`,
-      tone: "active",
-    });
+  const morphChip = readMorphStatusChip(morphSettings);
+  if (morphChip) {
+    chips.push(morphChip);
   }
 
   if (audioReactivity.settings.enabled) {
@@ -164,6 +153,37 @@ function readStatusChips({
   }
 
   return chips.slice(0, 3);
+}
+
+export function readMorphStatusChip(settings: MorphEffectSettings): StatusChip | null {
+  if (!settings.enabled) {
+    return null;
+  }
+
+  const pattern = formatModeLabel(settings.maskMode);
+  const progress = formatPercent(settings.progress);
+
+  if (settings.sourceMode === "black") {
+    return {
+      label:
+        settings.playbackMode === "play"
+          ? `${pattern} · Fractal Reveal · Playing · ${progress}`
+          : `${pattern} · Fractal Reveal · ${progress}`,
+      tone: settings.playbackMode === "play" ? "active" : "default",
+    };
+  }
+
+  if (settings.playbackMode === "play") {
+    return {
+      label: `${pattern} · Morph Playback · ${progress}`,
+      tone: "active",
+    };
+  }
+
+  return {
+    label: `Idle Morph · ${pattern} · ${progress}`,
+    tone: "default",
+  };
 }
 
 function readAssetIdentity(menu: XRMenuState): string {

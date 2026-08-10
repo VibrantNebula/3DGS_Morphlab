@@ -357,6 +357,10 @@ canvas {
   writing-mode: vertical-rl;
 }
 
+.help-about--launcher-hidden .help-about__button {
+  display: none;
+}
+
 .help-about__button:hover,
 .help-about__close:hover {
   background: #102233;

@@ -12,7 +12,7 @@ import { useDemoPresetRunner } from "../demo/useDemoPresetRunner";
 import { useWebcamHandField } from "../handTracking/useWebcamHandField";
 import { DesktopInputAdapter } from "../input/DesktopInputAdapter";
 import { InputRouter } from "../input/InputRouter";
-import { useTouchLayout } from "../input/useInputPlatform";
+import { useTouchControlsAvailable, useTouchLayout } from "../input/useInputPlatform";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -64,6 +64,7 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const inputRouter = useMemo(() => new InputRouter(), []);
   const isTouchLayout = useTouchLayout();
+  const touchControlsAvailable = useTouchControlsAvailable();
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
   const helpAboutOpen = activeOverlay === "help";
   const mobileSettingsOpen = activeOverlay === "mobileControls";
@@ -402,7 +403,9 @@ export function MorphLabApp() {
             scenes={scenes}
             splatEffects={splatEffects}
           />
-          <MobileTouchControls hidden={mobileSettingsOpen} router={inputRouter} />
+          {touchControlsAvailable ? (
+            <MobileTouchControls hidden={mobileSettingsOpen} router={inputRouter} />
+          ) : null}
         </>
       ) : (
         <>
@@ -441,6 +444,7 @@ export function MorphLabApp() {
       )}
       <HelpAbout
         environment={environment}
+        launcherHidden={activeOverlay === "demo"}
         onOpenChange={(open) => setActiveOverlay(open ? "help" : null)}
         open={helpAboutOpen}
       />

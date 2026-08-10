@@ -121,10 +121,10 @@ export function DesktopHud({
           ) : null}
           <button
             aria-expanded={controlsVisible}
-            aria-label={controlsVisible ? "Hide settings" : "Show settings"}
+            aria-label={controlsVisible ? "Hide control panel" : "Show control panel"}
             className="desktop-hud__collapse-button"
             onClick={() => setControlsVisible((visible) => !visible)}
-            title={controlsVisible ? "Hide settings" : "Show settings"}
+            title={controlsVisible ? "Hide control panel" : "Show control panel"}
             type="button"
           >
             ⚙
@@ -186,46 +186,6 @@ export function DesktopHud({
               </div>
             </details>
 
-            <SceneAnchorPanel
-              currentScene={currentScene}
-              sceneAnchor={sceneAnchor}
-              scenes={scenes}
-            />
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <span className="desktop-hud__summary-label">Cinematic Camera</span>
-              </summary>
-              <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
-            </details>
-
-            <details
-              className="desktop-hud__details"
-              onToggle={(event) => setDisplacementOpen(event.currentTarget.open)}
-              open={displacementOpen}
-            >
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={displacementActive}>
-                  Displacement Effects
-                </EffectSummaryLabel>
-              </summary>
-              <SplatEffectsPanel splatEffects={splatEffects} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
-              </summary>
-              <AudioReactivityPanel audio={audioReactivity} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={webcamActive}>Experimental Webcam</EffectSummaryLabel>
-              </summary>
-              <WebcamHandFieldPanel webcamHandField={webcamHandField} />
-            </details>
-
             <details
               className="desktop-hud__details"
               onToggle={(event) => setExperimentalMorphOpen(event.currentTarget.open)}
@@ -255,6 +215,46 @@ export function DesktopHud({
                 onImportScene={onImportScene}
                 scenes={scenes}
               />
+            </details>
+
+            <details
+              className="desktop-hud__details"
+              onToggle={(event) => setDisplacementOpen(event.currentTarget.open)}
+              open={displacementOpen}
+            >
+              <summary className="desktop-hud__details-summary">
+                <EffectSummaryLabel active={displacementActive}>
+                  Displacement Effects
+                </EffectSummaryLabel>
+              </summary>
+              <SplatEffectsPanel splatEffects={splatEffects} />
+            </details>
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
+              </summary>
+              <AudioReactivityPanel audio={audioReactivity} />
+            </details>
+
+            <SceneAnchorPanel
+              currentScene={currentScene}
+              sceneAnchor={sceneAnchor}
+              scenes={scenes}
+            />
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <span className="desktop-hud__summary-label">Cinematic Camera</span>
+              </summary>
+              <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
+            </details>
+
+            <details className="desktop-hud__details">
+              <summary className="desktop-hud__details-summary">
+                <EffectSummaryLabel active={webcamActive}>Experimental Webcam</EffectSummaryLabel>
+              </summary>
+              <WebcamHandFieldPanel webcamHandField={webcamHandField} />
             </details>
 
             <details className="desktop-hud__details">
