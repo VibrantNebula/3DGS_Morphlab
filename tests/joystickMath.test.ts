@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { normalizeJoystick } from "../src/input/joystickMath";
+import { mapTouchLookToCamera, normalizeJoystick } from "../src/input/joystickMath";
+
+describe("mapTouchLookToCamera", () => {
+  it("maps left and up touch input to the camera's yaw and pitch conventions", () => {
+    expect(mapTouchLookToCamera({ x: -0.8, y: -0.6 })).toEqual({ x: 0.8, y: 0.6 });
+  });
+
+  it("maps right and down touch input to the camera's yaw and pitch conventions", () => {
+    expect(mapTouchLookToCamera({ x: 0.8, y: 0.6 })).toEqual({ x: -0.8, y: -0.6 });
+  });
+});
 
 describe("normalizeJoystick", () => {
   it("returns an idle vector inside the deadzone", () => {

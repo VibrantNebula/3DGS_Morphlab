@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { InputRouter } from "../../input/InputRouter";
-import type { JoystickVector } from "../../input/joystickMath";
+import { type JoystickVector, mapTouchLookToCamera } from "../../input/joystickMath";
 import { VirtualJoystick } from "./VirtualJoystick";
 
 export function MobileTouchControls({
@@ -19,10 +19,11 @@ export function MobileTouchControls({
       router.clearSource("touch");
       return;
     }
+    const cameraLook = mapTouchLookToCamera({ x: look.x, y: look.y });
     router.setMotion("touch", {
       elevate,
-      lookX: look.x,
-      lookY: -look.y,
+      lookX: cameraLook.x,
+      lookY: cameraLook.y,
       moveX: move.x,
       moveZ: move.y,
     });

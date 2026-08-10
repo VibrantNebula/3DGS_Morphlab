@@ -3,6 +3,13 @@ export interface JoystickVector {
   readonly y: number;
 }
 
+export function mapTouchLookToCamera(look: JoystickVector): JoystickVector {
+  return {
+    x: -look.x,
+    y: -look.y,
+  };
+}
+
 export function normalizeJoystick(
   pointerX: number,
   pointerY: number,
