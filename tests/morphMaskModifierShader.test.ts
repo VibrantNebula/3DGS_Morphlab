@@ -14,4 +14,14 @@ describe("morph mask modifier shader source", () => {
     expect(source).toContain("completionBlend = smoothstep(0.96, 1.0");
     expect(source).not.toContain("morphLabRevealCurve");
   });
+
+  it("keeps the experimental fractal displacement on the moving target edge", () => {
+    const source = readFileSync(SHADER_SOURCE_PATH, "utf8");
+
+    expect(source).toContain("experimentalDisplacementEnabled");
+    expect(source).toContain("${inputs.experimentalDisplacementEnabled} > 0.5");
+    expect(source).toContain("${inputs.role} > 0.5");
+    expect(source).toContain("float displacementSettle = 1.0 - smoothstep(0.78, 1.0");
+    expect(source).toContain("${inputs.experimentalDisplacement} *");
+  });
 });

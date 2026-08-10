@@ -8,6 +8,7 @@ describe("demo presets", () => {
       "Idle Fractals",
       "Scene to Scene Morph",
       "Displacement Reveal",
+      "Fractal + Displacement Reveal (Experimental)",
       "Continuous Displacement (Debug Off)",
       "Continuous Displacement (Debug On)",
     ]);

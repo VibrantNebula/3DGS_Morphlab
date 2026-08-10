@@ -222,6 +222,14 @@ function applyMorphSettings(
   morphEffects.setValue("assetMode", preset.morph.assetMode);
   morphEffects.setValue("invert", preset.morph.invert);
   morphEffects.setValue("debugField", preset.morph.debugField);
+  morphEffects.setValue(
+    "experimentalFractalDisplacementEnabled",
+    preset.morph.experimentalFractalDisplacementEnabled,
+  );
+  morphEffects.setValue(
+    "experimentalFractalDisplacementMeters",
+    preset.morph.experimentalFractalDisplacementMeters,
+  );
   morphEffects.setValue("reverseFractalDirection", preset.morph.reverseFractalDirection);
   morphEffects.setValue("centerX", preset.morph.centerX);
   morphEffects.setValue("centerY", preset.morph.centerY);

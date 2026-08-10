@@ -86,6 +86,8 @@ export interface MorphEffectSettings {
   readonly durationSeconds: number;
   readonly elapsedSeconds: number;
   readonly enabled: boolean;
+  readonly experimentalFractalDisplacementEnabled: boolean;
+  readonly experimentalFractalDisplacementMeters: number;
   readonly invert: boolean;
   readonly maskMode: MorphMaskMode;
   readonly playbackMode: MorphPlaybackMode;

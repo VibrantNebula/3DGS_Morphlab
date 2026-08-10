@@ -14,6 +14,7 @@ describe("product terminology", () => {
     expect(PRODUCT_TERMS.continuousDisplacement).toBe("Continuous Displacement");
     expect(PRODUCT_TERMS.fractalReveals).toBe("Fractal Reveals");
     expect(PRODUCT_TERMS.fractalReveal).toBe("Fractal Reveal");
+    expect(PRODUCT_TERMS.fractalDisplacementReveal).toBe("Fractal + Displacement Reveal");
     expect(PRODUCT_TERMS.morphEffects).toBe("Morph Effects");
     expect(PRODUCT_TERMS.idleMorph).toBe("Idle Morph");
     expect(PRODUCT_TERMS.idleFractals).toBe("Idle Fractals");

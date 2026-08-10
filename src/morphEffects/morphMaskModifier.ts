@@ -14,6 +14,8 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
   const centerUniform = dyno.dynoVec3(new Vector3());
   const debugUniform = dyno.dynoFloat(0);
   const invertUniform = dyno.dynoFloat(0);
+  const experimentalDisplacementEnabledUniform = dyno.dynoFloat(0);
+  const experimentalDisplacementUniform = dyno.dynoFloat(0.72);
   const maskModeUniform = dyno.dynoFloat(0);
   const progressUniform = dyno.dynoFloat(0);
   const radiusUniform = dyno.dynoFloat(2.5);
@@ -500,6 +502,8 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
         inTypes: {
           center: "vec3",
           debugField: "float",
+          experimentalDisplacement: "float",
+          experimentalDisplacementEnabled: "float",
           gsplat: dyno.Gsplat,
           invert: "float",
           maskMode: "float",
@@ -575,6 +579,24 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               edgeBand = max(edgeBand, detailEdge * detailStage * (1.0 - step(0.999, ${inputs.progress})));
             }
 
+            if (${inputs.experimentalDisplacementEnabled} > 0.5 && ${inputs.role} > 0.5) {
+              vec3 displacementP = ${inputs.gsplat}.center - ${inputs.center};
+              vec3 radialDirection = normalize(displacementP + vec3(0.0001, 0.0002, 0.0003));
+              vec3 fractalDirection = normalize(vec3(
+                sin(displacementP.y * 2.3 + ${inputs.time}),
+                cos(displacementP.z * 1.9 - ${inputs.time} * 0.7),
+                sin(displacementP.x * 2.1 + ${inputs.time} * 0.5)
+              ) + radialDirection * 0.7);
+              float displacementStartup = smoothstep(0.0, 0.05, ${inputs.progress});
+              float displacementSettle = 1.0 - smoothstep(0.78, 1.0, ${inputs.progress});
+              ${outputs.gsplat}.center = ${inputs.gsplat}.center +
+                fractalDirection *
+                ${inputs.experimentalDisplacement} *
+                edgeBand *
+                displacementStartup *
+                displacementSettle;
+            }
+
             vec3 shaderColor = ${outputs.gsplat}.rgba.rgb;
             if (${inputs.shaderStyle} > 1.5) {
               shaderColor = morphLabPlasmaColor(${inputs.gsplat}.center, ${inputs.center}, ${inputs.time}, edgeBand);
@@ -599,6 +621,8 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
       return maskDyno.apply({
         center: centerUniform,
         debugField: debugUniform,
+        experimentalDisplacement: experimentalDisplacementUniform,
+        experimentalDisplacementEnabled: experimentalDisplacementEnabledUniform,
         gsplat,
         invert: invertUniform,
         maskMode: maskModeUniform,
@@ -617,6 +641,10 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
     update: (settings) => {
       centerUniform.value.set(settings.centerX, settings.centerY, settings.centerZ);
       debugUniform.value = settings.debugField ? 1 : 0;
+      experimentalDisplacementEnabledUniform.value = settings.experimentalFractalDisplacementEnabled
+        ? 1
+        : 0;
+      experimentalDisplacementUniform.value = settings.experimentalFractalDisplacementMeters;
       invertUniform.value = settings.invert ? 1 : 0;
       maskModeUniform.value = readMaskModeIndex(settings.maskMode);
       progressUniform.value = readAnimatedTimelineProgress({

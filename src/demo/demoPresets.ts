@@ -1,3 +1,4 @@
+import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../experimental/fractalDisplacementReveal";
 import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
 import type { PerformanceSettings } from "../performance/performanceTypes";
 import { BUILT_IN_SCENE_ALIGNMENTS } from "../sceneAnchor/builtInSceneAlignments";
@@ -29,6 +30,8 @@ export interface DemoPreset {
     | "debugField"
     | "durationSeconds"
     | "enabled"
+    | "experimentalFractalDisplacementEnabled"
+    | "experimentalFractalDisplacementMeters"
     | "idleAnimationAmount"
     | "invert"
     | "maskMode"
@@ -97,6 +100,9 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       debugField: false,
       durationSeconds: 6,
       enabled: true,
+      experimentalFractalDisplacementEnabled: false,
+      experimentalFractalDisplacementMeters:
+        EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
       idleAnimationAmount: 1,
       invert: false,
       maskMode: "girihTiles",
@@ -125,6 +131,9 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       debugField: false,
       durationSeconds: 4,
       enabled: true,
+      experimentalFractalDisplacementEnabled: false,
+      experimentalFractalDisplacementMeters:
+        EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
       idleAnimationAmount: 1,
       invert: false,
       maskMode: "girihTiles",
@@ -168,6 +177,9 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       debugField: false,
       durationSeconds: 6,
       enabled: true,
+      experimentalFractalDisplacementEnabled: false,
+      experimentalFractalDisplacementMeters:
+        EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
       idleAnimationAmount: 1,
       invert: false,
       maskMode: "chrysanthemumTunnel",
@@ -221,6 +233,47 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       },
     },
   },
+  ...(EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.enabled
+    ? [
+        {
+          id: "fractal-displacement-reveal",
+          label: EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.label,
+          description: EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.description,
+          mode: "morphReveal" as const,
+          currentSceneId: "neon-cyberpunk-study-enclave",
+          focusPanel: "experimentalMorph" as const,
+          targetSceneId: "neon-cyberpunk-study-enclave",
+          morph: {
+            assetMode: "forceLR" as const,
+            centerX: 0,
+            centerY: 0,
+            centerZ: 0,
+            debugField: false,
+            durationSeconds: 7,
+            enabled: true,
+            experimentalFractalDisplacementEnabled: true,
+            experimentalFractalDisplacementMeters:
+              EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
+            idleAnimationAmount: 1,
+            invert: false,
+            maskMode: "girihTiles" as const,
+            playbackCurve: "once" as const,
+            playbackMode: "manual" as const,
+            progress: 0,
+            radiusMeters: 1000,
+            reverseFractalDirection: false,
+            softnessMeters: 0.5,
+            sourceMode: "black" as const,
+          },
+          performance: {
+            forceLowResolution: true,
+          },
+          sceneAlignment: {
+            "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,
+          },
+        },
+      ]
+    : []),
   {
     id: "displacement-debug-off",
     label: `${PRODUCT_TERMS.continuousDisplacement} (Debug Off)`,

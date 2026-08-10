@@ -1,6 +1,6 @@
 {
   "name": "morph-lab",
-  "version": "0.8.23",
+  "version": "0.8.24",
   "private": true,
   "type": "module",
   "description": "Morph Lab: cinematic Gaussian Splat scenes and shader-driven visual effects for desktop and mobile web.",

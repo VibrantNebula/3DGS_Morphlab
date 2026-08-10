@@ -5,6 +5,7 @@ import {
   cycleDeckValue,
   readDisplacementRevealPatternLabel,
 } from "../../demo/demoEffectDecks";
+import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../../experimental/fractalDisplacementReveal";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
@@ -389,6 +390,38 @@ export function FractalRevealsTab({
         step={0.25}
         value={settings.durationSeconds}
       />
+      {EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.enabled ? (
+        <>
+          <label
+            className={`mobile-hud__toggle mobile-hud__toggle--${settings.experimentalFractalDisplacementEnabled ? "on" : "off"}`}
+          >
+            <input
+              checked={settings.experimentalFractalDisplacementEnabled}
+              onChange={(event) =>
+                morphEffects.setValue(
+                  "experimentalFractalDisplacementEnabled",
+                  event.currentTarget.checked,
+                )
+              }
+              type="checkbox"
+            />
+            Fractal Displacement{" "}
+            {settings.experimentalFractalDisplacementEnabled ? "Enabled" : "Disabled"}
+          </label>
+          {settings.experimentalFractalDisplacementEnabled ? (
+            <MobileSlider
+              label={`Displacement ${settings.experimentalFractalDisplacementMeters.toFixed(2)}m`}
+              max={EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.maxDisplacementMeters}
+              min={0}
+              onChange={(value) =>
+                morphEffects.setValue("experimentalFractalDisplacementMeters", value)
+              }
+              step={0.05}
+              value={settings.experimentalFractalDisplacementMeters}
+            />
+          ) : null}
+        </>
+      ) : null}
       <div className="mobile-hud__button-row mobile-hud__button-row--two">
         <button
           disabled={!settings.targetSceneId}

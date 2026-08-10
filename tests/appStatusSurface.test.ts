@@ -54,4 +54,18 @@ describe("AppStatusSurface", () => {
       })?.label,
     ).toBe("Idle Morph · Girih Tiles · 50%");
   });
+
+  it("labels the experimental combined reveal distinctly", () => {
+    expect(
+      readMorphStatusChip({
+        ...DEFAULT_MORPH_EFFECT_SETTINGS,
+        enabled: true,
+        experimentalFractalDisplacementEnabled: true,
+        maskMode: "girihTiles",
+        playbackMode: "play",
+        progress: 0.34,
+        sourceMode: "black",
+      })?.label,
+    ).toBe("Girih Tiles · Fractal + Displacement Reveal · Playing · 34%");
+  });
 });

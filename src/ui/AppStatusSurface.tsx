@@ -179,11 +179,14 @@ export function readMorphStatusChip(settings: MorphEffectSettings): StatusChip |
   const progress = formatPercent(settings.progress);
 
   if (settings.sourceMode === "black") {
+    const modeLabel = settings.experimentalFractalDisplacementEnabled
+      ? PRODUCT_TERMS.fractalDisplacementReveal
+      : PRODUCT_TERMS.fractalReveal;
     return {
       label:
         settings.playbackMode === "play"
-          ? `${pattern} · ${PRODUCT_TERMS.fractalReveal} · Playing · ${progress}`
-          : `${pattern} · ${PRODUCT_TERMS.fractalReveal} · ${progress}`,
+          ? `${pattern} · ${modeLabel} · Playing · ${progress}`
+          : `${pattern} · ${modeLabel} · ${progress}`,
       tone: settings.playbackMode === "play" ? "active" : "default",
     };
   }

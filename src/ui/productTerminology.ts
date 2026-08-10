@@ -3,6 +3,7 @@ export const PRODUCT_TERMS = {
   displacementReveal: "Displacement Reveal",
   displacementReveals: "Displacement Reveals",
   fractalReveal: "Fractal Reveal",
+  fractalDisplacementReveal: "Fractal + Displacement Reveal",
   fractalReveals: "Fractal Reveals",
   idleFractals: "Idle Fractals",
   idleMorph: "Idle Morph",

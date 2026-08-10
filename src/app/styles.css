@@ -1949,6 +1949,10 @@ canvas {
     min-height: 54px;
   }
 
+  .mobile-hud__demo-list .demo-preset-button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .mobile-hud__demo-list .demo-preset-button__tooltip {
     display: none;
   }

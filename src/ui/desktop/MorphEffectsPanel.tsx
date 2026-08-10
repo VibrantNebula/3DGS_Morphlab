@@ -4,6 +4,7 @@ import {
   SCENE_EFFECT_RADIUS_MAX_METERS,
   SCENE_EFFECT_RADIUS_MIN_METERS,
 } from "../../config/effectScale";
+import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../../experimental/fractalDisplacementReveal";
 import type {
   MorphEffectsState,
   MorphMaskMode,
@@ -412,18 +413,57 @@ export function MorphEffectsPanel({
         {settings.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
       </ToggleStatusLabel>
       {isFractalReveal ? (
-        <ToggleStatusLabel enabled={settings.reverseFractalDirection}>
-          <input
-            checked={settings.reverseFractalDirection}
-            onChange={(event) =>
-              morphEffects.setValue("reverseFractalDirection", event.currentTarget.checked)
-            }
-            type="checkbox"
-          />
-          {settings.reverseFractalDirection
-            ? "Reverse Fractal Direction Enabled"
-            : "Reverse Fractal Direction Disabled"}
-        </ToggleStatusLabel>
+        <>
+          <ToggleStatusLabel enabled={settings.reverseFractalDirection}>
+            <input
+              checked={settings.reverseFractalDirection}
+              onChange={(event) =>
+                morphEffects.setValue("reverseFractalDirection", event.currentTarget.checked)
+              }
+              type="checkbox"
+            />
+            {settings.reverseFractalDirection
+              ? "Reverse Fractal Direction Enabled"
+              : "Reverse Fractal Direction Disabled"}
+          </ToggleStatusLabel>
+          {EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.enabled ? (
+            <>
+              <ToggleStatusLabel enabled={settings.experimentalFractalDisplacementEnabled}>
+                <input
+                  checked={settings.experimentalFractalDisplacementEnabled}
+                  onChange={(event) =>
+                    morphEffects.setValue(
+                      "experimentalFractalDisplacementEnabled",
+                      event.currentTarget.checked,
+                    )
+                  }
+                  type="checkbox"
+                />
+                Fractal Displacement{" "}
+                {settings.experimentalFractalDisplacementEnabled ? "Enabled" : "Disabled"}
+              </ToggleStatusLabel>
+              {settings.experimentalFractalDisplacementEnabled ? (
+                <ControlRow
+                  label={`Experimental Displacement ${settings.experimentalFractalDisplacementMeters.toFixed(2)}m`}
+                >
+                  <input
+                    max={EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.maxDisplacementMeters}
+                    min="0"
+                    onChange={(event) =>
+                      morphEffects.setValue(
+                        "experimentalFractalDisplacementMeters",
+                        event.currentTarget.valueAsNumber,
+                      )
+                    }
+                    step="0.05"
+                    type="range"
+                    value={settings.experimentalFractalDisplacementMeters}
+                  />
+                </ControlRow>
+              ) : null}
+            </>
+          ) : null}
+        </>
       ) : null}
       <VectorNumberFields
         labels={["Center X", "Center Y", "Center Z"]}

@@ -87,6 +87,14 @@ export function HelpAbout({
             </p>
           </HelpSection>
 
+          <HelpSection title="Experimental Combined Reveal">
+            <p>
+              Fractal + Displacement Reveal uses one fractal boundary for both visibility and
+              temporary geometry movement. Tune its pattern, softness, timeline, and displacement
+              under Fractal Reveals; geometry settles back to the target scene at completion.
+            </p>
+          </HelpSection>
+
           <HelpSection title="About &amp; Credits">
             <p>
               Built with React, Three.js, React Three Fiber, Spark, and browser media APIs. XR code
