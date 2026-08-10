@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
@@ -16,18 +15,21 @@ export function DemoPresetPanel({
   activePresetId,
   busy,
   morphEffects,
+  onOpenChange,
   onApplyPreset,
+  open,
   presets,
   splatEffects,
 }: {
   readonly activePresetId: string | null;
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
+  readonly onOpenChange: (open: boolean) => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly open: boolean;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
 }) {
-  const [open, setOpen] = useState(false);
   const activePreset = presets.find((preset) => preset.id === activePresetId) ?? null;
 
   return (
@@ -36,7 +38,7 @@ export function DemoPresetPanel({
         aria-expanded={open}
         aria-label={open ? "Hide demo presets" : "Show demo presets"}
         className="demo-presets__toggle"
-        onClick={() => setOpen((visible) => !visible)}
+        onClick={() => onOpenChange(!open)}
         title={open ? "Hide demo presets" : "Show demo presets"}
         type="button"
       >

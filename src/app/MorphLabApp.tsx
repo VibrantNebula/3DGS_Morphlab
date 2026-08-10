@@ -49,6 +49,8 @@ const xrStore = createXRStore({
 
 const CAMERA_EXPORT_READY_TIMEOUT_MS = 8_000;
 const CAMERA_EXPORT_READY_SETTLE_MS = 700;
+type ActiveOverlay = "demo" | "help" | "mobileControls" | null;
+
 function exitVrSession() {
   void xrStore
     .getState()
@@ -62,8 +64,9 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const inputRouter = useMemo(() => new InputRouter(), []);
   const isTouchLayout = useTouchLayout();
-  const [helpAboutOpen, setHelpAboutOpen] = useState(false);
-  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
+  const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
+  const helpAboutOpen = activeOverlay === "help";
+  const mobileSettingsOpen = activeOverlay === "mobileControls";
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const defaultSceneAlignmentsAppliedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -389,7 +392,7 @@ export function MorphLabApp() {
             menu={menu}
             morphEffects={morphEffects}
             onApplyPreset={demos.applyPreset}
-            onOpenChange={setMobileSettingsOpen}
+            onOpenChange={(open) => setActiveOverlay(open ? "mobileControls" : null)}
             performance={performanceDiagnostics}
             presetBusy={demos.running}
             presets={DEMO_PRESETS}
@@ -425,7 +428,9 @@ export function MorphLabApp() {
             activePresetId={demos.activePresetId}
             busy={demos.running}
             morphEffects={morphEffects}
+            onOpenChange={(open) => setActiveOverlay(open ? "demo" : null)}
             onApplyPreset={demos.applyPreset}
+            open={activeOverlay === "demo"}
             presets={DEMO_PRESETS}
             splatEffects={splatEffects}
           />
@@ -433,7 +438,7 @@ export function MorphLabApp() {
       )}
       <HelpAbout
         environment={environment}
-        onOpenChange={setHelpAboutOpen}
+        onOpenChange={(open) => setActiveOverlay(open ? "help" : null)}
         open={helpAboutOpen}
       />
       <div
