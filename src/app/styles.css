@@ -572,7 +572,7 @@ canvas {
 .demo-presets {
   position: fixed;
   top: 20px;
-  right: 20px;
+  right: 72px;
   z-index: 11;
   display: grid;
   justify-items: end;
@@ -619,7 +619,14 @@ canvas {
   gap: 8px;
 }
 
-.demo-presets__actions button {
+.demo-preset-button {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.demo-presets__actions button,
+.demo-preset-button > button {
   min-height: 40px;
   border: 1px solid rgb(170 190 210 / 18%);
   border-radius: 8px;
@@ -627,6 +634,35 @@ canvas {
   color: #f4f7fa;
   font: inherit;
   cursor: pointer;
+}
+
+.demo-preset-button__tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  z-index: 30;
+  width: min(300px, calc(100vw - 420px));
+  padding: 10px 12px;
+  border: 1px solid rgb(170 190 210 / 24%);
+  border-radius: 8px;
+  background: rgb(5 10 15 / 96%);
+  color: #dce5ee;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 42%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(6px, -50%);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-preset-button:hover .demo-preset-button__tooltip,
+  .demo-preset-button:focus-within .demo-preset-button__tooltip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
 }
 
 .demo-presets__actions .demo-presets__action-button--active {
@@ -1909,8 +1945,12 @@ canvas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .mobile-hud__demo-list button {
+  .mobile-hud__demo-list .demo-preset-button > button {
     min-height: 54px;
+  }
+
+  .mobile-hud__demo-list .demo-preset-button__tooltip {
+    display: none;
   }
 
   .mobile-hud__note {

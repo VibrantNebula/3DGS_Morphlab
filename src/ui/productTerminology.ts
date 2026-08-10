@@ -1,11 +1,14 @@
 export const PRODUCT_TERMS = {
+  continuousDisplacement: "Continuous Displacement",
   displacementReveal: "Displacement Reveal",
   displacementReveals: "Displacement Reveals",
   fractalReveal: "Fractal Reveal",
   fractalReveals: "Fractal Reveals",
+  idleFractals: "Idle Fractals",
   idleMorph: "Idle Morph",
   morphEffects: "Morph Effects",
   morphPlayback: "Morph Playback",
+  sceneToSceneMorph: "Scene to Scene Morph",
 } as const;
 
 export function readFeatureCategoryTitle(

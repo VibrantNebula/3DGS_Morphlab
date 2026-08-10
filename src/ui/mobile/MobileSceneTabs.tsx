@@ -1,6 +1,7 @@
 import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraPathMath";
 import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
+import { DemoPresetButton } from "../../demo/DemoPresetButton";
 import type { DemoPreset } from "../../demo/demoPresets";
 import type { InputRouter } from "../../input/InputRouter";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
@@ -58,9 +59,7 @@ export function DemosTab({
   return (
     <section aria-busy={busy} className="mobile-hud__section mobile-hud__demo-list">
       {presets.map((preset) => (
-        <button key={preset.id} onClick={() => onApplyPreset(preset)} type="button">
-          {preset.label}
-        </button>
+        <DemoPresetButton key={preset.id} onApply={onApplyPreset} preset={preset} />
       ))}
     </section>
   );

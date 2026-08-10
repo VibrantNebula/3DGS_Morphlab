@@ -1642,5 +1642,7 @@ function readDisplacementRevealFieldMode(
       return 8;
     case "ribbonLattice":
       return 18;
+    default:
+      return readModifierMode(pattern);
   }
 }

@@ -3,6 +3,7 @@ import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
+import { DemoPresetButton } from "./DemoPresetButton";
 import {
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
@@ -52,16 +53,12 @@ export function DemoPresetPanel({
           <h2>Demos</h2>
           <div className="demo-presets__actions">
             {presets.map((preset) => (
-              <button
-                className={
-                  preset.id === activePresetId ? "demo-presets__action-button--active" : undefined
-                }
+              <DemoPresetButton
+                active={preset.id === activePresetId}
                 key={preset.id}
-                type="button"
-                onClick={() => onApplyPreset(preset)}
-              >
-                {preset.label}
-              </button>
+                onApply={onApplyPreset}
+                preset={preset}
+              />
             ))}
           </div>
           {activePreset ? (

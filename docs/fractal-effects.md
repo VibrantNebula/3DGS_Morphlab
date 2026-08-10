@@ -54,7 +54,7 @@ Implication: Fractal Reveals should manipulate `maskMode`, `progress`, `duration
 
 ### Displacement Reveals
 
-`SplatEffectSettings.mode = "displacementReveal"` selects the dedicated shader branch. The public family selector maps to existing field constructions: Girih Tiles uses the Girih decagon field, Radial Bloom uses the radial bloom field, Domain Warp uses periodic domain warping, and Ribbon Lattice uses the ribbon lattice field. These mappings reuse proven field math without exposing the mode through the regular Displacement Effects deck.
+`SplatEffectSettings.mode = "displacementReveal"` selects the dedicated shader branch. The public family selector includes every compatible tessellation/deep-fractal field from the displacement catalog. The four leading aliases map Girih Tiles to the Girih decagon field, Radial Bloom to the radial bloom field, Domain Warp to periodic domain warping, and Ribbon Lattice to the ribbon lattice field. Spatial-only modes such as Twist and the 2D/3D kaleidoscopes are excluded because they do not return the scalar field required for a reveal threshold. These mappings reuse proven field math without exposing the reveal mode through the regular Displacement Effects deck.
 
 For each splat, the field and a small spatial-order term produce a stable threshold. `smoothstep(threshold - frontWidth, threshold + frontWidth, progress)` gives monotonic opacity coverage. A band around `abs(progress - threshold)` drives displacement, and `1 - smoothstep(0.78, 1.0, progress)` settles that displacement to zero near completion. The shader forces zero coverage at progress zero and original alpha at progress one.
 

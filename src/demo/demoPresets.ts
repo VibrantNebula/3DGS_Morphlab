@@ -13,6 +13,7 @@ import { PRODUCT_TERMS } from "../ui/productTerminology";
 export type DemoFocusPanel = "displacement" | "displacementReveal" | "experimentalMorph";
 
 export interface DemoPreset {
+  readonly description: string;
   readonly id: string;
   readonly label: string;
   readonly mode: "displacementReveal" | "instant" | "morphReveal" | "morphTransition";
@@ -81,44 +82,9 @@ const GIRIH_DECAGON_DISPLACEMENT = {
 
 export const DEMO_PRESETS: readonly DemoPreset[] = [
   {
-    id: "displacement-reveal",
-    label: PRODUCT_TERMS.displacementReveal,
-    mode: "displacementReveal",
-    currentSceneId: "neon-cyberpunk-study-enclave",
-    focusPanel: "displacementReveal",
-    targetSceneId: null,
-    performance: {
-      forceLowResolution: true,
-    },
-    sceneAlignment: {
-      "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,
-    },
-    splatEffect: {
-      displacementReveal: {
-        displacementMeters: 0.85,
-        fieldScale: 2.4,
-        frontWidth: 0.12,
-        pattern: "girihTiles",
-      },
-      fractalBreathing: {
-        centerX: 0,
-        centerY: 0,
-        centerZ: 0,
-        radiusMeters: 13.4,
-      },
-      mode: "displacementReveal",
-      timeline: {
-        durationSeconds: 6,
-        elapsedSeconds: 0,
-        isPlaying: true,
-        playbackMode: "once",
-        progress: 0,
-      },
-    },
-  },
-  {
     id: "morph-reveal",
     label: PRODUCT_TERMS.fractalReveal,
+    description: `Reveal a reality from black with a fractal mask. Open ${PRODUCT_TERMS.fractalReveals} to choose the target and pattern, then shape progress, duration, radius, softness, direction, and edge style.`,
     mode: "morphReveal",
     currentSceneId: "modern-house-sunset-landscape",
     focusPanel: "experimentalMorph",
@@ -145,7 +111,8 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
   },
   {
     id: "idle-fractal-animation",
-    label: `${PRODUCT_TERMS.idleMorph}: Fractals`,
+    label: PRODUCT_TERMS.idleFractals,
+    description: `Animate a fractal field continuously within one reality. Open ${PRODUCT_TERMS.morphEffects} to browse patterns and adjust blend, motion, mask scale, and playback.`,
     mode: "instant",
     currentSceneId: "alchemists-secret-hideout",
     focusPanel: "experimentalMorph",
@@ -187,7 +154,8 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
   },
   {
     id: "morph-effect-transition",
-    label: "Scene Morph",
+    label: PRODUCT_TERMS.sceneToSceneMorph,
+    description: `Transform one reality into another. Open ${PRODUCT_TERMS.morphEffects} to select the target, mask, duration, playback curve, and edge treatment.`,
     mode: "morphTransition",
     currentSceneId: "neon-cyberpunk-study-enclave",
     focusPanel: "experimentalMorph",
@@ -217,8 +185,47 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     startDelayMs: 1000,
   },
   {
+    id: "displacement-reveal",
+    label: PRODUCT_TERMS.displacementReveal,
+    description: `Reveal one reality through a moving geometry front. Open ${PRODUCT_TERMS.displacementReveals} to cycle field families and adjust progress, duration, displacement, front width, and field scale.`,
+    mode: "displacementReveal",
+    currentSceneId: "neon-cyberpunk-study-enclave",
+    focusPanel: "displacementReveal",
+    targetSceneId: null,
+    performance: {
+      forceLowResolution: true,
+    },
+    sceneAlignment: {
+      "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,
+    },
+    splatEffect: {
+      displacementReveal: {
+        displacementMeters: 0.85,
+        fieldScale: 2.4,
+        frontWidth: 0.12,
+        pattern: "girihTiles",
+      },
+      fractalBreathing: {
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        radiusMeters: 13.4,
+      },
+      mode: "displacementReveal",
+      timeline: {
+        durationSeconds: 6,
+        elapsedSeconds: 0,
+        isPlaying: true,
+        playbackMode: "once",
+        progress: 0,
+      },
+    },
+  },
+  {
     id: "displacement-debug-off",
-    label: "Displacement (Debug Off)",
+    label: `${PRODUCT_TERMS.continuousDisplacement} (Debug Off)`,
+    description:
+      "Run a looping geometry field with original scene color. Open Displacement Effects to choose the field and adjust its timeline, displacement, radius, frequency, and family-specific controls.",
     mode: "instant",
     currentSceneId: "neon-cyberpunk-study-enclave",
     focusPanel: "displacement",
@@ -239,7 +246,9 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
   },
   {
     id: "displacement-debug-color-on",
-    label: "Displacement (Debug On)",
+    label: `${PRODUCT_TERMS.continuousDisplacement} (Debug On)`,
+    description:
+      "Run the same looping geometry field with diagnostic field color enabled. Open Displacement Effects to compare fields and tune timeline, displacement, radius, frequency, and debug visualization.",
     mode: "instant",
     currentSceneId: "neon-cyberpunk-study-enclave",
     focusPanel: "displacement",

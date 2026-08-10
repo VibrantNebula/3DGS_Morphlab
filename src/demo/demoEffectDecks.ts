@@ -1,16 +1,9 @@
 import type { MorphMaskMode } from "../morphEffects/morphEffectTypes";
-import type { DisplacementRevealPattern, SplatEffectMode } from "../splatEffects/splatEffectTypes";
-
-export const DISPLACEMENT_REVEAL_PATTERNS: readonly DisplacementRevealPattern[] = [
-  "girihTiles",
-  "radialBloom",
-  "domainWarp",
-  "ribbonLattice",
-];
-
-export function readDisplacementRevealPatternLabel(pattern: DisplacementRevealPattern): string {
-  return SPECIAL_EFFECT_LABELS[pattern] ?? splitCamelCase(pattern);
-}
+import type {
+  DisplacementRevealFieldMode,
+  DisplacementRevealPattern,
+  SplatEffectMode,
+} from "../splatEffects/splatEffectTypes";
 
 export const DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = [
   "girihTiles",
@@ -81,6 +74,34 @@ export const DEMO_DISPLACEMENT_EFFECTS: readonly SplatEffectMode[] = [
   "twist",
   "volumetricKaleidoscope",
 ];
+
+const REVEAL_ALIASED_MODES = new Set<SplatEffectMode>([
+  "flowingRibbonLattice",
+  "girihDecagon",
+  "periodicDomainWarpedTessellation",
+  "radialBloomTunnel",
+]);
+
+export const DISPLACEMENT_REVEAL_PATTERNS: readonly DisplacementRevealPattern[] = [
+  "girihTiles",
+  "radialBloom",
+  "domainWarp",
+  "ribbonLattice",
+  ...DEMO_DISPLACEMENT_EFFECTS.filter(isDisplacementRevealField),
+];
+
+export function readDisplacementRevealPatternLabel(pattern: DisplacementRevealPattern): string {
+  return SPECIAL_EFFECT_LABELS[pattern] ?? splitCamelCase(pattern);
+}
+
+function isDisplacementRevealField(mode: SplatEffectMode): mode is DisplacementRevealFieldMode {
+  return (
+    mode !== "fractalBreathing" &&
+    mode !== "twist" &&
+    mode !== "volumetricKaleidoscope" &&
+    !REVEAL_ALIASED_MODES.has(mode)
+  );
+}
 
 export function readDemoEffectLabel(mode: MorphMaskMode | SplatEffectMode): string {
   return SPECIAL_EFFECT_LABELS[mode] ?? `${splitCamelCase(mode)}`;

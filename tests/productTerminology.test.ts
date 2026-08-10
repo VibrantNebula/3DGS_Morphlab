@@ -11,11 +11,14 @@ describe("product terminology", () => {
   it("defines the canonical reveal and morph vocabulary", () => {
     expect(PRODUCT_TERMS.displacementReveals).toBe("Displacement Reveals");
     expect(PRODUCT_TERMS.displacementReveal).toBe("Displacement Reveal");
+    expect(PRODUCT_TERMS.continuousDisplacement).toBe("Continuous Displacement");
     expect(PRODUCT_TERMS.fractalReveals).toBe("Fractal Reveals");
     expect(PRODUCT_TERMS.fractalReveal).toBe("Fractal Reveal");
     expect(PRODUCT_TERMS.morphEffects).toBe("Morph Effects");
     expect(PRODUCT_TERMS.idleMorph).toBe("Idle Morph");
+    expect(PRODUCT_TERMS.idleFractals).toBe("Idle Fractals");
     expect(PRODUCT_TERMS.morphPlayback).toBe("Morph Playback");
+    expect(PRODUCT_TERMS.sceneToSceneMorph).toBe("Scene to Scene Morph");
   });
 
   it("does not expose deprecated reveal labels", () => {

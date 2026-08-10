@@ -70,11 +70,22 @@ export type SplatEffectMode =
 export type SplatEffectAxis = "x" | "xyz" | "y" | "z";
 export type SplatEffectPlaybackMode = TimelinePlaybackMode;
 
+export type DisplacementRevealFieldMode = Exclude<
+  SplatEffectMode,
+  | "displacementReveal"
+  | "fractalBreathing"
+  | "off"
+  | "screenKaleidoscope"
+  | "twist"
+  | "volumetricKaleidoscope"
+>;
+
 export type DisplacementRevealPattern =
   | "domainWarp"
   | "girihTiles"
   | "radialBloom"
-  | "ribbonLattice";
+  | "ribbonLattice"
+  | DisplacementRevealFieldMode;
 
 export interface DisplacementRevealSettings {
   readonly displacementMeters: number;
