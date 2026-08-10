@@ -2,7 +2,7 @@
 
 ## Runtime Invariants
 
-- Targets: Quest 3 WebXR and desktop browser.
+- Targets: mobile touch and desktop web first; XR retained in code for a later experimental release.
 - XR UI is spatial Three.js content; no DOM overlay inside XR.
 - Normal mode owns one base `SplatMesh` tree.
 - Morph mode temporarily owns source + target splat trees; completion promotes the target.
@@ -17,7 +17,9 @@
 env -> scene catalog -> MorphLabApp coordinator
                          |-> base SparkScene
                          |-> optional MorphScene(source + target)
-                         |-> desktop/XR UI
+                         |-> mobile/desktop/XR UI
+
+device adapter -> semantic InputRouter intent -> platform locomotion/commands
 
 scene selection -> asset policy -> Spark renderer -> SplatMesh lifecycle
 alignment state -> stable anchor Group -> splat content
@@ -36,10 +38,11 @@ diagnostic samples -> external snapshot store -> diagnostics UI only
 | `rendering` | Three/Spark objects, frame callbacks, disposal | product UI state |
 | `sceneAnchor` | per-scene alignment and viewpoint math | asset loading |
 | `splatEffects` | displacement configuration and modifiers | scene navigation |
-| `morphEffects` | source/target blend configuration and modifiers | catalog ownership |
+| `morphEffects` | source/target blend configuration, Fractal Reveals, and Morph Effect modifiers | catalog ownership |
 | `performance` | sampling and isolated snapshots | root render cadence |
 | `audio` | permissioned capture, FFT analysis, smoothed frame data | rendering, scene navigation |
-| `ui/desktop`, `ui/xr` | display and command dispatch | business/render logic |
+| `input` | semantic commands, normalized motion intent, device adapters | scene/render ownership |
+| `ui/desktop`, `ui/mobile`, `ui/xr` | display and command dispatch | business/render logic |
 | `demo` | removable preset orchestration | core scene semantics |
 
 ## State Strategy
@@ -52,6 +55,15 @@ diagnostic samples -> external snapshot store -> diagnostics UI only
 - Demo runs: cancellable `useDemoPresetRunner`; stale async work must not mutate a newer run.
 
 Do not lift timeline progress, FPS samples, or hand-tracking frames into `MorphLabApp`. That rerenders the Canvas subtree and can damage Quest frame pacing.
+
+## Input Contract
+
+- UI and device code dispatch product intent; it does not move Three objects directly.
+- `InputRouter` owns normalized motion and semantic commands such as scene navigation and reset.
+- Desktop publishes keyboard/mouse input; mobile publishes virtual-stick/touch input.
+- Non-XR camera locomotion consumes either desktop or touch intent.
+- XR command bindings use the same router; XR flight remains controller-ray-relative inside the XR rig.
+- Add new platforms by writing an adapter, not by duplicating scene/effect workflows.
 
 ## Splat Lifecycle
 
@@ -72,7 +84,7 @@ Do not lift timeline progress, FPS samples, or hand-tracking frames into `MorphL
 
 ## Performance Contract
 
-- Quest target: 72 FPS.
+- Desktop/mobile v1 target: stable interactive frame pacing on representative WebGL browsers.
 - Keep `useFrame` allocation-free and avoid React state writes per frame.
 - Call splat `update()`/dirty only while an effect changes data.
 - Keep one base world; two worlds are permitted only for an active morph.
@@ -84,10 +96,10 @@ Do not lift timeline progress, FPS samples, or hand-tracking frames into `MorphL
 ## First Files To Read
 
 1. `src/app/MorphLabApp.tsx`
-2. `src/rendering/SparkScene.tsx`
-3. `src/rendering/MorphScene.tsx`
-4. `src/services/sceneAssetSelection.ts`
-5. `src/splatEffects/useSplatEffects.ts`
-6. `src/morphEffects/useMorphEffects.ts`
-7. `src/sceneAnchor/useSceneAnchor.ts`
+2. `src/input/InputRouter.ts`
+3. `src/rendering/SparkScene.tsx`
+4. `src/rendering/MorphScene.tsx`
+5. `src/services/sceneAssetSelection.ts`
+6. `src/splatEffects/useSplatEffects.ts`
+7. `src/morphEffects/useMorphEffects.ts`
 8. `docs/integration.md`

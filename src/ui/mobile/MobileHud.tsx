@@ -1,0 +1,104 @@
+import { useState } from "react";
+import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
+import type { DemoPreset } from "../../demo/demoPresets";
+import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
+import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
+import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
+import type { SceneDefinition } from "../../types/scene";
+import type { XRMenuState } from "../xr/useXRMenu";
+import { EffectsTab, FractalRevealsTab, MorphTab } from "./MobileEffectTabs";
+import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
+
+type MobileTab = "camera" | "demos" | "effects" | "morph" | "quality" | "reveals" | "scene";
+
+export function MobileHud({
+  cameraPathRecorder,
+  currentScene,
+  isOpen,
+  menu,
+  morphEffects,
+  onApplyPreset,
+  onOpenChange,
+  performance,
+  presetBusy,
+  presets,
+  scenes,
+  splatEffects,
+}: {
+  readonly cameraPathRecorder: CameraPathRecorderState;
+  readonly currentScene: SceneDefinition | null;
+  readonly isOpen: boolean;
+  readonly menu: XRMenuState;
+  readonly morphEffects: MorphEffectsState;
+  readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly performance: PerformanceDiagnosticsState;
+  readonly presetBusy: boolean;
+  readonly presets: readonly DemoPreset[];
+  readonly scenes: readonly SceneDefinition[];
+  readonly splatEffects: SplatEffectsState;
+}) {
+  const [tab, setTab] = useState<MobileTab>("scene");
+
+  return (
+    <aside className={`mobile-hud mobile-hud--${isOpen ? "open" : "closed"}`}>
+      <header className="mobile-hud__bar">
+        <div>
+          <strong>Morph Lab</strong>
+          <span>
+            {menu.diagnostics.loadStatus === "loading"
+              ? menu.diagnostics.message
+              : currentScene?.label}
+          </span>
+        </div>
+        <button
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Close controls" : "Open controls"}
+          onClick={() => onOpenChange(!isOpen)}
+          type="button"
+        >
+          {isOpen ? "Close" : "Menu"}
+        </button>
+      </header>
+      {isOpen ? (
+        <div className="mobile-hud__sheet">
+          <nav className="mobile-hud__tabs" aria-label="Mobile tools">
+            {(["scene", "effects", "reveals", "morph", "camera", "demos", "quality"] as const).map(
+              (value) => (
+                <button
+                  aria-current={tab === value ? "page" : undefined}
+                  key={value}
+                  onClick={() => setTab(value)}
+                  type="button"
+                >
+                  {readTabLabel(value)}
+                </button>
+              ),
+            )}
+          </nav>
+          <div className="mobile-hud__content">
+            {tab === "scene" ? <SceneTab menu={menu} scenes={scenes} /> : null}
+            {tab === "effects" ? <EffectsTab splatEffects={splatEffects} /> : null}
+            {tab === "morph" ? (
+              <MorphTab currentScene={currentScene} morphEffects={morphEffects} scenes={scenes} />
+            ) : null}
+            {tab === "reveals" ? (
+              <FractalRevealsTab morphEffects={morphEffects} scenes={scenes} />
+            ) : null}
+            {tab === "camera" ? <CameraTab cameraPathRecorder={cameraPathRecorder} /> : null}
+            {tab === "demos" ? (
+              <DemosTab busy={presetBusy} onApplyPreset={onApplyPreset} presets={presets} />
+            ) : null}
+            {tab === "quality" ? <QualityTab performance={performance} /> : null}
+          </div>
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+function readTabLabel(tab: MobileTab): string {
+  if (tab === "effects") return "FX";
+  if (tab === "reveals") return "Reveals";
+  return tab.charAt(0).toUpperCase() + tab.slice(1);
+}

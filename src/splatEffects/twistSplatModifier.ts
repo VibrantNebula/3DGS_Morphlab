@@ -37,6 +37,17 @@ export function createTwistModifierControls(): TwistModifierControls {
   const fractalProgressUniform = dyno.dynoFloat(1);
   const fractalRadiusUniform = dyno.dynoFloat(2.5);
   const fractalTimeUniform = dyno.dynoFloat(0);
+  const gearyTilesCellDensityUniform = dyno.dynoFloat(3.4);
+  const gearyTilesColorPhaseUniform = dyno.dynoFloat(0.18);
+  const gearyTilesLineWidthUniform = dyno.dynoFloat(0.08);
+  const gearyTilesRevealSharpnessUniform = dyno.dynoFloat(0.68);
+  const gearyTilesTwistUniform = dyno.dynoFloat(0.35);
+  const ribbonCellDensityUniform = dyno.dynoFloat(2.7);
+  const ribbonColorPhaseUniform = dyno.dynoFloat(0.32);
+  const ribbonFoldStrengthUniform = dyno.dynoFloat(0.72);
+  const ribbonSymmetryUniform = dyno.dynoFloat(6);
+  const ribbonTwistUniform = dyno.dynoFloat(0.42);
+  const ribbonWidthUniform = dyno.dynoFloat(0.08);
   const webcamHandCenterUniform = dyno.dynoVec3(new Vector3());
   const webcamHandConfidenceUniform = dyno.dynoFloat(0);
   const webcamHandDisplacementUniform = dyno.dynoFloat(0);
@@ -255,6 +266,22 @@ export function createTwistModifierControls(): TwistModifierControls {
               return p;
             }
 
+            vec2 morphLabTwist2(vec2 p, float twist, float phase) {
+              float angle = twist * length(p) + phase;
+              float s = sin(angle);
+              float c = cos(angle);
+              return mat2(c, -s, s, c) * p;
+            }
+
+            vec2 morphLabKaleidoFold(vec2 p, float symmetry, float strength) {
+              float safeSymmetry = max(symmetry, 3.0);
+              float angle = atan(p.y, p.x);
+              float radius = length(p);
+              float sector = 6.28318530718 / safeSymmetry;
+              angle = abs(mod(angle + sector * 0.5, sector) - sector * 0.5);
+              return vec2(cos(angle), sin(angle)) * radius * mix(1.0, 1.35, clamp(strength, 0.0, 1.5) / 1.5);
+            }
+
             float morphLabTruchetField(vec3 p, float phase, float frequency) {
               vec2 cell = floor(p.xz * frequency);
               vec2 uv = fract(p.xz * frequency) - 0.5;
@@ -264,6 +291,24 @@ export function createTwistModifierControls(): TwistModifierControls {
               float arcB = abs(length(uv - vec2(0.5, 0.5)) - 0.5);
               float maze = 1.0 - smoothstep(0.025, 0.12, min(arcA, arcB));
               return clamp(maze + 0.25 * sin(p.y * frequency * 2.0 + phase), 0.0, 1.0);
+            }
+
+            float morphLabGearyTilesField(vec3 p, float phase, float density, float lineWidth, float twist, float revealSharpness) {
+              vec2 warped = morphLabTwist2(p.xz, twist, phase * 0.07);
+              vec2 cell = floor(warped * density);
+              vec2 uv = fract(warped * density) - 0.5;
+              float flip = step(0.5, morphLabHash21(cell));
+              uv.x *= mix(1.0, -1.0, flip);
+              float arcA = abs(length(uv + vec2(0.5, 0.5)) - 0.5);
+              float arcB = abs(length(uv - vec2(0.5, 0.5)) - 0.5);
+              float tileLine = 1.0 - smoothstep(lineWidth, lineWidth * 2.4, min(arcA, arcB));
+              float diamond = 1.0 - smoothstep(lineWidth * 0.8, lineWidth * 2.8, abs(abs(uv.x) + abs(uv.y) - 0.42));
+              float reveal = smoothstep(
+                1.0 - revealSharpness,
+                1.0,
+                0.5 + 0.5 * sin(phase + morphLabHash21(cell) * 6.28318530718)
+              );
+              return clamp(max(tileLine, diamond * 0.72) * reveal + 0.16 * sin(p.y * density + phase), 0.0, 1.0);
             }
 
             float morphLabDomainWarpField(vec3 p, float phase, float frequency) {
@@ -380,11 +425,16 @@ export function createTwistModifierControls(): TwistModifierControls {
               return clamp(pow(1.0 - petals * rings, 2.2), 0.0, 1.0);
             }
 
-            float morphLabRibbonLatticeField(vec3 p, float phase, float frequency) {
-              vec2 q = morphLabFoldHex(p.xz * frequency + phase * 0.04);
-              float ribbon = 1.0 - smoothstep(0.035, 0.12, abs(q.y - 0.16 * sin(q.x * 18.0 + phase)));
-              float scales = 1.0 - smoothstep(0.025, 0.08, abs(sin((q.x + q.y) * 20.0 - phase)));
-              float vines = 1.0 - smoothstep(0.025, 0.11, abs(q.x + 0.22 * sin(q.y * 12.0 + phase)));
+            float morphLabRibbonLatticeField(vec3 p, float phase, float density, float symmetry, float ribbonWidth, float foldStrength, float twist) {
+              vec2 warped = morphLabTwist2(p.xz * density + phase * 0.04, twist, phase * 0.06);
+              vec2 q = morphLabKaleidoFold(warped, symmetry, foldStrength);
+              q = mix(q, morphLabFoldHex(warped), clamp(foldStrength, 0.0, 1.0) * 0.35);
+              float safeWidth = max(ribbonWidth, 0.001);
+              float petal = abs(q.y - 0.16 * sin(q.x * (symmetry * 2.8) + phase));
+              float diamond = abs(abs(q.x) + abs(q.y) - 0.42);
+              float ribbon = 1.0 - smoothstep(safeWidth, safeWidth * 2.7, min(petal, diamond));
+              float scales = 1.0 - smoothstep(safeWidth * 0.75, safeWidth * 2.2, abs(sin((q.x + q.y) * symmetry * 3.4 - phase)));
+              float vines = 1.0 - smoothstep(safeWidth, safeWidth * 3.1, abs(q.x + 0.22 * sin(q.y * symmetry * 2.0 + phase)));
               return clamp(max(ribbon, max(scales * 0.45, vines * 0.55)), 0.0, 1.0);
             }
 
@@ -740,7 +790,7 @@ export function createTwistModifierControls(): TwistModifierControls {
                 return morphLabRadialBloomField(p, phase, frequency);
               }
               if (mode == 18) {
-                return morphLabRibbonLatticeField(p, phase, frequency);
+                return morphLabRibbonLatticeField(p, phase, frequency, 6.0, 0.08, 0.72, 0.42);
               }
               if (mode == 19) {
                 return morphLabPersianCarpetField(p, phase, frequency);
@@ -840,8 +890,19 @@ export function createTwistModifierControls(): TwistModifierControls {
           fractalProgress: "float",
           fractalRadius: "float",
           fractalTime: "float",
+          gearyTilesCellDensity: "float",
+          gearyTilesColorPhase: "float",
+          gearyTilesLineWidth: "float",
+          gearyTilesRevealSharpness: "float",
+          gearyTilesTwist: "float",
           gsplat: dyno.Gsplat,
           mode: "int",
+          ribbonCellDensity: "float",
+          ribbonColorPhase: "float",
+          ribbonFoldStrength: "float",
+          ribbonSymmetry: "float",
+          ribbonTwist: "float",
+          ribbonWidth: "float",
           twistAxis: "int",
           twistCenter: "vec3",
           twistEmitterCount: "float",
@@ -944,6 +1005,26 @@ export function createTwistModifierControls(): TwistModifierControls {
               phase,
               ${inputs.fractalFrequency}
             );
+            if (${inputs.mode} == 7) {
+              field = morphLabGearyTilesField(
+                p / safeRadius,
+                phase,
+                ${inputs.gearyTilesCellDensity},
+                ${inputs.gearyTilesLineWidth},
+                ${inputs.gearyTilesTwist},
+                ${inputs.gearyTilesRevealSharpness}
+              );
+            } else if (${inputs.mode} == 18) {
+              field = morphLabRibbonLatticeField(
+                p / safeRadius,
+                phase,
+                ${inputs.ribbonCellDensity},
+                ${inputs.ribbonSymmetry},
+                ${inputs.ribbonWidth},
+                ${inputs.ribbonFoldStrength},
+                ${inputs.ribbonTwist}
+              );
+            }
             float weightedField = field * radialFalloff;
 
             ${outputs.gsplat}.center = ${inputs.gsplat}.center + morphLabTessellationOffset(
@@ -955,7 +1036,13 @@ export function createTwistModifierControls(): TwistModifierControls {
             );
             ${outputs.gsplat}.rgba.rgb = mix(
               ${inputs.gsplat}.rgba.rgb,
-              morphLabPalette(field + ${inputs.fractalProgress} + float(${inputs.mode}) * 0.11),
+              morphLabPalette(
+                field +
+                ${inputs.fractalProgress} +
+                float(${inputs.mode}) * 0.11 +
+                (${inputs.mode} == 7 ? ${inputs.gearyTilesColorPhase} : 0.0) +
+                (${inputs.mode} == 18 ? ${inputs.ribbonColorPhase} : 0.0)
+              ),
               ${inputs.fractalColorIntensity} * weightedField
             );
             ${outputs.gsplat}.rgba.rgb = mix(
@@ -1168,8 +1255,19 @@ export function createTwistModifierControls(): TwistModifierControls {
         fractalProgress: fractalProgressUniform,
         fractalRadius: fractalRadiusUniform,
         fractalTime: fractalTimeUniform,
+        gearyTilesCellDensity: gearyTilesCellDensityUniform,
+        gearyTilesColorPhase: gearyTilesColorPhaseUniform,
+        gearyTilesLineWidth: gearyTilesLineWidthUniform,
+        gearyTilesRevealSharpness: gearyTilesRevealSharpnessUniform,
+        gearyTilesTwist: gearyTilesTwistUniform,
         gsplat,
         mode: modeUniform,
+        ribbonCellDensity: ribbonCellDensityUniform,
+        ribbonColorPhase: ribbonColorPhaseUniform,
+        ribbonFoldStrength: ribbonFoldStrengthUniform,
+        ribbonSymmetry: ribbonSymmetryUniform,
+        ribbonTwist: ribbonTwistUniform,
+        ribbonWidth: ribbonWidthUniform,
         twistAxis: twistAxisUniform,
         twistCenter: twistCenterUniform,
         twistEmitterCount: twistEmitterCountUniform,
@@ -1201,6 +1299,8 @@ export function createTwistModifierControls(): TwistModifierControls {
       const currentRuntimeSeconds = runtimeSeconds ?? 0;
       const twist = settings.twist;
       const fractal = settings.fractalBreathing;
+      const ribbon = settings.ribbonLattice;
+      const gearyTiles = settings.gearyTilesReveal;
       modeUniform.value = readModifierMode(settings.mode);
       twistAxisUniform.value = axisToIndex(twist.axis);
       twistEmitterCountUniform.value = twist.emitterCount;
@@ -1218,6 +1318,17 @@ export function createTwistModifierControls(): TwistModifierControls {
       fractalProgressUniform.value = settings.timeline.progress;
       fractalRadiusUniform.value = fractal.radiusMeters;
       fractalTimeUniform.value = settings.timeline.elapsedSeconds;
+      gearyTilesCellDensityUniform.value = gearyTiles.cellDensity;
+      gearyTilesColorPhaseUniform.value = gearyTiles.colorPhase;
+      gearyTilesLineWidthUniform.value = gearyTiles.lineWidth;
+      gearyTilesRevealSharpnessUniform.value = gearyTiles.revealSharpness;
+      gearyTilesTwistUniform.value = gearyTiles.twist;
+      ribbonCellDensityUniform.value = ribbon.cellDensity;
+      ribbonColorPhaseUniform.value = ribbon.colorPhase;
+      ribbonFoldStrengthUniform.value = ribbon.foldStrength;
+      ribbonSymmetryUniform.value = ribbon.symmetry;
+      ribbonTwistUniform.value = ribbon.twist;
+      ribbonWidthUniform.value = ribbon.ribbonWidth;
       webcamHandCenterUniform.value.set(
         webcamHandField?.centerX ?? 0,
         webcamHandField?.centerY ?? 0,

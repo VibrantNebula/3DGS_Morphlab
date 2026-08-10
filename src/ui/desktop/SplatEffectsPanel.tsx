@@ -95,6 +95,8 @@ export function SplatEffectsPanel({
   const settings = useSplatEffectSettings(splatEffects);
   const timeline = settings.timeline;
   const fractal = settings.fractalBreathing;
+  const gearyTiles = settings.gearyTilesReveal;
+  const ribbon = settings.ribbonLattice;
   const twist = settings.twist;
   const volumetric = settings.volumetricKaleidoscope;
   const screen = settings.screenKaleidoscope;
@@ -304,6 +306,178 @@ export function SplatEffectsPanel({
               />
               {fractal.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
             </ToggleStatusLabel>
+          </div>
+        </details>
+      ) : null}
+
+      {displacementEnabled && settings.mode === "flowingRibbonLattice" ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>Ribbon Lattice Family</summary>
+          <div className="perf-panel__subsettings">
+            <ControlRow label={`Symmetry ${ribbon.symmetry}`}>
+              <input
+                max="12"
+                min="3"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue("symmetry", event.currentTarget.valueAsNumber)
+                }
+                step="1"
+                type="range"
+                value={ribbon.symmetry}
+              />
+            </ControlRow>
+            <ControlRow label={`Cell Density ${ribbon.cellDensity.toFixed(2)}`}>
+              <input
+                max="8"
+                min="0.8"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue(
+                    "cellDensity",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={ribbon.cellDensity}
+              />
+            </ControlRow>
+            <ControlRow label={`Ribbon Width ${ribbon.ribbonWidth.toFixed(3)}`}>
+              <input
+                max="0.2"
+                min="0.015"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue(
+                    "ribbonWidth",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.005"
+                type="range"
+                value={ribbon.ribbonWidth}
+              />
+            </ControlRow>
+            <ControlRow label={`Fold Strength ${ribbon.foldStrength.toFixed(2)}`}>
+              <input
+                max="1.5"
+                min="0"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue(
+                    "foldStrength",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={ribbon.foldStrength}
+              />
+            </ControlRow>
+            <ControlRow label={`Twist ${ribbon.twist.toFixed(2)}`}>
+              <input
+                max="1.5"
+                min="-1.5"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue("twist", event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={ribbon.twist}
+              />
+            </ControlRow>
+            <ControlRow label={`Color Phase ${ribbon.colorPhase.toFixed(2)}`}>
+              <input
+                max="2"
+                min="-2"
+                onChange={(event) =>
+                  splatEffects.setRibbonLatticeValue(
+                    "colorPhase",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={ribbon.colorPhase}
+              />
+            </ControlRow>
+          </div>
+        </details>
+      ) : null}
+
+      {displacementEnabled && settings.mode === "fractalTruchetMaze" ? (
+        <details className="perf-panel__subdetails" open>
+          <summary>Geary Tiles Reveal Family</summary>
+          <div className="perf-panel__subsettings">
+            <ControlRow label={`Cell Density ${gearyTiles.cellDensity.toFixed(2)}`}>
+              <input
+                max="8"
+                min="0.8"
+                onChange={(event) =>
+                  splatEffects.setGearyTilesRevealValue(
+                    "cellDensity",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={gearyTiles.cellDensity}
+              />
+            </ControlRow>
+            <ControlRow label={`Line Width ${gearyTiles.lineWidth.toFixed(3)}`}>
+              <input
+                max="0.2"
+                min="0.015"
+                onChange={(event) =>
+                  splatEffects.setGearyTilesRevealValue(
+                    "lineWidth",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.005"
+                type="range"
+                value={gearyTiles.lineWidth}
+              />
+            </ControlRow>
+            <ControlRow label={`Reveal ${gearyTiles.revealSharpness.toFixed(2)}`}>
+              <input
+                max="1"
+                min="0.05"
+                onChange={(event) =>
+                  splatEffects.setGearyTilesRevealValue(
+                    "revealSharpness",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={gearyTiles.revealSharpness}
+              />
+            </ControlRow>
+            <ControlRow label={`Twist ${gearyTiles.twist.toFixed(2)}`}>
+              <input
+                max="1.5"
+                min="-1.5"
+                onChange={(event) =>
+                  splatEffects.setGearyTilesRevealValue("twist", event.currentTarget.valueAsNumber)
+                }
+                step="0.05"
+                type="range"
+                value={gearyTiles.twist}
+              />
+            </ControlRow>
+            <ControlRow label={`Color Phase ${gearyTiles.colorPhase.toFixed(2)}`}>
+              <input
+                max="2"
+                min="-2"
+                onChange={(event) =>
+                  splatEffects.setGearyTilesRevealValue(
+                    "colorPhase",
+                    event.currentTarget.valueAsNumber,
+                  )
+                }
+                step="0.05"
+                type="range"
+                value={gearyTiles.colorPhase}
+              />
+            </ControlRow>
           </div>
         </details>
       ) : null}
@@ -632,7 +806,7 @@ function EffectModeOptions() {
         <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
         <option value="squareKaleidoscopicIfs">Square Tiled Kaleidoscopic IFS (Prototype)</option>
         <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS (Prototype)</option>
-        <option value="fractalTruchetMaze">Fractal Truchet Maze (Prototype)</option>
+        <option value="fractalTruchetMaze">Geary Tiles Reveal / Truchet Maze (Prototype)</option>
         <option value="periodicDomainWarpedTessellation">
           Periodic Domain Warped Tessellation (Prototype)
         </option>
@@ -870,7 +1044,7 @@ function readFractalTessellationLabel(mode: SplatEffectMode): string {
     case "hexKaleidoscopicIfs":
       return "Hex tiled kaleidoscopic IFS (Prototype)";
     case "fractalTruchetMaze":
-      return "Fractal Truchet maze (Prototype)";
+      return "Geary Tiles Reveal / Truchet Maze (Prototype)";
     case "periodicDomainWarpedTessellation":
       return "Periodic domain warped tessellation (Prototype)";
     case "polarLogRadialTunnel":

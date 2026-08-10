@@ -1128,6 +1128,12 @@ canvas {
   font-size: 12px;
 }
 
+.cinematic-editor__transport button[aria-pressed="true"] {
+  border-color: rgb(125 211 252 / 70%);
+  background: rgb(14 116 144 / 45%);
+  color: #e0f7ff;
+}
+
 .cinematic-editor__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(310px, 0.4fr);
@@ -1415,56 +1421,356 @@ canvas {
   text-decoration: none;
 }
 
-.mobile-gate {
+.input-debug-monitor {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input-debug-monitor__header,
+.input-debug-monitor__row {
+  display: grid;
+  grid-template-columns: minmax(82px, 1fr) minmax(82px, 1fr) 72px 54px;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.input-debug-monitor__header {
+  color: #91a4b8;
+  font-weight: 750;
+}
+
+.input-debug-monitor__row {
+  padding: 6px;
+  border: 1px solid rgb(163 189 218 / 16%);
+  border-radius: 6px;
+  background: rgb(2 6 10 / 32%);
+  color: #dce8f5;
+}
+
+.input-debug-monitor__row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-hud,
+.mobile-controls {
   display: none;
 }
 
-@media (max-width: 560px) {
-  .mobile-gate {
+@media (pointer: coarse), (max-width: 900px) {
+  .mobile-hud {
     position: fixed;
-    inset: 0;
-    z-index: 100;
+    inset: 0 0 auto;
+    z-index: 30;
+    display: block;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0
+      max(10px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+
+  .mobile-hud__bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 520px);
+    min-height: 48px;
+    padding: 8px 8px 8px 14px;
+    border: 1px solid rgb(170 190 210 / 20%);
+    border-radius: 8px;
+    background: rgb(6 11 15 / 86%);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 28%);
+    pointer-events: auto;
+  }
+
+  .mobile-hud__bar div {
     display: grid;
-    place-items: center;
-    padding: 24px;
-    background: #090b0d;
+    min-width: 0;
   }
 
-  .mobile-gate__panel {
-    max-width: 340px;
-    padding: 24px;
-    border: 1px solid rgb(170 190 210 / 18%);
-    border-radius: 12px;
-    background: rgb(8 12 16 / 94%);
-    box-shadow: 0 18px 60px rgb(0 0 0 / 42%);
-    text-align: center;
+  .mobile-hud__bar strong {
+    font-size: 15px;
   }
 
-  .mobile-gate__panel h1 {
-    margin: 0 0 10px;
-    font-size: 28px;
+  .mobile-hud__bar span {
+    overflow: hidden;
+    color: #9fb0c1;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .mobile-gate__panel p {
+  .mobile-hud button,
+  .mobile-hud select {
+    min-height: 44px;
+    border: 1px solid rgb(170 190 210 / 22%);
+    border-radius: 7px;
+    background: #071018;
+    color: #f4f7fa;
+    font: inherit;
+  }
+
+  .mobile-hud__bar button {
+    min-width: 68px;
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  .mobile-hud__sheet {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 520px);
+    max-height: min(72dvh, 620px);
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1px solid rgb(170 190 210 / 20%);
+    border-radius: 8px;
+    background: rgb(6 11 15 / 94%);
+    box-shadow: 0 18px 46px rgb(0 0 0 / 38%);
+    pointer-events: auto;
+  }
+
+  .mobile-hud__tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px;
+    border-bottom: 1px solid rgb(170 190 210 / 14%);
+  }
+
+  .mobile-hud__tabs button {
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 4px;
+    border-color: transparent;
+    background: transparent;
+    color: #91a2b5;
+    font-size: 11px;
+  }
+
+  .mobile-hud__tabs button[aria-current="page"] {
+    background: #12334d;
+    color: #fff;
+  }
+
+  .mobile-hud__content {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+  }
+
+  .mobile-hud__section {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mobile-hud__section label {
+    display: grid;
+    gap: 6px;
+    color: #b8c5d2;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-hud__section select {
+    width: 100%;
+    padding: 0 12px;
+  }
+
+  .mobile-hud__button-row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 8px;
+  }
+
+  .mobile-hud__button-row--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-hud__button-row button,
+  .mobile-hud__wide-button,
+  .mobile-hud__demo-list button {
+    padding: 0 12px;
+  }
+
+  .mobile-hud__wide-button {
+    width: 100%;
+  }
+
+  .mobile-hud .is-selected {
+    border-color: #4ea8ec;
+    background: #12334d;
+  }
+
+  .mobile-hud__toggle {
+    grid-template-columns: auto 1fr !important;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .mobile-hud__toggle input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-hud__toggle--on {
+    color: #68f09a !important;
+  }
+
+  .mobile-hud__toggle--off {
+    color: #ff747b !important;
+  }
+
+  .mobile-hud__effect-title {
+    display: grid;
+    gap: 3px;
+    min-height: 42px;
+  }
+
+  .mobile-hud__effect-title span {
+    color: #7f91a4;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .mobile-hud__effect-title strong {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .mobile-hud__slider {
+    gap: 8px !important;
+  }
+
+  .mobile-hud__slider input {
+    width: 100%;
+    min-height: 28px;
+  }
+
+  .mobile-hud__demo-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-hud__demo-list button {
+    min-height: 54px;
+  }
+
+  .mobile-hud__note {
     margin: 0;
-    color: #c9d3df;
-    font-size: 16px;
+    color: #8fa1b4;
+    font-size: 11px;
     line-height: 1.4;
   }
 
-  .desktop-hud {
-    top: 12px;
-    left: 12px;
-    width: calc(100vw - 24px);
-    max-height: calc(100vh - 24px);
-    padding: 16px;
+  .mobile-controls {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 116px 48px 116px;
+    gap: clamp(12px, 8vw, 52px);
+    align-items: end;
+    justify-content: space-between;
+    pointer-events: none;
   }
 
-  .desktop-hud__fact,
-  .desktop-hud__actions,
-  .anchor-panel__actions,
-  .anchor-panel__grid,
-  .perf-panel__grid {
-    grid-template-columns: 1fr;
+  .mobile-controls__cluster {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    color: rgb(255 255 255 / 58%);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    pointer-events: auto;
+  }
+
+  .mobile-stick {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    border: 1px solid rgb(210 230 245 / 24%);
+    border-radius: 50%;
+    background: rgb(5 10 14 / 40%);
+    box-shadow: inset 0 0 24px rgb(0 0 0 / 28%);
+    touch-action: none;
+  }
+
+  .mobile-stick::before,
+  .mobile-stick::after {
+    position: absolute;
+    background: rgb(220 235 248 / 10%);
+    content: "";
+  }
+
+  .mobile-stick::before {
+    top: 50%;
+    right: 12px;
+    left: 12px;
+    height: 1px;
+  }
+
+  .mobile-stick::after {
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 1px;
+  }
+
+  .mobile-stick__thumb {
+    position: absolute;
+    top: calc(50% - 22px);
+    left: calc(50% - 22px);
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(225 241 255 / 42%);
+    border-radius: 50%;
+    background: rgb(27 92 138 / 76%);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 28%);
+    pointer-events: none;
+  }
+
+  .mobile-controls__elevation {
+    display: grid;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .mobile-controls__elevation button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(210 230 245 / 24%);
+    border-radius: 50%;
+    background: rgb(5 10 14 / 58%);
+    color: #fff;
+    font-size: 22px;
+    touch-action: none;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait), (max-width: 900px) and (orientation: portrait) {
+  .mobile-hud__sheet {
+    max-height: min(62dvh, 620px);
+  }
+
+  .mobile-controls {
+    grid-template-columns: 104px 44px 104px;
+    gap: 10px;
+  }
+
+  .mobile-stick {
+    width: 104px;
+    height: 104px;
+  }
+
+  .mobile-controls__elevation button {
+    width: 44px;
+    height: 44px;
   }
 }

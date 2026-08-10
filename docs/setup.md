@@ -10,9 +10,17 @@ npm run dev
 
 Scenes: edit `public/config/scenes.json`; local files under `public/assets/world-labs-scenes`; IDs unique.
 
-## Vercel Quest HTTPS
+## Device Testing
 
-Use Vercel for Quest XR testing.
+- Desktop: open the Vite URL and use keyboard/mouse controls.
+- Mobile on the same Wi-Fi: open the Vite `Network` URL shown in the terminal.
+- Mobile touch controls appear automatically for coarse-pointer devices.
+- Production mobile testing uses the HTTPS deploy URL.
+- Portrait `9:16` and landscape `16:9` are supported; rotate the device without reloading.
+
+## Vercel HTTPS
+
+Use Vercel or another HTTPS host for public mobile/desktop testing.
 
 ```bash
 npm run build:vercel
@@ -38,7 +46,7 @@ npx vercel --archive=tgz --prod --yes
 
 This repo's Vercel profile serves LR `.spz` files from Vercel Blob for stable public sharing. Local development can use RAD LoD assets from `public/config/scenes.json`. It intentionally excludes local splats, collider `.glb`, pano `.png`, and prompt `.jpg` files from app deploys via `.vercelignore`; it deploys the Vercel catalog at `public/config/scenes.vercel.json`.
 
-Do not switch public Vercel back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified atomically.
+Do not switch public Vercel back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified atomically. XR is deferred for v1; do not add a public Launch XR entry point in release builds.
 
 ## Asset Profiles
 
@@ -53,5 +61,4 @@ The tracked sample library is large. A source-only downstream integration should
 
 - Microphone: available on `localhost` or HTTPS after user permission.
 - System audio: browser/OS dependent; choose a tab or display with audio sharing enabled.
-- Quest: use microphone input unless the Quest Browser exposes system-audio sharing.
 - Captured audio stays in the browser and is not played back or uploaded by Morph Lab.

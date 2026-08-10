@@ -35,6 +35,17 @@ export function CinematicTimelineEditor({
           <h2>Camera Timeline</h2>
         </div>
         <div className="cinematic-editor__transport">
+          <button
+            aria-pressed={cameraPathRecorder.editorViewMode === "overview"}
+            onClick={() =>
+              cameraPathRecorder.setEditorViewMode(
+                cameraPathRecorder.editorViewMode === "overview" ? "firstPerson" : "overview",
+              )
+            }
+            type="button"
+          >
+            {cameraPathRecorder.editorViewMode === "overview" ? "Overview Camera" : "View Camera"}
+          </button>
           <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
             Add Keyframe
           </button>
@@ -293,16 +304,23 @@ function KeyframeInspector({
         />
       </div>
       <div className="cinematic-editor__field-group">
-        <span>PTZ</span>
+        <span>Orientation</span>
         <NumberField
-          label="Pan"
+          label="Yaw"
           onChange={(value) => setPanTilt("pan", value)}
           value={snapshot.panDegrees}
         />
         <NumberField
-          label="Tilt"
+          label="Pitch"
           onChange={(value) => setPanTilt("tilt", value)}
           value={snapshot.tiltDegrees}
+        />
+        <NumberField
+          label="Roll"
+          onChange={(value) =>
+            cameraPathRecorder.setKeyframeValues(keyframe.id, { rollDegrees: value })
+          }
+          value={keyframe.rollDegrees}
         />
       </div>
       <div className="cinematic-editor__field-group">
@@ -315,13 +333,6 @@ function KeyframeInspector({
             cameraPathRecorder.setKeyframeValues(keyframe.id, { fovDegrees: value })
           }
           value={keyframe.fovDegrees}
-        />
-        <NumberField
-          label="Roll"
-          onChange={(value) =>
-            cameraPathRecorder.setKeyframeValues(keyframe.id, { rollDegrees: value })
-          }
-          value={keyframe.rollDegrees}
         />
       </div>
       <div className="splat-effect-transport">

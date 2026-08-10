@@ -8,6 +8,8 @@ import {
 } from "./splatEffectMath";
 import type {
   FractalBreathingSettings,
+  GearyTilesRevealSettings,
+  RibbonLatticeSettings,
   ScreenKaleidoscopeSettings,
   SplatEffectMode,
   SplatEffectSettings,
@@ -103,6 +105,32 @@ export function useSplatEffects(): SplatEffectsState {
       updateSettings((current) => ({
         ...current,
         fractalBreathing: { ...current.fractalBreathing, [field]: value },
+      }));
+    },
+    [updateSettings],
+  );
+
+  const setRibbonLatticeValue = useCallback(
+    <Field extends keyof RibbonLatticeSettings>(
+      field: Field,
+      value: RibbonLatticeSettings[Field],
+    ) => {
+      updateSettings((current) => ({
+        ...current,
+        ribbonLattice: { ...current.ribbonLattice, [field]: value },
+      }));
+    },
+    [updateSettings],
+  );
+
+  const setGearyTilesRevealValue = useCallback(
+    <Field extends keyof GearyTilesRevealSettings>(
+      field: Field,
+      value: GearyTilesRevealSettings[Field],
+    ) => {
+      updateSettings((current) => ({
+        ...current,
+        gearyTilesReveal: { ...current.gearyTilesReveal, [field]: value },
       }));
     },
     [updateSettings],
@@ -221,6 +249,8 @@ export function useSplatEffects(): SplatEffectsState {
       seekProgress,
       setMode,
       setFractalBreathingValue,
+      setGearyTilesRevealValue,
+      setRibbonLatticeValue,
       setScreenKaleidoscopeValue,
       setTimelineValue,
       setTwistValue,
@@ -239,6 +269,8 @@ export function useSplatEffects(): SplatEffectsState {
       seekProgress,
       setMode,
       setFractalBreathingValue,
+      setGearyTilesRevealValue,
+      setRibbonLatticeValue,
       setScreenKaleidoscopeValue,
       setTimelineValue,
       setTwistValue,

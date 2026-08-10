@@ -17,7 +17,22 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     frequency: 1.8,
     radiusMeters: SCENE_EFFECT_RADIUS_DEFAULT_METERS,
   },
+  gearyTilesReveal: {
+    cellDensity: 3.4,
+    colorPhase: 0.18,
+    lineWidth: 0.08,
+    revealSharpness: 0.68,
+    twist: 0.35,
+  },
   mode: "off",
+  ribbonLattice: {
+    cellDensity: 2.7,
+    colorPhase: 0.32,
+    foldStrength: 0.72,
+    ribbonWidth: 0.08,
+    symmetry: 6,
+    twist: 0.42,
+  },
   screenKaleidoscope: {
     angleDegrees: 0,
     centerX: 0.5,

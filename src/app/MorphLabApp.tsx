@@ -3,21 +3,25 @@ import { XR, createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAudioReactivity } from "../audio/useAudioReactivity";
 import { CameraPathController } from "../camera/CameraPathController";
+import { CameraPathSceneEditor } from "../camera/CameraPathSceneEditor";
 import { useCameraPathRecorder } from "../camera/useCameraPathRecorder";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
 import { DEMO_PRESETS } from "../demo/demoPresets";
 import { useDemoPresetRunner } from "../demo/useDemoPresetRunner";
 import { useWebcamHandField } from "../handTracking/useWebcamHandField";
+import { DesktopInputAdapter } from "../input/DesktopInputAdapter";
+import { InputRouter } from "../input/InputRouter";
+import { useTouchLayout } from "../input/useInputPlatform";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
 import { AudioAnalysisDriver } from "../rendering/AudioAnalysisDriver";
-import { DesktopKeyboardRig } from "../rendering/DesktopKeyboardRig";
 import { MorphEffectDebug } from "../rendering/MorphEffectDebug";
 import { MorphEffectTimelineDriver } from "../rendering/MorphEffectTimelineDriver";
 import { MorphScene } from "../rendering/MorphScene";
+import { NonXrLocomotionRig } from "../rendering/NonXrLocomotionRig";
 import { SceneAlignmentDebug } from "../rendering/SceneAlignmentDebug";
 import { SceneReadinessCoordinator } from "../rendering/SceneReadinessCoordinator";
 import { SparkScene } from "../rendering/SparkScene";
@@ -30,6 +34,8 @@ import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
+import { MobileHud } from "../ui/mobile/MobileHud";
+import { MobileTouchControls } from "../ui/mobile/MobileTouchControls";
 import { XRLoadingOverlay } from "../ui/xr/XRLoadingOverlay";
 import { XRMenu } from "../ui/xr/XRMenu";
 import { useXRMenu } from "../ui/xr/useXRMenu";
@@ -53,6 +59,9 @@ function exitVrSession() {
 
 export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
+  const inputRouter = useMemo(() => new InputRouter(), []);
+  const isTouchLayout = useTouchLayout();
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const defaultSceneAlignmentsAppliedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -225,6 +234,34 @@ export function MorphLabApp() {
   });
 
   useEffect(() => {
+    const unsubscribers = [
+      inputRouter.subscribe("nextScene", menu.loadNextScene),
+      inputRouter.subscribe("previousScene", menu.loadPreviousScene),
+      inputRouter.subscribe("resetView", sceneAnchor.requestResetViewToAnchor),
+      inputRouter.subscribe("toggleMenu", menu.toggleOpen),
+    ];
+    return () => {
+      for (const unsubscribe of unsubscribers) unsubscribe();
+    };
+  }, [
+    inputRouter,
+    menu.loadNextScene,
+    menu.loadPreviousScene,
+    menu.toggleOpen,
+    sceneAnchor.requestResetViewToAnchor,
+  ]);
+
+  const mobileDefaultsAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!isTouchLayout || mobileDefaultsAppliedRef.current) return;
+    mobileDefaultsAppliedRef.current = true;
+    performanceDiagnostics.setForceHighResolution(false);
+    performanceDiagnostics.setForceLowResolution(true);
+    performanceDiagnostics.setLodEnabled(false);
+    performanceDiagnostics.setRendererPixelRatio(0.75);
+  }, [isTouchLayout, performanceDiagnostics]);
+
+  useEffect(() => {
     if (defaultSceneAlignmentsAppliedRef.current || scenes.length === 0) {
       return;
     }
@@ -236,12 +273,6 @@ export function MorphLabApp() {
     <main
       className={`app-shell ${cameraPathRecorder.isCinematicMode ? "app-shell--cinematic" : ""}`}
     >
-      <output className="mobile-gate">
-        <div className="mobile-gate__panel">
-          <h1>Morph Lab</h1>
-          <p>Mobile coming soon. Please view on a Desktop browser or Quest 3.</p>
-        </div>
-      </output>
       <input
         accept=".ply"
         aria-label="Import PLY splat scene"
@@ -274,6 +305,7 @@ export function MorphLabApp() {
           <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
           <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
           <CameraPathController onRegister={cameraPathRecorder.registerController} />
+          <CameraPathSceneEditor cameraPathRecorder={cameraPathRecorder} />
           <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
             scene={activeScene}
@@ -314,10 +346,13 @@ export function MorphLabApp() {
               webcamHandField={webcamHandField}
             />
           )}
-          <DesktopKeyboardRig
+          <DesktopInputAdapter router={inputRouter} />
+          <NonXrLocomotionRig
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+            router={inputRouter}
           />
           <XRLocomotionRig
+            inputRouter={inputRouter}
             menu={menu}
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
             sceneAnchor={sceneAnchor}
@@ -343,37 +378,57 @@ export function MorphLabApp() {
           />
         </XR>
       </Canvas>
-      <DesktopHud
-        audioReactivity={audioReactivity}
-        catalogError={catalog.errorMessage}
-        cameraPathRecorder={cameraPathRecorder}
-        currentScene={activeScene}
-        demoFocusPanel={demos.focusPanel}
-        demoFocusSignal={demos.focusSignal}
-        environment={environment}
-        isCatalogLoading={catalog.isLoading}
-        menu={menu}
-        morphEffects={morphEffects}
-        nextScene={nextScene}
-        onImportScene={openSceneImporter}
-        onEnterVr={() => {
-          void xrStore.enterVR();
-        }}
-        performance={performanceDiagnostics}
-        previousScene={previousScene}
-        sceneAnchor={sceneAnchor}
-        scenes={scenes}
-        splatEffects={splatEffects}
-        webcamHandField={webcamHandField}
-      />
-      <DemoPresetPanel
-        activePresetId={demos.activePresetId}
-        busy={demos.running}
-        morphEffects={morphEffects}
-        onApplyPreset={demos.applyPreset}
-        presets={DEMO_PRESETS}
-        splatEffects={splatEffects}
-      />
+      {isTouchLayout ? (
+        <>
+          <MobileHud
+            cameraPathRecorder={cameraPathRecorder}
+            currentScene={activeScene}
+            isOpen={mobileSettingsOpen}
+            menu={menu}
+            morphEffects={morphEffects}
+            onApplyPreset={demos.applyPreset}
+            onOpenChange={setMobileSettingsOpen}
+            performance={performanceDiagnostics}
+            presetBusy={demos.running}
+            presets={DEMO_PRESETS}
+            scenes={scenes}
+            splatEffects={splatEffects}
+          />
+          <MobileTouchControls hidden={mobileSettingsOpen} router={inputRouter} />
+        </>
+      ) : (
+        <>
+          <DesktopHud
+            audioReactivity={audioReactivity}
+            catalogError={catalog.errorMessage}
+            cameraPathRecorder={cameraPathRecorder}
+            currentScene={activeScene}
+            demoFocusPanel={demos.focusPanel}
+            demoFocusSignal={demos.focusSignal}
+            environment={environment}
+            isCatalogLoading={catalog.isLoading}
+            inputRouter={inputRouter}
+            menu={menu}
+            morphEffects={morphEffects}
+            nextScene={nextScene}
+            onImportScene={openSceneImporter}
+            performance={performanceDiagnostics}
+            previousScene={previousScene}
+            sceneAnchor={sceneAnchor}
+            scenes={scenes}
+            splatEffects={splatEffects}
+            webcamHandField={webcamHandField}
+          />
+          <DemoPresetPanel
+            activePresetId={demos.activePresetId}
+            busy={demos.running}
+            morphEffects={morphEffects}
+            onApplyPreset={demos.applyPreset}
+            presets={DEMO_PRESETS}
+            splatEffects={splatEffects}
+          />
+        </>
+      )}
       <div
         aria-hidden="true"
         className={`demo-fade demo-fade--${demos.fadeVisible ? "visible" : "hidden"}`}

@@ -1,9 +1,10 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { AppEnvironment } from "../../config/env";
 import type { DemoFocusPanel } from "../../demo/demoPresets";
 import type { WebcamHandFieldState } from "../../handTracking/handTrackingTypes";
+import type { InputRouter } from "../../input/InputRouter";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { QUEST_TARGET_FPS } from "../../performance/performanceDefaults";
 import { usePerformanceSnapshot } from "../../performance/performanceSnapshotStore";
@@ -32,10 +33,10 @@ export interface DesktopHudProps {
   readonly demoFocusSignal: number;
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
+  readonly inputRouter: InputRouter;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
   readonly nextScene: SceneDefinition | null;
-  readonly onEnterVr: () => void;
   readonly onImportScene: () => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
@@ -54,10 +55,10 @@ export function DesktopHud({
   demoFocusSignal,
   environment,
   isCatalogLoading,
+  inputRouter,
   menu,
   morphEffects,
   nextScene,
-  onEnterVr,
   onImportScene,
   performance,
   previousScene,
@@ -178,10 +179,6 @@ export function DesktopHud({
                 <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
                   Import Scene
                 </button>
-
-                <button className="desktop-hud__xr-button" type="button" onClick={onEnterVr}>
-                  Launch XR
-                </button>
               </div>
             </details>
 
@@ -232,12 +229,12 @@ export function DesktopHud({
             >
               <summary className="desktop-hud__details-summary">
                 <EffectSummaryLabel active={experimentalMorphActive}>
-                  Experimental Morph Effects
+                  Fractal Reveals
                 </EffectSummaryLabel>
               </summary>
               <MorphEffectsPanel
                 currentScene={currentScene}
-                mode="experimental"
+                mode="fractalReveal"
                 morphEffects={morphEffects}
                 onImportScene={onImportScene}
                 scenes={scenes}
@@ -246,9 +243,7 @@ export function DesktopHud({
 
             <details className="desktop-hud__details">
               <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={radialMorphActive}>
-                  Radial Shader Morph Effects
-                </EffectSummaryLabel>
+                <EffectSummaryLabel active={radialMorphActive}>Morph Effects</EffectSummaryLabel>
               </summary>
               <MorphEffectsPanel
                 currentScene={currentScene}
@@ -274,7 +269,11 @@ export function DesktopHud({
                   FPS {performance.settings.showFpsOverlay ? "On" : "Off"}
                 </button>
               </summary>
-              <PerformanceDiagnosticsPanel currentScene={currentScene} diagnostics={performance} />
+              <PerformanceDiagnosticsPanel
+                currentScene={currentScene}
+                diagnostics={performance}
+                inputRouter={inputRouter}
+              />
             </details>
           </>
         ) : null}
@@ -348,11 +347,14 @@ function DesktopFpsOverlay({ diagnostics }: { readonly diagnostics: PerformanceD
 function PerformanceDiagnosticsPanel({
   currentScene,
   diagnostics,
+  inputRouter,
 }: {
   readonly currentScene: SceneDefinition | null;
   readonly diagnostics: PerformanceDiagnosticsState;
+  readonly inputRouter: InputRouter;
 }) {
   const snapshot = usePerformanceSnapshot(diagnostics.snapshotStore);
+  const [inputDebugOpen, setInputDebugOpen] = useState(false);
   const settings = diagnostics.settings;
   const fpsIsHealthy = snapshot.fps >= QUEST_TARGET_FPS;
   const lodIsActive = Boolean(
@@ -501,7 +503,51 @@ function PerformanceDiagnosticsPanel({
             </ControlRow>
           </div>
         </details>
+        <details
+          className="perf-panel__subdetails"
+          onToggle={(event) => setInputDebugOpen(event.currentTarget.open)}
+        >
+          <summary>Debug Input Monitor</summary>
+          {inputDebugOpen ? <InputDebugMonitor inputRouter={inputRouter} /> : null}
+        </details>
       </div>
+    </div>
+  );
+}
+
+function InputDebugMonitor({ inputRouter }: { readonly inputRouter: InputRouter }) {
+  const events = useSyncExternalStore(
+    inputRouter.subscribeDebug.bind(inputRouter),
+    inputRouter.readDebugEvents.bind(inputRouter),
+    inputRouter.readDebugEvents.bind(inputRouter),
+  );
+
+  if (events.length === 0) {
+    return (
+      <div className="input-debug-monitor">
+        <p className="perf-panel__note">
+          No input received yet. Press a movement key, drag the view, or use touch controls.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="input-debug-monitor" aria-label="Debug input monitor">
+      <div className="input-debug-monitor__header">
+        <span>Physical Input</span>
+        <span>Resolved Action</span>
+        <span>State</span>
+        <span>Value</span>
+      </div>
+      {events.slice(0, 8).map((event) => (
+        <div className="input-debug-monitor__row" key={`${event.timestampMs}-${event.action}`}>
+          <span>{event.physicalInput}</span>
+          <span>{event.resolvedBinding}</span>
+          <span>{event.state}</span>
+          <span>{event.value.toFixed(2)}</span>
+        </div>
+      ))}
     </div>
   );
 }

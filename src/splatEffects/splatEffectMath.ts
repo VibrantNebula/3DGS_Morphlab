@@ -50,7 +50,22 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
         SCENE_EFFECT_RADIUS_MAX_METERS,
       ),
     },
+    gearyTilesReveal: {
+      cellDensity: clamp(settings.gearyTilesReveal.cellDensity, 0.8, 8),
+      colorPhase: clamp(settings.gearyTilesReveal.colorPhase, -2, 2),
+      lineWidth: clamp(settings.gearyTilesReveal.lineWidth, 0.015, 0.2),
+      revealSharpness: clamp(settings.gearyTilesReveal.revealSharpness, 0.05, 1),
+      twist: clamp(settings.gearyTilesReveal.twist, -1.5, 1.5),
+    },
     mode: settings.mode,
+    ribbonLattice: {
+      cellDensity: clamp(settings.ribbonLattice.cellDensity, 0.8, 8),
+      colorPhase: clamp(settings.ribbonLattice.colorPhase, -2, 2),
+      foldStrength: clamp(settings.ribbonLattice.foldStrength, 0, 1.5),
+      ribbonWidth: clamp(settings.ribbonLattice.ribbonWidth, 0.015, 0.2),
+      symmetry: Math.round(clamp(settings.ribbonLattice.symmetry, 3, 12)),
+      twist: clamp(settings.ribbonLattice.twist, -1.5, 1.5),
+    },
     screenKaleidoscope: {
       angleDegrees: clamp(settings.screenKaleidoscope.angleDegrees, -180, 180),
       centerX: clamp(settings.screenKaleidoscope.centerX, 0, 1),

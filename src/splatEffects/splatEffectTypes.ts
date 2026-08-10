@@ -103,6 +103,23 @@ export interface FractalBreathingSettings {
   readonly radiusMeters: number;
 }
 
+export interface RibbonLatticeSettings {
+  readonly cellDensity: number;
+  readonly colorPhase: number;
+  readonly foldStrength: number;
+  readonly ribbonWidth: number;
+  readonly symmetry: number;
+  readonly twist: number;
+}
+
+export interface GearyTilesRevealSettings {
+  readonly cellDensity: number;
+  readonly colorPhase: number;
+  readonly lineWidth: number;
+  readonly revealSharpness: number;
+  readonly twist: number;
+}
+
 export interface VolumetricKaleidoscopeSettings {
   readonly axis: SplatEffectAxis;
   readonly centerX: number;
@@ -116,7 +133,9 @@ export interface VolumetricKaleidoscopeSettings {
 
 export interface SplatEffectSettings {
   readonly fractalBreathing: FractalBreathingSettings;
+  readonly gearyTilesReveal: GearyTilesRevealSettings;
   readonly mode: SplatEffectMode;
+  readonly ribbonLattice: RibbonLatticeSettings;
   readonly screenKaleidoscope: ScreenKaleidoscopeSettings;
   readonly timeline: SplatEffectTimelineSettings;
   readonly twist: TwistEffectSettings;
@@ -151,6 +170,14 @@ export interface SplatEffectsState {
   readonly setFractalBreathingValue: <Field extends keyof FractalBreathingSettings>(
     field: Field,
     value: FractalBreathingSettings[Field],
+  ) => void;
+  readonly setGearyTilesRevealValue: <Field extends keyof GearyTilesRevealSettings>(
+    field: Field,
+    value: GearyTilesRevealSettings[Field],
+  ) => void;
+  readonly setRibbonLatticeValue: <Field extends keyof RibbonLatticeSettings>(
+    field: Field,
+    value: RibbonLatticeSettings[Field],
   ) => void;
   readonly setTwistValue: <Field extends keyof TwistEffectSettings>(
     field: Field,

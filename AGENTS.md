@@ -9,12 +9,14 @@
 - Versioning: UI/package/docs/version constants must match checkpoint tag; increment every merged/checkpointed batch (`v0.5.22` -> `v0.5.23`).
 - Git hygiene failure mode: if validation passes but work is uncommitted, do not call task done; report "not checkpointed" until commit/tag complete.
 - Stack: TS strict, React, R3F, `@react-three/xr`, WebXR, Spark2, Three, Vite.
-- Target: Quest 3 + desktop; XR-first; no DOM overlay menus in XR.
+- Target priority: mobile touch + desktop, then Quest 3 XR; no DOM overlay menus in XR.
 - Rendering: 1 active splat scene; low draw calls; `MeshBasicMaterial`/cheap shaders; avoid blur/refraction/transmission/postFX.
 - Perf: Quest target 72 FPS; diagnostics cheap; asset density likely bottleneck; LoD user-controlled only.
 - Audio: Web Audio capture/FFT in `audio/`; preallocated frame data; throttled UI; no playback/feedback path.
-- Structure: `app/ audio/ config/ types/ services/ rendering/ sceneAnchor/ performance/ ui/{desktop,xr}/ tests/`.
+- Structure: `app/ audio/ config/ input/ types/ services/ rendering/ sceneAnchor/ performance/ ui/{desktop,mobile,xr}/ tests/`.
 - Boundaries: UI renders/dispatches; services validate/fetch/math; rendering owns Three/Spark/XROrigin; config normalizes env.
+- Input: UI/device adapters emit semantic intent through `InputRouter`; locomotion/render code consumes intent. Never hardwire product actions into a new platform UI.
+- Mobile: coarse-pointer layout; compact DOM HUD + touch controls; default LR/0.75x; omit cinematic export, precise alignment authoring, webcam/audio until explicitly mobile-safe.
 - XR UI: `XRPanel`, `XRButton`, `XRMenu`, `XRMenuPages`, `useXRMenu`; controller rays + desktop pointer.
 - XR controls: left stick Y flies along left-controller ray; left stick X snap-turn; left `Y` menu; right stick Y scale; right `A/B` prev/next.
 - Deploy: Vercel app + Vercel Blob splats; run `assets:upload-vercel` only when LR/HR `.spz` changes; frontend deploys should not re-upload splats.

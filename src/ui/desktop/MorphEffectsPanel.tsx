@@ -96,7 +96,7 @@ const MORPH_SHADER_STYLE_OPTIONS: readonly { readonly value: MorphShaderStyle }[
   { value: "plasma" },
 ];
 
-type MorphPanelMode = "experimental" | "standard";
+type MorphPanelMode = "fractalReveal" | "standard";
 
 export function MorphEffectsPanel({
   currentScene,
@@ -112,14 +112,15 @@ export function MorphEffectsPanel({
   readonly scenes: readonly SceneDefinition[];
 }) {
   const settings = useMorphEffectSettings(morphEffects);
+  const isFractalReveal = mode === "fractalReveal";
   const selectableScenes = scenes.filter(
-    (scene) => settings.sourceMode === "black" || scene.id !== currentScene?.id,
+    (scene) => isFractalReveal || settings.sourceMode === "black" || scene.id !== currentScene?.id,
   );
-  const isExperimental = mode === "experimental";
   const targetRealityIsSelected = Boolean(settings.targetSceneId);
   const toggleEnabled = (enabled: boolean) => {
     if (enabled) {
-      morphEffects.setValue("maskMode", isExperimental ? settings.maskMode : "radial");
+      morphEffects.setValue("maskMode", isFractalReveal ? settings.maskMode : "radial");
+      morphEffects.setValue("sourceMode", isFractalReveal ? "black" : "scene");
     }
     morphEffects.setValue("enabled", enabled);
   };
@@ -132,20 +133,20 @@ export function MorphEffectsPanel({
           onChange={(event) => toggleEnabled(event.currentTarget.checked)}
           type="checkbox"
         />
-        {settings.enabled ? "Morph Enabled" : "Morph Disabled"}
+        {settings.enabled
+          ? isFractalReveal
+            ? "Fractal Reveal Enabled"
+            : "Morph Enabled"
+          : isFractalReveal
+            ? "Fractal Reveal Disabled"
+            : "Morph Disabled"}
       </ToggleStatusLabel>
-      <ToggleStatusLabel enabled={settings.sourceMode === "black"}>
-        <input
-          checked={settings.sourceMode === "black"}
-          onChange={(event) =>
-            morphEffects.setValue("sourceMode", event.currentTarget.checked ? "black" : "scene")
-          }
-          type="checkbox"
-        />
-        {settings.sourceMode === "black"
-          ? "Reveal From Black Enabled"
-          : "Reveal From Black Disabled"}
-      </ToggleStatusLabel>
+      {isFractalReveal ? (
+        <p className="perf-panel__note">
+          Fractal Reveals animate from black to a target reality with cinematic zero-to-one progress
+          and fractal masks.
+        </p>
+      ) : null}
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
         Target Reality
       </label>
@@ -171,10 +172,10 @@ export function MorphEffectsPanel({
       <button type="button" onClick={onImportScene}>
         Import Scene
       </button>
-      {isExperimental ? (
+      {isFractalReveal ? (
         <>
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-mode">
-            Experimental Morph Effect
+            Reveal Pattern
           </label>
           <select
             className="desktop-hud__select"
@@ -277,7 +278,7 @@ export function MorphEffectsPanel({
             value={settings.maskMode}
           />
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-playback">
-            Experimental Playback Type
+            Reveal Playback Type
           </label>
           <select
             className="desktop-hud__select"
@@ -333,8 +334,11 @@ export function MorphEffectsPanel({
             settings.playbackMode === "play"
               ? morphEffects.pause
               : () => {
-                  if (!isExperimental) {
+                  if (!isFractalReveal) {
                     morphEffects.setValue("maskMode", "radial");
+                    morphEffects.setValue("sourceMode", "scene");
+                  } else {
+                    morphEffects.setValue("sourceMode", "black");
                   }
                   morphEffects.play();
                 }
@@ -350,7 +354,9 @@ export function MorphEffectsPanel({
         <p className="perf-panel__warning">Target Reality Not Selected</p>
       ) : null}
       <ControlRow
-        label={`Transition Progress ${(settings.progress * 100).toFixed(0)}% (Scene Blend)`}
+        label={`${
+          isFractalReveal ? "Reveal" : "Transition"
+        } Progress ${(settings.progress * 100).toFixed(0)}%`}
       >
         <input
           max="1"
@@ -402,7 +408,7 @@ export function MorphEffectsPanel({
         />
         {settings.debugField ? "Debug Field Enabled" : "Debug Field Disabled"}
       </ToggleStatusLabel>
-      {isExperimental ? (
+      {isFractalReveal ? (
         <ToggleStatusLabel enabled={settings.reverseFractalDirection}>
           <input
             checked={settings.reverseFractalDirection}
@@ -445,7 +451,7 @@ export function MorphEffectsPanel({
           value={settings.softnessMeters}
         />
       </ControlRow>
-      {isExperimental ? (
+      {isFractalReveal ? (
         <ControlRow label={`Paused Fractal Motion ${settings.idleAnimationAmount.toFixed(2)}x`}>
           <input
             max="3"

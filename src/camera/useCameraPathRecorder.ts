@@ -8,6 +8,7 @@ import {
 } from "./cameraPathPackage";
 import type {
   CameraCompositionGuides,
+  CameraEditorViewMode,
   CameraKeyframe,
   CameraOutputAspectRatio,
   CameraOutputResolution,
@@ -47,6 +48,7 @@ export interface CameraPathRecorderState {
   readonly durationSeconds: number;
   readonly exportSettings: CameraVideoExportSettings;
   readonly exportResult: CameraPathExportResult | null;
+  readonly editorViewMode: CameraEditorViewMode;
   readonly fps: number;
   readonly frameCount: number;
   readonly isBusy: boolean;
@@ -66,6 +68,7 @@ export interface CameraPathRecorderState {
   readonly removeKeyframe: (id: string) => void;
   readonly setCompositionGuide: (key: keyof CameraCompositionGuides, value: boolean) => void;
   readonly setDurationSeconds: (durationSeconds: number) => void;
+  readonly setEditorViewMode: (mode: CameraEditorViewMode) => void;
   readonly setFps: (fps: number) => void;
   readonly setKeyframeRamp: (id: string, rampToNext: CameraPathRampMode) => void;
   readonly setKeyframeTime: (id: string, timeSeconds: number) => void;
@@ -84,6 +87,7 @@ export function useCameraPathRecorder(
   const controllerRef = useRef<CameraPathControllerApi | null>(null);
   const [compositionGuides, setCompositionGuides] = useState(DEFAULT_COMPOSITION_GUIDES);
   const [durationSeconds, setDurationSecondsState] = useState(DEFAULT_DURATION_SECONDS);
+  const [editorViewMode, setEditorViewMode] = useState<CameraEditorViewMode>("firstPerson");
   const [exportSettings, setExportSettings] =
     useState<CameraVideoExportSettings>(DEFAULT_EXPORT_SETTINGS);
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
@@ -358,9 +362,11 @@ export function useCameraPathRecorder(
     (timeSeconds: number) => {
       const nextTime = clamp(timeSeconds, 0, durationSeconds);
       setPlayheadTimeSecondsState(nextTime);
-      controllerRef.current?.applyFrame(clip, nextTime);
+      if (editorViewMode === "firstPerson") {
+        controllerRef.current?.applyFrame(clip, nextTime);
+      }
     },
-    [clip, durationSeconds],
+    [clip, durationSeconds, editorViewMode],
   );
 
   const updateSelectedKeyframeFromCurrentView = useCallback(() => {
@@ -393,6 +399,7 @@ export function useCameraPathRecorder(
     clearKeyframes,
     durationSeconds,
     downloadCameraPathJson,
+    editorViewMode,
     exportSettings,
     exportResult,
     exportVideo,
@@ -409,6 +416,7 @@ export function useCameraPathRecorder(
     removeKeyframe,
     setCompositionGuide,
     setDurationSeconds,
+    setEditorViewMode,
     setFps,
     setKeyframeRamp,
     setKeyframeTime,

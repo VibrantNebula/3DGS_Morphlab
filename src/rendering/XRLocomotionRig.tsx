@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { XROrigin, useXRInputSourceState } from "@react-three/xr";
 import { useEffect, useRef } from "react";
 import { type Group, type Matrix4, type Object3D, Quaternion, Vector3 } from "three";
+import type { InputRouter } from "../input/InputRouter";
 import type { SceneAnchorState, SceneViewAnchor } from "../sceneAnchor/sceneAnchorTypes";
 import { PlayerScaleController } from "../services/playerScaleController";
 import { SnapTurnController } from "../services/snapTurnController";
@@ -36,12 +37,14 @@ const snapTurnController = new SnapTurnController({
 });
 
 export interface XRLocomotionRigProps {
+  readonly inputRouter: InputRouter;
   readonly menu: XRMenuState;
   readonly onControlsUpdateMeasured: (durationMs: number) => void;
   readonly sceneAnchor: SceneAnchorState;
 }
 
 export function XRLocomotionRig({
+  inputRouter,
   menu,
   onControlsUpdateMeasured,
   sceneAnchor,
@@ -122,19 +125,19 @@ export function XRLocomotionRig({
 
     const leftYPressed = leftGamepad?.[Y_TOGGLE_COMPONENT]?.state === "pressed";
     if (leftYPressed && !leftYWasPressed.current) {
-      menu.toggleOpen();
+      inputRouter.dispatch("toggleMenu", { physicalInput: "left Y", source: "xr" });
     }
     leftYWasPressed.current = leftYPressed;
 
     const rightAPressed = rightGamepad?.[RIGHT_A_COMPONENT]?.state === "pressed";
     if (rightAPressed && !rightAWasPressed.current) {
-      menu.loadPreviousScene();
+      inputRouter.dispatch("previousScene", { physicalInput: "right A", source: "xr" });
     }
     rightAWasPressed.current = rightAPressed;
 
     const rightBPressed = rightGamepad?.[RIGHT_B_COMPONENT]?.state === "pressed";
     if (rightBPressed && !rightBWasPressed.current) {
-      menu.loadNextScene();
+      inputRouter.dispatch("nextScene", { physicalInput: "right B", source: "xr" });
     }
     rightBWasPressed.current = rightBPressed;
 

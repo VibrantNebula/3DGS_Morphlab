@@ -1,8 +1,8 @@
 # Morph Lab
 
-WebXR Gaussian Splat reality lab for Quest 3 and desktop browsers.
+Desktop and mobile web Gaussian Splat reality lab.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with stereo-safe displacement and morph effects. The `v0.6.0` line focuses on runtime reliability, Quest frame stability, and reusable integration boundaries.
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
 
 ## Quick Start
 
@@ -21,13 +21,20 @@ Open the Vite URL shown in the terminal. Desktop controls:
 - `Shift`: faster move
 - left mouse drag: look around
 
-## Quest 3
+## Mobile
 
-Quest WebXR requires HTTPS. The current shared build is deployed at:
+Open the same URL in a modern touch browser. No install is required.
 
-[https://morph-lab.vercel.app](https://morph-lab.vercel.app)
+- Left stick: move forward, backward, and strafe.
+- Right stick: look around.
+- Up/down buttons: rise and lower.
+- `Menu`: scene selection, displacement, morphs, demos, and quality.
+- `Balanced`: LR splat at `0.75x` render scale; default on touch devices.
+- `Quality`: adaptive RAD LoD when available at `1.0x` render scale.
 
-For your own Vercel deploy:
+Portrait `9:16` and landscape `16:9` are supported. Precise scene-alignment authoring, cinematic video export, webcam tracking, and audio capture remain desktop tools; saved alignments and their rendered results still apply on mobile.
+
+## Deploy
 
 ```bash
 npm run build:vercel
@@ -39,21 +46,16 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 ## What Works
 
 - One base splat scene in normal viewing; morph mode temporarily owns a source and target scene.
-- Desktop HUD and Quest XR spatial menu.
+- Dedicated mobile HUD and desktop HUD backed by shared runtime state.
 - Scene deck with Previous / Next / Reality Selector.
 - Per-scene alignment offsets and saved anchor viewpoints.
 - Rendering diagnostics and optional FPS overlay.
 - Experimental displacement effects.
 - Microphone and browser-supported system-audio analysis with splat-space cymatics, pulse,
   frequency-gate, and bass-melt modes.
-- Experimental morph effects and demo presets.
-- Cinematic Camera editor: editable XYZ/PTZ/FOV/roll keyframes, timeline scrubbing, per-segment ramps, composition guides, preview, JSON paths, and ZIP video export.
-- Quest controls:
-  - left stick Y: fly along left-controller ray
-  - left stick X: snap turn
-  - left `Y`: toggle XR menu
-  - right stick Y: scene scale
-  - right `A/B`: previous / next reality
+- Fractal Reveals: zero-to-one cinematic/fractal reveals from black into a target scene.
+- Morph Effects: volumetric/spatial scene transformations.
+- Cinematic Camera editor: editable XYZ/yaw/pitch/roll/FOV keyframes, timeline scrubbing, per-segment ramps, overview path view, composition guides, preview, JSON paths, and ZIP video export.
 
 ## Important Caveats
 
@@ -62,6 +64,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
 - This checkout currently contains about 1 GB of tracked scene assets. Treat external asset hosting and license review as prerequisites before distributing a lightweight source-only package.
 - Vite bundle size warnings are known and should be addressed before a broader public release.
+- XR is deferred from v1. Do not surface Launch XR in product UI or public setup docs.
 
 ## Cinematic Camera
 
@@ -88,9 +91,11 @@ Spark sorting or GPU work because Spark does not expose a fragment-shader discar
 - `src/sceneAnchor`: scene alignment state and math
 - `src/performance`: diagnostics and FPS overlays
 - `src/audio`: audio capture, FFT analysis, smoothing, and frame-safe state
+- `src/input`: semantic commands plus desktop and touch input adapters
 - `src/splatEffects`: displacement effects
 - `src/morphEffects`: morph/reveal effects
 - `src/ui/desktop`: browser HUD
+- `src/ui/mobile`: touch HUD and virtual controls
 - `src/ui/xr`: spatial XR menu
 - `src/demo`: removable demo presets
 - `public/config`: local and Vercel scene catalogs
@@ -120,6 +125,7 @@ npm run build:vercel
 - [Hackathon handoff](./docs/hackathon-handoff.md)
 - [Setup](./docs/setup.md)
 - [Architecture](./docs/architecture.md)
+- [Fractal Effects and Reveals](./docs/fractal-effects.md)
 - [Integration guide](./docs/integration.md)
 - [v0.6 audit](./docs/audit-v0.6.md)
 - [Scripts](./docs/scripts.md)
