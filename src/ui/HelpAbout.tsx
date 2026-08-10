@@ -27,7 +27,7 @@ export function HelpAbout({
         ?
       </button>
       {open ? (
-        <div aria-label="Help and About" className="help-about__panel" role="dialog">
+        <dialog aria-label="Help and About" className="help-about__panel" open>
           <header className="help-about__header">
             <div>
               <p>Help &amp; About</p>
@@ -45,8 +45,8 @@ export function HelpAbout({
 
           <HelpSection title="What It Is">
             <p>
-              Morph Lab loads Gaussian Splat realities, aligns them, records cinematic camera
-              paths, and explores shader-driven visual transformations on desktop and mobile web.
+              Morph Lab loads Gaussian Splat realities, aligns them, records cinematic camera paths,
+              and explores shader-driven visual transformations on desktop and mobile web.
             </p>
           </HelpSection>
 
@@ -61,9 +61,9 @@ export function HelpAbout({
 
           <HelpSection title="Camera &amp; Timeline">
             <p>
-              Open Cinematic Camera, add views as keyframes, then edit timing, position, yaw,
-              pitch, roll, FOV, output framing, and preview/export settings. The editor can switch
-              between camera playback and an overview path view.
+              Open Cinematic Camera, add views as keyframes, then edit timing, position, yaw, pitch,
+              roll, FOV, output framing, and preview/export settings. The editor can switch between
+              camera playback and an overview path view.
             </p>
           </HelpSection>
 
@@ -88,13 +88,16 @@ export function HelpAbout({
               Open the GitHub project
             </a>
           </HelpSection>
-        </div>
+        </dialog>
       ) : null}
     </section>
   );
 }
 
-function HelpSection({ children, title }: { readonly children: ReactNode; readonly title: string }) {
+function HelpSection({
+  children,
+  title,
+}: { readonly children: ReactNode; readonly title: string }) {
   return (
     <section className="help-about__section">
       <h3>{title}</h3>

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_AUDIO_REACTIVE_SETTINGS } from "../src/audio/audioReactiveDefaults";
 import {
   readFrequencyRangeAverage,
   smoothAudioLevel,
   writeLogSpectrum,
 } from "../src/audio/audioReactiveMath";
-import { DEFAULT_AUDIO_REACTIVE_SETTINGS } from "../src/audio/audioReactiveDefaults";
 
 describe("audioReactiveMath", () => {
   it("averages only bins inside the requested frequency range", () => {

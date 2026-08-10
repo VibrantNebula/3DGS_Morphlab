@@ -256,9 +256,7 @@ export function MorphEffectsPanel({
               <option value="reactionDiffusionSkin">Reaction Diffusion Skin Reveal</option>
               <option value="worleyCrackleShells">Worley Crackle Shells Reveal</option>
               <option value="simplexAurora">Simplex Aurora Reveal</option>
-              <option value="logarithmicShellCascade">
-                Logarithmic Shell Cascade Reveal
-              </option>
+              <option value="logarithmicShellCascade">Logarithmic Shell Cascade Reveal</option>
               <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal</option>
               <option value="orbitTrapMandala">Orbit Trap Mandala Reveal</option>
             </optgroup>

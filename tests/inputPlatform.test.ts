@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  readTouchControlsAvailability,
-  readTouchLayoutState,
-} from "../src/input/useInputPlatform";
+import { readTouchControlsAvailability, readTouchLayoutState } from "../src/input/useInputPlatform";
 
 describe("input platform layout", () => {
   it("allows compact layout on narrow desktop without enabling touch controls", () => {
-    expect(
-      readTouchLayoutState({ coarsePointer: false, maxTouchPoints: 0, width: 760 }),
-    ).toBe(true);
+    expect(readTouchLayoutState({ coarsePointer: false, maxTouchPoints: 0, width: 760 })).toBe(
+      true,
+    );
     expect(readTouchControlsAvailability({ coarsePointer: false, maxTouchPoints: 0 })).toBe(false);
   });
 
