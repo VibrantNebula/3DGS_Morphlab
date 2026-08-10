@@ -22,7 +22,7 @@ describe("DemoPresetPanel", () => {
     expect(calls).toEqual([
       "pause",
       "setValue:sourceMode:black",
-      "setValue:maskMode:breathingGirihLattice",
+      "setValue:maskMode:chrysanthemumTunnel",
       "setValue:enabled:true",
       "seekProgress:0",
       "play",
@@ -45,7 +45,7 @@ describe("DemoPresetPanel", () => {
     });
 
     expect(calls).toEqual([
-      "setValue:maskMode:breathingGirihLattice",
+      "setValue:maskMode:chrysanthemumTunnel",
       "setValue:enabled:true",
       "setValue:playbackMode:manual",
       "seekProgress:0.5",
