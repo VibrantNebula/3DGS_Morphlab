@@ -269,21 +269,24 @@ canvas {
 
 .help-about {
   position: fixed;
-  top: 72px;
-  right: 20px;
+  top: 50%;
+  right: 0;
   z-index: 40;
   display: grid;
-  justify-items: end;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
   pointer-events: none;
+  transform: translateY(-50%);
 }
 
 .help-about__button {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 88px;
   border: 1px solid rgb(170 190 210 / 20%);
-  border-radius: 999px;
-  background: rgb(8 12 16 / 88%);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: rgb(8 12 16 / 90%);
   color: #f4f7fa;
   font: inherit;
   font-size: 20px;
@@ -291,6 +294,7 @@ canvas {
   cursor: pointer;
   pointer-events: auto;
   box-shadow: 0 12px 36px rgb(0 0 0 / 32%);
+  writing-mode: vertical-rl;
 }
 
 .help-about__button:hover,
@@ -299,10 +303,10 @@ canvas {
 }
 
 .help-about__panel {
-  width: min(420px, calc(100vw - 40px));
-  max-height: min(720px, calc(100vh - 76px));
+  width: min(440px, calc(100vw - 78px));
+  max-height: min(720px, calc(100vh - 40px));
   overflow: auto;
-  padding: 16px;
+  padding: 18px;
   border: 1px solid rgb(170 190 210 / 20%);
   border-radius: 10px;
   background: rgb(8 12 16 / 94%);
@@ -1786,19 +1790,26 @@ canvas {
   }
 
   .help-about {
-    top: max(8px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
+    top: auto;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px);
     z-index: 42;
+    grid-template-columns: 1fr;
+    justify-items: end;
+    transform: none;
   }
 
   .help-about__button {
-    width: 38px;
-    height: 38px;
+    width: 46px;
+    height: 46px;
+    border-right: 1px solid rgb(170 190 210 / 20%);
+    border-radius: 999px;
+    writing-mode: horizontal-tb;
   }
 
   .help-about__panel {
     width: min(100vw - 24px, 520px);
-    max-height: calc(100dvh - 62px);
+    max-height: min(72dvh, 620px);
     border-radius: 8px;
   }
 
