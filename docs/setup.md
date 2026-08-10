@@ -62,3 +62,9 @@ The tracked sample library is large. A source-only downstream integration should
 - Microphone: available on `localhost` or HTTPS after user permission.
 - System audio: browser/OS dependent; choose a tab or display with audio sharing enabled.
 - Captured audio stays in the browser and is not played back or uploaded by Morph Lab.
+- Audio-reactive displacement preserves scene color by default. Use `Color Tint` only when an audio-driven palette mix is intentional.
+
+## Release Checks
+
+Use [Release Readiness](./release-readiness.md) for the current desktop/mobile baseline,
+diagnostics checklist, and WebGPU stance.

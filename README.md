@@ -2,7 +2,7 @@
 
 Desktop and mobile web Gaussian Splat reality lab.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The `v0.8.4` release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
 
 ## Quick Start
 
@@ -79,7 +79,9 @@ operating system, and selected share target; microphone input is the reliable Qu
 Audio is analyzed locally with Web Audio and is never uploaded or connected to an output node. The
 render loop receives a fixed 16-bin spectrum and bass/mid/treble/full levels without per-frame React
 updates. `Frequency Gate` changes per-splat alpha; it is a visual cull, not a guaranteed reduction in
-Spark sorting or GPU work because Spark does not expose a fragment-shader discard hook here.
+Spark sorting or GPU work because Spark does not expose a fragment-shader discard hook here. Audio
+displacement preserves scene color by default; use `Color Tint` only when audio-driven palette color
+is intentional.
 
 ## Project Layout
 
@@ -126,6 +128,7 @@ npm run build:vercel
 - [Setup](./docs/setup.md)
 - [Architecture](./docs/architecture.md)
 - [Fractal Effects and Reveals](./docs/fractal-effects.md)
+- [Release Readiness](./docs/release-readiness.md)
 - [Integration guide](./docs/integration.md)
 - [v0.6 audit](./docs/audit-v0.6.md)
 - [Scripts](./docs/scripts.md)
