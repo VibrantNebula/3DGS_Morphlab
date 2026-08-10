@@ -12,7 +12,7 @@ export const DEFAULT_AUDIO_REACTIVE_SETTINGS: AudioReactiveSettings = {
   centerX: 0,
   centerY: 0,
   centerZ: 0,
-  colorIntensity: 0.35,
+  colorIntensity: 0,
   displacementMeters: 0.35,
   effectMode: "cymaticsRipple",
   enabled: false,

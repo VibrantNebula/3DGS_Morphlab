@@ -36,8 +36,8 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
   return (
     <div className="perf-panel__settings" aria-label="Audio reactivity settings">
       <p className="perf-panel__note">
-        Live Web Audio analysis drives splat centers, color, and opacity in the existing GPU
-        modifier. System audio availability depends on the browser share picker.
+        Live Web Audio analysis drives splat centers and opacity in the existing GPU modifier.
+        Palette tint is optional. System audio availability depends on the browser share picker.
       </p>
       <ToggleStatusLabel enabled={settings.enabled}>
         <input
@@ -201,7 +201,7 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         value={settings.rippleSpeed}
       />
       <RangeControl
-        label="Color"
+        label="Color Tint"
         max={1}
         min={0}
         onChange={(value) => audio.setSetting("colorIntensity", value)}

@@ -4,6 +4,7 @@ import {
   smoothAudioLevel,
   writeLogSpectrum,
 } from "../src/audio/audioReactiveMath";
+import { DEFAULT_AUDIO_REACTIVE_SETTINGS } from "../src/audio/audioReactiveDefaults";
 
 describe("audioReactiveMath", () => {
   it("averages only bins inside the requested frequency range", () => {
@@ -31,5 +32,9 @@ describe("audioReactiveMath", () => {
 
     expect([...target]).toHaveLength(16);
     expect([...target].every((value) => value === 1)).toBe(true);
+  });
+
+  it("keeps audio-reactive displacement color neutral by default", () => {
+    expect(DEFAULT_AUDIO_REACTIVE_SETTINGS.colorIntensity).toBe(0);
   });
 });
