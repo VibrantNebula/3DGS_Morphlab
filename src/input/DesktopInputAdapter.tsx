@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { InputCommand, InputRouter, MotionInput } from "./InputRouter";
 
 const MOUSE_LOOK_RADIANS_PER_PIXEL = 0.0025;
+const TEXT_ENTRY_INPUT_TYPES = new Set(["email", "password", "search", "tel", "text", "url"]);
 const MOVEMENT_KEYS = new Set([
   "KeyW",
   "KeyA",
@@ -155,8 +156,23 @@ function readKeyValue(code: string): number {
 function shouldIgnoreKeyboardEvent(event: KeyboardEvent): boolean {
   if (event.metaKey || event.ctrlKey || event.altKey) return true;
   const target = event.target;
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
-  );
+  if (!(target instanceof HTMLElement)) return false;
+  return shouldIgnoreKeyboardTarget({
+    inputType: target instanceof HTMLInputElement ? target.type : "",
+    isContentEditable: target.isContentEditable,
+    tagName: target.tagName,
+  });
+}
+
+export function shouldIgnoreKeyboardTarget({
+  inputType,
+  isContentEditable,
+  tagName,
+}: {
+  readonly inputType: string;
+  readonly isContentEditable: boolean;
+  readonly tagName: string;
+}): boolean {
+  if (isContentEditable || tagName === "TEXTAREA") return true;
+  return tagName === "INPUT" && TEXT_ENTRY_INPUT_TYPES.has(inputType);
 }
