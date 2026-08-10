@@ -1,10 +1,12 @@
 import { useState } from "react";
+import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { DemoPreset } from "../../demo/demoPresets";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { AppStatusSurface } from "../AppStatusSurface";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { EffectsTab, FractalRevealsTab, MorphTab } from "./MobileEffectTabs";
 import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
@@ -12,8 +14,11 @@ import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
 type MobileTab = "camera" | "demos" | "effects" | "morph" | "quality" | "reveals" | "scene";
 
 export function MobileHud({
+  audioReactivity,
   cameraPathRecorder,
+  catalogError,
   currentScene,
+  isCatalogLoading,
   isOpen,
   menu,
   morphEffects,
@@ -25,8 +30,11 @@ export function MobileHud({
   scenes,
   splatEffects,
 }: {
+  readonly audioReactivity: AudioReactivityState;
   readonly cameraPathRecorder: CameraPathRecorderState;
+  readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
+  readonly isCatalogLoading: boolean;
   readonly isOpen: boolean;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
@@ -45,11 +53,17 @@ export function MobileHud({
       <header className="mobile-hud__bar">
         <div>
           <strong>Morph Lab</strong>
-          <span>
-            {menu.diagnostics.loadStatus === "loading"
-              ? menu.diagnostics.message
-              : currentScene?.label}
-          </span>
+          <AppStatusSurface
+            audioReactivity={audioReactivity}
+            cameraPathRecorder={cameraPathRecorder}
+            catalogError={catalogError}
+            currentScene={currentScene}
+            isCatalogLoading={isCatalogLoading}
+            menu={menu}
+            morphEffects={morphEffects}
+            size="mobile"
+            splatEffects={splatEffects}
+          />
         </div>
         <button
           aria-expanded={isOpen}

@@ -386,8 +386,11 @@ export function MorphLabApp() {
       {isTouchLayout ? (
         <>
           <MobileHud
+            audioReactivity={audioReactivity}
             cameraPathRecorder={cameraPathRecorder}
+            catalogError={catalog.errorMessage}
             currentScene={activeScene}
+            isCatalogLoading={catalog.isLoading}
             isOpen={mobileSettingsOpen}
             menu={menu}
             morphEffects={morphEffects}

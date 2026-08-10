@@ -13,6 +13,7 @@ import type { SceneAnchorState } from "../../sceneAnchor/sceneAnchorTypes";
 import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAssetSelection";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { AppStatusSurface } from "../AppStatusSurface";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { AudioReactivityPanel } from "./AudioReactivityPanel";
 import { CameraPathPanel } from "./CameraPathPanel";
@@ -77,12 +78,6 @@ export function DesktopHud({
     morphEffects.settings.enabled && morphEffects.settings.maskMode !== "radial";
   const radialMorphActive =
     morphEffects.settings.enabled && morphEffects.settings.maskMode === "radial";
-  const statusLabel = catalogError
-    ? catalogError
-    : isCatalogLoading
-      ? "Loading configured scenes..."
-      : menu.diagnostics.message;
-
   useEffect(() => {
     if (demoFocusSignal <= 0) {
       return;
@@ -112,7 +107,16 @@ export function DesktopHud({
           {controlsVisible ? (
             <div className="desktop-hud__title">
               <h1>{`${environment.appName} v${environment.appVersion}`}</h1>
-              <p>{statusLabel}</p>
+              <AppStatusSurface
+                audioReactivity={audioReactivity}
+                cameraPathRecorder={cameraPathRecorder}
+                catalogError={catalogError}
+                currentScene={currentScene}
+                isCatalogLoading={isCatalogLoading}
+                menu={menu}
+                morphEffects={morphEffects}
+                splatEffects={splatEffects}
+              />
             </div>
           ) : null}
           <button

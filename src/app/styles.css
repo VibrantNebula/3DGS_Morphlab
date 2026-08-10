@@ -100,11 +100,63 @@ canvas {
   line-height: 1.1;
 }
 
-.desktop-hud__title p {
-  margin: 0;
+.app-status {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
   color: #c9d3df;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
+}
+
+.app-status strong,
+.app-status span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-status strong {
+  color: #f4f8fb;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.app-status span {
+  color: #9fb0c1;
+}
+
+.app-status ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-status li {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px 8px;
+  border: 1px solid rgb(170 190 210 / 18%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  color: #d8e4ee;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-status li[data-tone="active"] {
+  border-color: rgb(92 214 185 / 34%);
+  background: rgb(43 173 145 / 16%);
+  color: #d9fff6;
+}
+
+.app-status li[data-tone="warning"] {
+  border-color: rgb(255 184 89 / 38%);
+  background: rgb(255 184 89 / 14%);
+  color: #ffe1b0;
 }
 
 .desktop-hud .desktop-hud__collapse-button {
@@ -1612,6 +1664,7 @@ canvas {
 
   .mobile-hud__bar div {
     display: grid;
+    gap: 3px;
     min-width: 0;
   }
 
@@ -1619,12 +1672,32 @@ canvas {
     font-size: 15px;
   }
 
-  .mobile-hud__bar span {
+  .mobile-hud__bar .app-status {
+    gap: 3px;
+  }
+
+  .mobile-hud__bar .app-status strong {
+    display: none;
+  }
+
+  .mobile-hud__bar .app-status span {
     overflow: hidden;
     color: #9fb0c1;
     font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .mobile-hud__bar .app-status ul {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .mobile-hud__bar .app-status li {
+    max-width: 48%;
+    padding: 3px 7px;
+    font-size: 10px;
   }
 
   .mobile-hud button,
