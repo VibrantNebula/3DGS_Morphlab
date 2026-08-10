@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { DemoPreset } from "../../demo/demoPresets";
+import type { InputRouter } from "../../input/InputRouter";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
@@ -21,6 +22,7 @@ export function MobileHud({
   currentScene,
   isCatalogLoading,
   isOpen,
+  inputRouter,
   menu,
   morphEffects,
   onApplyPreset,
@@ -37,6 +39,7 @@ export function MobileHud({
   readonly currentScene: SceneDefinition | null;
   readonly isCatalogLoading: boolean;
   readonly isOpen: boolean;
+  readonly inputRouter: InputRouter;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
@@ -104,7 +107,9 @@ export function MobileHud({
             {tab === "demos" ? (
               <DemosTab busy={presetBusy} onApplyPreset={onApplyPreset} presets={presets} />
             ) : null}
-            {tab === "quality" ? <QualityTab performance={performance} /> : null}
+            {tab === "quality" ? (
+              <QualityTab inputRouter={inputRouter} performance={performance} />
+            ) : null}
           </div>
         </div>
       ) : null}

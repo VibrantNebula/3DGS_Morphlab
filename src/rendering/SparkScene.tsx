@@ -215,6 +215,7 @@ export function SparkScene({
         if (!active) {
           return;
         }
+        console.error("Spark scene failed to initialize.", error);
         onLoadDuration(performance.now() - loadStartedAtMs);
         dispose();
         onError(error instanceof Error ? error.message : `Failed to load ${scene.label}.`);

@@ -1920,6 +1920,32 @@ canvas {
     line-height: 1.4;
   }
 
+  .mobile-hud__debug-details {
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgb(163 189 218 / 14%);
+  }
+
+  .mobile-hud__debug-details summary {
+    min-height: 44px;
+    color: #dce8f5;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 44px;
+    cursor: pointer;
+  }
+
+  .mobile-hud__debug-details .input-debug-monitor {
+    padding-top: 8px;
+  }
+
+  .mobile-hud__debug-details .input-debug-monitor__header,
+  .mobile-hud__debug-details .input-debug-monitor__row {
+    grid-template-columns: minmax(72px, 1fr) minmax(72px, 1fr) 60px 44px;
+    gap: 4px;
+    font-size: 10px;
+  }
+
   .help-about {
     top: auto;
     right: max(10px, env(safe-area-inset-right));

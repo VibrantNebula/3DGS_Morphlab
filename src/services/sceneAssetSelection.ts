@@ -14,7 +14,7 @@ export function selectSceneAssetUrl(
   }
 
   if (settings.forceLowResolution) {
-    return scene.assets.lowResolutionUrl;
+    return scene.assets.morphLowResolutionUrl ?? scene.assets.lowResolutionUrl;
   }
 
   if (settings.forceHighResolution) {

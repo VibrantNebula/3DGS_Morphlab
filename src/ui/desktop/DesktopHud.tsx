@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { AppEnvironment } from "../../config/env";
@@ -14,6 +14,7 @@ import { readSceneAssetMode, selectSceneAssetUrl } from "../../services/sceneAss
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { AppStatusSurface } from "../AppStatusSurface";
+import { InputDebugMonitor } from "../InputDebugMonitor";
 import { readFeatureCategoryTitle } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { AudioReactivityPanel } from "./AudioReactivityPanel";
@@ -518,43 +519,6 @@ function PerformanceDiagnosticsPanel({
           {inputDebugOpen ? <InputDebugMonitor inputRouter={inputRouter} /> : null}
         </details>
       </div>
-    </div>
-  );
-}
-
-function InputDebugMonitor({ inputRouter }: { readonly inputRouter: InputRouter }) {
-  const events = useSyncExternalStore(
-    inputRouter.subscribeDebug.bind(inputRouter),
-    inputRouter.readDebugEvents.bind(inputRouter),
-    inputRouter.readDebugEvents.bind(inputRouter),
-  );
-
-  if (events.length === 0) {
-    return (
-      <div className="input-debug-monitor">
-        <p className="perf-panel__note">
-          No input received yet. Press a movement key, drag the view, or use touch controls.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="input-debug-monitor" aria-label="Debug input monitor">
-      <div className="input-debug-monitor__header">
-        <span>Physical Input</span>
-        <span>Resolved Action</span>
-        <span>State</span>
-        <span>Value</span>
-      </div>
-      {events.slice(0, 8).map((event) => (
-        <div className="input-debug-monitor__row" key={`${event.timestampMs}-${event.action}`}>
-          <span>{event.physicalInput}</span>
-          <span>{event.resolvedBinding}</span>
-          <span>{event.state}</span>
-          <span>{event.value.toFixed(2)}</span>
-        </div>
-      ))}
     </div>
   );
 }

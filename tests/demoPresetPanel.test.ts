@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { applyMorphDemoCycle } from "../src/demo/DemoPresetPanel";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "../src/morphEffects/morphEffectDefaults";
 import type { MorphEffectsState } from "../src/morphEffects/morphEffectTypes";
-import { applyMorphDemoCycle } from "../src/demo/DemoPresetPanel";
 
 describe("DemoPresetPanel", () => {
   it("restarts Fractal Reveal demo cycles from black at zero progress", () => {

@@ -2,8 +2,10 @@ import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraP
 import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { DemoPreset } from "../../demo/demoPresets";
+import type { InputRouter } from "../../input/InputRouter";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
 import type { SceneDefinition } from "../../types/scene";
+import { InputDebugMonitor } from "../InputDebugMonitor";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { MobileSlider } from "./MobileHudControls";
 
@@ -220,7 +222,13 @@ function MobileCameraKeyframeFields({
   );
 }
 
-export function QualityTab({ performance }: { readonly performance: PerformanceDiagnosticsState }) {
+export function QualityTab({
+  inputRouter,
+  performance,
+}: {
+  readonly inputRouter: InputRouter;
+  readonly performance: PerformanceDiagnosticsState;
+}) {
   const { settings } = performance;
   const qualitySelected = !settings.forceLowResolution && !settings.forceHighResolution;
   const applyQuality = (mode: "balanced" | "quality") => {
@@ -269,6 +277,10 @@ export function QualityTab({ performance }: { readonly performance: PerformanceD
         Balanced uses the lightweight splat at a lower render scale. Quality uses adaptive RAD LoD
         where available.
       </p>
+      <details className="mobile-hud__debug-details">
+        <summary>Debug Input Monitor</summary>
+        <InputDebugMonitor inputRouter={inputRouter} />
+      </details>
     </section>
   );
 }

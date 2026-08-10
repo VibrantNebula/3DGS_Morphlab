@@ -34,4 +34,22 @@ describe("scene asset selection", () => {
     expect(readSceneAssetMode(radScene, defaults)).toBe("RAD");
     expect(readSceneAssetMode(plyScene, defaults)).toBe("PLY");
   });
+
+  it("uses the lightweight morph asset for the mobile balanced mode", () => {
+    const mobileScene = {
+      ...scene,
+      assets: {
+        ...scene.assets,
+        lowResolutionUrl: "/scene.rad",
+        morphLowResolutionUrl: "/scene-mobile.spz",
+      },
+    };
+
+    expect(
+      selectSceneAssetUrl(mobileScene, {
+        forceHighResolution: false,
+        forceLowResolution: true,
+      }),
+    ).toBe("/scene-mobile.spz");
+  });
 });

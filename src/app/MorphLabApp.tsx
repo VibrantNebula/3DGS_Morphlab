@@ -33,8 +33,8 @@ import { BUILT_IN_SCENE_ALIGNMENTS } from "../sceneAnchor/builtInSceneAlignments
 import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
-import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { HelpAbout } from "../ui/HelpAbout";
+import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { MobileHud } from "../ui/mobile/MobileHud";
 import { MobileTouchControls } from "../ui/mobile/MobileTouchControls";
 import { XRLoadingOverlay } from "../ui/xr/XRLoadingOverlay";
@@ -393,6 +393,7 @@ export function MorphLabApp() {
             currentScene={activeScene}
             isCatalogLoading={catalog.isLoading}
             isOpen={mobileSettingsOpen}
+            inputRouter={inputRouter}
             menu={menu}
             morphEffects={morphEffects}
             onApplyPreset={demos.applyPreset}

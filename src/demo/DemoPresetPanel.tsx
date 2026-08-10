@@ -1,4 +1,5 @@
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
+import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
@@ -157,19 +158,11 @@ export function applyMorphDemoCycle({
   readonly direction: -1 | 1;
   readonly mode: DemoPreset["mode"];
   readonly morphEffects: MorphEffectsState;
-  readonly settings: Pick<
-    MorphEffectSettings,
-    "idleAnimationAmount" | "maskMode" | "progress"
-  >;
+  readonly settings: Pick<MorphEffectSettings, "idleAnimationAmount" | "maskMode" | "progress">;
 }) {
   const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
   if (mode === "morphReveal") {
-    morphEffects.pause();
-    morphEffects.setValue("sourceMode", "black");
-    morphEffects.setValue("maskMode", nextMode);
-    morphEffects.setValue("enabled", true);
-    morphEffects.seekProgress(0);
-    morphEffects.play();
+    restartFractalReveal(morphEffects, nextMode);
     return;
   }
 

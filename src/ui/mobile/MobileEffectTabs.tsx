@@ -4,6 +4,7 @@ import {
   cycleDeckValue,
 } from "../../demo/demoEffectDecks";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
+import { restartFractalReveal } from "../../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
@@ -218,11 +219,10 @@ export function FractalRevealsTab({
 }) {
   const settings = useMorphEffectSettings(morphEffects);
   const cycle = (direction: -1 | 1) => {
-    morphEffects.setValue(
-      "maskMode",
+    restartFractalReveal(
+      morphEffects,
       cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction),
     );
-    morphEffects.setValue("sourceMode", "black");
   };
   const enable = (enabled: boolean) => {
     morphEffects.setValue("sourceMode", "black");
