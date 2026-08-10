@@ -2,7 +2,7 @@
 
 Removed from the live app in `v0.5.79` to keep experimental render paths out of the shared splat modifier.
 
-Recover the old prototype code from `v0.5.78-effect-radius-scale`:
+Recover the older experimental code from `v0.5.78-effect-radius-scale`:
 
 ```sh
 git show v0.5.78-effect-radius-scale:src/ui/desktop/ExperimentalGlslPanel.tsx

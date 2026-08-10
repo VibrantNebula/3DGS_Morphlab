@@ -59,7 +59,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 
 ## Important Caveats
 
-- This is prototype art software. Expect rough edges.
+- This is creative web software. Review browser compatibility, asset licensing, and performance before redistribution.
 - RAD is still experimental in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
 - World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
 - This checkout currently contains about 1 GB of tracked scene assets. Treat external asset hosting and license review as prerequisites before distributing a lightweight source-only package.

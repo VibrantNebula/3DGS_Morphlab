@@ -49,7 +49,7 @@ export function WebcamHandFieldPanel({
   return (
     <div className="perf-panel__settings" aria-label="Experimental webcam hand field settings">
       <p className="perf-panel__note">
-        Prototype webcam hand field. MediaPipe landmarks drive a volumetric splat displacement
+        Webcam hand field. MediaPipe landmarks drive a volumetric splat displacement
         field, with motion proxy fallback when the model is unavailable.
       </p>
       <label className="desktop-hud__select-label" htmlFor="webcam-hand-backend">

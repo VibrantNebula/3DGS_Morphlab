@@ -66,8 +66,11 @@ canvas {
   width: auto;
   max-height: none;
   overflow: visible;
-  padding: 6px;
-  border-radius: 999px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
 }
 
 .desktop-hud__topbar {
@@ -173,6 +176,26 @@ canvas {
   border-radius: 999px;
   font-size: 18px;
   line-height: 1;
+}
+
+.desktop-hud--collapsed .desktop-hud__collapse-button {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  border-color: rgb(170 190 210 / 24%);
+  background: rgb(8 12 16 / 74%);
+  color: #f4f7fa;
+  box-shadow:
+    0 14px 38px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  backdrop-filter: blur(14px);
+}
+
+.desktop-hud--collapsed .desktop-hud__collapse-button:hover {
+  border-color: rgb(126 235 199 / 34%);
+  background: rgb(12 22 28 / 86%);
+  color: #dffff6;
 }
 
 .desktop-hud__facts {
@@ -341,6 +364,8 @@ canvas {
 }
 
 .help-about__button {
+  display: grid;
+  place-items: center;
   width: 42px;
   height: 88px;
   border: 1px solid rgb(170 190 210 / 20%);
@@ -354,7 +379,7 @@ canvas {
   cursor: pointer;
   pointer-events: auto;
   box-shadow: 0 12px 36px rgb(0 0 0 / 32%);
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
 }
 
 .help-about--launcher-hidden .help-about__button {
@@ -1648,7 +1673,7 @@ canvas {
   display: none;
 }
 
-@media (pointer: coarse), (max-width: 900px) {
+@media (max-width: 900px) {
   .mobile-hud {
     position: fixed;
     inset: 0 0 auto;
@@ -1993,7 +2018,7 @@ canvas {
   }
 }
 
-@media (pointer: coarse) and (orientation: portrait), (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 900px) and (orientation: portrait) {
   .mobile-hud__sheet {
     max-height: min(62dvh, 620px);
   }

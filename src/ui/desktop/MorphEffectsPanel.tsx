@@ -186,89 +186,89 @@ export function MorphEffectsPanel({
             value={settings.maskMode}
           >
             <optgroup label="Featured Reveals">
-              <option value="serpentLattice">Ribbon Lattice Reveal (WIP)</option>
-              <option value="girihTiles">Girih Tiles Reveal (WIP)</option>
-              <option value="chrysanthemumTunnel">Radial Bloom Tunnel Reveal (WIP)</option>
+              <option value="serpentLattice">Ribbon Lattice Reveal</option>
+              <option value="girihTiles">Girih Tiles Reveal</option>
+              <option value="chrysanthemumTunnel">Radial Bloom Tunnel Reveal</option>
             </optgroup>
             <optgroup label="Favorite Field Variants">
-              <option value="braidedRibbonTunnel">Braided Ribbon Tunnel Reveal (WIP)</option>
-              <option value="radialRibbonBloom">Radial Ribbon Bloom Reveal (WIP)</option>
-              <option value="ribbonPortalBloom">Ribbon Portal Bloom Reveal (WIP)</option>
-              <option value="domainRibbonCurl">Domain Ribbon Curl Reveal (WIP)</option>
-              <option value="ribbonRosetteField">Ribbon Rosette Field Reveal (WIP)</option>
-              <option value="latticeVortexCurtain">Lattice Vortex Curtain Reveal (WIP)</option>
-              <option value="breathingGirihLattice">Breathing Girih Lattice Reveal (WIP)</option>
-              <option value="girihBloomTunnel">Girih Bloom Tunnel Reveal (WIP)</option>
-              <option value="girihWaveCascade">Girih Wave Cascade Reveal (WIP)</option>
-              <option value="spiralGirihCurtain">Spiral Girih Curtain Reveal (WIP)</option>
-              <option value="domainTunnelWeave">Domain Tunnel Weave Reveal (WIP)</option>
-              <option value="echoingRosetteTunnel">Echoing Rosette Tunnel Reveal (WIP)</option>
-              <option value="foldedSilkGrid">Folded Silk Grid Reveal (WIP)</option>
-              <option value="doubleHelixLattice">Double Helix Lattice Reveal (WIP)</option>
-              <option value="breathingKleinGrid">Breathing Klein Grid Reveal (WIP)</option>
-              <option value="auroraRibbonVeil">Aurora Ribbon Veil Reveal (WIP)</option>
-              <option value="cellularRibbonBloom">Cellular Ribbon Bloom Reveal (WIP)</option>
-              <option value="kleinRibbonBloom">Klein Ribbon Bloom Reveal (WIP)</option>
-              <option value="harmonicKleinBloom">Harmonic Klein Bloom Reveal (WIP)</option>
+              <option value="braidedRibbonTunnel">Braided Ribbon Tunnel Reveal</option>
+              <option value="radialRibbonBloom">Radial Ribbon Bloom Reveal</option>
+              <option value="ribbonPortalBloom">Ribbon Portal Bloom Reveal</option>
+              <option value="domainRibbonCurl">Domain Ribbon Curl Reveal</option>
+              <option value="ribbonRosetteField">Ribbon Rosette Field Reveal</option>
+              <option value="latticeVortexCurtain">Lattice Vortex Curtain Reveal</option>
+              <option value="breathingGirihLattice">Breathing Girih Lattice Reveal</option>
+              <option value="girihBloomTunnel">Girih Bloom Tunnel Reveal</option>
+              <option value="girihWaveCascade">Girih Wave Cascade Reveal</option>
+              <option value="spiralGirihCurtain">Spiral Girih Curtain Reveal</option>
+              <option value="domainTunnelWeave">Domain Tunnel Weave Reveal</option>
+              <option value="echoingRosetteTunnel">Echoing Rosette Tunnel Reveal</option>
+              <option value="foldedSilkGrid">Folded Silk Grid Reveal</option>
+              <option value="doubleHelixLattice">Double Helix Lattice Reveal</option>
+              <option value="breathingKleinGrid">Breathing Klein Grid Reveal</option>
+              <option value="auroraRibbonVeil">Aurora Ribbon Veil Reveal</option>
+              <option value="cellularRibbonBloom">Cellular Ribbon Bloom Reveal</option>
+              <option value="kleinRibbonBloom">Klein Ribbon Bloom Reveal</option>
+              <option value="harmonicKleinBloom">Harmonic Klein Bloom Reveal</option>
             </optgroup>
             <optgroup label="IFS & Tessellation Reveals">
-              <option value="squareIfs">Square IFS Reveal (WIP)</option>
-              <option value="hexIfs">Hex IFS Reveal (WIP)</option>
-              <option value="truchetMaze">Truchet Maze Reveal (WIP)</option>
-              <option value="domainWarp">Domain Warp Reveal (WIP)</option>
+              <option value="squareIfs">Square IFS Reveal</option>
+              <option value="hexIfs">Hex IFS Reveal</option>
+              <option value="truchetMaze">Truchet Maze Reveal</option>
+              <option value="domainWarp">Domain Warp Reveal</option>
             </optgroup>
             <optgroup label="Recursive Geometry Reveals">
-              <option value="flowerOfLife">Flower of Life Reveal (WIP)</option>
-              <option value="breathingGrid">Breathing Grid Reveal (WIP)</option>
-              <option value="fractalVortex">Fractal Vortex Reveal (WIP)</option>
-              <option value="crystalMosaic">Crystal Mosaic Reveal (WIP)</option>
-              <option value="recursiveEye">Recursive Oval Reveal (WIP)</option>
-              <option value="fractalCircuit">Fractal Circuit Reveal (WIP)</option>
-              <option value="recursiveLightning">Recursive Lightning Reveal (WIP)</option>
-              <option value="recursiveRosette">Recursive Rosette Reveal (WIP)</option>
-              <option value="domainMelt">Domain Melt Reveal (WIP)</option>
-              <option value="sacredSpiral">Sacred Spiral Reveal (WIP)</option>
-              <option value="stainedGlassWeb">Stained Glass Web Reveal (WIP)</option>
-              <option value="dendriteBloom">Dendrite Bloom Reveal (WIP)</option>
+              <option value="flowerOfLife">Flower of Life Reveal</option>
+              <option value="breathingGrid">Breathing Grid Reveal</option>
+              <option value="fractalVortex">Fractal Vortex Reveal</option>
+              <option value="crystalMosaic">Crystal Mosaic Reveal</option>
+              <option value="recursiveEye">Recursive Oval Reveal</option>
+              <option value="fractalCircuit">Fractal Circuit Reveal</option>
+              <option value="recursiveLightning">Recursive Lightning Reveal</option>
+              <option value="recursiveRosette">Recursive Rosette Reveal</option>
+              <option value="domainMelt">Domain Melt Reveal</option>
+              <option value="sacredSpiral">Sacred Spiral Reveal</option>
+              <option value="stainedGlassWeb">Stained Glass Web Reveal</option>
+              <option value="dendriteBloom">Dendrite Bloom Reveal</option>
             </optgroup>
             <optgroup label="Deep Fractal & Noise Reveals">
-              <option value="mandelbulbBloom">Mandelbulb Bloom Reveal (WIP)</option>
-              <option value="mengerTunnel">Menger Tunnel Reveal (WIP)</option>
-              <option value="juliaOrbitWeb">Julia Orbit Web Reveal (WIP)</option>
-              <option value="kleinBottleFlow">Klein Bottle Flow Reveal (WIP)</option>
-              <option value="hypercubeLattice">Hypercube Lattice Reveal (WIP)</option>
-              <option value="strangeAttractorFog">Strange Attractor Reveal (WIP)</option>
-              <option value="voronoiNebula">Voronoi Nebula Reveal (WIP)</option>
-              <option value="ridgedNoiseTemple">Ridged Noise Temple Reveal (WIP)</option>
-              <option value="curlStorm">Curl Storm Reveal (WIP)</option>
-              <option value="quaternionRose">Quaternion Rose Reveal (WIP)</option>
-              <option value="perlinMarbleVeins">Perlin Marble Veins Reveal (WIP)</option>
-              <option value="cellularPulseField">Cellular Pulse Field Reveal (WIP)</option>
-              <option value="interferenceMoire">Interference Moire Reveal (WIP)</option>
-              <option value="cantorDustVeil">Cantor Dust Veil Reveal (WIP)</option>
-              <option value="dragonCurveLattice">Dragon Curve Lattice Reveal (WIP)</option>
-              <option value="lissajousKnotField">Lissajous Knot Field Reveal (WIP)</option>
-              <option value="reactionDiffusionSkin">Reaction Diffusion Skin Reveal (WIP)</option>
-              <option value="worleyCrackleShells">Worley Crackle Shells Reveal (WIP)</option>
-              <option value="simplexAurora">Simplex Aurora Reveal (WIP)</option>
+              <option value="mandelbulbBloom">Mandelbulb Bloom Reveal</option>
+              <option value="mengerTunnel">Menger Tunnel Reveal</option>
+              <option value="juliaOrbitWeb">Julia Orbit Web Reveal</option>
+              <option value="kleinBottleFlow">Klein Bottle Flow Reveal</option>
+              <option value="hypercubeLattice">Hypercube Lattice Reveal</option>
+              <option value="strangeAttractorFog">Strange Attractor Reveal</option>
+              <option value="voronoiNebula">Voronoi Nebula Reveal</option>
+              <option value="ridgedNoiseTemple">Ridged Noise Temple Reveal</option>
+              <option value="curlStorm">Curl Storm Reveal</option>
+              <option value="quaternionRose">Quaternion Rose Reveal</option>
+              <option value="perlinMarbleVeins">Perlin Marble Veins Reveal</option>
+              <option value="cellularPulseField">Cellular Pulse Field Reveal</option>
+              <option value="interferenceMoire">Interference Moire Reveal</option>
+              <option value="cantorDustVeil">Cantor Dust Veil Reveal</option>
+              <option value="dragonCurveLattice">Dragon Curve Lattice Reveal</option>
+              <option value="lissajousKnotField">Lissajous Knot Field Reveal</option>
+              <option value="reactionDiffusionSkin">Reaction Diffusion Skin Reveal</option>
+              <option value="worleyCrackleShells">Worley Crackle Shells Reveal</option>
+              <option value="simplexAurora">Simplex Aurora Reveal</option>
               <option value="logarithmicShellCascade">
-                Logarithmic Shell Cascade Reveal (WIP)
+                Logarithmic Shell Cascade Reveal
               </option>
-              <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal (WIP)</option>
-              <option value="orbitTrapMandala">Orbit Trap Mandala Reveal (WIP)</option>
+              <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral Reveal</option>
+              <option value="orbitTrapMandala">Orbit Trap Mandala Reveal</option>
             </optgroup>
-            <optgroup label="Delete? / Curation Hold">
-              <option value="lyapunovGarden">Lyapunov Garden Reveal (Delete?)</option>
-              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal (Delete?)</option>
-              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal (Delete?)</option>
-              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal (Delete?)</option>
+            <optgroup label="Additional Patterns">
+              <option value="lyapunovGarden">Lyapunov Garden Reveal</option>
+              <option value="recursiveTorusKnots">Recursive Torus Knots Reveal</option>
+              <option value="phyllotaxisVortex">Phyllotaxis Vortex Reveal</option>
+              <option value="moebiusBloomLattice">Moebius Bloom Lattice Reveal</option>
             </optgroup>
             <optgroup label="Star Geometry Reveals">
-              <option value="arabicStarEight">Arabic 8 Point Star Reveal (WIP)</option>
-              <option value="arabicStarTen">Arabic 10 Point Star Reveal (WIP)</option>
-              <option value="arabicStarTwelve">Arabic 12 Point Star Reveal (WIP)</option>
-              <option value="arabicStarSixteen">Arabic 16 Point Star Reveal (WIP)</option>
-              <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal (WIP)</option>
+              <option value="arabicStarEight">Arabic 8 Point Star Reveal</option>
+              <option value="arabicStarTen">Arabic 10 Point Star Reveal</option>
+              <option value="arabicStarTwelve">Arabic 12 Point Star Reveal</option>
+              <option value="arabicStarSixteen">Arabic 16 Point Star Reveal</option>
+              <option value="arabicRosetteCeiling">Arabic Rosette Ceiling Reveal</option>
             </optgroup>
           </select>
           <SelectorStepperButtons
@@ -288,11 +288,11 @@ export function MorphEffectsPanel({
             }
             value={settings.playbackCurve}
           >
-            <option value="once">Linear (WIP)</option>
-            <option value="cosineLoop">Cosine Loop (WIP)</option>
-            <option value="boomerang">Boomerang (WIP)</option>
-            <option value="seamlessLoop">Seamless Loop (WIP)</option>
-            <option value="loop">Loop (WIP)</option>
+            <option value="once">Linear</option>
+            <option value="cosineLoop">Cosine Loop</option>
+            <option value="boomerang">Boomerang</option>
+            <option value="seamlessLoop">Seamless Loop</option>
+            <option value="loop">Loop</option>
           </select>
           <SelectorStepperButtons
             ariaLabel="Cycle experimental playback modes"

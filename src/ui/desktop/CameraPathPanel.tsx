@@ -35,7 +35,7 @@ export function CameraPathPanel({
         type="file"
       />
       <p className="perf-panel__note">
-        Desktop capture prototype. Continuous ramps preserve speed through intermediate keyframes;
+        Desktop capture uses continuous ramps to preserve speed through intermediate keyframes;
         choose easing only when a segment should intentionally accelerate or settle.
       </p>
       <button

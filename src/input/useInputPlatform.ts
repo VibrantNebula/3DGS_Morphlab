@@ -33,18 +33,13 @@ export function useTouchControlsAvailable(): boolean {
 }
 
 export function readTouchLayoutState({
-  coarsePointer,
-  maxTouchPoints,
   width,
 }: {
   readonly coarsePointer: boolean;
   readonly maxTouchPoints: number;
   readonly width: number;
 }): boolean {
-  return (
-    readTouchControlsAvailability({ coarsePointer, maxTouchPoints }) ||
-    width <= COMPACT_LAYOUT_MAX_WIDTH_PX
-  );
+  return width <= COMPACT_LAYOUT_MAX_WIDTH_PX;
 }
 
 export function readTouchControlsAvailability({

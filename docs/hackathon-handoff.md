@@ -8,12 +8,12 @@ Use this when handing Morph Lab to another developer for the first time.
 
 Recommended first demo:
 
-1. Open on desktop or Quest Browser.
+1. Open on desktop or mobile web.
 2. Confirm the first scene renders.
 3. Click `Demo`.
 4. Try `Morph: Idle Fractals`.
 5. Try `Scene Morph`.
-6. In Quest, use `Launch XR`.
+6. Try `Fractal Reveals` for a zero-to-one reveal from black.
 
 ## Local Setup
 
@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Vite prints local and network URLs. Desktop is best for code iteration. Quest testing is best through Vercel HTTPS.
+Vite prints local and network URLs. Desktop is best for code iteration. Mobile web testing should use a device or responsive browser viewport. XR code is retained for a later experimental release and is not part of the v1 demo path.
 
 ## Validation
 
@@ -75,8 +75,8 @@ Do not switch public Vercel back to RAD until all `.rad` and `.radc` files are u
 
 ## Known Risks
 
-- Prototype effects are intentionally WIP.
-- Quest perf depends heavily on active scene density.
+- Effect families are intentionally broad; curate labels and defaults around the v1 creative workflows.
+- Mobile perf depends heavily on active scene density.
 - Vercel production currently favors stable LR `.spz` over RAD LoD.
 - Demo presets are removable and not core architecture.
 - Some scene metadata such as file size/splat count may be approximate depending on asset format.

@@ -207,11 +207,11 @@ export function SplatEffectsPanel({
                 }
                 value={timeline.playbackMode}
               >
-                <option value="cosineLoop">Cosine Loop (WIP)</option>
-                <option value="boomerang">Boomerang (WIP)</option>
-                <option value="seamlessLoop">Seamless Loop (WIP)</option>
-                <option value="loop">Loop (WIP)</option>
-                <option value="once">Once (WIP)</option>
+                <option value="cosineLoop">Cosine Loop</option>
+                <option value="boomerang">Boomerang</option>
+                <option value="seamlessLoop">Seamless Loop</option>
+                <option value="loop">Loop</option>
+                <option value="once">Once</option>
               </select>
               <SelectorStepperButtons
                 ariaLabel="Cycle displacement playback modes"
@@ -484,7 +484,7 @@ export function SplatEffectsPanel({
 
       {displacementEnabled && settings.mode === "twist" ? (
         <details className="perf-panel__subdetails" open>
-          <summary>Volumetric Twist (Prototype)</summary>
+          <summary>Volumetric Twist</summary>
           <div className="perf-panel__subsettings">
             <AxisSelect
               includeXyz
@@ -607,7 +607,7 @@ export function SplatEffectsPanel({
 
       {displacementEnabled && settings.mode === "volumetricKaleidoscope" ? (
         <details className="perf-panel__subdetails" open>
-          <summary>3DGS-Aware Kaleidoscope (Prototype)</summary>
+          <summary>3DGS-Aware Kaleidoscope</summary>
           <div className="perf-panel__subsettings">
             <p className="perf-panel__note">
               Duplicates the active splat volume into real 3D sectors. Expect extra draw and memory
@@ -689,7 +689,7 @@ export function SplatEffectsPanel({
 
       {displacementEnabled && settings.mode === "screenKaleidoscope" ? (
         <details className="perf-panel__subdetails" open>
-          <summary>2D Kaleidoscope Placeholder</summary>
+          <summary>2D Kaleidoscope</summary>
           <div className="perf-panel__subsettings">
             <p className="perf-panel__note">
               Reserved for a future stereo-safe postprocess pass. It is intentionally not active
@@ -798,92 +798,92 @@ function EffectModeOptions() {
   return (
     <>
       <optgroup label="Core Spatial Effects">
-        <option value="twist">Volumetric Twist (Prototype)</option>
-        <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope (Prototype)</option>
-        <option value="screenKaleidoscope">2D Kaleidoscope Placeholder (Prototype)</option>
+        <option value="twist">Volumetric Twist</option>
+        <option value="volumetricKaleidoscope">3DGS-Aware Kaleidoscope</option>
+        <option value="screenKaleidoscope">2D Kaleidoscope</option>
       </optgroup>
       <optgroup label="Fractal Tessellations">
-        <option value="fractalBreathing">Fractal Breathing (Prototype)</option>
-        <option value="squareKaleidoscopicIfs">Square Tiled Kaleidoscopic IFS (Prototype)</option>
-        <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS (Prototype)</option>
-        <option value="fractalTruchetMaze">Geary Tiles Reveal / Truchet Maze (Prototype)</option>
+        <option value="fractalBreathing">Fractal Breathing</option>
+        <option value="squareKaleidoscopicIfs">Square Tiled Kaleidoscopic IFS</option>
+        <option value="hexKaleidoscopicIfs">Hex Tiled Kaleidoscopic IFS</option>
+        <option value="fractalTruchetMaze">Geary Tiles Reveal / Truchet Maze</option>
         <option value="periodicDomainWarpedTessellation">
-          Periodic Domain Warped Tessellation (Prototype)
+          Periodic Domain Warped Tessellation
         </option>
-        <option value="polarLogRadialTunnel">Polar / Log Radial Tunnel (Prototype)</option>
+        <option value="polarLogRadialTunnel">Polar / Log Radial Tunnel</option>
       </optgroup>
       <optgroup label="Recursive Geometry">
-        <option value="flowerOfLifeLattice">Recursive Flower of Life Lattice (Prototype)</option>
-        <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala (Prototype)</option>
+        <option value="flowerOfLifeLattice">Recursive Flower of Life Lattice</option>
+        <option value="sierpinskiMirrorMandala">Sierpinski Mirror Mandala</option>
         <option value="apollonianCirclePackingTessellation">
-          Apollonian Circle Packing Tessellation (Prototype)
+          Apollonian Circle Packing Tessellation
         </option>
-        <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling (Prototype)</option>
+        <option value="kochSnowflakeHexTiling">Koch Snowflake Hex Tiling</option>
         <option value="recursiveSquareTempleTessellation">
-          Recursive Square Temple Tessellation (Prototype)
+          Recursive Square Temple Tessellation
         </option>
-        <option value="apollonianFlowerOfLife">Apollonian Flower of Life (Prototype)</option>
+        <option value="apollonianFlowerOfLife">Apollonian Flower of Life</option>
       </optgroup>
       <optgroup label="Ornamental Motion Fields">
-        <option value="breathingOvalNet">Breathing Oval Net (Prototype)</option>
-        <option value="radialBloomTunnel">Radial Bloom Tunnel (Prototype)</option>
-        <option value="flowingRibbonLattice">Flowing Ribbon Lattice (Prototype)</option>
-        <option value="ornamentalCarpetWarp">Ornamental Carpet Warp (Prototype)</option>
-        <option value="geometricGlyphCathedral">Geometric Glyph Cathedral (Prototype)</option>
-        <option value="radialRibbonCarpetHybrid">Radial Ribbon Carpet Hybrid (Prototype)</option>
+        <option value="breathingOvalNet">Breathing Oval Net</option>
+        <option value="radialBloomTunnel">Radial Bloom Tunnel</option>
+        <option value="flowingRibbonLattice">Flowing Ribbon Lattice</option>
+        <option value="ornamentalCarpetWarp">Ornamental Carpet Warp</option>
+        <option value="geometricGlyphCathedral">Geometric Glyph Cathedral</option>
+        <option value="radialRibbonCarpetHybrid">Radial Ribbon Carpet Hybrid</option>
       </optgroup>
       <optgroup label="Girih Tiles">
-        <option value="girihDecagon">Girih Decagon (Prototype)</option>
-        <option value="girihPentagon">Girih Pentagon (Prototype)</option>
-        <option value="girihRhombus">Girih Rhombus (Prototype)</option>
-        <option value="girihBowTie">Girih Bow Tie (Prototype)</option>
-        <option value="girihElongatedHexagon">Girih Elongated Hexagon (Prototype)</option>
-        <option value="girihTileSet">Girih Tile Set (Prototype)</option>
+        <option value="girihDecagon">Girih Decagon</option>
+        <option value="girihPentagon">Girih Pentagon</option>
+        <option value="girihRhombus">Girih Rhombus</option>
+        <option value="girihBowTie">Girih Bow Tie</option>
+        <option value="girihElongatedHexagon">Girih Elongated Hexagon</option>
+        <option value="girihTileSet">Girih Tile Set</option>
       </optgroup>
       <optgroup label="Wallpaper Symmetry">
-        <option value="wallpaperP4m">Wallpaper p4m (Prototype)</option>
-        <option value="wallpaperP6m">Wallpaper p6m (Prototype)</option>
-        <option value="wallpaperPmm">Wallpaper pmm (Prototype)</option>
-        <option value="wallpaperCmm">Wallpaper cmm (Prototype)</option>
-        <option value="wallpaperP4g">Wallpaper p4g (Prototype)</option>
-        <option value="wallpaperP3m1">Wallpaper p3m1 (Prototype)</option>
-        <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid (Prototype)</option>
+        <option value="wallpaperP4m">Wallpaper p4m</option>
+        <option value="wallpaperP6m">Wallpaper p6m</option>
+        <option value="wallpaperPmm">Wallpaper pmm</option>
+        <option value="wallpaperCmm">Wallpaper cmm</option>
+        <option value="wallpaperP4g">Wallpaper p4g</option>
+        <option value="wallpaperP3m1">Wallpaper p3m1</option>
+        <option value="wallpaperMosqueHybrid">Wallpaper Mosque Hybrid</option>
       </optgroup>
       <optgroup label="Star Geometry">
-        <option value="arabicStarEight">Arabic 8 Point Star (Prototype)</option>
-        <option value="arabicStarTen">Arabic 10 Point Star (Prototype)</option>
-        <option value="arabicStarTwelve">Arabic 12 Point Star (Prototype)</option>
-        <option value="arabicStarSixteen">Arabic 16 Point Star (Prototype)</option>
-        <option value="arabicRosetteCeiling">Arabic Rosette Ceiling (Prototype)</option>
+        <option value="arabicStarEight">Arabic 8 Point Star</option>
+        <option value="arabicStarTen">Arabic 10 Point Star</option>
+        <option value="arabicStarTwelve">Arabic 12 Point Star</option>
+        <option value="arabicStarSixteen">Arabic 16 Point Star</option>
+        <option value="arabicRosetteCeiling">Arabic Rosette Ceiling</option>
       </optgroup>
       <optgroup label="Deep Fractal & Noise">
-        <option value="mandelbulbBloom">Mandelbulb Bloom (Prototype)</option>
-        <option value="mengerTunnel">Menger Tunnel (Prototype)</option>
-        <option value="juliaOrbitWeb">Julia Orbit Web (Prototype)</option>
-        <option value="kleinBottleFlow">Klein Bottle Flow (Prototype)</option>
-        <option value="hypercubeLattice">Hypercube Lattice (Prototype)</option>
-        <option value="strangeAttractorFog">Strange Attractor Field (Prototype)</option>
-        <option value="voronoiNebula">Voronoi Nebula (Prototype)</option>
-        <option value="ridgedNoiseTemple">Ridged Noise Temple (Prototype)</option>
-        <option value="curlStorm">Curl Storm (Prototype)</option>
-        <option value="quaternionRose">Quaternion Rose (Prototype)</option>
-        <option value="perlinMarbleVeins">Perlin Marble Veins (Prototype)</option>
-        <option value="cellularPulseField">Cellular Pulse Field (Prototype)</option>
-        <option value="interferenceMoire">Interference Moire (Prototype)</option>
-        <option value="cantorDustVeil">Cantor Dust Veil (Prototype)</option>
-        <option value="dragonCurveLattice">Dragon Curve Lattice (Prototype)</option>
-        <option value="lissajousKnotField">Lissajous Knot Field (Prototype)</option>
-        <option value="reactionDiffusionSkin">Reaction Diffusion Skin (Prototype)</option>
-        <option value="worleyCrackleShells">Worley Crackle Shells (Prototype)</option>
-        <option value="simplexAurora">Simplex Aurora (Prototype)</option>
-        <option value="logarithmicShellCascade">Logarithmic Shell Cascade (Prototype)</option>
-        <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral (Prototype)</option>
-        <option value="orbitTrapMandala">Orbit Trap Mandala (Prototype)</option>
+        <option value="mandelbulbBloom">Mandelbulb Bloom</option>
+        <option value="mengerTunnel">Menger Tunnel</option>
+        <option value="juliaOrbitWeb">Julia Orbit Web</option>
+        <option value="kleinBottleFlow">Klein Bottle Flow</option>
+        <option value="hypercubeLattice">Hypercube Lattice</option>
+        <option value="strangeAttractorFog">Strange Attractor Field</option>
+        <option value="voronoiNebula">Voronoi Nebula</option>
+        <option value="ridgedNoiseTemple">Ridged Noise Temple</option>
+        <option value="curlStorm">Curl Storm</option>
+        <option value="quaternionRose">Quaternion Rose</option>
+        <option value="perlinMarbleVeins">Perlin Marble Veins</option>
+        <option value="cellularPulseField">Cellular Pulse Field</option>
+        <option value="interferenceMoire">Interference Moire</option>
+        <option value="cantorDustVeil">Cantor Dust Veil</option>
+        <option value="dragonCurveLattice">Dragon Curve Lattice</option>
+        <option value="lissajousKnotField">Lissajous Knot Field</option>
+        <option value="reactionDiffusionSkin">Reaction Diffusion Skin</option>
+        <option value="worleyCrackleShells">Worley Crackle Shells</option>
+        <option value="simplexAurora">Simplex Aurora</option>
+        <option value="logarithmicShellCascade">Logarithmic Shell Cascade</option>
+        <option value="kaleidoNoiseCathedral">Kaleido Noise Cathedral</option>
+        <option value="orbitTrapMandala">Orbit Trap Mandala</option>
       </optgroup>
-      <optgroup label="Delete? / Curation Hold">
-        <option value="lyapunovGarden">Lyapunov Garden (Delete?)</option>
-        <option value="recursiveTorusKnots">Recursive Torus Knots (Delete?)</option>
-        <option value="phyllotaxisVortex">Phyllotaxis Vortex (Delete?)</option>
+      <optgroup label="Additional Patterns">
+        <option value="lyapunovGarden">Lyapunov Garden</option>
+        <option value="recursiveTorusKnots">Recursive Torus Knots</option>
+        <option value="phyllotaxisVortex">Phyllotaxis Vortex</option>
       </optgroup>
     </>
   );
@@ -1040,127 +1040,127 @@ function isDeepFractalNoiseMode(mode: SplatEffectMode): boolean {
 function readFractalTessellationLabel(mode: SplatEffectMode): string {
   switch (mode) {
     case "squareKaleidoscopicIfs":
-      return "Square tiled kaleidoscopic IFS (Prototype)";
+      return "Square tiled kaleidoscopic IFS";
     case "hexKaleidoscopicIfs":
-      return "Hex tiled kaleidoscopic IFS (Prototype)";
+      return "Hex tiled kaleidoscopic IFS";
     case "fractalTruchetMaze":
-      return "Geary Tiles Reveal / Truchet Maze (Prototype)";
+      return "Geary Tiles Reveal / Truchet Maze";
     case "periodicDomainWarpedTessellation":
-      return "Periodic domain warped tessellation (Prototype)";
+      return "Periodic domain warped tessellation";
     case "polarLogRadialTunnel":
-      return "Polar/log radial infinite tessellation tunnel (Prototype)";
+      return "Polar/log radial infinite tessellation tunnel";
     case "fractalBreathing":
-      return "Fractal Breathing (Prototype)";
+      return "Fractal Breathing";
     case "flowerOfLifeLattice":
-      return "Recursive Flower of Life Lattice (Prototype)";
+      return "Recursive Flower of Life Lattice";
     case "sierpinskiMirrorMandala":
-      return "Sierpinski Mirror Mandala (Prototype)";
+      return "Sierpinski Mirror Mandala";
     case "apollonianCirclePackingTessellation":
-      return "Apollonian Circle Packing Tessellation (Prototype)";
+      return "Apollonian Circle Packing Tessellation";
     case "kochSnowflakeHexTiling":
-      return "Koch Snowflake Hex Tiling (Prototype)";
+      return "Koch Snowflake Hex Tiling";
     case "recursiveSquareTempleTessellation":
-      return "Recursive Square Temple Tessellation (Prototype)";
+      return "Recursive Square Temple Tessellation";
     case "apollonianFlowerOfLife":
-      return "Apollonian Flower of Life (Prototype)";
+      return "Apollonian Flower of Life";
     case "breathingOvalNet":
-      return "Breathing Oval Net (Prototype)";
+      return "Breathing Oval Net";
     case "radialBloomTunnel":
-      return "Radial Bloom Tunnel (Prototype)";
+      return "Radial Bloom Tunnel";
     case "flowingRibbonLattice":
-      return "Flowing Ribbon Lattice (Prototype)";
+      return "Flowing Ribbon Lattice";
     case "ornamentalCarpetWarp":
-      return "Ornamental Carpet Warp (Prototype)";
+      return "Ornamental Carpet Warp";
     case "geometricGlyphCathedral":
-      return "Geometric Glyph Cathedral (Prototype)";
+      return "Geometric Glyph Cathedral";
     case "radialRibbonCarpetHybrid":
-      return "Radial Ribbon Carpet Hybrid (Prototype)";
+      return "Radial Ribbon Carpet Hybrid";
     case "girihDecagon":
-      return "Girih Decagon (Prototype)";
+      return "Girih Decagon";
     case "girihPentagon":
-      return "Girih Pentagon (Prototype)";
+      return "Girih Pentagon";
     case "girihRhombus":
-      return "Girih Rhombus (Prototype)";
+      return "Girih Rhombus";
     case "girihBowTie":
-      return "Girih Bow Tie (Prototype)";
+      return "Girih Bow Tie";
     case "girihElongatedHexagon":
-      return "Girih Elongated Hexagon (Prototype)";
+      return "Girih Elongated Hexagon";
     case "girihTileSet":
-      return "Girih Tile Set (Prototype)";
+      return "Girih Tile Set";
     case "wallpaperP4m":
-      return "Wallpaper p4m (Prototype)";
+      return "Wallpaper p4m";
     case "wallpaperP6m":
-      return "Wallpaper p6m (Prototype)";
+      return "Wallpaper p6m";
     case "wallpaperPmm":
-      return "Wallpaper pmm (Prototype)";
+      return "Wallpaper pmm";
     case "wallpaperCmm":
-      return "Wallpaper cmm (Prototype)";
+      return "Wallpaper cmm";
     case "wallpaperP4g":
-      return "Wallpaper p4g (Prototype)";
+      return "Wallpaper p4g";
     case "wallpaperP3m1":
-      return "Wallpaper p3m1 (Prototype)";
+      return "Wallpaper p3m1";
     case "wallpaperMosqueHybrid":
-      return "Wallpaper Mosque Hybrid (Prototype)";
+      return "Wallpaper Mosque Hybrid";
     case "arabicStarEight":
-      return "Arabic 8 Point Star (Prototype)";
+      return "Arabic 8 Point Star";
     case "arabicStarTen":
-      return "Arabic 10 Point Star (Prototype)";
+      return "Arabic 10 Point Star";
     case "arabicStarTwelve":
-      return "Arabic 12 Point Star (Prototype)";
+      return "Arabic 12 Point Star";
     case "arabicStarSixteen":
-      return "Arabic 16 Point Star (Prototype)";
+      return "Arabic 16 Point Star";
     case "arabicRosetteCeiling":
-      return "Arabic Rosette Ceiling (Prototype)";
+      return "Arabic Rosette Ceiling";
     case "mandelbulbBloom":
-      return "Mandelbulb Bloom (Prototype)";
+      return "Mandelbulb Bloom";
     case "mengerTunnel":
-      return "Menger Tunnel (Prototype)";
+      return "Menger Tunnel";
     case "juliaOrbitWeb":
-      return "Julia Orbit Web (Prototype)";
+      return "Julia Orbit Web";
     case "kleinBottleFlow":
-      return "Klein Bottle Flow (Prototype)";
+      return "Klein Bottle Flow";
     case "hypercubeLattice":
-      return "Hypercube Lattice (Prototype)";
+      return "Hypercube Lattice";
     case "strangeAttractorFog":
-      return "Strange Attractor Field (Prototype)";
+      return "Strange Attractor Field";
     case "lyapunovGarden":
-      return "Lyapunov Garden (Delete?)";
+      return "Lyapunov Garden";
     case "voronoiNebula":
-      return "Voronoi Nebula (Prototype)";
+      return "Voronoi Nebula";
     case "ridgedNoiseTemple":
-      return "Ridged Noise Temple (Prototype)";
+      return "Ridged Noise Temple";
     case "curlStorm":
-      return "Curl Storm (Prototype)";
+      return "Curl Storm";
     case "quaternionRose":
-      return "Quaternion Rose (Prototype)";
+      return "Quaternion Rose";
     case "recursiveTorusKnots":
-      return "Recursive Torus Knots (Delete?)";
+      return "Recursive Torus Knots";
     case "perlinMarbleVeins":
-      return "Perlin Marble Veins (Prototype)";
+      return "Perlin Marble Veins";
     case "cellularPulseField":
-      return "Cellular Pulse Field (Prototype)";
+      return "Cellular Pulse Field";
     case "interferenceMoire":
-      return "Interference Moire (Prototype)";
+      return "Interference Moire";
     case "phyllotaxisVortex":
-      return "Phyllotaxis Vortex (Delete?)";
+      return "Phyllotaxis Vortex";
     case "cantorDustVeil":
-      return "Cantor Dust Veil (Prototype)";
+      return "Cantor Dust Veil";
     case "dragonCurveLattice":
-      return "Dragon Curve Lattice (Prototype)";
+      return "Dragon Curve Lattice";
     case "lissajousKnotField":
-      return "Lissajous Knot Field (Prototype)";
+      return "Lissajous Knot Field";
     case "reactionDiffusionSkin":
-      return "Reaction Diffusion Skin (Prototype)";
+      return "Reaction Diffusion Skin";
     case "worleyCrackleShells":
-      return "Worley Crackle Shells (Prototype)";
+      return "Worley Crackle Shells";
     case "simplexAurora":
-      return "Simplex Aurora (Prototype)";
+      return "Simplex Aurora";
     case "logarithmicShellCascade":
-      return "Logarithmic Shell Cascade (Prototype)";
+      return "Logarithmic Shell Cascade";
     case "kaleidoNoiseCathedral":
-      return "Kaleido Noise Cathedral (Prototype)";
+      return "Kaleido Noise Cathedral";
     case "orbitTrapMandala":
-      return "Orbit Trap Mandala (Prototype)";
+      return "Orbit Trap Mandala";
     case "off":
     case "screenKaleidoscope":
     case "twist":

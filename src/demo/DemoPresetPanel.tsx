@@ -70,7 +70,7 @@ export function DemoPresetPanel({
           ) : (
             <p>Select a demo to reveal quick effect controls.</p>
           )}
-          <p>Temporary preconfigs for testing. Remove the demo folder to ship without this UI.</p>
+          <p>Demo controls expose the active recipe for quick comparison.</p>
         </div>
       ) : null}
     </aside>

@@ -500,7 +500,7 @@ function modeLabel(mode: SplatEffectMode): string {
     case "volumetricKaleidoscope":
       return "3DGS-Aware Kaleidoscope";
     case "screenKaleidoscope":
-      return "2D Kaleidoscope Placeholder";
+      return "2D Kaleidoscope";
   }
 }
 
@@ -725,14 +725,14 @@ function nextPlaybackMode(mode: SplatEffectPlaybackMode): SplatEffectPlaybackMod
 function playbackModeLabel(mode: SplatEffectPlaybackMode): string {
   switch (mode) {
     case "cosineLoop":
-      return "Cosine (WIP)";
+      return "Cosine";
     case "boomerang":
-      return "Boomerang (WIP)";
+      return "Boomerang";
     case "seamlessLoop":
-      return "Seam (WIP)";
+      return "Seam";
     case "loop":
-      return "Loop (WIP)";
+      return "Loop";
     case "once":
-      return "Once (WIP)";
+      return "Once";
   }
 }
