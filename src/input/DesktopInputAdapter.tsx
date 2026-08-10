@@ -87,6 +87,7 @@ export function DesktopInputAdapter({ router }: { readonly router: InputRouter }
     canvas.tabIndex = 0;
     const down = (event: PointerEvent) => {
       if (event.button !== 0 || session || event.pointerType === "touch") return;
+      canvas.focus({ preventScroll: true });
       event.preventDefault();
       dragging.current = true;
       canvas.setPointerCapture(event.pointerId);
@@ -156,6 +157,6 @@ function shouldIgnoreKeyboardEvent(event: KeyboardEvent): boolean {
   const target = event.target;
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || ["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
+    (target.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName))
   );
 }
