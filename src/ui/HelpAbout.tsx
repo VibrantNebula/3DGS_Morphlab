@@ -1,0 +1,103 @@
+import type { ReactNode } from "react";
+import type { AppEnvironment } from "../config/env";
+
+const PROJECT_GITHUB_URL = "https://github.com/VibrantNebula/3DGS_Morphlab";
+const FRACTAL_DOCS_URL = `${PROJECT_GITHUB_URL}/blob/v0.7.0/mobile-universal-input/docs/fractal-effects.md`;
+
+export function HelpAbout({
+  environment,
+  onOpenChange,
+  open,
+}: {
+  readonly environment: AppEnvironment;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly open: boolean;
+}) {
+  return (
+    <section className={`help-about help-about--${open ? "open" : "closed"}`}>
+      <button
+        aria-expanded={open}
+        aria-label={open ? "Close Help and About" : "Open Help and About"}
+        className="help-about__button"
+        onClick={() => onOpenChange(!open)}
+        title={open ? "Close Help and About" : "Help and About"}
+        type="button"
+      >
+        ?
+      </button>
+      {open ? (
+        <div aria-label="Help and About" className="help-about__panel" role="dialog">
+          <header className="help-about__header">
+            <div>
+              <p>Help &amp; About</p>
+              <h2>{`${environment.appName} v${environment.appVersion}`}</h2>
+            </div>
+            <button
+              aria-label="Close Help and About"
+              className="help-about__close"
+              onClick={() => onOpenChange(false)}
+              type="button"
+            >
+              x
+            </button>
+          </header>
+
+          <HelpSection title="What It Is">
+            <p>
+              Morph Lab loads Gaussian Splat realities, aligns them, records cinematic camera
+              paths, and explores shader-driven visual transformations on desktop and mobile web.
+            </p>
+          </HelpSection>
+
+          <HelpSection title="Quick Start">
+            <ul>
+              <li>Choose a reality, then initialize it with the scene controls.</li>
+              <li>Desktop: use keyboard and mouse to move and look around.</li>
+              <li>Mobile: open Menu and use the touch controls for movement and elevation.</li>
+              <li>Use Quality or Rendering &amp; Perf to check frame rate, LoD, and asset mode.</li>
+            </ul>
+          </HelpSection>
+
+          <HelpSection title="Camera &amp; Timeline">
+            <p>
+              Open Cinematic Camera, add views as keyframes, then edit timing, position, yaw,
+              pitch, roll, FOV, output framing, and preview/export settings. The editor can switch
+              between camera playback and an overview path view.
+            </p>
+          </HelpSection>
+
+          <HelpSection title="Reveals vs Morph Effects">
+            <p>
+              Fractal Reveals are zero-to-one creation tools that reveal a target scene from black
+              with fractal masks. Morph Effects are spatial or volumetric transformations between
+              scenes or through a scene.
+            </p>
+            <a href={FRACTAL_DOCS_URL} rel="noreferrer" target="_blank">
+              Read the fractal effects documentation
+            </a>
+          </HelpSection>
+
+          <HelpSection title="About &amp; Credits">
+            <p>
+              Built with React, Three.js, React Three Fiber, Spark, and browser media APIs. XR code
+              is retained for a future experimental release; v1 is focused on desktop and mobile
+              web.
+            </p>
+            <a href={PROJECT_GITHUB_URL} rel="noreferrer" target="_blank">
+              Open the GitHub project
+            </a>
+          </HelpSection>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function HelpSection({ children, title }: { readonly children: ReactNode; readonly title: string }) {
+  return (
+    <section className="help-about__section">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}

@@ -47,14 +47,19 @@ export function SceneTab({
 export function DemosTab({
   busy,
   onApplyPreset,
+  onOpenHelp,
   presets,
 }: {
   readonly busy: boolean;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onOpenHelp: () => void;
   readonly presets: readonly DemoPreset[];
 }) {
   return (
     <section className="mobile-hud__section mobile-hud__demo-list">
+      <button className="mobile-hud__wide-button" onClick={onOpenHelp} type="button">
+        Help &amp; About
+      </button>
       {presets.map((preset) => (
         <button disabled={busy} key={preset.id} onClick={() => onApplyPreset(preset)} type="button">
           {preset.label}

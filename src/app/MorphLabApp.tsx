@@ -34,6 +34,7 @@ import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
+import { HelpAbout } from "../ui/HelpAbout";
 import { MobileHud } from "../ui/mobile/MobileHud";
 import { MobileTouchControls } from "../ui/mobile/MobileTouchControls";
 import { XRLoadingOverlay } from "../ui/xr/XRLoadingOverlay";
@@ -61,6 +62,7 @@ export function MorphLabApp() {
   const environment = useMemo(() => readAppEnvironment(import.meta.env), []);
   const inputRouter = useMemo(() => new InputRouter(), []);
   const isTouchLayout = useTouchLayout();
+  const [helpAboutOpen, setHelpAboutOpen] = useState(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const defaultSceneAlignmentsAppliedRef = useRef(false);
@@ -387,6 +389,7 @@ export function MorphLabApp() {
             menu={menu}
             morphEffects={morphEffects}
             onApplyPreset={demos.applyPreset}
+            onOpenHelp={() => setHelpAboutOpen(true)}
             onOpenChange={setMobileSettingsOpen}
             performance={performanceDiagnostics}
             presetBusy={demos.running}
@@ -423,12 +426,18 @@ export function MorphLabApp() {
             activePresetId={demos.activePresetId}
             busy={demos.running}
             morphEffects={morphEffects}
+            onOpenHelp={() => setHelpAboutOpen(true)}
             onApplyPreset={demos.applyPreset}
             presets={DEMO_PRESETS}
             splatEffects={splatEffects}
           />
         </>
       )}
+      <HelpAbout
+        environment={environment}
+        onOpenChange={setHelpAboutOpen}
+        open={helpAboutOpen}
+      />
       <div
         aria-hidden="true"
         className={`demo-fade demo-fade--${demos.fadeVisible ? "visible" : "hidden"}`}
