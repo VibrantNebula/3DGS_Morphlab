@@ -65,10 +65,15 @@ export function MobileHud({
 }) {
   const [tab, setTab] = useState<MobileTab>("scene");
 
+  const openDemos = () => {
+    setTab("demos");
+    onOpenChange(true);
+  };
+
   return (
     <aside className={`mobile-hud mobile-hud--${isOpen ? "open" : "closed"}`}>
       <header className="mobile-hud__bar">
-        <div>
+        <div className="mobile-hud__bar-copy">
           <strong>Morph Lab</strong>
           <AppStatusSurface
             audioReactivity={audioReactivity}
@@ -82,14 +87,24 @@ export function MobileHud({
             splatEffects={splatEffects}
           />
         </div>
-        <button
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "Close controls" : "Open controls"}
-          onClick={() => onOpenChange(!isOpen)}
-          type="button"
-        >
-          {isOpen ? "Close" : "Menu"}
-        </button>
+        <div className="mobile-hud__bar-actions">
+          <button
+            aria-current={isOpen && tab === "demos" ? "page" : undefined}
+            className="mobile-hud__demo-button"
+            onClick={openDemos}
+            type="button"
+          >
+            Demo
+          </button>
+          <button
+            aria-expanded={isOpen}
+            aria-label={isOpen ? "Close controls" : "Open controls"}
+            onClick={() => onOpenChange(!isOpen)}
+            type="button"
+          >
+            {isOpen ? "Close" : "Menu"}
+          </button>
+        </div>
       </header>
       {isOpen ? (
         <div className="mobile-hud__sheet">

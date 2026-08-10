@@ -22,7 +22,7 @@ export function MobileTouchControls({
     router.setMotion("touch", {
       elevate,
       lookX: look.x,
-      lookY: look.y,
+      lookY: -look.y,
       moveX: move.x,
       moveZ: move.y,
     });

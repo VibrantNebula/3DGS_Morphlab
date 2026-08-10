@@ -1741,11 +1741,18 @@ canvas {
     pointer-events: auto;
   }
 
-  .mobile-hud__bar div {
+  .mobile-hud__bar-copy {
     display: grid;
     gap: 3px;
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .mobile-hud__bar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
   }
 
   .mobile-hud__bar strong {
@@ -1798,9 +1805,23 @@ canvas {
 
   .mobile-hud__bar button {
     flex: 0 0 auto;
-    min-width: 68px;
+    min-width: 62px;
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 10px;
+  }
+
+  .mobile-hud__bar .mobile-hud__demo-button {
+    border-color: #5fc4ff;
+    background: #0d4165;
+    color: #e9f8ff;
+    font-weight: 700;
+    box-shadow: 0 0 16px rgb(58 174 239 / 24%);
+  }
+
+  .mobile-hud__bar .mobile-hud__demo-button[aria-current="page"] {
+    border-color: #77e2ae;
+    background: #125339;
+    color: #dffff0;
   }
 
   .mobile-hud__sheet {
