@@ -6,7 +6,6 @@ export const DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = [
   "chrysanthemumTunnel",
   "domainWarp",
   "domainMelt",
-  "orbitTrapMandala",
 ];
 
 export const DEMO_DISPLACEMENT_EFFECTS: readonly SplatEffectMode[] = [
