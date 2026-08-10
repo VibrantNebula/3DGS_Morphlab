@@ -444,7 +444,6 @@ export function MorphLabApp() {
       )}
       <HelpAbout
         environment={environment}
-        launcherHidden={activeOverlay === "demo"}
         onOpenChange={(open) => setActiveOverlay(open ? "help" : null)}
         open={helpAboutOpen}
       />

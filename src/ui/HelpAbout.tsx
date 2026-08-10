@@ -7,21 +7,15 @@ const FRACTAL_DOCS_URL = `${PROJECT_GITHUB_URL}/blob/v0.7.0/mobile-universal-inp
 
 export function HelpAbout({
   environment,
-  launcherHidden = false,
   onOpenChange,
   open,
 }: {
   readonly environment: AppEnvironment;
-  readonly launcherHidden?: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly open: boolean;
 }) {
   return (
-    <section
-      className={`help-about help-about--${open ? "open" : "closed"} ${
-        launcherHidden ? "help-about--launcher-hidden" : ""
-      }`}
-    >
+    <section className={`help-about help-about--${open ? "open" : "closed"}`}>
       <button
         aria-expanded={open}
         aria-label={open ? "Close Help and About" : "Open Help and About"}

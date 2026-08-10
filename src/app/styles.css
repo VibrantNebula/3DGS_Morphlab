@@ -382,8 +382,10 @@ canvas {
   writing-mode: horizontal-tb;
 }
 
-.help-about--launcher-hidden .help-about__button {
-  display: none;
+.help-about--open {
+  top: 76px;
+  align-items: start;
+  transform: none;
 }
 
 .help-about__button:hover,
@@ -393,7 +395,7 @@ canvas {
 
 .help-about__panel {
   width: min(440px, calc(100vw - 78px));
-  max-height: min(720px, calc(100vh - 40px));
+  max-height: min(720px, calc(100vh - 96px));
   overflow: auto;
   padding: 18px;
   border: 1px solid rgb(170 190 210 / 20%);
@@ -1676,11 +1678,14 @@ canvas {
 @media (max-width: 900px) {
   .mobile-hud {
     position: fixed;
-    inset: 0 0 auto;
+    inset: 0 0 auto 0;
     z-index: 30;
     display: block;
-    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0
-      max(10px, env(safe-area-inset-left));
+    width: 100vw;
+    max-width: 100vw;
+    padding: max(8px, env(safe-area-inset-top))
+      max(10px, calc(env(safe-area-inset-right) + 10px)) 0
+      max(10px, calc(env(safe-area-inset-left) + 10px));
     pointer-events: none;
   }
 
@@ -1690,8 +1695,9 @@ canvas {
     align-items: center;
     justify-content: space-between;
     width: min(100%, 520px);
+    max-width: 100%;
     min-height: 48px;
-    padding: 8px 54px 8px 14px;
+    padding: 8px 10px 8px 14px;
     border: 1px solid rgb(170 190 210 / 20%);
     border-radius: 8px;
     background: rgb(6 11 15 / 86%);
@@ -1745,6 +1751,7 @@ canvas {
 
   .mobile-hud button,
   .mobile-hud select {
+    min-width: 0;
     min-height: 44px;
     border: 1px solid rgb(170 190 210 / 22%);
     border-radius: 7px;
@@ -1764,6 +1771,7 @@ canvas {
     display: flex;
     flex-direction: column;
     width: min(100%, 520px);
+    max-width: 100%;
     max-height: min(72dvh, 620px);
     margin-top: 6px;
     overflow: hidden;
@@ -1776,7 +1784,8 @@ canvas {
 
   .mobile-hud__tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
     padding: 6px;
     border-bottom: 1px solid rgb(170 190 210 / 14%);
   }
@@ -1789,6 +1798,8 @@ canvas {
     background: transparent;
     color: #91a2b5;
     font-size: 11px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 
   .mobile-hud__tabs button[aria-current="page"] {
@@ -1800,6 +1811,7 @@ canvas {
     overflow: auto;
     overscroll-behavior: contain;
     padding: 14px;
+    min-width: 0;
   }
 
   .mobile-hud__section {
@@ -1824,6 +1836,7 @@ canvas {
     display: grid;
     grid-template-columns: 1fr 1.5fr 1fr;
     gap: 8px;
+    min-width: 0;
   }
 
   .mobile-hud__button-row--two {
@@ -1834,6 +1847,7 @@ canvas {
   .mobile-hud__wide-button,
   .mobile-hud__demo-list button {
     padding: 0 12px;
+    overflow-wrap: anywhere;
   }
 
   .mobile-hud__wide-button {

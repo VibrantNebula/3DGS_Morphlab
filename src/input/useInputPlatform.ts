@@ -7,11 +7,20 @@ export function useTouchLayout(): boolean {
 
   useEffect(() => {
     const coarsePointer = window.matchMedia("(pointer: coarse)");
+    const visualViewport = window.visualViewport;
     const update = () => setTouchLayout(readTouchLayout());
+    const updateSoon = window.setTimeout(update, 0);
+    const updateAfterViewportSettles = window.setTimeout(update, 120);
+    window.requestAnimationFrame(update);
+    update();
     coarsePointer.addEventListener("change", update);
+    visualViewport?.addEventListener("resize", update);
     window.addEventListener("resize", update);
     return () => {
+      window.clearTimeout(updateSoon);
+      window.clearTimeout(updateAfterViewportSettles);
       coarsePointer.removeEventListener("change", update);
+      visualViewport?.removeEventListener("resize", update);
       window.removeEventListener("resize", update);
     };
   }, []);
@@ -25,6 +34,7 @@ export function useTouchControlsAvailable(): boolean {
   useEffect(() => {
     const coarsePointer = window.matchMedia("(pointer: coarse)");
     const update = () => setAvailable(readTouchControlsAvailable());
+    update();
     coarsePointer.addEventListener("change", update);
     return () => coarsePointer.removeEventListener("change", update);
   }, []);
