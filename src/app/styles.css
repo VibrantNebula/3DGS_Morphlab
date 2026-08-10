@@ -71,15 +71,14 @@ canvas {
 }
 
 .desktop-hud__topbar {
-  position: sticky;
-  top: -20px;
-  z-index: 2;
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 12px;
   align-items: flex-start;
   justify-content: space-between;
-  margin: -20px -20px 18px;
-  padding: 20px;
+  margin: -20px -20px 20px;
+  padding: 20px 20px 18px;
   background: linear-gradient(rgb(8 12 16 / 96%), rgb(8 12 16 / 86%));
 }
 
@@ -91,11 +90,13 @@ canvas {
 }
 
 .desktop-hud__title {
+  display: grid;
+  gap: 8px;
   min-width: 0;
 }
 
 .desktop-hud__title h1 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 24px;
   line-height: 1.1;
 }
@@ -147,6 +148,11 @@ canvas {
   white-space: nowrap;
 }
 
+.app-status--desktop li {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .app-status li[data-tone="active"] {
   border-color: rgb(92 214 185 / 34%);
   background: rgb(43 173 145 / 16%);
@@ -173,6 +179,7 @@ canvas {
   display: grid;
   gap: 10px;
   margin: 0 0 18px;
+  padding-top: 2px;
 }
 
 .desktop-hud__fact {
@@ -180,6 +187,7 @@ canvas {
   grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
   gap: 12px;
   align-items: start;
+  padding: 2px 0;
 }
 
 .desktop-hud__fact dt {
@@ -1665,6 +1673,7 @@ canvas {
   .mobile-hud__bar div {
     display: grid;
     gap: 3px;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
@@ -1689,15 +1698,20 @@ canvas {
   }
 
   .mobile-hud__bar .app-status ul {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     overflow: hidden;
   }
 
   .mobile-hud__bar .app-status li {
-    max-width: 48%;
+    max-width: 100%;
     padding: 3px 7px;
     font-size: 10px;
+  }
+
+  .mobile-hud__bar .app-status li:nth-child(n + 2) {
+    display: none;
   }
 
   .mobile-hud button,
@@ -1711,6 +1725,7 @@ canvas {
   }
 
   .mobile-hud__bar button {
+    flex: 0 0 auto;
     min-width: 68px;
     min-height: 38px;
     padding: 0 12px;
