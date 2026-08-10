@@ -1,6 +1,6 @@
 {
   "name": "morph-lab",
-  "version": "0.8.24",
+  "version": "0.8.25",
   "private": true,
   "type": "module",
   "description": "Morph Lab: cinematic Gaussian Splat scenes and shader-driven visual effects for desktop and mobile web.",
@@ -8,7 +8,7 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "build:vercel": "VITE_SCENE_CATALOG_URL=/config/scenes.vercel.json npm run build",
-    "catalog:vercel": "node scripts/create-vercel-catalog.mjs",
+    "catalog:vercel": "node scripts/create-vercel-catalog.mjs && biome format --write public/config/scenes.vercel.json",
     "assets:upload-vercel": "node scripts/upload-vercel-blob-splats.mjs",
     "assets:upload-morph-vercel": "node scripts/upload-vercel-morph-splats.mjs",
     "preview": "vite preview --host",

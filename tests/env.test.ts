@@ -11,7 +11,7 @@ describe("readAppEnvironment", () => {
     expect(environment.hmdTestItems).toHaveLength(3);
   });
 
-  it("trims configured values", () => {
+  it("trims configured values while keeping package metadata as the version source", () => {
     const environment = readAppEnvironment({
       VITE_APP_NAME: "  Custom Lab  ",
       VITE_APP_VERSION: " 9.9.9 ",
@@ -21,7 +21,8 @@ describe("readAppEnvironment", () => {
     } as unknown as ImportMetaEnv);
 
     expect(environment.appName).toBe("Custom Lab");
-    expect(environment.appVersion).toBe("9.9.9");
+    expect(environment.appVersion).toMatch(/^\d+\.\d+\.\d+/);
+    expect(environment.appVersion).not.toBe("9.9.9");
     expect(environment.sceneCatalogUrl).toBe("/catalog.json");
     expect(environment.defaultSceneId).toBe("scene-1");
     expect(environment.hmdTestItems).toEqual(["Check one", "Check two"]);
