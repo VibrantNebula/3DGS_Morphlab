@@ -1,4 +1,4 @@
-import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
+import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
@@ -90,22 +90,24 @@ function DemoQuickControls({
     return <DisplacementDemoControls splatEffects={splatEffects} />;
   }
 
-  return <MorphDemoControls morphEffects={morphEffects} />;
+  return <MorphDemoControls activePreset={activePreset} morphEffects={morphEffects} />;
 }
 
-function MorphDemoControls({ morphEffects }: { readonly morphEffects: MorphEffectsState }) {
+function MorphDemoControls({
+  activePreset,
+  morphEffects,
+}: {
+  readonly activePreset: DemoPreset;
+  readonly morphEffects: MorphEffectsState;
+}) {
   const settings = useMorphEffectSettings(morphEffects);
   const cycleMorphEffect = (direction: -1 | 1) => {
-    const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
-    morphEffects.setValue("maskMode", nextMode);
-    morphEffects.setValue("enabled", true);
-    morphEffects.setValue("playbackMode", "manual");
-    if (settings.progress <= 0.001 || settings.progress >= 0.999) {
-      morphEffects.seekProgress(0.5);
-    }
-    if (settings.idleAnimationAmount <= 0) {
-      morphEffects.setValue("idleAnimationAmount", 1);
-    }
+    applyMorphDemoCycle({
+      direction,
+      mode: activePreset.mode,
+      morphEffects,
+      settings,
+    });
   };
 
   return (
@@ -144,6 +146,42 @@ function MorphDemoControls({ morphEffects }: { readonly morphEffects: MorphEffec
       />
     </section>
   );
+}
+
+export function applyMorphDemoCycle({
+  direction,
+  mode,
+  morphEffects,
+  settings,
+}: {
+  readonly direction: -1 | 1;
+  readonly mode: DemoPreset["mode"];
+  readonly morphEffects: MorphEffectsState;
+  readonly settings: Pick<
+    MorphEffectSettings,
+    "idleAnimationAmount" | "maskMode" | "progress"
+  >;
+}) {
+  const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
+  if (mode === "morphReveal") {
+    morphEffects.pause();
+    morphEffects.setValue("sourceMode", "black");
+    morphEffects.setValue("maskMode", nextMode);
+    morphEffects.setValue("enabled", true);
+    morphEffects.seekProgress(0);
+    morphEffects.play();
+    return;
+  }
+
+  morphEffects.setValue("maskMode", nextMode);
+  morphEffects.setValue("enabled", true);
+  morphEffects.setValue("playbackMode", "manual");
+  if (settings.progress <= 0.001 || settings.progress >= 0.999) {
+    morphEffects.seekProgress(0.5);
+  }
+  if (settings.idleAnimationAmount <= 0) {
+    morphEffects.setValue("idleAnimationAmount", 1);
+  }
 }
 
 function DisplacementDemoControls({
