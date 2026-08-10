@@ -269,8 +269,8 @@ canvas {
 
 .help-about {
   position: fixed;
-  top: 20px;
-  right: 78px;
+  top: 72px;
+  right: 20px;
   z-index: 40;
   display: grid;
   justify-items: end;
@@ -294,8 +294,7 @@ canvas {
 }
 
 .help-about__button:hover,
-.help-about__close:hover,
-.demo-presets__help:hover {
+.help-about__close:hover {
   background: #102233;
 }
 
@@ -526,18 +525,6 @@ canvas {
 
 .demo-presets__actions button {
   min-height: 40px;
-  border: 1px solid rgb(170 190 210 / 18%);
-  border-radius: 8px;
-  background: #071018;
-  color: #f4f7fa;
-  font: inherit;
-  cursor: pointer;
-}
-
-.demo-presets__help {
-  width: 100%;
-  min-height: 40px;
-  margin-top: 12px;
   border: 1px solid rgb(170 190 210 / 18%);
   border-radius: 8px;
   background: #071018;
@@ -1785,10 +1772,6 @@ canvas {
 
   .mobile-hud__demo-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .mobile-hud__demo-list .mobile-hud__wide-button {
-    grid-column: 1 / -1;
   }
 
   .mobile-hud__demo-list button {

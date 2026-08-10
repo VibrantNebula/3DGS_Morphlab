@@ -16,7 +16,6 @@ export function DemoPresetPanel({
   activePresetId,
   busy,
   morphEffects,
-  onOpenHelp,
   onApplyPreset,
   presets,
   splatEffects,
@@ -24,7 +23,6 @@ export function DemoPresetPanel({
   readonly activePresetId: string | null;
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
-  readonly onOpenHelp: () => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
@@ -71,9 +69,6 @@ export function DemoPresetPanel({
           ) : (
             <p>Select a demo to reveal quick effect controls.</p>
           )}
-          <button className="demo-presets__help" onClick={onOpenHelp} type="button">
-            Help &amp; About
-          </button>
           <p>Temporary preconfigs for testing. Remove the demo folder to ship without this UI.</p>
         </div>
       ) : null}

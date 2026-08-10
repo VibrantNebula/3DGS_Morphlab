@@ -18,7 +18,6 @@ export function MobileHud({
   menu,
   morphEffects,
   onApplyPreset,
-  onOpenHelp,
   onOpenChange,
   performance,
   presetBusy,
@@ -32,7 +31,6 @@ export function MobileHud({
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
-  readonly onOpenHelp: () => void;
   readonly onOpenChange: (open: boolean) => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly presetBusy: boolean;
@@ -89,12 +87,7 @@ export function MobileHud({
             ) : null}
             {tab === "camera" ? <CameraTab cameraPathRecorder={cameraPathRecorder} /> : null}
             {tab === "demos" ? (
-              <DemosTab
-                busy={presetBusy}
-                onApplyPreset={onApplyPreset}
-                onOpenHelp={onOpenHelp}
-                presets={presets}
-              />
+              <DemosTab busy={presetBusy} onApplyPreset={onApplyPreset} presets={presets} />
             ) : null}
             {tab === "quality" ? <QualityTab performance={performance} /> : null}
           </div>

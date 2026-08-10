@@ -389,7 +389,6 @@ export function MorphLabApp() {
             menu={menu}
             morphEffects={morphEffects}
             onApplyPreset={demos.applyPreset}
-            onOpenHelp={() => setHelpAboutOpen(true)}
             onOpenChange={setMobileSettingsOpen}
             performance={performanceDiagnostics}
             presetBusy={demos.running}
@@ -426,7 +425,6 @@ export function MorphLabApp() {
             activePresetId={demos.activePresetId}
             busy={demos.running}
             morphEffects={morphEffects}
-            onOpenHelp={() => setHelpAboutOpen(true)}
             onApplyPreset={demos.applyPreset}
             presets={DEMO_PRESETS}
             splatEffects={splatEffects}
