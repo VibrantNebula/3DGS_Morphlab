@@ -75,6 +75,7 @@ export type MorphMaskMode =
   | "truchetMaze";
 export type MorphPlaybackMode = "manual" | "play";
 export type MorphShaderStyle = "clean" | "fire" | "plasma";
+export type MorphSourceMode = "black" | "scene";
 
 export interface MorphEffectSettings {
   readonly assetMode: MorphAssetMode;
@@ -94,6 +95,7 @@ export interface MorphEffectSettings {
   readonly reverseFractalDirection: boolean;
   readonly shaderStyle: MorphShaderStyle;
   readonly softnessMeters: number;
+  readonly sourceMode: MorphSourceMode;
   readonly targetSceneId: string | null;
   readonly idleAnimationAmount: number;
 }

@@ -29,7 +29,9 @@ export function MorphEffectsMenuPage({
   const targetRealityIsSelected = Boolean(targetScene);
 
   function selectAdjacentTarget(direction: 1 | -1) {
-    const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
+    const selectableScenes = scenes.filter(
+      (scene) => settings.sourceMode === "black" || scene.id !== currentScene?.id,
+    );
     if (selectableScenes.length === 0) {
       return;
     }
@@ -79,6 +81,17 @@ export function MorphEffectsMenuPage({
         width={0.22}
       />
       <XRButton
+        fontSize={0.013}
+        height={0.06}
+        label={settings.sourceMode === "black" ? "Black Reveal On" : "Black Reveal Off"}
+        onActivate={() =>
+          morphEffects.setValue("sourceMode", settings.sourceMode === "black" ? "scene" : "black")
+        }
+        position={[-0.27, -0.095, 0.025]}
+        selected={settings.sourceMode === "black"}
+        width={0.22}
+      />
+      <XRButton
         fontSize={0.017}
         height={0.06}
         label={settings.playbackMode === "play" ? "Pause" : "Play"}
@@ -109,7 +122,7 @@ export function MorphEffectsMenuPage({
         height={0.06}
         label="← Target"
         onActivate={() => selectAdjacentTarget(-1)}
-        position={[-0.2, -0.095, 0.025]}
+        position={[-0.27, -0.16, 0.025]}
         width={0.24}
       />
       <XRButton
@@ -127,7 +140,7 @@ export function MorphEffectsMenuPage({
         onActivate={() =>
           morphEffects.setValue("playbackCurve", readNextPlaybackMode(settings.playbackCurve))
         }
-        position={[0.28, -0.16, 0.025]}
+        position={[0.27, -0.16, 0.025]}
         selected={settings.playbackCurve !== "once"}
         width={0.25}
       />

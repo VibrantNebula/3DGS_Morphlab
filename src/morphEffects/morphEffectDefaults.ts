@@ -19,6 +19,7 @@ export const DEFAULT_MORPH_EFFECT_SETTINGS: MorphEffectSettings = {
   reverseFractalDirection: false,
   shaderStyle: "clean",
   softnessMeters: 0.5,
+  sourceMode: "scene",
   targetSceneId: null,
   idleAnimationAmount: 1,
 };

@@ -54,6 +54,7 @@ export function MorphScene({
   const meshesRef = useRef<SplatMesh[]>([]);
   const settingsRef = useRef(morphEffects.settings);
   useSparkRenderer();
+  const sourceMode = morphEffects.settings.sourceMode;
   const sourceUrl = currentScene ? selectMorphSceneAssetUrl(currentScene) : null;
   const targetUrl = targetScene ? selectMorphSceneAssetUrl(targetScene) : null;
 
@@ -86,21 +87,18 @@ export function MorphScene({
 
   useEffect(() => {
     let active = true;
-    if (!currentScene || !targetScene || !sourceUrl || !targetUrl) {
+    if (!targetScene || !targetUrl || (sourceMode === "scene" && (!currentScene || !sourceUrl))) {
       return;
     }
 
-    onLoading(`${currentScene.label} → ${targetScene.label}`);
+    onLoading(
+      sourceMode === "black"
+        ? `Black → ${targetScene.label}`
+        : `${currentScene?.label ?? "Scene"} → ${targetScene.label}`,
+    );
     const loadStartedAtMs = performance.now();
     const container = new Group();
     container.name = "MorphLab.MorphEffectRoot";
-    const sourceInstance = createMaskedSplatMesh({
-      lodEnabled,
-      role: "source",
-      scene: currentScene,
-      settings: settingsRef.current,
-      sourceUrl,
-    });
     const targetInstance = createMaskedSplatMesh({
       lodEnabled,
       role: "target",
@@ -108,10 +106,20 @@ export function MorphScene({
       settings: settingsRef.current,
       sourceUrl: targetUrl,
     });
-    const instances = [sourceInstance, targetInstance];
+    const sourceInstance =
+      sourceMode === "scene" && currentScene && sourceUrl
+        ? createMaskedSplatMesh({
+            lodEnabled,
+            role: "source",
+            scene: currentScene,
+            settings: settingsRef.current,
+            sourceUrl,
+          })
+        : null;
+    const instances = sourceInstance ? [sourceInstance, targetInstance] : [targetInstance];
     maskControlsRef.current = instances.map((instance) => instance.maskControls);
     meshesRef.current = instances.map((instance) => instance.mesh);
-    container.add(sourceInstance.mesh, targetInstance.mesh);
+    container.add(...instances.map((instance) => instance.mesh));
     let disposed = false;
     const dispose = () => {
       if (disposed) {
@@ -121,9 +129,10 @@ export function MorphScene({
       disposeSplatMeshes(instances.map(({ mesh }) => mesh));
     };
 
+    const assetUrls = sourceInstance && sourceUrl ? [sourceUrl, targetUrl] : [targetUrl];
     void Promise.all([
-      Promise.all([sourceInstance.mesh.initialized, targetInstance.mesh.initialized]),
-      Promise.all([readSplatAssetMetrics(sourceUrl), readSplatAssetMetrics(targetUrl)]),
+      Promise.all(instances.map((instance) => instance.mesh.initialized)),
+      Promise.all(assetUrls.map(readSplatAssetMetrics)),
     ])
       .then(([, assetMetrics]) => {
         if (!active) {
@@ -138,7 +147,10 @@ export function MorphScene({
         }, null);
         onReady({
           fileSizeBytes: sumKnownFileSizes(assetMetrics),
-          message: `Morphing ${readAssetFileName(sourceUrl)} → ${readAssetFileName(targetUrl)}.`,
+          message:
+            sourceMode === "black"
+              ? `Revealing ${readAssetFileName(targetUrl)} from black.`
+              : `Morphing ${readAssetFileName(sourceUrl ?? "scene")} → ${readAssetFileName(targetUrl)}.`,
           progressPercent: 100,
           splatCount,
         });
@@ -168,6 +180,7 @@ export function MorphScene({
     onReady,
     lodEnabled,
     sourceUrl,
+    sourceMode,
     targetScene,
     targetUrl,
   ]);

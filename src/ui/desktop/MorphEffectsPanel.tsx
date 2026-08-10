@@ -112,7 +112,9 @@ export function MorphEffectsPanel({
   readonly scenes: readonly SceneDefinition[];
 }) {
   const settings = useMorphEffectSettings(morphEffects);
-  const selectableScenes = scenes.filter((scene) => scene.id !== currentScene?.id);
+  const selectableScenes = scenes.filter(
+    (scene) => settings.sourceMode === "black" || scene.id !== currentScene?.id,
+  );
   const isExperimental = mode === "experimental";
   const targetRealityIsSelected = Boolean(settings.targetSceneId);
   const toggleEnabled = (enabled: boolean) => {
@@ -131,6 +133,18 @@ export function MorphEffectsPanel({
           type="checkbox"
         />
         {settings.enabled ? "Morph Enabled" : "Morph Disabled"}
+      </ToggleStatusLabel>
+      <ToggleStatusLabel enabled={settings.sourceMode === "black"}>
+        <input
+          checked={settings.sourceMode === "black"}
+          onChange={(event) =>
+            morphEffects.setValue("sourceMode", event.currentTarget.checked ? "black" : "scene")
+          }
+          type="checkbox"
+        />
+        {settings.sourceMode === "black"
+          ? "Reveal From Black Enabled"
+          : "Reveal From Black Disabled"}
       </ToggleStatusLabel>
       <label className="desktop-hud__select-label" htmlFor="morph-target-scene">
         Target Reality

@@ -13,7 +13,7 @@ export type DemoFocusPanel = "displacement" | "experimentalMorph";
 export interface DemoPreset {
   readonly id: string;
   readonly label: string;
-  readonly mode: "instant" | "morphTransition";
+  readonly mode: "instant" | "morphReveal" | "morphTransition";
   readonly currentSceneId: string;
   readonly targetSceneId: string | null;
   readonly focusPanel: DemoFocusPanel;
@@ -35,6 +35,7 @@ export interface DemoPreset {
     | "radiusMeters"
     | "reverseFractalDirection"
     | "softnessMeters"
+    | "sourceMode"
   >;
   readonly performance?: Partial<
     Pick<
@@ -77,6 +78,33 @@ const GIRIH_DECAGON_DISPLACEMENT = {
 
 export const DEMO_PRESETS: readonly DemoPreset[] = [
   {
+    id: "morph-reveal",
+    label: "Morph Reveal",
+    mode: "morphReveal",
+    currentSceneId: "modern-house-sunset-landscape",
+    focusPanel: "experimentalMorph",
+    targetSceneId: "modern-house-sunset-landscape",
+    morph: {
+      assetMode: "forceLR",
+      centerX: 0,
+      centerY: 0,
+      centerZ: 0,
+      debugField: false,
+      durationSeconds: 6,
+      enabled: true,
+      idleAnimationAmount: 1,
+      invert: false,
+      maskMode: "girihTiles",
+      playbackCurve: "once",
+      playbackMode: "manual",
+      progress: 0,
+      radiusMeters: 1000,
+      reverseFractalDirection: false,
+      softnessMeters: 0.5,
+      sourceMode: "black",
+    },
+  },
+  {
     id: "idle-fractal-animation",
     label: "Morph: Idle Fractals",
     mode: "instant",
@@ -100,6 +128,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       radiusMeters: 1000,
       reverseFractalDirection: false,
       softnessMeters: 0.5,
+      sourceMode: "scene",
     },
     sceneAlignment: {
       "alchemists-secret-hideout": {
@@ -141,6 +170,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       radiusMeters: 1000,
       reverseFractalDirection: false,
       softnessMeters: 0.5,
+      sourceMode: "scene",
     },
     sceneAlignment: {
       "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,

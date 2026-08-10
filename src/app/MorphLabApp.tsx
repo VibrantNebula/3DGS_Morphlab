@@ -152,15 +152,17 @@ export function MorphLabApp() {
   const activeScene = scenes.find((scene) => scene.id === menu.currentSceneId) ?? scenes[0] ?? null;
   const morphTargetScene =
     scenes.find((scene) => scene.id === morphEffects.settings.targetSceneId) ?? null;
+  const morphRevealsFromBlack = morphEffects.settings.sourceMode === "black";
   const morphIsReady = Boolean(
     morphEffects.settings.enabled &&
-      activeScene &&
       morphTargetScene &&
-      morphTargetScene.id !== activeScene.id,
+      (morphRevealsFromBlack || (activeScene && morphTargetScene.id !== activeScene.id)),
   );
   const morphShouldRender = Boolean(
     morphIsReady &&
-      (morphEffects.settings.playbackMode === "play" || morphEffects.settings.progress > 0.001),
+      (morphRevealsFromBlack ||
+        morphEffects.settings.playbackMode === "play" ||
+        morphEffects.settings.progress > 0.001),
   );
   const sceneAnchor = useSceneAnchor(activeScene?.id ?? null);
   const previousScene = getAdjacentScene(scenes, menu.currentSceneId, -1);
@@ -183,7 +185,11 @@ export function MorphLabApp() {
             ? "plain"
             : "modified",
   ].join(":");
-  const morphSceneTopology = [activeScene?.id ?? "none", morphTargetScene?.id ?? "none"].join(":");
+  const morphSceneTopology = [
+    morphEffects.settings.sourceMode,
+    activeScene?.id ?? "none",
+    morphTargetScene?.id ?? "none",
+  ].join(":");
   const applySceneSettings = sceneAnchor.applySceneSettings;
   const disableMorphEffects = useCallback(
     () => morphEffects.setValue("enabled", false),
@@ -253,7 +259,14 @@ export function MorphLabApp() {
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >
         <XR store={xrStore}>
-          <color attach="background" args={[activeScene?.backgroundColor ?? "#111111"]} />
+          <color
+            attach="background"
+            args={[
+              morphShouldRender && morphRevealsFromBlack
+                ? "#000000"
+                : (activeScene?.backgroundColor ?? "#111111"),
+            ]}
+          />
           <PerformanceMonitor diagnostics={performanceDiagnostics} />
           <AudioAnalysisDriver audio={audioReactivity} />
           <MorphEffectTimelineDriver morphEffects={morphEffects} />

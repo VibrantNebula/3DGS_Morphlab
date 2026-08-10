@@ -119,7 +119,7 @@ async function runPreset({
     }
     applyPerformanceSettings(performance, preset);
 
-    if (preset.mode === "morphTransition") {
+    if (preset.mode === "morphTransition" || preset.mode === "morphReveal") {
       setFadeVisible(true);
       await delay(450);
       if (!isCurrent()) return;
@@ -172,6 +172,7 @@ function resetRuntimeState({
   morphEffects.setValue("targetSceneId", null);
   morphEffects.setValue("progress", 0);
   morphEffects.setValue("elapsedSeconds", 0);
+  morphEffects.setValue("sourceMode", "scene");
   splatEffects.resetEffects();
   performance.setForceHighResolution(false);
   performance.setForceLowResolution(false);
@@ -202,6 +203,7 @@ function applyMorphSettings(morphEffects: MorphEffectsState, preset: DemoPreset)
   morphEffects.setValue("centerZ", preset.morph.centerZ);
   morphEffects.setValue("radiusMeters", preset.morph.radiusMeters);
   morphEffects.setValue("softnessMeters", preset.morph.softnessMeters);
+  morphEffects.setValue("sourceMode", preset.morph.sourceMode);
   morphEffects.setValue("idleAnimationAmount", preset.morph.idleAnimationAmount);
   morphEffects.setValue("enabled", preset.morph.enabled);
 }
