@@ -23,4 +23,17 @@ describe("splat effect modifier shader source", () => {
     expect(source).toContain("float bassLevel = ${inputs.audioLevels}.x");
     expect(source).toContain("${outputs.gsplat}.center.y = ${outputs.gsplat}.center.y -");
   });
+
+  it("passes the complete ribbon lattice parameter set from hybrid fields", () => {
+    const source = readFileSync(SHADER_SOURCE_PATH, "utf8");
+    const hybridStart = source.indexOf("float morphLabRadialRibbonCarpetField");
+    const hybridEnd = source.indexOf("float morphLabRegularPolygonStroke", hybridStart);
+    const hybridSource = source.slice(hybridStart, hybridEnd);
+
+    expect(hybridSource).toContain("morphLabRibbonLatticeField(");
+    expect(hybridSource).toContain("6.0");
+    expect(hybridSource).toContain("0.08");
+    expect(hybridSource).toContain("0.72");
+    expect(hybridSource).toContain("0.42");
+  });
 });

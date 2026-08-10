@@ -459,7 +459,15 @@ export function createTwistModifierControls(): TwistModifierControls {
 
             float morphLabRadialRibbonCarpetField(vec3 p, float phase, float frequency) {
               float radialBloom = morphLabRadialBloomField(p, phase, frequency);
-              float ribbon = morphLabRibbonLatticeField(p * 1.18, phase, frequency * 1.15);
+              float ribbon = morphLabRibbonLatticeField(
+                p * 1.18,
+                phase,
+                frequency * 1.15,
+                6.0,
+                0.08,
+                0.72,
+                0.42
+              );
               float carpet = morphLabPersianCarpetField(p * 0.9, phase, frequency * 0.85);
               return clamp(max(radialBloom * 0.85, max(ribbon * 0.75, carpet * 0.7)), 0.0, 1.0);
             }
