@@ -8,7 +8,9 @@ const SCAN_ROOTS = ["src", "docs", "README.md", "public"];
 const IGNORED_DIRS = new Set(["coverage", "dist", "node_modules"]);
 
 describe("product terminology", () => {
-  it("defines the canonical Fractal Reveals and Morph Effects vocabulary", () => {
+  it("defines the canonical reveal and morph vocabulary", () => {
+    expect(PRODUCT_TERMS.displacementReveals).toBe("Displacement Reveals");
+    expect(PRODUCT_TERMS.displacementReveal).toBe("Displacement Reveal");
     expect(PRODUCT_TERMS.fractalReveals).toBe("Fractal Reveals");
     expect(PRODUCT_TERMS.fractalReveal).toBe("Fractal Reveal");
     expect(PRODUCT_TERMS.morphEffects).toBe("Morph Effects");

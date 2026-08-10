@@ -7,6 +7,12 @@ import type { SplatEffectSettings } from "./splatEffectTypes";
 export const MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES = 6;
 
 export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
+  displacementReveal: {
+    displacementMeters: 0.85,
+    fieldScale: 2.4,
+    frontWidth: 0.12,
+    pattern: "girihTiles",
+  },
   fractalBreathing: {
     centerX: 0,
     centerY: 0,

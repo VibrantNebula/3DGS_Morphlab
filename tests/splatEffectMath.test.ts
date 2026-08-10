@@ -4,6 +4,7 @@ import {
   clampSplatEffectSettings,
   createAnimatedSplatEffectSettings,
   readAnimatedTimelineProgress,
+  readDisplacementRevealEnvelope,
   readTimelineEffectIntensity,
   readTimelineProgress,
 } from "../src/splatEffects/splatEffectMath";
@@ -13,6 +14,12 @@ describe("splatEffectMath", () => {
   it("clamps effect settings to safe runtime ranges", () => {
     const settings: SplatEffectSettings = {
       ...DEFAULT_SPLAT_EFFECT_SETTINGS,
+      displacementReveal: {
+        displacementMeters: 99,
+        fieldScale: 99,
+        frontWidth: 99,
+        pattern: "girihTiles",
+      },
       fractalBreathing: {
         centerX: 20,
         centerY: -20,
@@ -80,6 +87,12 @@ describe("splatEffectMath", () => {
     };
 
     expect(clampSplatEffectSettings(settings)).toEqual({
+      displacementReveal: {
+        displacementMeters: 4.5,
+        fieldScale: 8,
+        frontWidth: 0.3,
+        pattern: "girihTiles",
+      },
       fractalBreathing: {
         centerX: 10,
         centerY: -10,
@@ -145,6 +158,20 @@ describe("splatEffectMath", () => {
         phaseDegrees: 180,
       },
     });
+  });
+
+  it("couples reveal coverage to a local displacement front and settles at completion", () => {
+    const points = [0, 0.1, 0.25, 0.5, 0.75, 1].map((progress) =>
+      readDisplacementRevealEnvelope(progress, 0.5, 0.12),
+    );
+
+    expect(points[0]).toEqual({ coverage: 0, displacement: 0 });
+    expect(points.at(-1)).toEqual({ coverage: 1, displacement: 0 });
+    expect(points[3]?.displacement).toBeGreaterThan(points[2]?.displacement ?? 0);
+    expect(points[3]?.displacement).toBeGreaterThan(points[4]?.displacement ?? 0);
+    for (let index = 1; index < points.length; index += 1) {
+      expect(points[index]?.coverage).toBeGreaterThanOrEqual(points[index - 1]?.coverage ?? 0);
+    }
   });
 
   it("calculates loop and boomerang timeline progress", () => {

@@ -1,6 +1,7 @@
 import type { TimelinePlaybackMode } from "../animation/timeline";
 
 export type SplatEffectMode =
+  | "displacementReveal"
   | "flowingRibbonLattice"
   | "apollonianCirclePackingTessellation"
   | "apollonianFlowerOfLife"
@@ -69,6 +70,19 @@ export type SplatEffectMode =
 export type SplatEffectAxis = "x" | "xyz" | "y" | "z";
 export type SplatEffectPlaybackMode = TimelinePlaybackMode;
 
+export type DisplacementRevealPattern =
+  | "domainWarp"
+  | "girihTiles"
+  | "radialBloom"
+  | "ribbonLattice";
+
+export interface DisplacementRevealSettings {
+  readonly displacementMeters: number;
+  readonly fieldScale: number;
+  readonly frontWidth: number;
+  readonly pattern: DisplacementRevealPattern;
+}
+
 export interface TwistEffectSettings {
   readonly axis: SplatEffectAxis;
   readonly centerX: number;
@@ -132,6 +146,7 @@ export interface VolumetricKaleidoscopeSettings {
 }
 
 export interface SplatEffectSettings {
+  readonly displacementReveal: DisplacementRevealSettings;
   readonly fractalBreathing: FractalBreathingSettings;
   readonly gearyTilesReveal: GearyTilesRevealSettings;
   readonly mode: SplatEffectMode;
@@ -159,6 +174,10 @@ export interface SplatEffectsState {
   readonly restart: () => void;
   readonly seekProgress: (progress: number) => void;
   readonly setMode: (mode: SplatEffectMode) => void;
+  readonly setDisplacementRevealValue: <Field extends keyof DisplacementRevealSettings>(
+    field: Field,
+    value: DisplacementRevealSettings[Field],
+  ) => void;
   readonly setScreenKaleidoscopeValue: <Field extends keyof ScreenKaleidoscopeSettings>(
     field: Field,
     value: ScreenKaleidoscopeSettings[Field],

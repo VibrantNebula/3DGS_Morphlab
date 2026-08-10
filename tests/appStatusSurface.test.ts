@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "../src/morphEffects/morphEffectDefaults";
-import { readMorphStatusChip } from "../src/ui/AppStatusSurface";
+import { DEFAULT_SPLAT_EFFECT_SETTINGS } from "../src/splatEffects/splatEffectDefaults";
+import { readMorphStatusChip, readSplatStatusChip } from "../src/ui/AppStatusSurface";
 
 describe("AppStatusSurface", () => {
   it("labels playing Fractal Reveals with explicit mode and playback", () => {
@@ -14,6 +15,20 @@ describe("AppStatusSurface", () => {
         sourceMode: "black",
       })?.label,
     ).toBe("Girih Tiles · Fractal Reveal · Playing · 42%");
+  });
+
+  it("labels Displacement Reveal playback as a distinct top-level mode", () => {
+    expect(
+      readSplatStatusChip({
+        ...DEFAULT_SPLAT_EFFECT_SETTINGS,
+        mode: "displacementReveal",
+        timeline: {
+          ...DEFAULT_SPLAT_EFFECT_SETTINGS.timeline,
+          isPlaying: true,
+          progress: 0.42,
+        },
+      }).label,
+    ).toBe("Girih Tiles · Displacement Reveal · Playing · 42%");
   });
 
   it("distinguishes active morph playback from idle morph state", () => {

@@ -78,6 +78,15 @@ export function HelpAbout({
             </a>
           </HelpSection>
 
+          <HelpSection title={PRODUCT_TERMS.displacementReveals}>
+            <p>
+              {PRODUCT_TERMS.displacementReveals} reveal one reality through a moving geometry
+              front. Opacity accumulates behind the front while temporary displacement settles to
+              the original scene at completion. They are separate from both Fractal Reveals and
+              Displacement Effects.
+            </p>
+          </HelpSection>
+
           <HelpSection title="About &amp; Credits">
             <p>
               Built with React, Three.js, React Three Fiber, Spark, and browser media APIs. XR code

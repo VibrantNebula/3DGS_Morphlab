@@ -36,6 +36,12 @@ export function axisToIndex(axis: SplatEffectAxis): number {
 
 export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEffectSettings {
   return {
+    displacementReveal: {
+      displacementMeters: clamp(settings.displacementReveal.displacementMeters, 0, 4.5),
+      fieldScale: clamp(settings.displacementReveal.fieldScale, 0.5, 8),
+      frontWidth: clamp(settings.displacementReveal.frontWidth, 0.03, 0.3),
+      pattern: settings.displacementReveal.pattern,
+    },
     fractalBreathing: {
       centerX: clamp(settings.fractalBreathing.centerX, -10, 10),
       centerY: clamp(settings.fractalBreathing.centerY, -10, 10),
@@ -117,6 +123,23 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
   };
 }
 
+export function readDisplacementRevealEnvelope(
+  progress: number,
+  threshold: number,
+  frontWidth: number,
+): { readonly coverage: number; readonly displacement: number } {
+  const safeProgress = clamp(progress, 0, 1);
+  const safeThreshold = clamp(threshold, 0, 1);
+  const safeWidth = clamp(frontWidth, 0.001, 0.5);
+  const coverage = smoothstep(safeThreshold - safeWidth, safeThreshold + safeWidth, safeProgress);
+  const front = 1 - smoothstep(safeWidth, safeWidth * 2, Math.abs(safeProgress - safeThreshold));
+  const settle = 1 - smoothstep(0.78, 1, safeProgress);
+  return {
+    coverage: safeProgress <= 0 ? 0 : safeProgress >= 1 ? 1 : coverage,
+    displacement: safeProgress <= 0 || safeProgress >= 1 ? 0 : front * settle,
+  };
+}
+
 export function createAnimatedSplatEffectSettings(
   settings: SplatEffectSettings,
 ): SplatEffectSettings {
@@ -164,4 +187,9 @@ function clamp(value: number, min: number, max: number): number {
     return min;
   }
   return Math.min(max, Math.max(min, value));
+}
+
+function smoothstep(edge0: number, edge1: number, value: number): number {
+  const progress = clamp((value - edge0) / Math.max(edge1 - edge0, Number.EPSILON), 0, 1);
+  return progress * progress * (3 - 2 * progress);
 }

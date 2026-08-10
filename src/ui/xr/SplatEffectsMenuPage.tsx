@@ -371,6 +371,8 @@ function MetricField({
 
 function modeLabel(mode: SplatEffectMode): string {
   switch (mode) {
+    case "displacementReveal":
+      return "Reveal";
     case "off":
       return "Off";
     case "fractalBreathing":
@@ -578,6 +580,8 @@ function isDeepFractalMode(mode: SplatEffectMode): boolean {
 
 function nextFractalMode(mode: SplatEffectMode): SplatEffectMode {
   switch (mode) {
+    case "displacementReveal":
+      return "fractalBreathing";
     case "fractalBreathing":
       return "squareKaleidoscopicIfs";
     case "squareKaleidoscopicIfs":

@@ -132,12 +132,7 @@ function readStatusChips({
       tone: audioReactivity.status === "error" ? "warning" : "active",
     });
   } else if (splatSettings.mode !== "off") {
-    chips.push({
-      label: `Displacement ${formatModeLabel(splatSettings.mode)} · ${formatPercent(
-        splatSettings.timeline.progress,
-      )}`,
-      tone: splatSettings.timeline.isPlaying ? "active" : "default",
-    });
+    chips.push(readSplatStatusChip(splatSettings));
   }
 
   if (cameraPathRecorder.isCinematicMode || cameraPathRecorder.isBusy) {
@@ -154,6 +149,25 @@ function readStatusChips({
   }
 
   return chips.slice(0, 3);
+}
+
+export function readSplatStatusChip(
+  settings: ReturnType<typeof useSplatEffectSettings>,
+): StatusChip {
+  const progress = formatPercent(settings.timeline.progress);
+  if (settings.mode === "displacementReveal") {
+    const pattern = formatModeLabel(settings.displacementReveal.pattern);
+    return {
+      label: settings.timeline.isPlaying
+        ? `${pattern} · ${PRODUCT_TERMS.displacementReveal} · Playing · ${progress}`
+        : `${pattern} · ${PRODUCT_TERMS.displacementReveal} · ${progress}`,
+      tone: settings.timeline.isPlaying ? "active" : "default",
+    };
+  }
+  return {
+    label: `Displacement ${formatModeLabel(settings.mode)} · ${progress}`,
+    tone: settings.timeline.isPlaying ? "active" : "default",
+  };
 }
 
 export function readMorphStatusChip(settings: MorphEffectSettings): StatusChip | null {

@@ -37,6 +37,10 @@ export function createTwistModifierControls(): TwistModifierControls {
   const fractalProgressUniform = dyno.dynoFloat(1);
   const fractalRadiusUniform = dyno.dynoFloat(2.5);
   const fractalTimeUniform = dyno.dynoFloat(0);
+  const displacementRevealAmountUniform = dyno.dynoFloat(0.85);
+  const displacementRevealFieldModeUniform = dyno.dynoInt(22);
+  const displacementRevealFieldScaleUniform = dyno.dynoFloat(2.4);
+  const displacementRevealFrontWidthUniform = dyno.dynoFloat(0.12);
   const gearyTilesCellDensityUniform = dyno.dynoFloat(3.4);
   const gearyTilesColorPhaseUniform = dyno.dynoFloat(0.18);
   const gearyTilesLineWidthUniform = dyno.dynoFloat(0.08);
@@ -890,6 +894,10 @@ export function createTwistModifierControls(): TwistModifierControls {
           debugColor: "vec3",
           debugOpacity: "float",
           debugVisuals: "float",
+          displacementRevealAmount: "float",
+          displacementRevealFieldMode: "int",
+          displacementRevealFieldScale: "float",
+          displacementRevealFrontWidth: "float",
           fractalCenter: "vec3",
           fractalColorIntensity: "float",
           fractalDebugField: "float",
@@ -972,6 +980,47 @@ export function createTwistModifierControls(): TwistModifierControls {
               ${inputs.gsplat}.rgba.a * 0.45,
               ${inputs.debugVisuals} * ${inputs.debugOpacity} * 0.6 * fieldWeight
             );
+          } else if (${inputs.mode} == 68) {
+            vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
+            float safeRadius = max(${inputs.fractalRadius}, 0.0001);
+            vec3 revealP = p / safeRadius;
+            float revealProgress = clamp(${inputs.fractalProgress}, 0.0, 1.0);
+            float field = morphLabTessellationField(
+              ${inputs.displacementRevealFieldMode},
+              revealP,
+              0.35,
+              ${inputs.displacementRevealFieldScale}
+            );
+            float spatialOrder = 0.5 + 0.5 * sin(
+              revealP.y * 4.1 + revealP.x * 2.3 - revealP.z * 3.2
+            );
+            float threshold = clamp(0.08 + 0.84 * mix(field, spatialOrder, 0.28), 0.04, 0.96);
+            float frontWidth = max(${inputs.displacementRevealFrontWidth}, 0.001);
+            float coverage = smoothstep(
+              threshold - frontWidth,
+              threshold + frontWidth,
+              revealProgress
+            );
+            coverage = coverage * smoothstep(0.0, 0.02, revealProgress);
+            if (revealProgress >= 0.999) {
+              coverage = 1.0;
+            }
+
+            float front = 1.0 - smoothstep(
+              frontWidth,
+              frontWidth * 2.0,
+              abs(revealProgress - threshold)
+            );
+            float settle = 1.0 - smoothstep(0.78, 1.0, revealProgress);
+            vec3 revealOffset = morphLabTessellationOffset(
+              p,
+              front,
+              revealProgress * 4.5,
+              ${inputs.displacementRevealAmount} * settle,
+              ${inputs.displacementRevealFieldScale}
+            );
+            ${outputs.gsplat}.center = ${inputs.gsplat}.center + revealOffset;
+            ${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * coverage;
           } else if (${inputs.mode} == 4) {
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
@@ -1255,6 +1304,10 @@ export function createTwistModifierControls(): TwistModifierControls {
         debugColor: debugColorUniform,
         debugOpacity: debugOpacityUniform,
         debugVisuals: debugVisualsUniform,
+        displacementRevealAmount: displacementRevealAmountUniform,
+        displacementRevealFieldMode: displacementRevealFieldModeUniform,
+        displacementRevealFieldScale: displacementRevealFieldScaleUniform,
+        displacementRevealFrontWidth: displacementRevealFrontWidthUniform,
         fractalCenter: fractalCenterUniform,
         fractalColorIntensity: fractalColorIntensityUniform,
         fractalDebugField: fractalDebugFieldUniform,
@@ -1309,7 +1362,14 @@ export function createTwistModifierControls(): TwistModifierControls {
       const fractal = settings.fractalBreathing;
       const ribbon = settings.ribbonLattice;
       const gearyTiles = settings.gearyTilesReveal;
+      const displacementReveal = settings.displacementReveal;
       modeUniform.value = readModifierMode(settings.mode);
+      displacementRevealAmountUniform.value = displacementReveal.displacementMeters;
+      displacementRevealFieldModeUniform.value = readDisplacementRevealFieldMode(
+        displacementReveal.pattern,
+      );
+      displacementRevealFieldScaleUniform.value = displacementReveal.fieldScale;
+      displacementRevealFrontWidthUniform.value = displacementReveal.frontWidth;
       twistAxisUniform.value = axisToIndex(twist.axis);
       twistEmitterCountUniform.value = twist.emitterCount;
       twistEmitterRadiusUniform.value = twist.emitterRadius;
@@ -1437,6 +1497,8 @@ function readAudioMode(mode: AudioReactiveSettings["effectMode"] | undefined): n
 
 function readModifierMode(mode: SplatEffectSettings["mode"]): number {
   switch (mode) {
+    case "displacementReveal":
+      return 68;
     case "twist":
       return 1;
     case "fractalBreathing":
@@ -1565,5 +1627,20 @@ function readModifierMode(mode: SplatEffectSettings["mode"]): number {
     case "screenKaleidoscope":
     case "volumetricKaleidoscope":
       return 0;
+  }
+}
+
+function readDisplacementRevealFieldMode(
+  pattern: SplatEffectSettings["displacementReveal"]["pattern"],
+): number {
+  switch (pattern) {
+    case "girihTiles":
+      return 22;
+    case "radialBloom":
+      return 17;
+    case "domainWarp":
+      return 8;
+    case "ribbonLattice":
+      return 18;
   }
 }

@@ -1,5 +1,16 @@
 import type { MorphMaskMode } from "../morphEffects/morphEffectTypes";
-import type { SplatEffectMode } from "../splatEffects/splatEffectTypes";
+import type { DisplacementRevealPattern, SplatEffectMode } from "../splatEffects/splatEffectTypes";
+
+export const DISPLACEMENT_REVEAL_PATTERNS: readonly DisplacementRevealPattern[] = [
+  "girihTiles",
+  "radialBloom",
+  "domainWarp",
+  "ribbonLattice",
+];
+
+export function readDisplacementRevealPatternLabel(pattern: DisplacementRevealPattern): string {
+  return SPECIAL_EFFECT_LABELS[pattern] ?? splitCamelCase(pattern);
+}
 
 export const DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = [
   "girihTiles",
@@ -113,7 +124,9 @@ export function cycleDeckValue<Value extends string>(
   return deck[(safeIndex + direction + deck.length) % deck.length] ?? deck[0] ?? currentValue;
 }
 
-const SPECIAL_EFFECT_LABELS: Partial<Record<MorphMaskMode | SplatEffectMode, string>> = {
+const SPECIAL_EFFECT_LABELS: Partial<
+  Record<MorphMaskMode | SplatEffectMode | DisplacementRevealPattern, string>
+> = {
   arabicRosetteCeiling: "Arabic Rosette Ceiling",
   arabicStarEight: "Arabic 8 Point Star",
   arabicStarSixteen: "Arabic 16 Point Star",
@@ -129,6 +142,8 @@ const SPECIAL_EFFECT_LABELS: Partial<Record<MorphMaskMode | SplatEffectMode, str
   domainRibbonCurl: "Domain Ribbon Curl Reveal",
   domainTunnelWeave: "Domain Tunnel Weave Reveal",
   domainWarp: "Domain Warp Reveal",
+  ribbonLattice: "Ribbon Lattice",
+  radialBloom: "Radial Bloom",
   doubleHelixLattice: "Double Helix Lattice Reveal",
   echoingRosetteTunnel: "Echoing Rosette Tunnel Reveal",
   foldedSilkGrid: "Folded Silk Grid Reveal",

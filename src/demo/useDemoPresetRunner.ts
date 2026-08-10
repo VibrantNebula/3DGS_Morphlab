@@ -133,6 +133,15 @@ async function runPreset({
       return;
     }
 
+    if (preset.mode === "displacementReveal") {
+      menu.loadSceneById(preset.currentSceneId);
+      applySplatEffectSettings(splatEffects, preset);
+      splatEffects.seekProgress(0);
+      splatEffects.restart();
+      setFocusSignal((value) => value + 1);
+      return;
+    }
+
     if (preset.mode === "morphTransition") {
       setFadeVisible(true);
       await delay(450);
@@ -236,6 +245,12 @@ function applySplatEffectSettings(splatEffects: SplatEffectsState, preset: DemoP
   }
 
   splatEffects.setMode(preset.splatEffect.mode);
+  for (const [field, value] of Object.entries(preset.splatEffect.displacementReveal ?? {})) {
+    splatEffects.setDisplacementRevealValue(
+      field as keyof NonNullable<typeof preset.splatEffect.displacementReveal>,
+      value,
+    );
+  }
   for (const [field, value] of Object.entries(preset.splatEffect.fractalBreathing)) {
     splatEffects.setFractalBreathingValue(
       field as keyof typeof preset.splatEffect.fractalBreathing,

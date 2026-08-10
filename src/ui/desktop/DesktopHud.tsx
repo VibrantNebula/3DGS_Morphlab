@@ -21,6 +21,7 @@ import { AudioReactivityPanel } from "./AudioReactivityPanel";
 import { CameraPathPanel } from "./CameraPathPanel";
 import { CinematicTimelineEditor } from "./CinematicTimelineEditor";
 import { CompositionOverlay } from "./CompositionOverlay";
+import { DisplacementRevealsPanel } from "./DisplacementRevealsPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
@@ -72,8 +73,11 @@ export function DesktopHud({
 }: DesktopHudProps) {
   const [controlsVisible, setControlsVisible] = useState(true);
   const [displacementOpen, setDisplacementOpen] = useState(false);
+  const [displacementRevealOpen, setDisplacementRevealOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
-  const displacementActive = splatEffects.settings.mode !== "off";
+  const displacementActive =
+    splatEffects.settings.mode !== "off" && splatEffects.settings.mode !== "displacementReveal";
+  const displacementRevealActive = splatEffects.settings.mode === "displacementReveal";
   const webcamActive = webcamHandField.settings.enabled;
   const audioActive = audioReactivity.settings.enabled;
   const experimentalMorphActive =
@@ -86,6 +90,7 @@ export function DesktopHud({
     }
     setControlsVisible(true);
     setDisplacementOpen(demoFocusPanel === "displacement");
+    setDisplacementRevealOpen(demoFocusPanel === "displacementReveal");
     setExperimentalMorphOpen(demoFocusPanel === "experimentalMorph");
   }, [demoFocusPanel, demoFocusSignal]);
 
@@ -205,6 +210,19 @@ export function DesktopHud({
                 onImportScene={onImportScene}
                 scenes={scenes}
               />
+            </details>
+
+            <details
+              className="desktop-hud__details"
+              onToggle={(event) => setDisplacementRevealOpen(event.currentTarget.open)}
+              open={displacementRevealOpen}
+            >
+              <summary className="desktop-hud__details-summary">
+                <EffectSummaryLabel active={displacementRevealActive}>
+                  {readFeatureCategoryTitle("displacementReveals")}
+                </EffectSummaryLabel>
+              </summary>
+              <DisplacementRevealsPanel splatEffects={splatEffects} />
             </details>
 
             <details className="desktop-hud__details">

@@ -10,10 +10,23 @@ import type { SceneDefinition } from "../../types/scene";
 import { AppStatusSurface } from "../AppStatusSurface";
 import { PRODUCT_TERMS } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
-import { EffectsTab, FractalRevealsTab, MorphTab } from "./MobileEffectTabs";
+import {
+  DisplacementRevealsTab,
+  EffectsTab,
+  FractalRevealsTab,
+  MorphTab,
+} from "./MobileEffectTabs";
 import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
 
-type MobileTab = "camera" | "demos" | "effects" | "morph" | "quality" | "reveals" | "scene";
+type MobileTab =
+  | "camera"
+  | "demos"
+  | "displacementReveals"
+  | "effects"
+  | "morph"
+  | "quality"
+  | "reveals"
+  | "scene";
 
 export function MobileHud({
   audioReactivity,
@@ -81,18 +94,27 @@ export function MobileHud({
       {isOpen ? (
         <div className="mobile-hud__sheet">
           <nav className="mobile-hud__tabs" aria-label="Mobile tools">
-            {(["scene", "effects", "reveals", "morph", "camera", "demos", "quality"] as const).map(
-              (value) => (
-                <button
-                  aria-current={tab === value ? "page" : undefined}
-                  key={value}
-                  onClick={() => setTab(value)}
-                  type="button"
-                >
-                  {readTabLabel(value)}
-                </button>
-              ),
-            )}
+            {(
+              [
+                "scene",
+                "reveals",
+                "displacementReveals",
+                "morph",
+                "effects",
+                "camera",
+                "demos",
+                "quality",
+              ] as const
+            ).map((value) => (
+              <button
+                aria-current={tab === value ? "page" : undefined}
+                key={value}
+                onClick={() => setTab(value)}
+                type="button"
+              >
+                {readTabLabel(value)}
+              </button>
+            ))}
           </nav>
           <div className="mobile-hud__content">
             {tab === "scene" ? <SceneTab menu={menu} scenes={scenes} /> : null}
@@ -102,6 +124,9 @@ export function MobileHud({
             ) : null}
             {tab === "reveals" ? (
               <FractalRevealsTab morphEffects={morphEffects} scenes={scenes} />
+            ) : null}
+            {tab === "displacementReveals" ? (
+              <DisplacementRevealsTab splatEffects={splatEffects} />
             ) : null}
             {tab === "camera" ? <CameraTab cameraPathRecorder={cameraPathRecorder} /> : null}
             {tab === "demos" ? (
@@ -120,5 +145,6 @@ export function MobileHud({
 function readTabLabel(tab: MobileTab): string {
   if (tab === "effects") return "FX";
   if (tab === "reveals") return PRODUCT_TERMS.fractalReveals;
+  if (tab === "displacementReveals") return "D. Reveals";
   return tab.charAt(0).toUpperCase() + tab.slice(1);
 }

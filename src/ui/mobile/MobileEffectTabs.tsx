@@ -1,12 +1,17 @@
 import {
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
+  DISPLACEMENT_REVEAL_PATTERNS,
   cycleDeckValue,
+  readDisplacementRevealPatternLabel,
 } from "../../demo/demoEffectDecks";
 import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../../morphEffects/useMorphEffects";
-import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
+import type {
+  DisplacementRevealPattern,
+  SplatEffectsState,
+} from "../../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../../types/scene";
 import { PRODUCT_TERMS, readFractalRevealToggleLabel } from "../productTerminology";
@@ -14,9 +19,8 @@ import { EffectTitle, MobileSlider } from "./MobileHudControls";
 
 export function EffectsTab({ splatEffects }: { readonly splatEffects: SplatEffectsState }) {
   const settings = useSplatEffectSettings(splatEffects);
-  const selected =
-    settings.mode === "off" ? (DEMO_DISPLACEMENT_EFFECTS[0] ?? "girihDecagon") : settings.mode;
-  const enabled = settings.mode !== "off";
+  const enabled = settings.mode !== "off" && settings.mode !== "displacementReveal";
+  const selected = enabled ? settings.mode : (DEMO_DISPLACEMENT_EFFECTS[0] ?? "girihDecagon");
   const selectMode = (direction: -1 | 1) => {
     splatEffects.setMode(cycleDeckValue(DEMO_DISPLACEMENT_EFFECTS, selected, direction));
   };
@@ -119,6 +123,106 @@ export function EffectsTab({ splatEffects }: { readonly splatEffects: SplatEffec
       >
         {settings.timeline.isPlaying ? "Pause" : "Play"}
       </button>
+    </section>
+  );
+}
+
+export function DisplacementRevealsTab({
+  splatEffects,
+}: {
+  readonly splatEffects: SplatEffectsState;
+}) {
+  const settings = useSplatEffectSettings(splatEffects);
+  const reveal = settings.displacementReveal;
+  const enabled = settings.mode === "displacementReveal";
+  const selectPattern = (pattern: DisplacementRevealPattern) => {
+    splatEffects.setDisplacementRevealValue("pattern", pattern);
+    splatEffects.setMode("displacementReveal");
+    splatEffects.setTimelineValue("playbackMode", "once");
+    splatEffects.restart();
+  };
+  const cycle = (direction: -1 | 1) => {
+    selectPattern(cycleDeckValue(DISPLACEMENT_REVEAL_PATTERNS, reveal.pattern, direction));
+  };
+  const toggle = (nextEnabled: boolean) => {
+    if (!nextEnabled) {
+      splatEffects.pause();
+      splatEffects.setMode("off");
+      return;
+    }
+    splatEffects.setMode("displacementReveal");
+    splatEffects.setTimelineValue("playbackMode", "once");
+    splatEffects.restart();
+  };
+
+  return (
+    <section className="mobile-hud__section">
+      <label className={`mobile-hud__toggle mobile-hud__toggle--${enabled ? "on" : "off"}`}>
+        <input
+          checked={enabled}
+          onChange={(event) => toggle(event.currentTarget.checked)}
+          type="checkbox"
+        />
+        {PRODUCT_TERMS.displacementReveal} {enabled ? "Enabled" : "Disabled"}
+      </label>
+      <div className="mobile-hud__effect-title">
+        <span>Reveal Family</span>
+        <strong>{readDisplacementRevealPatternLabel(reveal.pattern)}</strong>
+      </div>
+      <div className="mobile-hud__button-row mobile-hud__button-row--two">
+        <button aria-label="Previous displacement reveal" onClick={() => cycle(-1)} type="button">
+          ←
+        </button>
+        <button aria-label="Next displacement reveal" onClick={() => cycle(1)} type="button">
+          →
+        </button>
+      </div>
+      <MobileSlider
+        label={`Reveal ${(settings.timeline.progress * 100).toFixed(0)}%`}
+        max={1}
+        min={0}
+        onChange={splatEffects.seekProgress}
+        step={0.01}
+        value={settings.timeline.progress}
+      />
+      <MobileSlider
+        label={`Duration ${settings.timeline.durationSeconds.toFixed(1)}s`}
+        max={20}
+        min={1}
+        onChange={(value) => splatEffects.setTimelineValue("durationSeconds", value)}
+        step={0.25}
+        value={settings.timeline.durationSeconds}
+      />
+      <MobileSlider
+        label={`Displacement ${reveal.displacementMeters.toFixed(2)}m`}
+        max={4.5}
+        min={0}
+        onChange={(value) => splatEffects.setDisplacementRevealValue("displacementMeters", value)}
+        step={0.05}
+        value={reveal.displacementMeters}
+      />
+      <MobileSlider
+        label={`Front width ${reveal.frontWidth.toFixed(2)}`}
+        max={0.3}
+        min={0.03}
+        onChange={(value) => splatEffects.setDisplacementRevealValue("frontWidth", value)}
+        step={0.01}
+        value={reveal.frontWidth}
+      />
+      <div className="mobile-hud__button-row mobile-hud__button-row--two">
+        <button
+          onClick={settings.timeline.isPlaying ? splatEffects.pause : splatEffects.play}
+          type="button"
+        >
+          {settings.timeline.isPlaying ? "Pause" : "Play"}
+        </button>
+        <button onClick={splatEffects.restart} type="button">
+          Restart
+        </button>
+      </div>
+      <p className="mobile-hud__note">
+        Opacity follows the moving displacement front, then the scene settles at full visibility.
+      </p>
     </section>
   );
 }

@@ -1,4 +1,6 @@
 export const PRODUCT_TERMS = {
+  displacementReveal: "Displacement Reveal",
+  displacementReveals: "Displacement Reveals",
   fractalReveal: "Fractal Reveal",
   fractalReveals: "Fractal Reveals",
   idleMorph: "Idle Morph",
@@ -6,7 +8,9 @@ export const PRODUCT_TERMS = {
   morphPlayback: "Morph Playback",
 } as const;
 
-export function readFeatureCategoryTitle(category: "fractalReveals" | "morphEffects"): string {
+export function readFeatureCategoryTitle(
+  category: "displacementReveals" | "fractalReveals" | "morphEffects",
+): string {
   return PRODUCT_TERMS[category];
 }
 

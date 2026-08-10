@@ -6,9 +6,11 @@ import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
 import {
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
+  DISPLACEMENT_REVEAL_PATTERNS,
   cycleDeckValue,
   readDemoEffectCategory,
   readDemoEffectLabel,
+  readDisplacementRevealPatternLabel,
 } from "./demoEffectDecks";
 import type { DemoPreset } from "./demoPresets";
 
@@ -90,8 +92,72 @@ function DemoQuickControls({
   if (activePreset.focusPanel === "displacement") {
     return <DisplacementDemoControls splatEffects={splatEffects} />;
   }
+  if (activePreset.focusPanel === "displacementReveal") {
+    return <DisplacementRevealDemoControls splatEffects={splatEffects} />;
+  }
 
   return <MorphDemoControls activePreset={activePreset} morphEffects={morphEffects} />;
+}
+
+function DisplacementRevealDemoControls({
+  splatEffects,
+}: {
+  readonly splatEffects: SplatEffectsState;
+}) {
+  const settings = useSplatEffectSettings(splatEffects);
+  const reveal = settings.displacementReveal;
+  const cycle = (direction: -1 | 1) => {
+    splatEffects.setDisplacementRevealValue(
+      "pattern",
+      cycleDeckValue(DISPLACEMENT_REVEAL_PATTERNS, reveal.pattern, direction),
+    );
+    splatEffects.setMode("displacementReveal");
+    splatEffects.setTimelineValue("playbackMode", "once");
+    splatEffects.restart();
+  };
+  return (
+    <section className="demo-presets__quick" aria-label="Displacement Reveal quick controls">
+      <div>
+        <span className="demo-presets__eyebrow">Displacement Reveals</span>
+        <strong>{readDisplacementRevealPatternLabel(reveal.pattern)}</strong>
+      </div>
+      <div className="demo-presets__cycler">
+        <button aria-label="Previous displacement reveal" onClick={() => cycle(-1)} type="button">
+          ←
+        </button>
+        <button aria-label="Next displacement reveal" onClick={() => cycle(1)} type="button">
+          →
+        </button>
+      </div>
+      <DemoSlider
+        label={`Reveal ${(settings.timeline.progress * 100).toFixed(0)}%`}
+        max={1}
+        min={0}
+        onChange={splatEffects.seekProgress}
+        step={0.01}
+        value={settings.timeline.progress}
+      />
+      <DemoSlider
+        label={`Displace ${reveal.displacementMeters.toFixed(2)}m`}
+        max={4.5}
+        min={0}
+        onChange={(value) => splatEffects.setDisplacementRevealValue("displacementMeters", value)}
+        step={0.05}
+        value={reveal.displacementMeters}
+      />
+      <div className="demo-presets__cycler">
+        <button
+          onClick={settings.timeline.isPlaying ? splatEffects.pause : splatEffects.play}
+          type="button"
+        >
+          {settings.timeline.isPlaying ? "Pause" : "Play"}
+        </button>
+        <button onClick={splatEffects.restart} type="button">
+          Restart
+        </button>
+      </div>
+    </section>
+  );
 }
 
 function MorphDemoControls({

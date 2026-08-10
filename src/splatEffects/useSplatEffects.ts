@@ -7,6 +7,7 @@ import {
   readTimelineProgress,
 } from "./splatEffectMath";
 import type {
+  DisplacementRevealSettings,
   FractalBreathingSettings,
   GearyTilesRevealSettings,
   RibbonLatticeSettings,
@@ -66,6 +67,19 @@ export function useSplatEffects(): SplatEffectsState {
       updateSettings((current) => ({
         ...current,
         twist: { ...current.twist, [field]: value },
+      }));
+    },
+    [updateSettings],
+  );
+
+  const setDisplacementRevealValue = useCallback(
+    <Field extends keyof DisplacementRevealSettings>(
+      field: Field,
+      value: DisplacementRevealSettings[Field],
+    ) => {
+      updateSettings((current) => ({
+        ...current,
+        displacementReveal: { ...current.displacementReveal, [field]: value },
       }));
     },
     [updateSettings],
@@ -248,6 +262,7 @@ export function useSplatEffects(): SplatEffectsState {
       restart,
       seekProgress,
       setMode,
+      setDisplacementRevealValue,
       setFractalBreathingValue,
       setGearyTilesRevealValue,
       setRibbonLatticeValue,
@@ -268,6 +283,7 @@ export function useSplatEffects(): SplatEffectsState {
       restart,
       seekProgress,
       setMode,
+      setDisplacementRevealValue,
       setFractalBreathingValue,
       setGearyTilesRevealValue,
       setRibbonLatticeValue,

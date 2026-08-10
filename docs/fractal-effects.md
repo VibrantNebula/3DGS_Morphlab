@@ -7,6 +7,7 @@ This document describes the implemented Morph Lab effect architecture. It is wri
 - **Displacement Effects** live in `src/splatEffects`. They move and recolor existing splats in one loaded scene. The active catalog id is `SplatEffectSettings.mode`.
 - **Fractal Reveals** are intentional zero-to-one reveals from black into a target scene. They reuse `MorphEffectSettings.sourceMode = "black"` and `progress` in `src/morphEffects`; they are a named creation workflow, not a duplicate renderer.
 - **Morph Effects** remain scene-to-scene or volumetric/spatial transformations. They use the same morph shader infrastructure, but the product UI should describe them separately from Fractal Reveals.
+- **Displacement Reveals** are a separate single-scene reveal ecosystem in `src/splatEffects`. A stable per-splat field threshold controls opacity while a narrow traveling front displaces geometry; the displacement envelope settles to zero as progress reaches one.
 - XR UI still exists in code, but v1 product docs and visible entry points target desktop and mobile web.
 
 Do not use the name "Magic Reveal" in UI or docs.
@@ -50,6 +51,14 @@ The active path is `src/morphEffects/morphMaskModifier.ts`.
    - per-splat alpha is multiplied by source/target role visibility.
 
 Implication: Fractal Reveals should manipulate `maskMode`, `progress`, `durationSeconds`, `radiusMeters`, `softnessMeters`, `center`, `reverseFractalDirection`, and optional shader edge style. Do not create a second black-fade renderer unless the morph architecture changes.
+
+### Displacement Reveals
+
+`SplatEffectSettings.mode = "displacementReveal"` selects the dedicated shader branch. The public family selector maps to existing field constructions: Girih Tiles uses the Girih decagon field, Radial Bloom uses the radial bloom field, Domain Warp uses periodic domain warping, and Ribbon Lattice uses the ribbon lattice field. These mappings reuse proven field math without exposing the mode through the regular Displacement Effects deck.
+
+For each splat, the field and a small spatial-order term produce a stable threshold. `smoothstep(threshold - frontWidth, threshold + frontWidth, progress)` gives monotonic opacity coverage. A band around `abs(progress - threshold)` drives displacement, and `1 - smoothstep(0.78, 1.0, progress)` settles that displacement to zero near completion. The shader forces zero coverage at progress zero and original alpha at progress one.
+
+Safe controls are `displacementMeters` (0-4.5, default 0.85), `fieldScale` (0.5-8, default 2.4), and `frontWidth` (0.03-0.3, default 0.12). Very narrow fronts can look sparse on low-resolution assets; very high displacement can pull isolated splats away from recognizable surfaces. Family changes restart at zero by design.
 
 ## Field Concepts Used In Code
 

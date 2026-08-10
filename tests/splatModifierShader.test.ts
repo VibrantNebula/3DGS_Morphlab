@@ -36,4 +36,13 @@ describe("splat effect modifier shader source", () => {
     expect(hybridSource).toContain("0.72");
     expect(hybridSource).toContain("0.42");
   });
+
+  it("links Displacement Reveal opacity to a moving front that settles at completion", () => {
+    const source = readFileSync(SHADER_SOURCE_PATH, "utf8");
+
+    expect(source).toContain("else if (${inputs.mode} == 68)");
+    expect(source).toContain("float coverage = smoothstep");
+    expect(source).toContain("${outputs.gsplat}.rgba.a = ${inputs.gsplat}.rgba.a * coverage");
+    expect(source).toContain("float settle = 1.0 - smoothstep(0.78, 1.0, revealProgress)");
+  });
 });

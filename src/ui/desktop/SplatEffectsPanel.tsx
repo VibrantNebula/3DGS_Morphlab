@@ -101,13 +101,13 @@ export function SplatEffectsPanel({
   const volumetric = settings.volumetricKaleidoscope;
   const screen = settings.screenKaleidoscope;
   const lastActiveModeRef = useRef<SplatEffectMode>("girihDecagon");
-  const displacementEnabled = settings.mode !== "off";
+  const displacementEnabled = settings.mode !== "off" && settings.mode !== "displacementReveal";
 
-  if (settings.mode !== "off") {
+  if (settings.mode !== "off" && settings.mode !== "displacementReveal") {
     lastActiveModeRef.current = settings.mode;
   }
 
-  const selectedEffectMode = settings.mode === "off" ? lastActiveModeRef.current : settings.mode;
+  const selectedEffectMode = displacementEnabled ? settings.mode : lastActiveModeRef.current;
   const setDisplacementEnabled = (enabled: boolean) => {
     splatEffects.setMode(enabled ? lastActiveModeRef.current : "off");
   };
@@ -1039,6 +1039,8 @@ function isDeepFractalNoiseMode(mode: SplatEffectMode): boolean {
 
 function readFractalTessellationLabel(mode: SplatEffectMode): string {
   switch (mode) {
+    case "displacementReveal":
+      return "Displacement Reveal";
     case "squareKaleidoscopicIfs":
       return "Square tiled kaleidoscopic IFS";
     case "hexKaleidoscopicIfs":

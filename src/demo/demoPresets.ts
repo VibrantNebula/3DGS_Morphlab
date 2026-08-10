@@ -3,18 +3,19 @@ import type { PerformanceSettings } from "../performance/performanceTypes";
 import { BUILT_IN_SCENE_ALIGNMENTS } from "../sceneAnchor/builtInSceneAlignments";
 import type { SceneAlignmentSettings } from "../sceneAnchor/sceneAnchorTypes";
 import type {
+  DisplacementRevealSettings,
   FractalBreathingSettings,
   SplatEffectMode,
   SplatEffectTimelineSettings,
 } from "../splatEffects/splatEffectTypes";
 import { PRODUCT_TERMS } from "../ui/productTerminology";
 
-export type DemoFocusPanel = "displacement" | "experimentalMorph";
+export type DemoFocusPanel = "displacement" | "displacementReveal" | "experimentalMorph";
 
 export interface DemoPreset {
   readonly id: string;
   readonly label: string;
-  readonly mode: "instant" | "morphReveal" | "morphTransition";
+  readonly mode: "displacementReveal" | "instant" | "morphReveal" | "morphTransition";
   readonly currentSceneId: string;
   readonly targetSceneId: string | null;
   readonly focusPanel: DemoFocusPanel;
@@ -46,6 +47,7 @@ export interface DemoPreset {
   >;
   readonly sceneAlignment?: Record<string, SceneAlignmentSettings>;
   readonly splatEffect?: {
+    readonly displacementReveal?: Partial<DisplacementRevealSettings>;
     readonly fractalBreathing: Partial<FractalBreathingSettings>;
     readonly mode: SplatEffectMode;
     readonly timeline: Partial<SplatEffectTimelineSettings>;
@@ -78,6 +80,42 @@ const GIRIH_DECAGON_DISPLACEMENT = {
 } satisfies DemoPreset["splatEffect"];
 
 export const DEMO_PRESETS: readonly DemoPreset[] = [
+  {
+    id: "displacement-reveal",
+    label: PRODUCT_TERMS.displacementReveal,
+    mode: "displacementReveal",
+    currentSceneId: "neon-cyberpunk-study-enclave",
+    focusPanel: "displacementReveal",
+    targetSceneId: null,
+    performance: {
+      forceLowResolution: true,
+    },
+    sceneAlignment: {
+      "neon-cyberpunk-study-enclave": NEON_CYBERPUNK_ALIGNMENT,
+    },
+    splatEffect: {
+      displacementReveal: {
+        displacementMeters: 0.85,
+        fieldScale: 2.4,
+        frontWidth: 0.12,
+        pattern: "girihTiles",
+      },
+      fractalBreathing: {
+        centerX: 0,
+        centerY: 0,
+        centerZ: 0,
+        radiusMeters: 13.4,
+      },
+      mode: "displacementReveal",
+      timeline: {
+        durationSeconds: 6,
+        elapsedSeconds: 0,
+        isPlaying: true,
+        playbackMode: "once",
+        progress: 0,
+      },
+    },
+  },
   {
     id: "morph-reveal",
     label: PRODUCT_TERMS.fractalReveal,
