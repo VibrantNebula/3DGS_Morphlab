@@ -11,5 +11,8 @@
 - Do not change local RAD or hosted SPZ asset policy without validating both profiles.
 - Do not add scene binaries without checking licensing, repository size, and host limits.
 - Update docs for controls/config/setup changes.
+- For fractal work, read `docs/fractal-effects.md` and
+  `docs/porting-fractal-effects-to-3dgs.md`. Keep mode ids in `src/fractal/effectRegistry.ts`,
+  parameter bounds in `src/fractal/referenceMath.ts`, and add CPU/GPU conformance coverage.
 - Validate before checkpoint: `typecheck`, `lint`, `test`, `build`.
 - Commit format: concise imperative, e.g. `fix: flatten scene anchor orientation`.

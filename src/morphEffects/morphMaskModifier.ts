@@ -2,6 +2,7 @@ import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3 } from "three";
 import { readAnimatedTimelineProgress } from "../animation/timeline";
 import { SCENE_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
+import { readMorphMaskShaderMode } from "../fractal/effectRegistry";
 import type { MorphEffectSettings } from "./morphEffectTypes";
 
 export type MorphMaskRole = "source" | "target";
@@ -409,6 +410,8 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return clamp(max(morphLabCircleStroke(q, starRadius, 0.04), morphLabLine(sin(angle * points) * radius, 0.035)), 0.0, 1.0);
             }
 
+            // Keep this progression synchronized with readFractalRevealProgress in
+            // src/fractal/referenceMath.ts. That CPU form is the cross-renderer conformance oracle.
             float morphLabRevealCoverage(float progress) {
               float p = clamp(progress, 0.0, 1.0);
               float opening = smoothstep(0.0, 0.25, p) * 0.28;
@@ -425,6 +428,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               return mix(0.98, -0.05, morphLabRevealCoverage(progress));
             }
 
+            // Returns bounded target visibility, not an exact signed-distance value.
             float morphLabFractalRevealMask(float mode, vec3 center, vec3 pivot, float time, float progress, float softness) {
               vec3 p = center - pivot;
               float safeSoftness = max(softness, 0.0001);
@@ -659,7 +663,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
         : 0;
       experimentalDisplacementUniform.value = settings.experimentalFractalDisplacementMeters;
       invertUniform.value = settings.invert ? 1 : 0;
-      maskModeUniform.value = readMaskModeIndex(settings.maskMode);
+      maskModeUniform.value = readMorphMaskShaderMode(settings.maskMode);
       progressUniform.value = readAnimatedTimelineProgress({
         playbackMode: settings.playbackCurve,
         progress: settings.progress,
@@ -673,151 +677,6 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
         (settings.reverseFractalDirection ? -1 : 1);
     },
   };
-}
-
-function readMaskModeIndex(maskMode: MorphEffectSettings["maskMode"]): number {
-  switch (maskMode) {
-    case "radial":
-      return 0;
-    case "squareIfs":
-      return 1;
-    case "hexIfs":
-      return 2;
-    case "truchetMaze":
-      return 3;
-    case "domainWarp":
-      return 4;
-    case "flowerOfLife":
-      return 5;
-    case "chrysanthemumTunnel":
-      return 6;
-    case "serpentLattice":
-      return 7;
-    case "girihTiles":
-      return 8;
-    case "breathingGrid":
-      return 9;
-    case "fractalVortex":
-      return 10;
-    case "crystalMosaic":
-      return 11;
-    case "recursiveEye":
-      return 12;
-    case "fractalCircuit":
-      return 13;
-    case "recursiveLightning":
-      return 14;
-    case "recursiveRosette":
-      return 15;
-    case "domainMelt":
-      return 16;
-    case "sacredSpiral":
-      return 17;
-    case "stainedGlassWeb":
-      return 18;
-    case "dendriteBloom":
-      return 19;
-    case "arabicStarEight":
-      return 20;
-    case "arabicStarTen":
-      return 21;
-    case "arabicStarTwelve":
-      return 22;
-    case "arabicStarSixteen":
-      return 23;
-    case "arabicRosetteCeiling":
-      return 24;
-    case "mandelbulbBloom":
-      return 25;
-    case "mengerTunnel":
-      return 26;
-    case "juliaOrbitWeb":
-      return 27;
-    case "kleinBottleFlow":
-      return 28;
-    case "hypercubeLattice":
-      return 29;
-    case "strangeAttractorFog":
-      return 30;
-    case "lyapunovGarden":
-      return 31;
-    case "voronoiNebula":
-      return 32;
-    case "ridgedNoiseTemple":
-      return 33;
-    case "curlStorm":
-      return 34;
-    case "quaternionRose":
-      return 35;
-    case "recursiveTorusKnots":
-      return 36;
-    case "perlinMarbleVeins":
-      return 37;
-    case "cellularPulseField":
-      return 38;
-    case "interferenceMoire":
-      return 39;
-    case "phyllotaxisVortex":
-      return 40;
-    case "cantorDustVeil":
-      return 41;
-    case "dragonCurveLattice":
-      return 42;
-    case "lissajousKnotField":
-      return 43;
-    case "reactionDiffusionSkin":
-      return 44;
-    case "worleyCrackleShells":
-      return 45;
-    case "simplexAurora":
-      return 46;
-    case "logarithmicShellCascade":
-      return 47;
-    case "kaleidoNoiseCathedral":
-      return 48;
-    case "orbitTrapMandala":
-      return 49;
-    case "braidedRibbonTunnel":
-      return 50;
-    case "radialRibbonBloom":
-      return 51;
-    case "ribbonPortalBloom":
-      return 52;
-    case "domainRibbonCurl":
-      return 53;
-    case "ribbonRosetteField":
-      return 54;
-    case "latticeVortexCurtain":
-      return 55;
-    case "breathingGirihLattice":
-      return 56;
-    case "girihBloomTunnel":
-      return 57;
-    case "girihWaveCascade":
-      return 58;
-    case "spiralGirihCurtain":
-      return 59;
-    case "domainTunnelWeave":
-      return 60;
-    case "echoingRosetteTunnel":
-      return 61;
-    case "foldedSilkGrid":
-      return 62;
-    case "doubleHelixLattice":
-      return 63;
-    case "moebiusBloomLattice":
-      return 64;
-    case "breathingKleinGrid":
-      return 65;
-    case "auroraRibbonVeil":
-      return 66;
-    case "cellularRibbonBloom":
-      return 67;
-    case "kleinRibbonBloom":
-      return 68;
-    case "harmonicKleinBloom":
-      return 69;
-  }
 }
 
 function readShaderStyleIndex(style: MorphEffectSettings["shaderStyle"]): number {

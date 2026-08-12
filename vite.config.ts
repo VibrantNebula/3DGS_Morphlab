@@ -28,26 +28,31 @@ export default defineConfig(({ mode }) => {
 });
 
 function projectDocumentationPlugin(): Plugin {
-  const readFractalDocumentation = (root: string) =>
-    readFile(join(root, "docs", "fractal-effects.md"), "utf8");
+  const documentationFiles = ["fractal-effects.md", "porting-fractal-effects-to-3dgs.md"] as const;
+  const readDocumentation = (root: string, fileName: (typeof documentationFiles)[number]) =>
+    readFile(join(root, "docs", fileName), "utf8");
   return {
     configureServer(server) {
-      server.middlewares.use("/docs/fractal-effects.md", async (_request, response) => {
-        try {
-          response.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8" });
-          response.end(await readFractalDocumentation(server.config.root));
-        } catch {
-          response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-          response.end("Fractal effects documentation was not found.");
-        }
-      });
+      for (const fileName of documentationFiles) {
+        server.middlewares.use(`/docs/${fileName}`, async (_request, response) => {
+          try {
+            response.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8" });
+            response.end(await readDocumentation(server.config.root, fileName));
+          } catch {
+            response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+            response.end("Project documentation was not found.");
+          }
+        });
+      }
     },
     async generateBundle() {
-      this.emitFile({
-        fileName: "docs/fractal-effects.md",
-        source: await readFractalDocumentation(process.cwd()),
-        type: "asset",
-      });
+      for (const fileName of documentationFiles) {
+        this.emitFile({
+          fileName: `docs/${fileName}`,
+          source: await readDocumentation(process.cwd(), fileName),
+          type: "asset",
+        });
+      }
     },
     name: "morph-lab-project-documentation",
   };

@@ -5,6 +5,10 @@ import {
   LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
   SCENE_EFFECT_RADIUS_DEFAULT_METERS,
 } from "../config/effectScale";
+import {
+  readDisplacementRevealShaderMode,
+  readSplatEffectShaderMode,
+} from "../fractal/effectRegistry";
 import type { WebcamHandFieldSettings } from "../handTracking/handTrackingTypes";
 import { axisToIndex } from "./splatEffectMath";
 import type { SplatEffectSettings } from "./splatEffectTypes";
@@ -984,6 +988,8 @@ export function createTwistModifierControls(): TwistModifierControls {
               ${inputs.debugVisuals} * ${inputs.debugOpacity} * 0.6 * fieldWeight
             );
           } else if (${inputs.mode} == 68) {
+            // Portable contract: derive coverage and the traveling offset from the immutable input
+            // center. See docs/porting-fractal-effects-to-3dgs.md for renderer-neutral pseudocode.
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             vec3 revealP = p / safeRadius;
@@ -1055,6 +1061,7 @@ export function createTwistModifierControls(): TwistModifierControls {
               ${inputs.fractalDebugField} * 0.45 * radialFalloff
             );
           } else if (${inputs.mode} >= 5 && ${inputs.mode} <= 67) {
+            // Fields consume radius-normalized local coordinates. Offsets remain in scene units.
             vec3 p = ${inputs.gsplat}.center - ${inputs.fractalCenter};
             float safeRadius = max(${inputs.fractalRadius}, 0.0001);
             float radialFalloff = 1.0 - smoothstep(safeRadius * 0.45, safeRadius, length(p));
@@ -1366,9 +1373,9 @@ export function createTwistModifierControls(): TwistModifierControls {
       const ribbon = settings.ribbonLattice;
       const gearyTiles = settings.gearyTilesReveal;
       const displacementReveal = settings.displacementReveal;
-      modeUniform.value = readModifierMode(settings.mode);
+      modeUniform.value = readSplatEffectShaderMode(settings.mode);
       displacementRevealAmountUniform.value = displacementReveal.displacementMeters;
-      displacementRevealFieldModeUniform.value = readDisplacementRevealFieldMode(
+      displacementRevealFieldModeUniform.value = readDisplacementRevealShaderMode(
         displacementReveal.pattern,
       );
       displacementRevealFieldScaleUniform.value = displacementReveal.fieldScale;
@@ -1409,7 +1416,7 @@ export function createTwistModifierControls(): TwistModifierControls {
       webcamHandDisplacementUniform.value = webcamHandField?.displacementMeters ?? 0;
       webcamHandEnabledUniform.value = webcamHandField?.enabled ? 1 : 0;
       webcamHandFractalModeUniform.value = webcamHandField
-        ? readModifierMode(webcamHandField.fractalMode)
+        ? readSplatEffectShaderMode(webcamHandField.fractalMode)
         : 4;
       webcamHandGestureInfluenceUniform.value = webcamHandField?.gestureInfluence ?? 0;
       webcamHandOpennessUniform.value = webcamHandField?.openness ?? 0;
@@ -1495,157 +1502,5 @@ function readAudioMode(mode: AudioReactiveSettings["effectMode"] | undefined): n
     case "cymaticsRipple":
     case undefined:
       return 0;
-  }
-}
-
-function readModifierMode(mode: SplatEffectSettings["mode"]): number {
-  switch (mode) {
-    case "displacementReveal":
-      return 68;
-    case "twist":
-      return 1;
-    case "fractalBreathing":
-      return 4;
-    case "squareKaleidoscopicIfs":
-      return 5;
-    case "hexKaleidoscopicIfs":
-      return 6;
-    case "fractalTruchetMaze":
-      return 7;
-    case "periodicDomainWarpedTessellation":
-      return 8;
-    case "polarLogRadialTunnel":
-      return 9;
-    case "flowerOfLifeLattice":
-      return 10;
-    case "sierpinskiMirrorMandala":
-      return 11;
-    case "apollonianCirclePackingTessellation":
-      return 12;
-    case "kochSnowflakeHexTiling":
-      return 13;
-    case "recursiveSquareTempleTessellation":
-      return 14;
-    case "apollonianFlowerOfLife":
-      return 15;
-    case "breathingOvalNet":
-      return 16;
-    case "radialBloomTunnel":
-      return 17;
-    case "flowingRibbonLattice":
-      return 18;
-    case "ornamentalCarpetWarp":
-      return 19;
-    case "geometricGlyphCathedral":
-      return 20;
-    case "radialRibbonCarpetHybrid":
-      return 21;
-    case "girihDecagon":
-      return 22;
-    case "girihPentagon":
-      return 23;
-    case "girihRhombus":
-      return 24;
-    case "girihBowTie":
-      return 25;
-    case "girihElongatedHexagon":
-      return 26;
-    case "girihTileSet":
-      return 27;
-    case "wallpaperP4m":
-      return 28;
-    case "wallpaperP6m":
-      return 29;
-    case "wallpaperPmm":
-      return 30;
-    case "wallpaperCmm":
-      return 31;
-    case "wallpaperP4g":
-      return 32;
-    case "wallpaperP3m1":
-      return 33;
-    case "wallpaperMosqueHybrid":
-      return 34;
-    case "arabicStarEight":
-      return 35;
-    case "arabicStarTen":
-      return 36;
-    case "arabicStarTwelve":
-      return 37;
-    case "arabicStarSixteen":
-      return 38;
-    case "arabicRosetteCeiling":
-      return 39;
-    case "mandelbulbBloom":
-      return 43;
-    case "mengerTunnel":
-      return 44;
-    case "juliaOrbitWeb":
-      return 45;
-    case "kleinBottleFlow":
-      return 46;
-    case "hypercubeLattice":
-      return 47;
-    case "strangeAttractorFog":
-      return 48;
-    case "lyapunovGarden":
-      return 49;
-    case "voronoiNebula":
-      return 50;
-    case "ridgedNoiseTemple":
-      return 51;
-    case "curlStorm":
-      return 52;
-    case "quaternionRose":
-      return 53;
-    case "recursiveTorusKnots":
-      return 54;
-    case "perlinMarbleVeins":
-      return 55;
-    case "cellularPulseField":
-      return 56;
-    case "interferenceMoire":
-      return 57;
-    case "phyllotaxisVortex":
-      return 58;
-    case "cantorDustVeil":
-      return 59;
-    case "dragonCurveLattice":
-      return 60;
-    case "lissajousKnotField":
-      return 61;
-    case "reactionDiffusionSkin":
-      return 62;
-    case "worleyCrackleShells":
-      return 63;
-    case "simplexAurora":
-      return 64;
-    case "logarithmicShellCascade":
-      return 65;
-    case "kaleidoNoiseCathedral":
-      return 66;
-    case "orbitTrapMandala":
-      return 67;
-    case "off":
-    case "screenKaleidoscope":
-    case "volumetricKaleidoscope":
-      return 0;
-  }
-}
-
-function readDisplacementRevealFieldMode(
-  pattern: SplatEffectSettings["displacementReveal"]["pattern"],
-): number {
-  switch (pattern) {
-    case "girihTiles":
-      return 22;
-    case "radialBloom":
-      return 17;
-    case "domainWarp":
-      return 8;
-    case "ribbonLattice":
-      return 18;
-    default:
-      return readModifierMode(pattern);
   }
 }

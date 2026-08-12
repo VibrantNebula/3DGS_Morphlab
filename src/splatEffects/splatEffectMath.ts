@@ -9,6 +9,7 @@ import {
   SCENE_EFFECT_RADIUS_MAX_METERS,
   SCENE_EFFECT_RADIUS_MIN_METERS,
 } from "../config/effectScale";
+import { FRACTAL_PARAMETER_CONTRACTS } from "../fractal/referenceMath";
 import {
   DEFAULT_SPLAT_EFFECT_SETTINGS,
   MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES,
@@ -57,20 +58,23 @@ export function clampSplatEffectSettings(settings: SplatEffectSettings): SplatEf
       ),
     },
     gearyTilesReveal: {
-      cellDensity: clamp(settings.gearyTilesReveal.cellDensity, 0.8, 8),
-      colorPhase: clamp(settings.gearyTilesReveal.colorPhase, -2, 2),
-      lineWidth: clamp(settings.gearyTilesReveal.lineWidth, 0.015, 0.2),
-      revealSharpness: clamp(settings.gearyTilesReveal.revealSharpness, 0.05, 1),
-      twist: clamp(settings.gearyTilesReveal.twist, -1.5, 1.5),
+      cellDensity: clampToContract(settings.gearyTilesReveal.cellDensity, "cellDensity"),
+      colorPhase: clampToContract(settings.gearyTilesReveal.colorPhase, "gearyColorPhase"),
+      lineWidth: clampToContract(settings.gearyTilesReveal.lineWidth, "lineWidth"),
+      revealSharpness: clampToContract(
+        settings.gearyTilesReveal.revealSharpness,
+        "revealSharpness",
+      ),
+      twist: clampToContract(settings.gearyTilesReveal.twist, "gearyTwist"),
     },
     mode: settings.mode,
     ribbonLattice: {
-      cellDensity: clamp(settings.ribbonLattice.cellDensity, 0.8, 8),
-      colorPhase: clamp(settings.ribbonLattice.colorPhase, -2, 2),
-      foldStrength: clamp(settings.ribbonLattice.foldStrength, 0, 1.5),
-      ribbonWidth: clamp(settings.ribbonLattice.ribbonWidth, 0.015, 0.2),
-      symmetry: Math.round(clamp(settings.ribbonLattice.symmetry, 3, 12)),
-      twist: clamp(settings.ribbonLattice.twist, -1.5, 1.5),
+      cellDensity: clampToContract(settings.ribbonLattice.cellDensity, "ribbonCellDensity"),
+      colorPhase: clampToContract(settings.ribbonLattice.colorPhase, "ribbonColorPhase"),
+      foldStrength: clampToContract(settings.ribbonLattice.foldStrength, "foldStrength"),
+      ribbonWidth: clampToContract(settings.ribbonLattice.ribbonWidth, "ribbonWidth"),
+      symmetry: Math.round(clampToContract(settings.ribbonLattice.symmetry, "symmetry")),
+      twist: clampToContract(settings.ribbonLattice.twist, "ribbonTwist"),
     },
     screenKaleidoscope: {
       angleDegrees: clamp(settings.screenKaleidoscope.angleDegrees, -180, 180),
@@ -180,6 +184,14 @@ export function cloneDefaultSplatEffectSettings(): SplatEffectSettings {
 
 function lerp(start: number, end: number, progress: number): number {
   return start + (end - start) * progress;
+}
+
+function clampToContract(
+  value: number,
+  parameter: keyof typeof FRACTAL_PARAMETER_CONTRACTS,
+): number {
+  const contract = FRACTAL_PARAMETER_CONTRACTS[parameter];
+  return clamp(value, contract.min, contract.max);
 }
 
 function clamp(value: number, min: number, max: number): number {

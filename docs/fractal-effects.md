@@ -2,6 +2,11 @@
 
 This document describes the implemented Morph Lab effect architecture. It is written for human contributors and LLM agents modifying the code. It is not a general fractal reference.
 
+For a renderer-neutral implementation contract, executable CPU references, and a step-by-step porting
+procedure, continue with [Porting Fractal Effects to a 3DGS Renderer](./porting-fractal-effects-to-3dgs.md).
+Canonical shader integers live in `src/fractal/effectRegistry.ts`; do not infer them from catalog order.
+Runtime parameter bounds and flagship field references live in `src/fractal/referenceMath.ts`.
+
 ## Product Taxonomy
 
 - **Displacement Effects** live in `src/splatEffects`. They move and recolor existing splats in one loaded scene. The active catalog id is `SplatEffectSettings.mode`.
@@ -42,7 +47,7 @@ The active path is `src/morphEffects/morphMaskModifier.ts`.
 5. `morphLabFractalRevealMask` preserves the strong opening, then stages in a secondary detail pass after roughly 25% progress:
    - `morphLabRevealCoverage(progress)` keeps the first quarter close to the original reveal behavior, then slows the later threshold progression instead of exhausting the field too early.
    - `morphLabRevealPatternThreshold(progress)` maps that authored coverage curve into the field threshold used by the base mask.
-   - A detail field samples the same mask at a warped/scaled coordinate (`pivot + p * (1.0 + detailStage * 0.72)`) with a later time phase.
+   - A detail field starts from `pivot + p * (1.0 + detailStage * 0.86)`, then adds a radial XZ sine warp and a later time phase.
    - A filament term compares detail and base fields, adding evolving secondary strands in the middle and late timeline.
    - The base and detail masks are combined with `max(...)` and mixed by `detailStage`, so 0-25% remains close to the original opening while 25-100% keeps developing.
 6. The shader applies:

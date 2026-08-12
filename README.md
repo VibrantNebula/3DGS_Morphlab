@@ -96,6 +96,7 @@ is intentional.
 - `src/input`: semantic commands plus desktop and touch input adapters
 - `src/splatEffects`: displacement effects
 - `src/morphEffects`: morph/reveal effects
+- `src/fractal`: renderer-neutral effect registries, parameter contracts, and CPU reference math
 - `src/ui/desktop`: browser HUD
 - `src/ui/mobile`: touch HUD and virtual controls
 - `src/ui/xr`: spatial XR menu
@@ -128,6 +129,7 @@ npm run build:vercel
 - [Setup](./docs/setup.md)
 - [Architecture](./docs/architecture.md)
 - [Fractal Effects and Reveals](./docs/fractal-effects.md)
+- [Porting Fractal Effects to a 3DGS Renderer](./docs/porting-fractal-effects-to-3dgs.md)
 - [Release Readiness](./docs/release-readiness.md)
 - [Integration guide](./docs/integration.md)
 - [v0.6 audit](./docs/audit-v0.6.md)

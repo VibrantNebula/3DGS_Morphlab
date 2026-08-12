@@ -2,6 +2,7 @@ import {
   LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
   SCENE_EFFECT_RADIUS_DEFAULT_METERS,
 } from "../config/effectScale";
+import { FRACTAL_PARAMETER_CONTRACTS } from "../fractal/referenceMath";
 import type { SplatEffectSettings } from "./splatEffectTypes";
 
 export const MAX_VOLUMETRIC_KALEIDOSCOPE_INSTANCES = 6;
@@ -24,20 +25,20 @@ export const DEFAULT_SPLAT_EFFECT_SETTINGS: SplatEffectSettings = {
     radiusMeters: SCENE_EFFECT_RADIUS_DEFAULT_METERS,
   },
   gearyTilesReveal: {
-    cellDensity: 3.4,
-    colorPhase: 0.18,
-    lineWidth: 0.08,
-    revealSharpness: 0.68,
-    twist: 0.35,
+    cellDensity: FRACTAL_PARAMETER_CONTRACTS.cellDensity.default,
+    colorPhase: FRACTAL_PARAMETER_CONTRACTS.gearyColorPhase.default,
+    lineWidth: FRACTAL_PARAMETER_CONTRACTS.lineWidth.default,
+    revealSharpness: FRACTAL_PARAMETER_CONTRACTS.revealSharpness.default,
+    twist: FRACTAL_PARAMETER_CONTRACTS.gearyTwist.default,
   },
   mode: "off",
   ribbonLattice: {
-    cellDensity: 2.7,
-    colorPhase: 0.32,
-    foldStrength: 0.72,
-    ribbonWidth: 0.08,
-    symmetry: 6,
-    twist: 0.42,
+    cellDensity: FRACTAL_PARAMETER_CONTRACTS.ribbonCellDensity.default,
+    colorPhase: FRACTAL_PARAMETER_CONTRACTS.ribbonColorPhase.default,
+    foldStrength: FRACTAL_PARAMETER_CONTRACTS.foldStrength.default,
+    ribbonWidth: FRACTAL_PARAMETER_CONTRACTS.ribbonWidth.default,
+    symmetry: FRACTAL_PARAMETER_CONTRACTS.symmetry.default,
+    twist: FRACTAL_PARAMETER_CONTRACTS.ribbonTwist.default,
   },
   screenKaleidoscope: {
     angleDegrees: 0,

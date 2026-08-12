@@ -39,6 +39,7 @@ diagnostic samples -> external snapshot store -> diagnostics UI only
 | `sceneAnchor` | per-scene alignment and viewpoint math | asset loading |
 | `splatEffects` | displacement configuration and modifiers | scene navigation |
 | `morphEffects` | source/target blend configuration, Fractal Reveals, and Morph Effect modifiers | catalog ownership |
+| `fractal` | renderer-neutral shader ids, field contracts, parameter ranges, and CPU references | Spark mutation, UI state |
 | `performance` | sampling and isolated snapshots | root render cadence |
 | `audio` | permissioned capture, FFT analysis, smoothed frame data | rendering, scene navigation |
 | `input` | semantic commands, normalized motion intent, device adapters | scene/render ownership |
@@ -103,3 +104,5 @@ Do not lift timeline progress, FPS samples, or hand-tracking frames into `MorphL
 6. `src/splatEffects/useSplatEffects.ts`
 7. `src/morphEffects/useMorphEffects.ts`
 8. `docs/integration.md`
+9. `docs/fractal-effects.md`
+10. `docs/porting-fractal-effects-to-3dgs.md`
