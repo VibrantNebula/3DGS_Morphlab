@@ -24,20 +24,14 @@ type SystemAudioTrackConstraints = MediaTrackConstraints & {
 
 type SystemAudioDisplayOptions = Omit<DisplayMediaStreamOptions, "audio"> & {
   readonly audio?: boolean | SystemAudioTrackConstraints;
-  readonly preferCurrentTab?: boolean;
-  readonly surfaceSwitching?: "exclude" | "include";
   readonly systemAudio?: "exclude" | "include";
-  readonly windowAudio?: "exclude" | "system" | "window";
 };
 
 export function createSystemAudioCaptureOptions(): SystemAudioDisplayOptions {
   return {
     audio: { suppressLocalAudioPlayback: false },
-    preferCurrentTab: false,
-    surfaceSwitching: "include",
     systemAudio: "include",
-    video: { displaySurface: "browser" },
-    windowAudio: "system",
+    video: true,
   };
 }
 
@@ -218,7 +212,9 @@ async function requestAudioStream(
     for (const track of stream.getTracks()) {
       track.stop();
     }
-    throw new Error("No system audio was shared. Choose a tab or screen with audio enabled.");
+    throw new Error(
+      "The selected source did not share audio. Choose a tab or window playing audio and enable Share audio in the picker.",
+    );
   }
   return stream;
 }

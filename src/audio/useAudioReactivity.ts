@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalSnapshotStore, useExternalSnapshot } from "../services/ExternalSnapshotStore";
 import { AudioAnalysisEngine } from "./AudioAnalysisEngine";
+import { readAudioCaptureError } from "./audioCaptureErrors";
 import {
   AUDIO_SIGNAL_DETECTION_THRESHOLD,
   AUDIO_SIGNAL_SILENCE_DELAY_MS,
@@ -97,7 +98,7 @@ export function useAudioReactivity(): AudioReactivityState {
             ? "unsupported"
             : "error",
         );
-        setErrorMessage(readCaptureError(error));
+        setErrorMessage(readAudioCaptureError(error, source));
         setEnabled(false);
         updateSignalStatus("idle");
       }
@@ -183,16 +184,4 @@ export function useAudioReactivity(): AudioReactivityState {
 
 export function useAudioReactiveSnapshot(state: AudioReactivityState): AudioReactiveSnapshot {
   return useExternalSnapshot(state.snapshotStore);
-}
-
-function readCaptureError(error: unknown): string {
-  if (error instanceof DOMException) {
-    if (error.name === "NotAllowedError") {
-      return "Audio permission was denied. Allow access and try again.";
-    }
-    if (error.name === "NotFoundError") {
-      return "No usable audio input was found.";
-    }
-  }
-  return error instanceof Error ? error.message : "Audio capture failed.";
 }
