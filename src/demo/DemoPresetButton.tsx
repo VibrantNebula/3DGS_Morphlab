@@ -14,15 +14,9 @@ export function DemoPresetButton({
   readonly tooltipOpen?: boolean;
 }) {
   const tooltipId = `demo-tooltip-${preset.id}`;
-  const layoutClass =
-    preset.id === "morph-reveal"
-      ? " demo-preset-button--featured"
-      : preset.id === "audio-reactivity"
-        ? " demo-preset-button--wide"
-        : "";
   return (
     <div
-      className={`demo-preset-button${layoutClass}${tooltipOpen ? " demo-preset-button--tooltip-open" : ""}`}
+      className={`demo-preset-button${tooltipOpen ? " demo-preset-button--tooltip-open" : ""}`}
       onBlur={() => onTooltipChange?.(null)}
       onFocus={() => onTooltipChange?.(preset.id)}
       onPointerEnter={() => onTooltipChange?.(preset.id)}

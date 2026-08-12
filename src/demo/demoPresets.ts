@@ -1,4 +1,5 @@
 import type { AudioReactiveSettings } from "../audio/audioReactiveTypes";
+import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../experimental/fractalDisplacementReveal";
 import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
 import type { PerformanceSettings } from "../performance/performanceTypes";
@@ -36,6 +37,7 @@ export interface DemoPreset {
     | "displacementMeters"
     | "effectMode"
     | "inputGain"
+    | "radiusMeters"
     | "rippleFrequency"
     | "rippleSpeed"
   >;
@@ -92,7 +94,7 @@ const GIRIH_DECAGON_DISPLACEMENT = {
     debugField: false,
     displacementMeters: 0.4,
     frequency: 1.8,
-    radiusMeters: 13.4,
+    radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
   },
   mode: "girihDecagon",
   timeline: {
@@ -242,7 +244,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
         centerX: 0,
         centerY: 0,
         centerZ: 0,
-        radiusMeters: 13.4,
+        radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
       },
       mode: "displacementReveal",
       timeline: {
@@ -356,6 +358,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
       displacementMeters: 0.45,
       effectMode: "cymaticsRipple",
       inputGain: 1.6,
+      radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
       rippleFrequency: 3.5,
       rippleSpeed: 1.4,
     },

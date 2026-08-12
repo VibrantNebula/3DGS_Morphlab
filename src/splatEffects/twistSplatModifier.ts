@@ -1,7 +1,10 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3, Vector4 } from "three";
 import type { AudioReactiveFrame, AudioReactiveSettings } from "../audio/audioReactiveTypes";
-import { LOCAL_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
+import {
+  LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
+  SCENE_EFFECT_RADIUS_DEFAULT_METERS,
+} from "../config/effectScale";
 import type { WebcamHandFieldSettings } from "../handTracking/handTrackingTypes";
 import { axisToIndex } from "./splatEffectMath";
 import type { SplatEffectSettings } from "./splatEffectTypes";
@@ -21,9 +24,9 @@ export function createTwistModifierControls(): TwistModifierControls {
   const modeUniform = dyno.dynoInt(0);
   const twistAxisUniform = dyno.dynoInt(1);
   const twistEmitterCountUniform = dyno.dynoFloat(1);
-  const twistEmitterRadiusUniform = dyno.dynoFloat(1);
+  const twistEmitterRadiusUniform = dyno.dynoFloat(LOCAL_EFFECT_RADIUS_DEFAULT_METERS);
   const twistFalloffUniform = dyno.dynoFloat(2);
-  const twistInfluenceRadiusUniform = dyno.dynoFloat(0.75);
+  const twistInfluenceRadiusUniform = dyno.dynoFloat(LOCAL_EFFECT_RADIUS_DEFAULT_METERS);
   const twistStrengthUniform = dyno.dynoFloat(0);
   const twistCenterUniform = dyno.dynoVec3(new Vector3());
   const debugVisualsUniform = dyno.dynoFloat(0);
@@ -35,7 +38,7 @@ export function createTwistModifierControls(): TwistModifierControls {
   const fractalDisplacementUniform = dyno.dynoFloat(0.18);
   const fractalFrequencyUniform = dyno.dynoFloat(1.8);
   const fractalProgressUniform = dyno.dynoFloat(1);
-  const fractalRadiusUniform = dyno.dynoFloat(2.5);
+  const fractalRadiusUniform = dyno.dynoFloat(SCENE_EFFECT_RADIUS_DEFAULT_METERS);
   const fractalTimeUniform = dyno.dynoFloat(0);
   const displacementRevealAmountUniform = dyno.dynoFloat(0.85);
   const displacementRevealFieldModeUniform = dyno.dynoInt(22);
@@ -60,7 +63,7 @@ export function createTwistModifierControls(): TwistModifierControls {
   const webcamHandGestureInfluenceUniform = dyno.dynoFloat(1);
   const webcamHandOpennessUniform = dyno.dynoFloat(0);
   const webcamHandPinchStrengthUniform = dyno.dynoFloat(0);
-  const webcamHandRadiusUniform = dyno.dynoFloat(2.5);
+  const webcamHandRadiusUniform = dyno.dynoFloat(LOCAL_EFFECT_RADIUS_DEFAULT_METERS);
   const webcamHandSecondaryCenterUniform = dyno.dynoVec3(new Vector3());
   const webcamHandSecondaryConfidenceUniform = dyno.dynoFloat(0);
   const webcamHandSecondaryOpennessUniform = dyno.dynoFloat(0);
@@ -77,7 +80,7 @@ export function createTwistModifierControls(): TwistModifierControls {
   const audioMeltDistanceUniform = dyno.dynoFloat(0);
   const audioMeltThresholdUniform = dyno.dynoFloat(0.8);
   const audioModeUniform = dyno.dynoInt(0);
-  const audioRadiusUniform = dyno.dynoFloat(30);
+  const audioRadiusUniform = dyno.dynoFloat(LOCAL_EFFECT_RADIUS_DEFAULT_METERS);
   const audioRippleFrequencyUniform = dyno.dynoFloat(2.4);
   const audioRippleSpeedUniform = dyno.dynoFloat(1.2);
   const audioSpectrum0Uniform = dyno.dynoVec4(new Vector4());

@@ -54,19 +54,25 @@ export function DemosTab({
   activePresetId,
   audioReactivity,
   busy,
+  currentSceneId,
   morphEffects,
   onApplyPreset,
   onOpenDetails,
+  onSelectScene,
   presets,
+  scenes,
   splatEffects,
 }: {
   readonly activePresetId: string | null;
   readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
+  readonly currentSceneId: string | null;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly onOpenDetails: (preset: DemoPreset) => void;
+  readonly onSelectScene: (preset: DemoPreset, sceneId: string) => void;
   readonly presets: readonly DemoPreset[];
+  readonly scenes: readonly SceneDefinition[];
   readonly splatEffects: SplatEffectsState;
 }) {
   return (
@@ -75,10 +81,13 @@ export function DemosTab({
         activePresetId={activePresetId}
         audioReactivity={audioReactivity}
         busy={busy}
+        currentSceneId={currentSceneId}
         morphEffects={morphEffects}
         onApplyPreset={onApplyPreset}
         onOpenDetails={onOpenDetails}
+        onSelectScene={onSelectScene}
         presets={presets}
+        scenes={scenes}
         splatEffects={splatEffects}
       />
     </section>

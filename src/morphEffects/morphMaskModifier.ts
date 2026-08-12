@@ -1,6 +1,7 @@
 import { type GsplatModifier, dyno } from "@sparkjsdev/spark";
 import { Vector3 } from "three";
 import { readAnimatedTimelineProgress } from "../animation/timeline";
+import { SCENE_EFFECT_RADIUS_DEFAULT_METERS } from "../config/effectScale";
 import type { MorphEffectSettings } from "./morphEffectTypes";
 
 export type MorphMaskRole = "source" | "target";
@@ -18,7 +19,7 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
   const experimentalDisplacementUniform = dyno.dynoFloat(0.72);
   const maskModeUniform = dyno.dynoFloat(0);
   const progressUniform = dyno.dynoFloat(0);
-  const radiusUniform = dyno.dynoFloat(2.5);
+  const radiusUniform = dyno.dynoFloat(SCENE_EFFECT_RADIUS_DEFAULT_METERS);
   const roleUniform = dyno.dynoFloat(role === "target" ? 1 : 0);
   const shaderStyleUniform = dyno.dynoFloat(0);
   const softnessUniform = dyno.dynoFloat(0.35);

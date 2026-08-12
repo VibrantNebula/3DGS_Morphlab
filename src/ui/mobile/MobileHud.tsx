@@ -44,6 +44,7 @@ export function MobileHud({
   morphEffects,
   onApplyPreset,
   onOpenChange,
+  onSelectDemoScene,
   performance,
   presetBusy,
   presets,
@@ -63,6 +64,7 @@ export function MobileHud({
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly onOpenChange: (open: boolean) => void;
+  readonly onSelectDemoScene: (preset: DemoPreset, sceneId: string) => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly presetBusy: boolean;
   readonly presets: readonly DemoPreset[];
@@ -185,10 +187,13 @@ export function MobileHud({
                 activePresetId={activePresetId}
                 audioReactivity={audioReactivity}
                 busy={presetBusy}
+                currentSceneId={currentScene?.id ?? null}
                 morphEffects={morphEffects}
                 onApplyPreset={onApplyPreset}
                 onOpenDetails={openActiveDemoDetails}
+                onSelectScene={onSelectDemoScene}
                 presets={presets}
+                scenes={scenes}
                 splatEffects={splatEffects}
               />
             ) : null}

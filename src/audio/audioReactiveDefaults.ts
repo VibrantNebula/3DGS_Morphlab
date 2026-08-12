@@ -21,7 +21,7 @@ export const DEFAULT_AUDIO_REACTIVE_SETTINGS: AudioReactiveSettings = {
   inputGain: 1.4,
   meltDistanceMeters: 1.5,
   meltThreshold: 0.8,
-  radiusMeters: Math.max(30, LOCAL_EFFECT_RADIUS_DEFAULT_METERS),
+  radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
   release: 0.18,
   rippleFrequency: 3.5,
   rippleSpeed: 1.4,

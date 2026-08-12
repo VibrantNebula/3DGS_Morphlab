@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
+import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+} from "../config/effectScale";
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
+import type { SceneDefinition } from "../types/scene";
 import { DemoPresetButton } from "./DemoPresetButton";
 import {
   ALL_DEMO_MORPH_EFFECTS,
@@ -27,23 +32,29 @@ export function DemoPresetPanel({
   activePresetId,
   audioReactivity,
   busy,
+  currentSceneId,
   morphEffects,
   onOpenChange,
   onApplyPreset,
   onOpenStudio,
+  onSelectScene,
   open,
   presets,
+  scenes,
   splatEffects,
 }: {
   readonly activePresetId: string | null;
   readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
+  readonly currentSceneId: string | null;
   readonly morphEffects: MorphEffectsState;
   readonly onOpenChange: (open: boolean) => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly onOpenStudio: (preset: DemoPreset) => void;
+  readonly onSelectScene: (preset: DemoPreset, sceneId: string) => void;
   readonly open: boolean;
   readonly presets: readonly DemoPreset[];
+  readonly scenes: readonly SceneDefinition[];
   readonly splatEffects: SplatEffectsState;
 }) {
   return (
@@ -80,10 +91,13 @@ export function DemoPresetPanel({
             activePresetId={activePresetId}
             audioReactivity={audioReactivity}
             busy={busy}
+            currentSceneId={currentSceneId}
             morphEffects={morphEffects}
             onApplyPreset={onApplyPreset}
             onOpenDetails={onOpenStudio}
+            onSelectScene={onSelectScene}
             presets={presets}
+            scenes={scenes}
             splatEffects={splatEffects}
           />
         </div>
@@ -96,22 +110,34 @@ export function DemoModeBrowser({
   activePresetId,
   audioReactivity,
   busy,
+  currentSceneId,
   morphEffects,
   onApplyPreset,
   onOpenDetails,
+  onSelectScene,
   presets,
+  scenes,
   splatEffects,
 }: {
   readonly activePresetId: string | null;
   readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
+  readonly currentSceneId: string | null;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly onOpenDetails?: ((preset: DemoPreset) => void) | undefined;
+  readonly onSelectScene: (preset: DemoPreset, sceneId: string) => void;
   readonly presets: readonly DemoPreset[];
+  readonly scenes: readonly SceneDefinition[];
   readonly splatEffects: SplatEffectsState;
 }) {
   const activePreset = presets.find((preset) => preset.id === activePresetId) ?? null;
+  const morphSettings = useMorphEffectSettings(morphEffects);
+  const selectableScenes =
+    activePreset?.morph && activePreset.mode !== "morphReveal"
+      ? scenes.filter((scene) => scene.id !== currentSceneId)
+      : scenes;
+  const selectedSceneId = activePreset?.morph ? morphSettings.targetSceneId : currentSceneId;
   const activeExperienceRef = useRef<HTMLDivElement | null>(null);
   const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
   const tooltipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -166,6 +192,11 @@ export function DemoModeBrowser({
             <strong>{activePreset.label}</strong>
           </div>
           <p className="demo-presets__description">{activePreset.description}</p>
+          <DemoSceneSelector
+            onSelect={(sceneId) => onSelectScene(activePreset, sceneId)}
+            scenes={selectableScenes}
+            value={selectedSceneId}
+          />
           <DemoQuickControls
             activePreset={activePreset}
             audioReactivity={audioReactivity}
@@ -187,6 +218,53 @@ export function DemoModeBrowser({
           Start with Fractal Reveal
         </button>
       )}
+    </div>
+  );
+}
+
+function DemoSceneSelector({
+  onSelect,
+  scenes,
+  value,
+}: {
+  readonly onSelect: (sceneId: string) => void;
+  readonly scenes: readonly SceneDefinition[];
+  readonly value: string | null;
+}) {
+  if (scenes.length === 0) return null;
+  const selected = scenes.some((scene) => scene.id === value) ? value : (scenes[0]?.id ?? null);
+  if (!selected) return null;
+  const sceneIds = scenes.map((scene) => scene.id);
+  return (
+    <div className="demo-presets__scene-selector">
+      <button
+        aria-label="Previous demo reality"
+        onClick={() => onSelect(cycleDeckValue(sceneIds, selected, -1))}
+        type="button"
+      >
+        ←
+      </button>
+      <label>
+        <span>Reality</span>
+        <select
+          aria-label="Demo reality"
+          onChange={(event) => onSelect(event.currentTarget.value)}
+          value={selected}
+        >
+          {scenes.map((scene) => (
+            <option key={scene.id} value={scene.id}>
+              {scene.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        aria-label="Next demo reality"
+        onClick={() => onSelect(cycleDeckValue(sceneIds, selected, 1))}
+        type="button"
+      >
+        →
+      </button>
     </div>
   );
 }
@@ -296,6 +374,14 @@ function AudioDemoControls({
         onChange={(value) => audioReactivity.setSetting("displacementMeters", value)}
         step={0.01}
         value={settings.displacementMeters}
+      />
+      <DemoSlider
+        label={`Radius ${settings.radiusMeters.toFixed(1)}m`}
+        max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+        min={LOCAL_EFFECT_RADIUS_MIN_METERS}
+        onChange={(value) => audioReactivity.setSetting("radiusMeters", value)}
+        step={0.1}
+        value={settings.radiusMeters}
       />
       {audioReactivity.errorMessage ? (
         <p className="demo-presets__audio-status">{audioReactivity.errorMessage}</p>

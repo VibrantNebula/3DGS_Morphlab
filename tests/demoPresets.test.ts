@@ -40,6 +40,7 @@ describe("demo presets", () => {
     expect(audioPreset?.audio).toMatchObject({
       colorIntensity: 0,
       effectMode: "cymaticsRipple",
+      radiusMeters: 40,
     });
   });
 

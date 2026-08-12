@@ -18,6 +18,7 @@ import {
   configureInitialFractalReveal,
   readInitialFractalRevealProgress,
 } from "../morphEffects/initialFractalReveal";
+import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -311,6 +312,34 @@ export function MorphLabApp() {
     }));
     setActiveOverlay("desktopControls");
   }, []);
+  const selectDemoScene = useCallback(
+    (preset: DemoPreset, sceneId: string) => {
+      if (!preset.morph) {
+        menu.loadSceneById(sceneId);
+        return;
+      }
+
+      morphEffects.setValue("targetSceneId", sceneId);
+      if (preset.mode === "morphReveal") {
+        menu.loadSceneById(sceneId);
+        restartFractalReveal(morphEffects, morphEffects.getSettings().maskMode);
+        return;
+      }
+
+      morphEffects.setValue("enabled", true);
+      if (preset.mode === "morphTransition") {
+        morphEffects.seekProgress(0);
+        morphEffects.play();
+        return;
+      }
+      morphEffects.setValue("playbackMode", "manual");
+      const progress = morphEffects.getSettings().progress;
+      if (progress <= 0.001 || progress >= 0.999) {
+        morphEffects.seekProgress(0.5);
+      }
+    },
+    [menu.loadSceneById, morphEffects],
+  );
 
   useEffect(() => {
     const unsubscribers = [
@@ -473,6 +502,7 @@ export function MorphLabApp() {
             morphEffects={morphEffects}
             onApplyPreset={demos.applyPreset}
             onOpenChange={(open) => setActiveOverlay(open ? "mobileControls" : null)}
+            onSelectDemoScene={selectDemoScene}
             performance={performanceDiagnostics}
             presetBusy={demos.running}
             presets={DEMO_PRESETS}
@@ -480,7 +510,10 @@ export function MorphLabApp() {
             splatEffects={splatEffects}
           />
           {touchControlsAvailable ? (
-            <MobileTouchControls hidden={mobileSettingsOpen} router={inputRouter} />
+            <MobileTouchControls
+              hidden={mobileSettingsOpen || activeOverlay === "demo"}
+              router={inputRouter}
+            />
           ) : null}
         </>
       ) : (
@@ -512,12 +545,15 @@ export function MorphLabApp() {
             activePresetId={demos.activePresetId}
             audioReactivity={audioReactivity}
             busy={demos.running}
+            currentSceneId={activeScene?.id ?? null}
             morphEffects={morphEffects}
             onOpenChange={(open) => setActiveOverlay(open ? "demo" : null)}
             onApplyPreset={demos.applyPreset}
             open={activeOverlay === "demo"}
             onOpenStudio={openDemoInControlStudio}
+            onSelectScene={selectDemoScene}
             presets={DEMO_PRESETS}
+            scenes={scenes}
             splatEffects={splatEffects}
           />
         </>
