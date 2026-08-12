@@ -347,7 +347,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     id: "audio-reactivity",
     label: PRODUCT_TERMS.audioReactivity,
     description:
-      "Drive scene geometry from live sound. Allow microphone access, then open Audio Reactivity to choose the response mode, frequency band, gain, displacement, radius, motion, and optional color tint.",
+      "Drive scene geometry from a microphone or shared browser audio. Open Audio Reactivity to choose the source, response mode, frequency band, gain, displacement, radius, motion, and optional color tint.",
     mode: "audioReactive",
     currentSceneId: "modern-house-sunset-landscape",
     focusPanel: "audio",

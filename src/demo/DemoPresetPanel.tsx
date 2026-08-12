@@ -342,7 +342,9 @@ function AudioDemoControls({
       ? readAudioSignalLabel(audioReactivity.signalStatus)
       : audioReactivity.status === "requesting"
         ? "Waiting for audio access"
-        : "Choose an audio source";
+        : audioReactivity.errorMessage && audioReactivity.lastRequestedSource === "system"
+          ? "System audio unavailable"
+          : "Choose an audio source";
   return (
     <section className="demo-presets__quick" aria-label="Audio Reactivity quick controls">
       <div className="demo-presets__navigator">
@@ -395,14 +397,14 @@ function AudioDemoControls({
       <div className="demo-presets__utility-actions">
         <button
           onClick={() =>
-            audioReactivity.captureSource === "system"
+            audioReactivity.lastRequestedSource === "system"
               ? void audioReactivity.startSystemAudio()
               : onRetry()
           }
           type="button"
         >
-          {audioReactivity.captureSource === "system"
-            ? "Choose system source again"
+          {audioReactivity.lastRequestedSource === "system"
+            ? "Retry system audio"
             : "Retry microphone"}
         </button>
         <DemoDetailsButton onOpenDetails={onOpenDetails} />

@@ -54,6 +54,7 @@ export interface AudioReactivityState {
   readonly captureSource: AudioCaptureSource;
   readonly errorMessage: string | null;
   readonly getFrame: () => AudioReactiveFrame;
+  readonly lastRequestedSource: AudioCaptureSource;
   readonly sampleFrame: (nowMs: number) => void;
   readonly settings: AudioReactiveSettings;
   readonly signalStatus: AudioSignalStatus;

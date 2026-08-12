@@ -18,21 +18,8 @@ import type {
 
 const FFT_SIZE = 1024;
 
-type SystemAudioTrackConstraints = MediaTrackConstraints & {
-  readonly suppressLocalAudioPlayback?: boolean;
-};
-
-type SystemAudioDisplayOptions = Omit<DisplayMediaStreamOptions, "audio"> & {
-  readonly audio?: boolean | SystemAudioTrackConstraints;
-  readonly systemAudio?: "exclude" | "include";
-};
-
-export function createSystemAudioCaptureOptions(): SystemAudioDisplayOptions {
-  return {
-    audio: { suppressLocalAudioPlayback: false },
-    systemAudio: "include",
-    video: true,
-  };
+export function createSystemAudioCaptureOptions(): DisplayMediaStreamOptions {
+  return { audio: true, video: true };
 }
 
 export class AudioAnalysisEngine {

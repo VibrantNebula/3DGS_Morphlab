@@ -37,6 +37,7 @@ export function useAudioReactivity(): AudioReactivityState {
   const [status, setStatus] = useState<AudioCaptureStatus>("idle");
   const [captureSource, setCaptureSource] = useState<AudioCaptureSource>("none");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [lastRequestedSource, setLastRequestedSource] = useState<AudioCaptureSource>("none");
   const [signalStatus, setSignalStatus] = useState<AudioSignalStatus>("idle");
 
   const updateSignalStatus = useCallback((next: AudioSignalStatus) => {
@@ -66,6 +67,7 @@ export function useAudioReactivity(): AudioReactivityState {
     setCaptureSource("none");
     setStatus("idle");
     setErrorMessage(null);
+    setLastRequestedSource("none");
     setEnabled(false);
     lastSignalAtMsRef.current = null;
     updateSignalStatus("idle");
@@ -77,6 +79,7 @@ export function useAudioReactivity(): AudioReactivityState {
       captureRequestIdRef.current = requestId;
       setStatus("requesting");
       setErrorMessage(null);
+      setLastRequestedSource(source);
       lastSignalAtMsRef.current = null;
       updateSignalStatus("waiting");
       try {
@@ -155,6 +158,7 @@ export function useAudioReactivity(): AudioReactivityState {
       captureSource,
       errorMessage,
       getFrame,
+      lastRequestedSource,
       sampleFrame,
       settings,
       signalStatus,
@@ -170,6 +174,7 @@ export function useAudioReactivity(): AudioReactivityState {
       captureSource,
       errorMessage,
       getFrame,
+      lastRequestedSource,
       sampleFrame,
       setEnabled,
       setSetting,

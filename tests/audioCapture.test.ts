@@ -4,14 +4,10 @@ import { readAudioCaptureError } from "../src/audio/audioCaptureErrors";
 import { readAudioSignalWarning } from "../src/audio/audioCaptureUi";
 
 describe("system audio capture", () => {
-  it("requests shared-source audio without muting local playback", () => {
+  it("uses the broadly supported display-media request", () => {
     const options = createSystemAudioCaptureOptions();
 
-    expect(options).toMatchObject({
-      systemAudio: "include",
-      video: true,
-    });
-    expect(options.audio).toMatchObject({ suppressLocalAudioPlayback: false });
+    expect(options).toEqual({ audio: true, video: true });
   });
 
   it("reports missing system and microphone sources accurately", () => {
