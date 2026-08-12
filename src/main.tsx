@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { AppErrorBoundary } from "./app/AppErrorBoundary";
 import "./app/styles.css";
 import { MorphLabApp } from "./app/MorphLabApp";
 
@@ -7,4 +8,8 @@ if (!appHost) {
   throw new Error("Morph Lab could not find the app host element.");
 }
 
-createRoot(appHost).render(<MorphLabApp />);
+createRoot(appHost).render(
+  <AppErrorBoundary>
+    <MorphLabApp />
+  </AppErrorBoundary>,
+);

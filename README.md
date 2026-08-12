@@ -1,114 +1,46 @@
 # Morph Lab
 
-Desktop and mobile web Gaussian Splat reality lab.
+Morph Lab is a React and Three.js workspace for viewing and transforming Gaussian Splat scenes with Spark. It includes scene alignment, displacement and reveal effects, morph transitions, audio reactivity, performance diagnostics, and cinematic camera tools.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and combines displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later release but is not a v1-facing entry point.
+The public v1 scope is desktop and mobile web. XR support is deferred. Some XR-related source and dependencies remain in the repository, but XR is not a supported release target or contributor acceptance baseline.
+
+## Requirements
+
+- Node.js 20 or newer, as declared by `package.json`
+- npm and Git
+- A modern browser with WebGL support
+- Scene assets that you are allowed to use and redistribute
 
 ## Quick Start
 
 ```bash
 git clone https://github.com/VibrantNebula/3DGS_Morphlab.git
 cd 3DGS_Morphlab
+npm ci
 cp .env.example .env
-npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. Desktop controls:
+Open the URL printed by Vite. `npm ci` is the supported install path because it reproduces `package-lock.json`; use `npm install` only when intentionally changing dependencies.
 
-- `W/A/S/D`: move
-- `Q/E`: vertical move
-- `Shift`: faster move
-- left mouse drag: look around
+Morph Lab is distributed as source code, not as a licensed scene library. A successful startup does not guarantee that the catalog's asset URLs are available. Configure your own catalog and assets before evaluating scene loading. See [Setup](./docs/setup.md) for local and hosted asset options.
 
-## Mobile
+## Bring Your Own Assets
 
-Open the same URL in a modern touch browser. No install is required.
+Scene definitions live in `public/config/scenes.json`. Each scene needs a unique ID, display label, format, transform and camera defaults, and a reachable primary source URL. Optional low-resolution, high-resolution, morph, collider, panorama, and prompt URLs enable additional workflows.
 
-- Left stick: move forward, backward, and strafe.
-- Right stick: look around.
-- Up/down buttons: rise and lower.
-- `Menu`: scene selection, displacement, morphs, demos, and quality.
-- `Balanced`: LR splat at `0.75x` render scale; default on touch devices.
-- `Quality`: adaptive RAD LoD when available at `1.0x` render scale.
+You can either:
 
-Portrait `9:16` and landscape `16:9` are supported. Precise scene-alignment authoring, cinematic video export, webcam tracking, and audio capture remain desktop tools; saved alignments and their rendered results still apply on mobile.
+- place assets under `public/assets/` and reference them with `/assets/...` URLs for local development; or
+- host assets on storage you control and use absolute HTTPS URLs with suitable CORS and byte-range support.
 
-## Deploy
+Do not commit or upload third-party scene data unless its license permits that use. Catalog entries and source-page links are not grants to redistribute the referenced assets.
 
-```bash
-npm run build:vercel
-npx vercel deploy --prod
-```
+Production builds contain application code and catalogs, not the local
+`public/assets/world-labs-scenes` library. Host scene data separately and keep its licensing distinct
+from Morph Lab's MIT-licensed code.
 
-Production Vercel currently serves active scenes as LR `.spz` files from Vercel Blob for stability. Local development uses the RAD catalog in `public/config/scenes.json` for LoD experimentation. These catalogs are intentionally separate deployment profiles.
-
-## What Works
-
-- One base splat scene in normal viewing; morph mode temporarily owns a source and target scene.
-- Dedicated mobile HUD and desktop HUD backed by shared runtime state.
-- Scene deck with Previous / Next / Reality Selector.
-- Per-scene alignment offsets and saved anchor viewpoints.
-- Rendering diagnostics and optional FPS overlay.
-- Parameterized displacement effects.
-- Microphone and browser-supported system-audio analysis with splat-space cymatics, pulse,
-  frequency-gate, and bass-melt modes.
-- Fractal Reveals: zero-to-one cinematic/fractal reveals from black into a target scene.
-- Morph Effects: volumetric/spatial scene transformations.
-- Cinematic Camera editor: editable XYZ/yaw/pitch/roll/FOV keyframes, timeline scrubbing, per-segment ramps, overview path view, composition guides, preview, JSON paths, and ZIP video export.
-
-## Important Caveats
-
-- This is creative web software. Review browser compatibility, asset licensing, and performance before redistribution.
-- RAD is disabled in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
-- World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
-- This checkout currently contains about 1 GB of tracked scene assets. Treat external asset hosting and license review as prerequisites before distributing a lightweight source-only package.
-- Vite bundle size warnings are known and should be addressed before a broader public release.
-- XR is deferred from v1. Do not surface Launch XR in product UI or public setup docs.
-
-## Cinematic Camera
-
-Open `Cinematic Camera` in the desktop HUD, then choose `Open Cinematic Editor`. The lower dock is the live editor: click a track diamond to edit a keyframe; click a ramp curve between diamonds to choose the interpolation; click or drag the playhead to scrub. `Preview From Playhead` uses the same high-quality scene preparation as export.
-
-## Audio Reactivity
-
-Open `Audio Reactivity`, then choose `Use Microphone` or `Capture System Audio`. Capture requires
-`localhost` or HTTPS and an explicit browser permission. System-audio capture depends on the browser,
-operating system, and selected share target; microphone input is the reliable Quest path.
-
-Audio is analyzed locally with Web Audio and is never uploaded or connected to an output node. The
-render loop receives a fixed 16-bin spectrum and bass/mid/treble/full levels without per-frame React
-updates. `Frequency Gate` changes per-splat alpha; it is a visual cull, not a guaranteed reduction in
-Spark sorting or GPU work because Spark does not expose a fragment-shader discard hook here. Audio
-displacement preserves scene color by default; use `Color Tint` only when audio-driven palette color
-is intentional.
-
-## Project Layout
-
-- `src/app`: application shell
-- `src/config`: environment normalization
-- `src/types`: shared contracts
-- `src/services`: catalog loading, validation, control math
-- `src/rendering`: Three, Spark, XR rigs, scene lifecycle
-- `src/sceneAnchor`: scene alignment state and math
-- `src/performance`: diagnostics and FPS overlays
-- `src/audio`: audio capture, FFT analysis, smoothing, and frame-safe state
-- `src/input`: semantic commands plus desktop and touch input adapters
-- `src/splatEffects`: displacement effects
-- `src/morphEffects`: morph/reveal effects
-- `src/fractal`: renderer-neutral effect registries, parameter contracts, and CPU reference math
-- `src/ui/desktop`: browser HUD
-- `src/ui/mobile`: touch HUD and virtual controls
-- `src/ui/xr`: spatial XR menu
-- `src/demo`: removable demo presets
-- `public/config`: local and Vercel scene catalogs
-- `public/assets/world-labs-scenes`: local development assets
-- `docs`: architecture, setup, controls, handoff notes
-- `tests`: focused unit tests
-
-## Validation
-
-Run before sharing a checkpoint:
+## Development
 
 ```bash
 npm run typecheck
@@ -117,22 +49,48 @@ npm run test
 npm run build
 ```
 
-For Vercel parity:
+Pull requests are expected to pass the same checks in GitHub Actions. Run `npm run build:vercel` as well when changing catalog generation or deployment behavior.
+
+## Vercel Deployment
+
+The Vercel profile generates `public/config/scenes.vercel.json` and excludes local scene binaries from the application deployment. Public scene assets must therefore already exist in Vercel Blob or another compatible host.
 
 ```bash
 npm run build:vercel
+npx vercel --prod
 ```
 
-## Handoff Docs
+Set `VERCEL_BLOB_PUBLIC_BASE_URL` so generated catalog URLs point at the uploaded Blob asset root.
+Catalog generation stops with a clear error when it is absent or is not an HTTPS URL. The full
+prerequisite and failure behavior is documented in [Setup](./docs/setup.md#vercel-and-blob-assets).
 
-- [Hackathon handoff](./docs/hackathon-handoff.md)
+## Project Layout
+
+- `src/app`: application shell and shared state
+- `src/rendering`: Three, Spark, and scene lifecycle ownership
+- `src/services`: catalog loading, validation, and asset selection
+- `src/splatEffects`: displacement and audio-reactive effects
+- `src/morphEffects`: scene morph and reveal effects
+- `src/fractal`: effect contracts and reference math
+- `src/audio`: browser capture and frame-safe analysis state
+- `src/performance`: diagnostics and FPS reporting
+- `src/ui`: desktop, mobile, and retained deferred XR UI code
+- `public/config`: local and hosted scene catalogs
+- `docs`: setup, architecture, integration, and release guidance
+- `tests`: focused unit tests
+
+## Documentation
+
 - [Setup](./docs/setup.md)
-- [Architecture](./docs/architecture.md)
-- [Fractal Effects and Reveals](./docs/fractal-effects.md)
-- [Porting Fractal Effects to a 3DGS Renderer](./docs/porting-fractal-effects-to-3dgs.md)
-- [Release Readiness](./docs/release-readiness.md)
 - [Integration guide](./docs/integration.md)
-- [v0.6 audit](./docs/audit-v0.6.md)
-- [Scripts](./docs/scripts.md)
-- [Quest controls](./docs/controller-layout.md)
+- [Architecture](./docs/architecture.md)
+- [Release readiness](./docs/release-readiness.md)
 - [Contributing](./CONTRIBUTING.md)
+- [Release process](./RELEASING.md)
+- [Security policy](./SECURITY.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+- [Changelog](./CHANGELOG.md)
+
+## License
+
+Morph Lab source code is available under the [MIT License](./LICENSE). Scene data and other third-party assets may have separate terms and are not covered by the source-code license.

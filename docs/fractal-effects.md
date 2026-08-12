@@ -61,7 +61,7 @@ Implication: Fractal Reveals should manipulate `maskMode`, `progress`, `duration
 
 `SplatEffectSettings.mode = "displacementReveal"` selects the dedicated shader branch. The public family selector includes every compatible tessellation/deep-fractal field from the displacement catalog. The four leading aliases map Girih Tiles to the Girih decagon field, Radial Bloom to the radial bloom field, Domain Warp to periodic domain warping, and Ribbon Lattice to the ribbon lattice field. Spatial-only modes such as Twist and the 2D/3D kaleidoscopes are excluded because they do not return the scalar field required for a reveal threshold. These mappings reuse proven field math without exposing the reveal mode through the regular Displacement Effects deck.
 
-For each splat, the field and a small spatial-order term produce a stable threshold. `smoothstep(threshold - frontWidth, threshold + frontWidth, progress)` gives monotonic opacity coverage. A band around `abs(progress - threshold)` drives displacement, and `1 - smoothstep(0.78, 1.0, progress)` settles that displacement to zero near completion. The shader forces zero coverage at progress zero and original alpha at progress one.
+For each splat, the field is sampled at constant phase `0.35` in radius-normalized coordinates. A stable ordering term, `0.5 + 0.5 * sin(p.y * 4.1 + p.x * 2.3 - p.z * 3.2)`, contributes 28% of the threshold. Coverage is `smoothstep(threshold - frontWidth, threshold + frontWidth, progress) * smoothstep(0, 0.02, progress)`, then forced to one at `progress >= 0.999`. A band around `abs(progress - threshold)` drives displacement from the unnormalized centered point, with offset phase `progress * 4.5`; `1 - smoothstep(0.78, 1.0, progress)` settles that displacement to zero at progress one. There is no radius falloff, and an early-threshold splat may be displaced while hidden at progress zero.
 
 Safe controls are `displacementMeters` (0-4.5, default 0.85), `fieldScale` (0.5-8, default 2.4), and `frontWidth` (0.03-0.3, default 0.12). Very narrow fronts can look sparse on low-resolution assets; very high displacement can pull isolated splats away from recognizable surfaces. Family changes restart at zero by design.
 
@@ -112,7 +112,7 @@ Warp strength should be bounded. Large twist or warp values quickly turn structu
 
 ### Palette And Color Phase
 
-`morphLabPalette(t)` returns a cosine palette. Displacement effects mix toward this palette with `fractalColorIntensity * weightedField`.
+`morphLabPalette(t)` returns the runtime-canonical cosine palette `0.5 + 0.5 * cos(TAU * (t + vec3(0.263, 0.416, 0.557)))`. `cosinePalette` in `src/fractal/referenceMath.ts` uses the same coefficients. Displacement effects mix toward this palette with `fractalColorIntensity * weightedField`.
 
 The v1 families add `colorPhase` to the palette input only for their active mode. This shifts hue timing; it does not alter geometry. Keep `colorPhase` low for coherent families and avoid using it as a replacement for field variation.
 

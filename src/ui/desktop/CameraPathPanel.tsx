@@ -1,4 +1,11 @@
-import { type ReactNode, useRef } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  cloneElement,
+  useId,
+  useRef,
+} from "react";
 import type { CameraPathRampMode } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import { CameraOutputFramingPanel } from "./CameraOutputFramingPanel";
@@ -211,11 +218,19 @@ function Metric({ label, value }: { readonly label: string; readonly value: stri
   );
 }
 
-function ControlRow({ children, label }: { readonly children: ReactNode; readonly label: string }) {
+function ControlRow({
+  children,
+  label,
+}: {
+  readonly children: ReactElement<InputHTMLAttributes<HTMLInputElement>>;
+  readonly label: string;
+}) {
+  const generatedId = useId();
+  const controlId = children.props.id ?? generatedId;
   return (
     <div className="perf-panel__control">
-      <span>{label}</span>
-      {children}
+      <label htmlFor={controlId}>{label}</label>
+      {cloneElement(children, { id: controlId })}
     </div>
   );
 }

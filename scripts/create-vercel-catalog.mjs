@@ -5,6 +5,23 @@ const SOURCE_CATALOG_PATH = new URL("../public/config/scenes.json", import.meta.
 const VERCEL_CATALOG_PATH = new URL("../public/config/scenes.vercel.json", import.meta.url);
 const blobAssetBaseUrl = readEnvValue("VERCEL_BLOB_PUBLIC_BASE_URL")?.replace(/\/$/, "");
 
+if (!blobAssetBaseUrl) {
+  throw new Error(
+    "VERCEL_BLOB_PUBLIC_BASE_URL is required to generate a hosted catalog. " +
+      "Refusing to emit URLs for scene files excluded by .vercelignore.",
+  );
+}
+
+try {
+  const parsedAssetBaseUrl = new URL(blobAssetBaseUrl);
+  if (parsedAssetBaseUrl.protocol !== "https:") {
+    throw new Error("The asset host must use HTTPS.");
+  }
+} catch (error) {
+  const detail = error instanceof Error ? error.message : String(error);
+  throw new Error(`VERCEL_BLOB_PUBLIC_BASE_URL must be a valid HTTPS URL: ${detail}`);
+}
+
 const catalog = JSON.parse(await readFile(SOURCE_CATALOG_PATH, "utf8"));
 
 const vercelCatalog = {
@@ -35,10 +52,6 @@ const vercelCatalog = {
 await writeFile(VERCEL_CATALOG_PATH, `${JSON.stringify(vercelCatalog, null, 2)}\n`);
 
 function readDeployedAssetUrl(localUrl) {
-  if (!blobAssetBaseUrl) {
-    return localUrl;
-  }
-
   return `${blobAssetBaseUrl}${localUrl.replace(/^\/assets/, "")}`;
 }
 

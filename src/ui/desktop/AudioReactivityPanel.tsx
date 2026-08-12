@@ -1,4 +1,10 @@
-import type { ReactNode } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  cloneElement,
+  useId,
+} from "react";
 import {
   SYSTEM_AUDIO_CAPTURE_GUIDANCE,
   readAudioSignalLabel,
@@ -335,11 +341,19 @@ function Metric({ label, value }: { readonly label: string; readonly value: stri
   );
 }
 
-function ControlRow({ children, label }: { readonly children: ReactNode; readonly label: string }) {
+function ControlRow({
+  children,
+  label,
+}: {
+  readonly children: ReactElement<InputHTMLAttributes<HTMLInputElement>>;
+  readonly label: string;
+}) {
+  const generatedId = useId();
+  const controlId = children.props.id ?? generatedId;
   return (
     <div className="perf-panel__control">
-      <span>{label}</span>
-      {children}
+      <label htmlFor={controlId}>{label}</label>
+      {cloneElement(children, { id: controlId })}
     </div>
   );
 }

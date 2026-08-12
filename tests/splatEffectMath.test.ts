@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SPLAT_EFFECT_SETTINGS } from "../src/splatEffects/splatEffectDefaults";
 import {
+  DISPLACEMENT_REVEAL_SHADER_CONSTANTS,
   clampSplatEffectSettings,
   createAnimatedSplatEffectSettings,
   readAnimatedTimelineProgress,
   readDisplacementRevealEnvelope,
+  readDisplacementRevealThreshold,
   readTimelineEffectIntensity,
   readTimelineProgress,
 } from "../src/splatEffects/splatEffectMath";
@@ -172,6 +174,23 @@ describe("splatEffectMath", () => {
     for (let index = 1; index < points.length; index += 1) {
       expect(points[index]?.coverage).toBeGreaterThanOrEqual(points[index - 1]?.coverage ?? 0);
     }
+  });
+
+  it("matches the mode-68 threshold and envelope goldens", () => {
+    const threshold = readDisplacementRevealThreshold([0.2, -0.35, 0.6], 0.73);
+    expect(threshold.spatialOrder).toBeCloseTo(0.377949445399462, 14);
+    expect(threshold.threshold).toBeCloseTo(0.6103977095579534, 14);
+
+    const midpoint = readDisplacementRevealEnvelope(0.5, threshold.threshold, 0.12);
+    expect(midpoint.coverage).toBeCloseTo(0.004674199075739843, 14);
+    expect(midpoint.displacement).toBe(1);
+    expect(readDisplacementRevealEnvelope(0, 0.04, 0.12)).toEqual({
+      coverage: 0,
+      displacement: 1,
+    });
+    expect(readDisplacementRevealEnvelope(0.999, 0.9, 0.12).coverage).toBe(1);
+    expect(readDisplacementRevealEnvelope(1, 0.9, 0.12).displacement).toBe(0);
+    expect(DISPLACEMENT_REVEAL_SHADER_CONSTANTS.fieldPhase).toBe(0.35);
   });
 
   it("calculates loop and boomerang timeline progress", () => {

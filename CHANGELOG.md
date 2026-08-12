@@ -1,0 +1,29 @@
+# Changelog
+
+Notable changes to Morph Lab are recorded here. This project uses [Semantic Versioning](https://semver.org/); while the version is below `1.0.0`, minor releases may include breaking changes.
+
+## Unreleased
+
+## 0.8.40 - 2026-08-12
+
+### Added
+
+- Open-source contributor, security, conduct, release, setup, and integration guidance.
+- GitHub Actions checks for clean install, typecheck, lint, tests, and production build.
+- A viewport-safe, keyboard-accessible Help dialog and top-level error recovery screen.
+- A one-file bring-your-own-scene catalog example and numerical renderer conformance fixtures.
+
+### Changed
+
+- Public v1 documentation now treats scene assets as bring-your-own data and XR as deferred.
+- Setup uses the lockfile-reproducible `npm ci` workflow.
+- Spark installs from the npm registry, local development binds to localhost by default, and local
+  scene-setting writes require an explicit editor command.
+- Vercel catalog generation now rejects a missing or invalid public asset base URL.
+- Vite, Vitest, PostCSS, and NanoID resolve to patched releases with a clean npm audit.
+- Renderer-porting documentation and CPU references now match the runtime displacement-reveal and
+  palette math.
+
+## Earlier Pre-Releases
+
+This changelog was introduced after the existing pre-release tags. See the repository's [tags](https://github.com/VibrantNebula/3DGS_Morphlab/tags) and commit history for earlier changes. Do not reconstruct historical entries without verifying them against the tagged source.

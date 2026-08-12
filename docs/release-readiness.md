@@ -1,74 +1,70 @@
 # Release Readiness
 
-This is the v0.8.4 desktop/mobile web release baseline. XR code is retained for a later
-future release, but XR is not part of the v1-facing release path.
+This checklist defines the desktop and mobile web baseline for public v1 releases. XR remains deferred. Retained XR source must not be presented as a supported release target.
 
-## Verification Baseline
+## Clean Install and Automated Checks
 
-Run these commands before tagging or deploying a release:
+Use Node.js 20 or newer, start from a clean checkout, and reproduce the locked dependency graph:
 
 ```bash
+npm ci
 npm run typecheck
-npm test
+npm run lint
+npm run test
 npm run build
 ```
 
-The current baseline passes typecheck, the Vitest suite, and production build. The production build
-emits Vite's large chunk warning for existing scene/runtime bundles. In the latest checked build,
-the main app chunk was roughly 6.7 MB minified / 2.2 MB gzip and the largest scene/runtime chunks
-were roughly 1.3-2.1 MB minified.
+GitHub Actions must pass the same install and validation sequence on the release commit. Known Vite chunk-size warnings should be reviewed for material regressions, but a warning alone is not a functional build failure. Record new compatibility, memory, or load-time risks in the release notes.
 
-This warning is a release-readiness risk to track, but it is not a functional build failure. Do not
-treat WebGPU or a bundler rewrite as a blocker for the desktop/mobile v1 unless profiling shows a
-specific compatibility or frame-pacing failure.
+Run this additional build when Vercel deployment, catalog generation, or hosted asset selection is affected:
 
-## Runtime Diagnostics
+```bash
+npm run build:vercel
+```
 
-Use the existing UI instead of adding a separate profiler:
+## Asset and Deployment Gate
 
-- Desktop: open `Rendering & Perf`.
-- Mobile: open `Menu -> Quality`.
-- Optional desktop overlay: toggle `FPS On` from `Rendering & Perf`.
-- Input debugging: open `Rendering & Perf -> Debug Input Monitor`.
+Public releases are source-only and bring-your-own asset software. Before publishing a hosted demonstration or deployment:
 
-The diagnostics panel is backed by `src/performance/usePerformanceDiagnostics.ts`,
-`src/performance/PerformanceMonitor.tsx`, and `src/performance/performanceSnapshotStore.ts`.
-It reports throttled runtime values only; it is not a GPU profiler.
+- confirm redistribution and public-hosting rights for every referenced asset;
+- confirm the production catalog contains no private or machine-local URLs;
+- verify every catalog and asset URL from a clean browser session;
+- verify CORS and byte-range behavior on the production origin;
+- confirm `VERCEL_BLOB_PUBLIC_BASE_URL` points to the intended public Blob asset root; and
+- confirm no secret or Blob write token is present in client-visible environment values, generated files, logs, or commits.
 
-Important fields for release checks:
-
-- `Live FPS` and `30s Avg FPS`: interactive frame pacing.
-- `Frame Time`, `Controls Update`, and `Render`: approximate CPU-side timing.
-- `Draw Calls`, `GPU Primitives`, `Textures`, and `Geometries`: renderer pressure.
-- `Pixel Ratio`, `Asset Mode`, `LoD Requested`, and `LoD Active`: quality/performance policy.
-- `Mounted Splat Assets`: normally one base world, or two only during active morphs.
-- `Last Scene Load`: scene lifecycle sanity.
+Vercel's build does not prove that Blob objects exist. Catalog generation rejects a missing or
+invalid Blob base URL, but a missing object under a valid base can still make scenes fail with
+`404`. Treat browser network verification as a release gate.
 
 ## Browser QA
 
-Use normal visible UI interaction in a local browser pass:
+Use the visible product UI and browser developer tools:
 
-1. Start the local app with `npm run dev`.
-2. Open the local URL on desktop.
-3. Confirm the visible title/version matches `package.json`.
-4. Confirm no v1-facing `Launch XR` action is visible.
-5. Open Help & About from the global `?` button.
-6. Exercise Fractal Reveals, Morph Effects, Cinematic Camera, Rendering & Perf, and Debug Input Monitor.
-7. Repeat the Help & About and main creation flows at a mobile viewport or on a mobile browser.
+1. Start with `npm run dev` or preview the production build with `npm run preview`.
+2. Confirm the displayed version matches `package.json`.
+3. Load the default scene and switch scenes repeatedly without stale loads or leaked mounted assets.
+4. Exercise affected displacement, reveal, morph, audio, camera, and diagnostics workflows.
+5. Verify permission denial and network/decode failures are visible and recoverable.
+6. Repeat affected flows at a representative touch viewport and check that controls remain usable without overlap.
+7. Review the console and Network panel for uncaught errors, failed requests, and unexpected local URLs.
+8. Confirm no public release UI or documentation presents XR as supported.
 
-Avoid macOS screen-recording capture for this QA path. Browser screenshots or DOM inspection are
-acceptable when available through the browser testing tool.
+Use `Rendering & Perf` and its optional FPS overlay for regression checks. Diagnostics are throttled runtime indicators, not a GPU profiler. During normal viewing, mounted splat assets should return to one; two are expected only while a morph owns both source and target.
 
-## WebGPU Position
+## Version and Release Consistency
 
-WebGPU is optional acceleration only. The current release path uses the existing WebGL/Spark/Dyno
-pipeline and must remain compatible with representative desktop and mobile web browsers. Do not add
-WebGPU only to satisfy a checklist item. Consider it only if there is a supported low-risk path that
-keeps WebGL behavior intact and has concrete profiling evidence.
+Before tagging:
 
-## Audio-Reactive Color
+- choose the version using Semantic Versioning, remembering that pre-1.0 minor releases may contain breaking changes;
+- update `package.json` and `package-lock.json` to the same version;
+- move relevant `CHANGELOG.md` entries from `Unreleased` into that version with the release date;
+- confirm the in-app version uses package metadata unless an intentional `VITE_APP_VERSION` override is documented;
+- confirm the release commit is on the intended branch and CI is green; and
+- create an annotated `v<version>` tag that points exactly to the validated release commit.
 
-Audio-reactive displacement uses `src/splatEffects/twistSplatModifier.ts`. Geometry and opacity are
-driven by Web Audio levels and spectrum uniforms. Palette tint is an explicit optional control:
-`DEFAULT_AUDIO_REACTIVE_SETTINGS.colorIntensity` defaults to `0`, so enabling audio displacement
-does not unexpectedly recolor splats. Raising `Color Tint` opts into the shader palette mix.
+Follow [RELEASING.md](../RELEASING.md) for commands, deployment verification, and rollback expectations.
+
+## Release Notes
+
+Release notes should identify user-visible changes, fixes, breaking integration changes, known limitations, and asset/deployment prerequisites. Do not claim support for browsers, devices, XR, or hosted scenes that were not included in the release validation.

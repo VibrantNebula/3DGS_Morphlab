@@ -30,6 +30,15 @@ export const FRACTAL_PARAMETER_CONTRACTS = {
   symmetry: { default: 6, max: 12, min: 3 },
 } as const;
 
+/** Canonical coefficients from morphLabPalette in twistSplatModifier.ts. */
+export const COSINE_PALETTE_SHADER_CONSTANTS = {
+  amplitude: [0.5, 0.5, 0.5] as Vec3,
+  frequency: [1, 1, 1] as Vec3,
+  offset: [0.5, 0.5, 0.5] as Vec3,
+  phase: [0.263, 0.416, 0.557] as Vec3,
+  tau: 6.28318530718,
+} as const;
+
 /** CPU reference for the authored Fractal Reveal threshold progression in morphMaskModifier.ts. */
 export function readFractalRevealProgress(progress: number): {
   readonly coverage: number;
@@ -120,10 +129,11 @@ export function sampleRibbonLatticeField(
 }
 
 export function cosinePalette(t: number): Vec3 {
+  const { amplitude, frequency, offset, phase, tau } = COSINE_PALETTE_SHADER_CONSTANTS;
   return [
-    0.55 + 0.45 * Math.cos(Math.PI * 2 * (t + 0)),
-    0.55 + 0.45 * Math.cos(Math.PI * 2 * (t + 0.33)),
-    0.55 + 0.45 * Math.cos(Math.PI * 2 * (t + 0.67)),
+    offset[0] + amplitude[0] * Math.cos(tau * (frequency[0] * t + phase[0])),
+    offset[1] + amplitude[1] * Math.cos(tau * (frequency[1] * t + phase[1])),
+    offset[2] + amplitude[2] * Math.cos(tau * (frequency[2] * t + phase[2])),
   ];
 }
 

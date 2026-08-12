@@ -22,6 +22,25 @@ export {
   readTimelineProgress,
 } from "../animation/timeline";
 
+/** Canonical coefficients from the mode-68 branch in twistSplatModifier.ts. */
+export const DISPLACEMENT_REVEAL_SHADER_CONSTANTS = {
+  completionProgress: 0.999,
+  fieldPhase: 0.35,
+  minimumFrontWidth: 0.001,
+  minimumRadius: 0.0001,
+  offsetPhaseScale: 4.5,
+  settleEnd: 1,
+  settleStart: 0.78,
+  spatialOrderCoefficients: [2.3, 4.1, -3.2] as const,
+  startupGateEnd: 0.02,
+  thresholdFieldWeight: 0.72,
+  thresholdMaximum: 0.96,
+  thresholdMinimum: 0.04,
+  thresholdOffset: 0.08,
+  thresholdScale: 0.84,
+  thresholdSpatialWeight: 0.28,
+} as const;
+
 export function axisToIndex(axis: SplatEffectAxis): number {
   switch (axis) {
     case "x":
@@ -132,15 +151,51 @@ export function readDisplacementRevealEnvelope(
   threshold: number,
   frontWidth: number,
 ): { readonly coverage: number; readonly displacement: number } {
+  const { completionProgress, minimumFrontWidth, settleEnd, settleStart, startupGateEnd } =
+    DISPLACEMENT_REVEAL_SHADER_CONSTANTS;
   const safeProgress = clamp(progress, 0, 1);
-  const safeThreshold = clamp(threshold, 0, 1);
-  const safeWidth = clamp(frontWidth, 0.001, 0.5);
-  const coverage = smoothstep(safeThreshold - safeWidth, safeThreshold + safeWidth, safeProgress);
-  const front = 1 - smoothstep(safeWidth, safeWidth * 2, Math.abs(safeProgress - safeThreshold));
-  const settle = 1 - smoothstep(0.78, 1, safeProgress);
+  const safeWidth = Math.max(frontWidth, minimumFrontWidth);
+  let coverage =
+    smoothstep(threshold - safeWidth, threshold + safeWidth, safeProgress) *
+    smoothstep(0, startupGateEnd, safeProgress);
+  if (safeProgress >= completionProgress) coverage = 1;
+  const front = 1 - smoothstep(safeWidth, safeWidth * 2, Math.abs(safeProgress - threshold));
+  const settle = 1 - smoothstep(settleStart, settleEnd, safeProgress);
   return {
-    coverage: safeProgress <= 0 ? 0 : safeProgress >= 1 ? 1 : coverage,
-    displacement: safeProgress <= 0 || safeProgress >= 1 ? 0 : front * settle,
+    coverage,
+    displacement: front * settle,
+  };
+}
+
+export function readDisplacementRevealThreshold(
+  normalizedPoint: readonly [number, number, number],
+  field: number,
+): { readonly spatialOrder: number; readonly threshold: number } {
+  const {
+    spatialOrderCoefficients,
+    thresholdFieldWeight,
+    thresholdMaximum,
+    thresholdMinimum,
+    thresholdOffset,
+    thresholdScale,
+    thresholdSpatialWeight,
+  } = DISPLACEMENT_REVEAL_SHADER_CONSTANTS;
+  const spatialOrder =
+    0.5 +
+    0.5 *
+      Math.sin(
+        normalizedPoint[0] * spatialOrderCoefficients[0] +
+          normalizedPoint[1] * spatialOrderCoefficients[1] +
+          normalizedPoint[2] * spatialOrderCoefficients[2],
+      );
+  const mixedField = field * thresholdFieldWeight + spatialOrder * thresholdSpatialWeight;
+  return {
+    spatialOrder,
+    threshold: clamp(
+      thresholdOffset + thresholdScale * mixedField,
+      thresholdMinimum,
+      thresholdMaximum,
+    ),
   };
 }
 

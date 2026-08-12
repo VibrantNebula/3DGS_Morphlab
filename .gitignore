@@ -8,3 +8,7 @@ coverage/
 *.log
 .vercel
 .env*.local
+
+# Scene binaries are maintained outside the source release. Existing tracked files must be removed
+# from the public release index after ASSETS.md is classified; this rule prevents accidental additions.
+/public/assets/world-labs-scenes/

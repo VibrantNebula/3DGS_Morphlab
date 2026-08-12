@@ -11,21 +11,47 @@ const NO_STORE_HEADERS = {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const configuredPort = Number(env.VITE_DEV_SERVER_PORT ?? 5173);
+  const allowLan = env.VITE_DEV_LAN === "true";
+  const allowSceneSettingsWrite = env.VITE_SCENE_SETTINGS_WRITE === "true";
 
   return {
+    build: {
+      // Scene binaries are contributor-owned data, not part of the source application bundle.
+      copyPublicDir: false,
+    },
     server: {
       headers: NO_STORE_HEADERS,
-      host: true,
+      host: allowLan ? "0.0.0.0" : "127.0.0.1",
       port: Number.isFinite(configuredPort) ? configuredPort : 5173,
     },
     preview: {
       headers: NO_STORE_HEADERS,
-      host: true,
+      host: allowLan ? "0.0.0.0" : "127.0.0.1",
       port: Number.isFinite(configuredPort) ? configuredPort : 5173,
     },
-    plugins: [sceneSettingsPlugin(), projectDocumentationPlugin()],
+    plugins: [
+      sceneSettingsPlugin({ allowWrite: allowSceneSettingsWrite }),
+      sceneCatalogPlugin(),
+      projectDocumentationPlugin(),
+    ],
   };
 });
+
+function sceneCatalogPlugin(): Plugin {
+  const catalogFiles = ["scenes.json", "scenes.example.json", "scenes.vercel.json"] as const;
+  return {
+    async generateBundle() {
+      for (const fileName of catalogFiles) {
+        this.emitFile({
+          fileName: `config/${fileName}`,
+          source: await readFile(join(process.cwd(), "public", "config", fileName), "utf8"),
+          type: "asset",
+        });
+      }
+    },
+    name: "morph-lab-scene-catalogs",
+  };
+}
 
 function projectDocumentationPlugin(): Plugin {
   const documentationFiles = ["fractal-effects.md", "porting-fractal-effects-to-3dgs.md"] as const;
@@ -58,7 +84,7 @@ function projectDocumentationPlugin(): Plugin {
   };
 }
 
-function sceneSettingsPlugin(): Plugin {
+function sceneSettingsPlugin({ allowWrite }: { readonly allowWrite: boolean }): Plugin {
   return {
     configureServer(server) {
       server.middlewares.use("/api/scene-settings", async (request, response) => {
@@ -90,6 +116,23 @@ function sceneSettingsPlugin(): Plugin {
         }
 
         if (request.method === "PUT") {
+          if (!allowWrite) {
+            response.writeHead(403, { "Content-Type": "application/json" });
+            response.end(
+              JSON.stringify({
+                error: "Scene settings writes are disabled. Start with npm run dev:scene-editor.",
+              }),
+            );
+            return;
+          }
+
+          const contentType = request.headers["content-type"] ?? "";
+          if (!contentType.toLowerCase().startsWith("application/json")) {
+            response.writeHead(415, { "Content-Type": "application/json" });
+            response.end(JSON.stringify({ error: "Content-Type must be application/json." }));
+            return;
+          }
+
           try {
             const body = await readRequestBody(request);
             await writeFile(settingsPath, `${JSON.stringify(JSON.parse(body), null, 2)}\n`, "utf8");
@@ -112,8 +155,14 @@ function sceneSettingsPlugin(): Plugin {
 
 async function readRequestBody(request: import("node:http").IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
+  let byteLength = 0;
   for await (const chunk of request) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    const buffer = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+    byteLength += buffer.byteLength;
+    if (byteLength > 64 * 1024) {
+      throw new Error("Scene settings payload exceeds 64 KiB.");
+    }
+    chunks.push(buffer);
   }
   return Buffer.concat(chunks).toString("utf8");
 }

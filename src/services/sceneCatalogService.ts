@@ -59,44 +59,48 @@ function parseScene(payload: unknown, index: number): SceneDefinition {
     throw new SceneCatalogError(`Unsupported splat format "${format}".`);
   }
 
+  const sourceUrl = readString(payload.sourceUrl, `scenes[${index}].sourceUrl`);
+
   return {
     id: readString(payload.id, `scenes[${index}].id`),
     label: readString(payload.label, `scenes[${index}].label`),
-    sourceUrl: readString(payload.sourceUrl, `scenes[${index}].sourceUrl`),
+    sourceUrl,
     format: format as SceneDefinition["format"],
     paged: readBoolean(payload.paged, `scenes[${index}].paged`),
     lod: readBoolean(payload.lod, `scenes[${index}].lod`),
     backgroundColor: readString(payload.backgroundColor, `scenes[${index}].backgroundColor`),
     transform: parseTransform(payload.transform, index),
     camera: parseCamera(payload.camera, index),
-    assets: parseAssetSources(payload.assets, index),
+    assets: parseAssetSources(payload.assets, index, sourceUrl),
   };
 }
 
-function parseAssetSources(payload: unknown, index: number): SceneAssetSources {
-  if (!isRecord(payload)) {
-    throw new SceneCatalogError(`scenes[${index}].assets must be an object.`);
+function parseAssetSources(payload: unknown, index: number, sourceUrl: string): SceneAssetSources {
+  if (payload !== undefined && !isRecord(payload)) {
+    throw new SceneCatalogError(`scenes[${index}].assets must be an object when provided.`);
   }
 
+  const assets = isRecord(payload) ? payload : {};
+
   const morphLowResolutionUrl = readOptionalString(
-    payload.morphLowResolutionUrl,
+    assets.morphLowResolutionUrl,
     `scenes[${index}].assets.morphLowResolutionUrl`,
   );
 
   return {
-    colliderUrl: readString(payload.colliderUrl, `scenes[${index}].assets.colliderUrl`),
-    highResolutionUrl: readString(
-      payload.highResolutionUrl,
-      `scenes[${index}].assets.highResolutionUrl`,
-    ),
-    lowResolutionUrl: readString(
-      payload.lowResolutionUrl,
-      `scenes[${index}].assets.lowResolutionUrl`,
-    ),
+    colliderUrl:
+      readOptionalString(assets.colliderUrl, `scenes[${index}].assets.colliderUrl`) ?? "",
+    highResolutionUrl:
+      readOptionalString(assets.highResolutionUrl, `scenes[${index}].assets.highResolutionUrl`) ??
+      sourceUrl,
+    lowResolutionUrl:
+      readOptionalString(assets.lowResolutionUrl, `scenes[${index}].assets.lowResolutionUrl`) ??
+      sourceUrl,
     ...(morphLowResolutionUrl ? { morphLowResolutionUrl } : {}),
-    panoUrl: readString(payload.panoUrl, `scenes[${index}].assets.panoUrl`),
-    promptUrl: readString(payload.promptUrl, `scenes[${index}].assets.promptUrl`),
-    sourcePageUrl: readString(payload.sourcePageUrl, `scenes[${index}].assets.sourcePageUrl`),
+    panoUrl: readOptionalString(assets.panoUrl, `scenes[${index}].assets.panoUrl`) ?? "",
+    promptUrl: readOptionalString(assets.promptUrl, `scenes[${index}].assets.promptUrl`) ?? "",
+    sourcePageUrl:
+      readOptionalString(assets.sourcePageUrl, `scenes[${index}].assets.sourcePageUrl`) ?? "",
   };
 }
 

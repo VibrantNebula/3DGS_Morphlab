@@ -1,4 +1,13 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  cloneElement,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
   LOCAL_EFFECT_RADIUS_MIN_METERS,
@@ -274,13 +283,15 @@ function ControlRow({
   children,
   label,
 }: {
-  readonly children: ReactNode;
+  readonly children: ReactElement<InputHTMLAttributes<HTMLInputElement>>;
   readonly label: string;
 }) {
+  const generatedId = useId();
+  const controlId = children.props.id ?? generatedId;
   return (
     <div className="perf-panel__control">
-      <span>{label}</span>
-      {children}
+      <label htmlFor={controlId}>{label}</label>
+      {cloneElement(children, { id: controlId })}
     </div>
   );
 }

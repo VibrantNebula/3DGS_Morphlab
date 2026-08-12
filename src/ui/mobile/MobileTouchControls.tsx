@@ -89,15 +89,34 @@ function HoldButton({
   readonly onChange: (value: number) => void;
   readonly value: number;
 }) {
+  const isHoldKey = (key: string) => key === " " || key === "Enter";
+  const releasePointer = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    onChange(0);
+  };
+
   return (
     <button
       aria-label={label}
-      onPointerCancel={() => onChange(0)}
+      onBlur={() => onChange(0)}
+      onKeyDown={(event) => {
+        if (!isHoldKey(event.key)) return;
+        event.preventDefault();
+        onChange(value);
+      }}
+      onKeyUp={(event) => {
+        if (!isHoldKey(event.key)) return;
+        event.preventDefault();
+        onChange(0);
+      }}
+      onPointerCancel={releasePointer}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         onChange(value);
       }}
-      onPointerUp={() => onChange(0)}
+      onPointerUp={releasePointer}
       type="button"
     >
       {value > 0 ? "↑" : "↓"}

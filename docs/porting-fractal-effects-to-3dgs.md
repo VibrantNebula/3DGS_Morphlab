@@ -36,19 +36,105 @@ Morph Lab does not change covariance, quaternion, or scale for the fractal field
 Renderers may preserve those attributes. A renderer that only exposes a screen-space fragment hook
 can reproduce color masks, but cannot reproduce splat-space displacement or spatially stable reveals.
 
-Required frame uniforms are:
+Spark evaluates these shaders in the coordinate space of the `gsplat.center` supplied to the Dyno
+modifier. This guide calls that **modifier space**. In the current integration, pivots, radii, and
+displacement distances are supplied in that same space; setting names use `Meters` because authored
+assets are expected to use a meter-scale scene. The shader does not apply or inspect a node's world
+matrix. A port that evaluates after a model/world transform must transform both centers and pivots,
+and must scale radii and displacement distances consistently.
+
+The actual single-scene displacement inputs are:
 
 ```ts
-interface PortableEffectUniforms {
-  center: [number, number, number]; // world/object units, matching restCenter
-  radius: number;                   // same units as center
-  timeSeconds: number;
-  progress: number;                 // clamped 0..1
-  frequency: number;
-  displacement: number;             // world/object units
-  colorIntensity: number;           // 0 preserves source color
+interface PortableSingleSceneUniforms {
+  mode: number; // SPLAT_EFFECT_SHADER_MODES
+  fractalCenter: [number, number, number]; // modifier-space pivot
+  fractalRadius: number;                    // modifier-space distance
+  fractalProgress: number;                  // timeline value
+  fractalTime: number;                      // elapsed effect seconds
+  fractalFrequency: number;                 // dimensionless field density
+  fractalDisplacement: number;              // modifier-space distance
+  fractalColorIntensity: number;            // 0 preserves source RGB
+  fractalDebugField: 0 | 1;
 }
 ```
+
+Modes `7` and `18` additionally consume the Geary and Ribbon parameters in
+`FRACTAL_PARAMETER_CONTRACTS`: `gearyTilesCellDensity`, `gearyTilesColorPhase`,
+`gearyTilesLineWidth`, `gearyTilesRevealSharpness`, `gearyTilesTwist`, `ribbonCellDensity`,
+`ribbonColorPhase`, `ribbonFoldStrength`, `ribbonSymmetry`, `ribbonTwist`, and `ribbonWidth`. The
+dedicated mode-`68` Displacement Reveal branch consumes the shared `fractalCenter`,
+`fractalRadius`, and `fractalProgress` values plus:
+
+```ts
+interface PortableDisplacementRevealUniforms {
+  displacementRevealFieldMode: number;  // a field mode in 5..39 or 43..67
+  displacementRevealFieldScale: number; // dimensionless frequency, clamped 0.5..8
+  displacementRevealFrontWidth: number; // threshold width, clamped 0.03..0.3
+  displacementRevealAmount: number;     // modifier-space distance, clamped 0..4.5
+}
+```
+
+It does not use `fractalTime`, `fractalFrequency`, `fractalDisplacement`, color intensity, or the
+normal displacement branch's radial falloff. `fractalRadius` only normalizes the point used by the
+field and stable ordering term; it does not spatially limit mode `68`.
+
+The morph/reveal shader has a separate input contract:
+
+```ts
+interface PortableMorphRevealUniforms {
+  center: [number, number, number]; // modifier-space pivot
+  radius: number;                   // modifier-space distance
+  softness: number;                 // distance in radial mode; numeric density width in fractal modes
+  progress: number;
+  time: number;
+  maskMode: number;                 // MORPH_MASK_SHADER_MODES
+  role: 0 | 1;                      // source = 0, target = 1
+  invert: 0 | 1;
+  shaderStyle: 0 | 1 | 2;           // clean, fire, plasma
+  debugField: 0 | 1;
+  experimentalDisplacementEnabled: 0 | 1;
+  experimentalDisplacement: number; // modifier-space distance, target role only
+}
+```
+
+Audio is a later stage of the single-scene modifier and receives these shader inputs:
+
+```ts
+interface PortableAudioShaderUniforms {
+  audioEnabled: 0 | 1;
+  audioMode: 0 | 1 | 2 | 3; // cymaticsRipple, displacementPulse, frequencyGate, splatMelt
+  audioBand: 0 | 1 | 2 | 3; // bass, mid, treble, full
+  audioCenter: [number, number, number]; // modifier-space pivot
+  audioRadius: number;                   // modifier-space distance
+  audioLevels: [number, number, number, number]; // bass, mid, treble, full; normalized 0..1
+  audioSpectrum0: [number, number, number, number]; // bins 0..3
+  audioSpectrum1: [number, number, number, number]; // bins 4..7
+  audioSpectrum2: [number, number, number, number]; // bins 8..11
+  audioSpectrum3: [number, number, number, number]; // bins 12..15
+  audioTransient: number;                       // normalized 0..1 onset signal
+  audioTime: number;                            // monotonically increasing runtime seconds
+  audioDisplacement: number;             // modifier-space distance
+  audioRippleFrequency: number;
+  audioRippleSpeed: number;
+  audioGateThreshold: number;
+  audioGateSoftness: number;
+  audioMeltDistance: number;             // modifier-space Y distance
+  audioMeltThreshold: number;
+  audioColorIntensity: number;
+  audioDebugField: 0 | 1;
+}
+```
+
+The GPU receives the 16 spectrum values as four `vec4` uniforms. Analyzer settings such as
+`inputGain`, `attack`, `release`, `punch`, and `smoothing` are not shader uniforms; they shape the
+four levels, transient, and spectrum before upload. The frame's `peak` value is not consumed by this
+shader.
+
+The non-radial morph branch reuses the numeric `softness` value as a dimensionless field-threshold
+width even though the setting is named `softnessMeters`; do not apply a scene-unit conversion to
+that use independently of the runtime value. The same value still has modifier-space distance
+semantics in the radial mask and radius boundary.
 
 The current Spark integration runs a Dyno `GsplatModifier` before the splat is consumed by Spark.
 Equivalent locations in another renderer are a compute preprocessing pass, a vertex-like Gaussian
@@ -62,17 +148,18 @@ but expensive for large scenes.
 For each Gaussian with original center `c0` and effect pivot `o`:
 
 ```text
-p_world = c0 - o
+p_modifier = c0 - o
 r_safe = max(radius, 0.0001)
-p = p_world / r_safe
-falloff = 1 - smoothstep(0.45 * r_safe, r_safe, length(p_world))
+p_normalized = p_modifier / r_safe
+falloff = 1 - smoothstep(0.45 * r_safe, r_safe, length(p_modifier))
 phase = progress * TAU + timeSeconds * 0.35
-field = fieldFunction(mode, p, phase, frequency)
+field = fieldFunction(mode, p_normalized, phase, frequency)
 weighted = field * falloff
-center = c0 + displacementDirection(p_world, phase, frequency) * displacement * weighted
+center = c0 + displacementDirection(p_modifier, phase, frequency) * displacement * weighted
 ```
 
-The field samples normalized local coordinates, while displacement and radius remain in scene units.
+The field samples normalized local coordinates, while displacement and radius remain in modifier
+units.
 This separation is important. Multiplying both the input point and frequency by scene scale changes
 pattern density twice. If a port uses centimeters, convert `center`, `radius`, and `displacement`
 together; leave dimensionless density, symmetry, width, and phase unchanged.
@@ -82,10 +169,10 @@ The displacement direction in `morphLabTessellationOffset` is intentionally not 
 ```glsl
 direction = normalize(
   vec3(
-    sin(p_world.y * frequency + phase),
-    cos(p_world.z * frequency * 1.3 - phase),
-    sin(p_world.x * frequency * 1.1 + phase * 0.7)
-  ) + normalize(p_world + vec3(0.0001)) * 0.7
+    sin(p_modifier.y * frequency + phase),
+    cos(p_modifier.z * frequency * 1.3 - phase),
+    sin(p_modifier.x * frequency * 1.1 + phase * 0.7)
+  ) + normalize(p_modifier + vec3(0.0001)) * 0.7
 );
 offset = direction * displacement * weighted;
 ```
@@ -135,23 +222,96 @@ the shader forces the mask toward complete visibility only over progress `0.96..
 
 ### Displacement Reveal
 
-Displacement Reveals use one scene. A stable scalar threshold assigns each Gaussian a reveal time:
+Displacement Reveals use one scene. The following is a direct translation of the mode-`68` shader
+branch; unlike the normal displacement branch, the field phase is the constant `0.35`:
 
 ```text
-field = fieldFunction(pattern, normalizedPoint, progress * 4.5, fieldScale)
-spatialOrder = 0.5 + 0.5 * sin(dot(normalizedPoint, vec3(1.7, 2.3, 1.1)))
+progress = clamp(fractalProgress, 0, 1)
+p_modifier = restCenter - fractalCenter
+safeRadius = max(fractalRadius, 0.0001)
+p_normalized = p_modifier / safeRadius
+
+field = fieldFunction(displacementRevealFieldMode, p_normalized, 0.35, fieldScale)
+spatialOrder = 0.5 + 0.5 * sin(
+  p_normalized.y * 4.1 + p_normalized.x * 2.3 - p_normalized.z * 3.2
+)
 threshold = clamp(0.08 + 0.84 * mix(field, spatialOrder, 0.28), 0.04, 0.96)
+frontWidth = max(displacementRevealFrontWidth, 0.001)
 coverage = smoothstep(threshold - frontWidth, threshold + frontWidth, progress)
+coverage *= smoothstep(0.0, 0.02, progress)
+if progress >= 0.999: coverage = 1
+
 front = 1 - smoothstep(frontWidth, 2 * frontWidth, abs(progress - threshold))
 settle = 1 - smoothstep(0.78, 1.0, progress)
+offsetPhase = progress * 4.5
+direction = normalize(
+  vec3(
+    sin(p_modifier.y * fieldScale + offsetPhase),
+    cos(p_modifier.z * fieldScale * 1.3 - offsetPhase),
+    sin(p_modifier.x * fieldScale * 1.1 + offsetPhase * 0.7)
+  ) + normalize(p_modifier + vec3(0.0001)) * 0.7
+)
+
 opacity = originalOpacity * coverage
-center = restCenter + displacementOffset(restCenter, front * settle)
+center = restCenter + direction * displacementRevealAmount * settle * front
 ```
 
-At exactly zero, force coverage to zero. At completion, force coverage to one and displacement to
-zero. This endpoint handling avoids isolated visible points at startup and residual deformation at
-completion. `readDisplacementRevealEnvelope` in `splatEffectMath.ts` is the CPU reference for the
-coverage/front envelope.
+The startup smoothstep makes coverage exactly zero at progress `0`; the explicit `>= 0.999` branch
+forces full opacity slightly before the timeline endpoint. There is no corresponding startup override
+for displacement: a Gaussian with an early threshold can be displaced while still hidden at progress
+`0`. Displacement reaches zero at progress `1` through `settle`, although opacity may already have
+completed. The shader derives both outputs from immutable input attributes, so paused frames do not
+accumulate offsets. `DISPLACEMENT_REVEAL_SHADER_CONSTANTS`,
+`readDisplacementRevealThreshold`, and `readDisplacementRevealEnvelope` in
+`splatEffectMath.ts` are the CPU conformance references.
+
+No radius falloff is applied in this branch. Splats outside `fractalRadius` still participate; the
+radius changes their normalized field coordinates and therefore their thresholds.
+
+### Audio stage ordering and portability
+
+Audio runs after the selected base effect (including Displacement Reveal) and after primary and
+secondary hand fields. It computes `audioP = outputCenter - audioCenter`, not
+`restCenter - audioCenter`. Consequently, audio falloff, radial spectrum lookup, direction, and melt
+texture sample the center produced by earlier stages. Preserve this order for visual conformance.
+
+The normalized radius `audioDistance / max(audioRadius, 0.0001)` addresses the 16-bin spectrum with
+linear interpolation from bin `0` at the center to bin `15` at and beyond the radius. Spatial falloff
+is `1 - smoothstep(0.72 * audioRadius, audioRadius, audioDistance)`. The selected band is mixed with
+the radial spectrum as `mix(selectedBand, radialSpectrum, 0.4)`, multiplied by
+`1 + 0.75 * transient`, clamped, and shaped through `smoothstep(0.015, 0.62, ...)`.
+
+Mode behavior is intentionally different:
+
+- `0` Cymatics Ripple adds a two-sine radial offset.
+- `1` Displacement Pulse blends radial and curl-noise directions, with transient amplification.
+- `2` Frequency Gate multiplies the current opacity; it composes with reveal opacity rather than
+  replacing it.
+- `3` Splat Melt subtracts only modifier-space Y and uses bass plus transient as its trigger.
+
+All modes may then mix palette color and debug color. A port without audio capture can still conform
+by accepting precomputed normalized levels, transient, and 16 spectrum bins. To match Morph Lab's
+analyzer, use 20-250 Hz bass, 250-2000 Hz mid, 2000-12000 Hz treble, and 20-12000 Hz full levels;
+the spectrum uses 16 logarithmic bands from 40 Hz to `min(12000, sampleRate / 2)`.
+
+## Naming Crosswalk
+
+Morph, displacement, and reveal catalogs have independent selectors. Never move an integer from one
+shader to the other because two product labels sound similar.
+
+| Product/documentation name | Saved setting | GPU selector and implementation |
+| --- | --- | --- |
+| Fractal Reveal | `MorphEffectSettings.maskMode` with black source | `MORPH_MASK_SHADER_MODES`; `morphLabExperimentalField` in `morphMaskModifier.ts` |
+| Morph Effect | same mask setting with source and target trees | same morph selector; role `0` gets `1 - targetMask`, role `1` gets `targetMask` |
+| Displacement Effect | `SplatEffectSettings.mode` | `SPLAT_EFFECT_SHADER_MODES` `4..67`; `morphLabTessellationField` in `twistSplatModifier.ts` |
+| Displacement Reveal | `mode = "displacementReveal"`, plus `displacementReveal.pattern` | outer mode `68`; pattern is translated by `readDisplacementRevealShaderMode` and passed to `morphLabTessellationField` |
+| Geary Tiles Reveal | `mode = "fractalTruchetMaze"` | splat mode `7`; the normal displacement branch overrides the generic mode-7 field with adjustable `morphLabGearyTilesField` |
+| Displacement Reveal: Girih Tiles | `pattern = "girihTiles"` | alias to `girihDecagon`, splat field mode `22`; this is not Geary/Truchet mode `7` |
+| Ribbon Lattice | `mode = "flowingRibbonLattice"` | splat mode `18`; normal displacement uses adjustable `morphLabRibbonLatticeField` |
+| Displacement Reveal: Ribbon Lattice | `pattern = "ribbonLattice"` | alias to mode `18`; reveal dispatch uses `morphLabTessellationField` with its built-in Ribbon defaults |
+
+The complete integers live only in `effectRegistry.ts`. Product labels may change without changing
+serialized ids; shader integers may not be renumbered without a preset migration.
 
 ## Scalar Field Semantics
 
@@ -204,10 +364,16 @@ visually valid but changes every tile orientation and phase.
 
 ### Palette and color phase
 
-`morphLabPalette` is a three-channel cosine palette. Each channel has the same amplitude/frequency
-and a phase offset near one third of a cycle. The field, timeline progress, mode id, and optional
-family `colorPhase` become the palette input. Color is then mixed with source color by
-`colorIntensity * weightedField`. A zero intensity must preserve asset color exactly.
+The runtime shader is canonical for `morphLabPalette`:
+
+```text
+palette(t) = 0.5 + 0.5 * cos(TAU * (t + [0.263, 0.416, 0.557]))
+```
+
+`COSINE_PALETTE_SHADER_CONSTANTS` and `cosinePalette` in `referenceMath.ts` mirror those exact
+coefficients. The field, timeline progress, mode id, and optional family `colorPhase` become the
+palette input. Color is then mixed with source color by `colorIntensity * weightedField`. A zero
+intensity must preserve asset color exactly.
 
 ## Flagship Fields
 

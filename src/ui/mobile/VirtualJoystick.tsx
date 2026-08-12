@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import { type JoystickVector, normalizeJoystick } from "../../input/joystickMath";
 
+const VIRTUAL_JOYSTICK_SEMANTICS = {
+  "aria-roledescription": "virtual joystick",
+  role: "group",
+} as const;
+
 export function VirtualJoystick({
   ariaLabel,
   onChange,
@@ -35,6 +40,7 @@ export function VirtualJoystick({
 
   return (
     <div
+      {...VIRTUAL_JOYSTICK_SEMANTICS}
       aria-label={ariaLabel}
       className="mobile-stick"
       onPointerCancel={release}
@@ -49,7 +55,6 @@ export function VirtualJoystick({
       }}
       onPointerUp={release}
       ref={baseRef}
-      role="application"
     >
       <span
         className="mobile-stick__thumb"

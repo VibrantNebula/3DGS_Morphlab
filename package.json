@@ -1,17 +1,35 @@
 {
   "name": "morph-lab",
-  "version": "0.8.39",
+  "version": "0.8.40",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/VibrantNebula/3DGS_Morphlab#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VibrantNebula/3DGS_Morphlab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VibrantNebula/3DGS_Morphlab/issues"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "packageManager": "npm@10.9.2",
   "type": "module",
   "description": "Morph Lab: cinematic Gaussian Splat scenes and shader-driven visual effects for desktop and mobile web.",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
+    "dev:lan": "VITE_DEV_LAN=true vite --host 0.0.0.0",
+    "dev:scene-editor": "VITE_SCENE_SETTINGS_WRITE=true vite",
     "build": "tsc --noEmit && vite build",
     "build:vercel": "VITE_SCENE_CATALOG_URL=/config/scenes.vercel.json npm run build",
     "catalog:vercel": "node scripts/create-vercel-catalog.mjs && biome format --write public/config/scenes.vercel.json",
     "assets:upload-vercel": "node scripts/upload-vercel-blob-splats.mjs",
     "assets:upload-morph-vercel": "node scripts/upload-vercel-morph-splats.mjs",
-    "preview": "vite preview --host",
+    "preview": "vite preview",
+    "preview:lan": "VITE_DEV_LAN=true vite preview --host 0.0.0.0",
+    "check:links": "node scripts/check-markdown-links.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "biome check .",
@@ -21,7 +39,7 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/xr": "^6.6.29",
-    "@sparkjsdev/spark": "github:sparkjsdev/spark#v2.0.0",
+    "@sparkjsdev/spark": "2.0.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "three": "0.180.0"
@@ -34,7 +52,11 @@
     "@types/three": "0.180.0",
     "@types/webxr": "^0.5.22",
     "typescript": "^5.7.3",
-    "vite": "^6.0.11",
-    "vitest": "^3.1.1"
+    "vite": "^6.4.3",
+    "vitest": "^3.2.7"
+  },
+  "overrides": {
+    "nanoid": "3.3.18",
+    "postcss": "8.5.26"
   }
 }
