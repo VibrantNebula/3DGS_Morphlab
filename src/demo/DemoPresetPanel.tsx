@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
@@ -6,6 +6,9 @@ import type { SplatEffectsState } from "../splatEffects/splatEffectTypes";
 import { useSplatEffectSettings } from "../splatEffects/useSplatEffects";
 import { DemoPresetButton } from "./DemoPresetButton";
 import {
+  ALL_DEMO_MORPH_EFFECTS,
+  CURATED_DEMO_DISPLACEMENT_EFFECTS,
+  CURATED_DISPLACEMENT_REVEAL_PATTERNS,
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
   DISPLACEMENT_REVEAL_PATTERNS,
@@ -13,8 +16,11 @@ import {
   readDemoEffectCategory,
   readDemoEffectLabel,
   readDisplacementRevealPatternLabel,
+  readMorphDemoEffectLabel,
 } from "./demoEffectDecks";
 import type { DemoPreset } from "./demoPresets";
+
+const DEMO_TOOLTIP_DELAY_MS = 2_000;
 
 export function DemoPresetPanel({
   activePresetId,
@@ -105,6 +111,21 @@ export function DemoModeBrowser({
 }) {
   const activePreset = presets.find((preset) => preset.id === activePresetId) ?? null;
   const activeExperienceRef = useRef<HTMLDivElement | null>(null);
+  const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
+  const tooltipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const changeActiveTooltip = (presetId: string | null) => {
+    if (tooltipTimerRef.current !== null) {
+      clearTimeout(tooltipTimerRef.current);
+      tooltipTimerRef.current = null;
+    }
+    setActiveTooltipId(null);
+    if (presetId !== null) {
+      tooltipTimerRef.current = setTimeout(() => {
+        tooltipTimerRef.current = null;
+        setActiveTooltipId(presetId);
+      }, DEMO_TOOLTIP_DELAY_MS);
+    }
+  };
   useEffect(() => {
     if (!activePresetId) {
       return;
@@ -114,6 +135,14 @@ export function DemoModeBrowser({
     });
     return () => cancelAnimationFrame(frame);
   }, [activePresetId]);
+  useEffect(
+    () => () => {
+      if (tooltipTimerRef.current !== null) {
+        clearTimeout(tooltipTimerRef.current);
+      }
+    },
+    [],
+  );
   return (
     <div aria-busy={busy} className="demo-presets__browser">
       <div className="demo-presets__mode-heading">
@@ -126,7 +155,9 @@ export function DemoModeBrowser({
             active={preset.id === activePresetId}
             key={preset.id}
             onApply={onApplyPreset}
+            onTooltipChange={changeActiveTooltip}
             preset={preset}
+            tooltipOpen={activeTooltipId === preset.id}
           />
         ))}
       </div>
@@ -139,6 +170,7 @@ export function DemoModeBrowser({
           <p className="demo-presets__description">{activePreset.description}</p>
           <DemoQuickControls
             activePreset={activePreset}
+            key={activePreset.id}
             morphEffects={morphEffects}
             onOpenDetails={onOpenDetails}
             onReplay={() => onApplyPreset(activePreset)}
@@ -213,11 +245,8 @@ function DisplacementRevealDemoControls({
 }) {
   const settings = useSplatEffectSettings(splatEffects);
   const reveal = settings.displacementReveal;
-  const cycle = (direction: -1 | 1) => {
-    splatEffects.setDisplacementRevealValue(
-      "pattern",
-      cycleDeckValue(DISPLACEMENT_REVEAL_PATTERNS, reveal.pattern, direction),
-    );
+  const selectPattern = (pattern: typeof reveal.pattern) => {
+    splatEffects.setDisplacementRevealValue("pattern", pattern);
     splatEffects.setMode("displacementReveal");
     splatEffects.setTimelineValue("playbackMode", "once");
     splatEffects.restart();
@@ -227,9 +256,10 @@ function DisplacementRevealDemoControls({
       <DemoEffectNavigator
         category="Displacement Reveals"
         current={reveal.pattern}
-        deck={DISPLACEMENT_REVEAL_PATTERNS}
+        curatedDeck={CURATED_DISPLACEMENT_REVEAL_PATTERNS}
+        fullDeck={DISPLACEMENT_REVEAL_PATTERNS}
         labelFor={readDisplacementRevealPatternLabel}
-        onCycle={cycle}
+        onSelect={selectPattern}
       />
       <DemoSlider
         label={`Reveal ${(settings.timeline.progress * 100).toFixed(0)}%`}
@@ -275,9 +305,9 @@ function MorphDemoControls({
   readonly onReplay: () => void;
 }) {
   const settings = useMorphEffectSettings(morphEffects);
-  const cycleMorphEffect = (direction: -1 | 1) => {
-    applyMorphDemoCycle({
-      direction,
+  const selectMorphEffect = (maskMode: typeof settings.maskMode) => {
+    applyMorphDemoSelection({
+      maskMode,
       mode: activePreset.mode,
       morphEffects,
       settings,
@@ -289,9 +319,10 @@ function MorphDemoControls({
       <DemoEffectNavigator
         category={readDemoEffectCategory(settings.maskMode)}
         current={settings.maskMode}
-        deck={DEMO_MORPH_EFFECTS}
-        labelFor={readDemoEffectLabel}
-        onCycle={cycleMorphEffect}
+        curatedDeck={DEMO_MORPH_EFFECTS}
+        fullDeck={ALL_DEMO_MORPH_EFFECTS}
+        labelFor={readMorphDemoEffectLabel}
+        onSelect={selectMorphEffect}
       />
       <DemoSlider
         label={`Blend ${(settings.progress * 100).toFixed(0)}%`}
@@ -331,12 +362,26 @@ export function applyMorphDemoCycle({
   readonly settings: Pick<MorphEffectSettings, "idleAnimationAmount" | "maskMode" | "progress">;
 }) {
   const nextMode = cycleDeckValue(DEMO_MORPH_EFFECTS, settings.maskMode, direction);
+  applyMorphDemoSelection({ maskMode: nextMode, mode, morphEffects, settings });
+}
+
+export function applyMorphDemoSelection({
+  maskMode,
+  mode,
+  morphEffects,
+  settings,
+}: {
+  readonly maskMode: MorphEffectSettings["maskMode"];
+  readonly mode: DemoPreset["mode"];
+  readonly morphEffects: MorphEffectsState;
+  readonly settings: Pick<MorphEffectSettings, "idleAnimationAmount" | "maskMode" | "progress">;
+}) {
   if (mode === "morphReveal") {
-    restartFractalReveal(morphEffects, nextMode);
+    restartFractalReveal(morphEffects, maskMode);
     return;
   }
 
-  morphEffects.setValue("maskMode", nextMode);
+  morphEffects.setValue("maskMode", maskMode);
   morphEffects.setValue("enabled", true);
   morphEffects.setValue("playbackMode", "manual");
   if (settings.progress <= 0.001 || settings.progress >= 0.999) {
@@ -360,18 +405,17 @@ function DisplacementDemoControls({
   const fractal = settings.fractalBreathing;
   const selectedMode =
     settings.mode === "off" ? (DEMO_DISPLACEMENT_EFFECTS[0] ?? "girihDecagon") : settings.mode;
-  const cycleDisplacementEffect = (direction: -1 | 1) => {
-    splatEffects.setMode(cycleDeckValue(DEMO_DISPLACEMENT_EFFECTS, selectedMode, direction));
-  };
+  const selectDisplacementEffect = (mode: typeof selectedMode) => splatEffects.setMode(mode);
 
   return (
     <section className="demo-presets__quick" aria-label="Displacement demo quick controls">
       <DemoEffectNavigator
         category={readDemoEffectCategory(selectedMode)}
         current={selectedMode}
-        deck={DEMO_DISPLACEMENT_EFFECTS}
+        curatedDeck={CURATED_DEMO_DISPLACEMENT_EFFECTS}
+        fullDeck={DEMO_DISPLACEMENT_EFFECTS}
         labelFor={readDemoEffectLabel}
-        onCycle={cycleDisplacementEffect}
+        onSelect={selectDisplacementEffect}
       />
       <DemoSlider
         label={`Displace ${fractal.displacementMeters.toFixed(2)}m`}
@@ -402,34 +446,77 @@ function DisplacementDemoControls({
 function DemoEffectNavigator<Value extends string>({
   category,
   current,
-  deck,
+  curatedDeck,
+  fullDeck,
   labelFor,
-  onCycle,
+  onSelect,
 }: {
   readonly category: string;
   readonly current: Value;
-  readonly deck: readonly Value[];
+  readonly curatedDeck: readonly Value[];
+  readonly fullDeck: readonly Value[];
   readonly labelFor: (value: Value) => string;
-  readonly onCycle: (direction: -1 | 1) => void;
+  readonly onSelect: (value: Value) => void;
 }) {
-  const currentIndex = Math.max(0, deck.indexOf(current));
-  const previous = cycleDeckValue(deck, current, -1);
-  const next = cycleDeckValue(deck, current, 1);
+  const [libraryView, setLibraryView] = useState<"all" | "curated">("curated");
+  const activeDeck = libraryView === "curated" ? curatedDeck : fullDeck;
+  const currentIndex = Math.max(0, activeDeck.indexOf(current));
+  const previous = cycleDeckValue(activeDeck, current, -1);
+  const next = cycleDeckValue(activeDeck, current, 1);
+  const selectLibraryView = (view: "all" | "curated") => {
+    setLibraryView(view);
+    const nextDeck = view === "curated" ? curatedDeck : fullDeck;
+    if (!nextDeck.includes(current) && nextDeck[0]) {
+      onSelect(nextDeck[0]);
+    }
+  };
   return (
     <div className="demo-presets__navigator">
+      <div className="demo-presets__library-switch" aria-label="Effect library view">
+        <button
+          aria-pressed={libraryView === "curated"}
+          onClick={() => selectLibraryView("curated")}
+          type="button"
+        >
+          Curated {curatedDeck.length}
+        </button>
+        <button
+          aria-pressed={libraryView === "all"}
+          onClick={() => selectLibraryView("all")}
+          type="button"
+        >
+          All {fullDeck.length}
+        </button>
+      </div>
       <div className="demo-presets__effect-heading">
         <div>
           <span className="demo-presets__eyebrow">{category}</span>
           <strong>{labelFor(current)}</strong>
         </div>
         <span className="demo-presets__position">
-          {currentIndex + 1} / {deck.length}
+          {libraryView === "curated" ? "Curated" : "All"} {currentIndex + 1} / {activeDeck.length}
         </span>
       </div>
+      {libraryView === "all" ? (
+        <label className="demo-presets__library-select">
+          <span>All effects</span>
+          <select
+            aria-label={`All ${category} effects`}
+            onChange={(event) => onSelect(event.currentTarget.value as Value)}
+            value={current}
+          >
+            {fullDeck.map((effect) => (
+              <option key={effect} value={effect}>
+                {labelFor(effect)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <div className="demo-presets__effect-navigation">
         <button
           aria-label={`Previous effect: ${labelFor(previous)}`}
-          onClick={() => onCycle(-1)}
+          onClick={() => onSelect(previous)}
           type="button"
         >
           <span>← Previous</span>
@@ -437,7 +524,7 @@ function DemoEffectNavigator<Value extends string>({
         </button>
         <button
           aria-label={`Next effect: ${labelFor(next)}`}
-          onClick={() => onCycle(1)}
+          onClick={() => onSelect(next)}
           type="button"
         >
           <span>Next →</span>

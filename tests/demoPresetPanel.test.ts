@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applyMorphDemoCycle } from "../src/demo/DemoPresetPanel";
+import { applyMorphDemoCycle, applyMorphDemoSelection } from "../src/demo/DemoPresetPanel";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "../src/morphEffects/morphEffectDefaults";
 import type { MorphEffectsState } from "../src/morphEffects/morphEffectTypes";
 
@@ -50,6 +50,31 @@ describe("DemoPresetPanel", () => {
       "setValue:playbackMode:manual",
       "seekProgress:0.5",
       "setValue:idleAnimationAmount:1",
+    ]);
+  });
+
+  it("restarts a directly selected Fractal Reveal from black at zero progress", () => {
+    const calls: string[] = [];
+    const morphEffects = createMorphEffectsRecorder(calls);
+
+    applyMorphDemoSelection({
+      maskMode: "orbitTrapMandala",
+      mode: "morphReveal",
+      morphEffects,
+      settings: {
+        idleAnimationAmount: 1,
+        maskMode: "domainMelt",
+        progress: 0.82,
+      },
+    });
+
+    expect(calls).toEqual([
+      "pause",
+      "setValue:sourceMode:black",
+      "setValue:maskMode:orbitTrapMandala",
+      "setValue:enabled:true",
+      "seekProgress:0",
+      "play",
     ]);
   });
 });

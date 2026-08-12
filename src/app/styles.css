@@ -818,10 +818,11 @@ canvas {
 
 .demo-preset-button__tooltip {
   position: absolute;
-  top: 50%;
-  right: calc(100% + 12px);
+  top: calc(100% + 8px);
+  left: 0;
   z-index: 30;
-  width: min(300px, calc(100vw - 420px));
+  width: calc(200% + 7px);
+  max-width: calc(100vw - 80px);
   padding: 10px 12px;
   border: 1px solid rgb(170 190 210 / 24%);
   border-radius: 8px;
@@ -833,16 +834,24 @@ canvas {
   box-shadow: 0 14px 40px rgb(0 0 0 / 42%);
   opacity: 0;
   pointer-events: none;
-  transform: translate(6px, -50%);
+  transform: translateY(-4px);
   transition: opacity 120ms ease, transform 120ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .demo-preset-button:hover .demo-preset-button__tooltip,
-  .demo-preset-button:focus-within .demo-preset-button__tooltip {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
+.demo-preset-button:nth-child(even) .demo-preset-button__tooltip {
+  right: 0;
+  left: auto;
+}
+
+.demo-preset-button:last-child:nth-child(odd) .demo-preset-button__tooltip {
+  top: auto;
+  bottom: calc(100% + 8px);
+  width: 100%;
+}
+
+.demo-preset-button--tooltip-open .demo-preset-button__tooltip {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .demo-presets__actions .demo-presets__action-button--active {
@@ -943,6 +952,41 @@ canvas {
   background: rgb(255 255 255 / 3%);
 }
 
+.demo-presets__library-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgb(184 204 224 / 14%);
+  border-radius: 7px;
+  background: rgb(2 7 11 / 56%);
+}
+
+.demo-presets__library-switch button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #8295a8;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.demo-presets__library-switch button:hover {
+  color: #eaf7fd;
+}
+
+.demo-presets__library-switch button[aria-pressed="true"] {
+  border-color: rgb(103 188 238 / 32%);
+  background: rgb(13 52 72 / 84%);
+  color: #dff6ff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+
 .demo-presets__effect-heading {
   display: flex;
   justify-content: space-between;
@@ -957,6 +1001,30 @@ canvas {
   border-radius: 6px;
   color: #93a4b5;
   font-size: 10px;
+}
+
+.demo-presets__library-select {
+  display: grid;
+  gap: 5px;
+  color: #8fa1b4;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demo-presets__library-select select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 34px 0 10px;
+  border: 1px solid rgb(103 188 238 / 28%);
+  border-radius: 7px;
+  background: #071018;
+  color: #eef8fc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  cursor: pointer;
 }
 
 .demo-presets__effect-navigation {

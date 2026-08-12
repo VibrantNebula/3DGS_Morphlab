@@ -5,6 +5,7 @@ import {
   SCENE_EFFECT_RADIUS_MIN_METERS,
 } from "../../config/effectScale";
 import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../../experimental/fractalDisplacementReveal";
+import { FRACTAL_MORPH_EFFECT_OPTIONS } from "../../morphEffects/morphEffectCatalog";
 import type {
   MorphEffectsState,
   MorphMaskMode,
@@ -19,74 +20,6 @@ import {
 } from "../productTerminology";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
-
-const EXPERIMENTAL_MORPH_MODE_OPTIONS: readonly { readonly value: MorphMaskMode }[] = [
-  { value: "serpentLattice" },
-  { value: "braidedRibbonTunnel" },
-  { value: "radialRibbonBloom" },
-  { value: "ribbonPortalBloom" },
-  { value: "domainRibbonCurl" },
-  { value: "ribbonRosetteField" },
-  { value: "latticeVortexCurtain" },
-  { value: "girihTiles" },
-  { value: "breathingGirihLattice" },
-  { value: "girihBloomTunnel" },
-  { value: "girihWaveCascade" },
-  { value: "spiralGirihCurtain" },
-  { value: "chrysanthemumTunnel" },
-  { value: "domainTunnelWeave" },
-  { value: "echoingRosetteTunnel" },
-  { value: "foldedSilkGrid" },
-  { value: "doubleHelixLattice" },
-  { value: "breathingKleinGrid" },
-  { value: "auroraRibbonVeil" },
-  { value: "cellularRibbonBloom" },
-  { value: "kleinRibbonBloom" },
-  { value: "harmonicKleinBloom" },
-  { value: "squareIfs" },
-  { value: "hexIfs" },
-  { value: "truchetMaze" },
-  { value: "domainWarp" },
-  { value: "flowerOfLife" },
-  { value: "breathingGrid" },
-  { value: "fractalVortex" },
-  { value: "crystalMosaic" },
-  { value: "recursiveEye" },
-  { value: "fractalCircuit" },
-  { value: "recursiveLightning" },
-  { value: "recursiveRosette" },
-  { value: "domainMelt" },
-  { value: "sacredSpiral" },
-  { value: "stainedGlassWeb" },
-  { value: "dendriteBloom" },
-  { value: "mandelbulbBloom" },
-  { value: "mengerTunnel" },
-  { value: "juliaOrbitWeb" },
-  { value: "kleinBottleFlow" },
-  { value: "hypercubeLattice" },
-  { value: "strangeAttractorFog" },
-  { value: "voronoiNebula" },
-  { value: "ridgedNoiseTemple" },
-  { value: "curlStorm" },
-  { value: "quaternionRose" },
-  { value: "perlinMarbleVeins" },
-  { value: "cellularPulseField" },
-  { value: "interferenceMoire" },
-  { value: "cantorDustVeil" },
-  { value: "dragonCurveLattice" },
-  { value: "lissajousKnotField" },
-  { value: "reactionDiffusionSkin" },
-  { value: "worleyCrackleShells" },
-  { value: "simplexAurora" },
-  { value: "logarithmicShellCascade" },
-  { value: "kaleidoNoiseCathedral" },
-  { value: "orbitTrapMandala" },
-  { value: "arabicStarEight" },
-  { value: "arabicStarTen" },
-  { value: "arabicStarTwelve" },
-  { value: "arabicStarSixteen" },
-  { value: "arabicRosetteCeiling" },
-];
 
 const MORPH_PLAYBACK_OPTIONS: readonly { readonly value: TimelinePlaybackMode }[] = [
   { value: "once" },
@@ -278,7 +211,7 @@ export function MorphEffectsPanel({
           <SelectorStepperButtons
             ariaLabel="Cycle experimental morph effects"
             onChange={(value) => morphEffects.setValue("maskMode", value)}
-            options={EXPERIMENTAL_MORPH_MODE_OPTIONS}
+            options={FRACTAL_MORPH_EFFECT_OPTIONS}
             value={settings.maskMode}
           />
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-playback">

@@ -1,3 +1,4 @@
+import { ALL_FRACTAL_MORPH_EFFECTS } from "../morphEffects/morphEffectCatalog";
 import type { MorphMaskMode } from "../morphEffects/morphEffectTypes";
 import type {
   DisplacementRevealFieldMode,
@@ -10,6 +11,16 @@ export const DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = [
   "chrysanthemumTunnel",
   "domainWarp",
   "domainMelt",
+];
+
+export const ALL_DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = ALL_FRACTAL_MORPH_EFFECTS;
+
+export const CURATED_DEMO_DISPLACEMENT_EFFECTS: readonly SplatEffectMode[] = [
+  "girihDecagon",
+  "radialBloomTunnel",
+  "periodicDomainWarpedTessellation",
+  "fractalTruchetMaze",
+  "flowingRibbonLattice",
 ];
 
 export const DEMO_DISPLACEMENT_EFFECTS: readonly SplatEffectMode[] = [
@@ -90,6 +101,13 @@ export const DISPLACEMENT_REVEAL_PATTERNS: readonly DisplacementRevealPattern[] 
   ...DEMO_DISPLACEMENT_EFFECTS.filter(isDisplacementRevealField),
 ];
 
+export const CURATED_DISPLACEMENT_REVEAL_PATTERNS: readonly DisplacementRevealPattern[] = [
+  "girihTiles",
+  "radialBloom",
+  "domainWarp",
+  "ribbonLattice",
+];
+
 export function readDisplacementRevealPatternLabel(pattern: DisplacementRevealPattern): string {
   return SPECIAL_EFFECT_LABELS[pattern] ?? splitCamelCase(pattern);
 }
@@ -104,7 +122,13 @@ function isDisplacementRevealField(mode: SplatEffectMode): mode is DisplacementR
 }
 
 export function readDemoEffectLabel(mode: MorphMaskMode | SplatEffectMode): string {
-  return SPECIAL_EFFECT_LABELS[mode] ?? `${splitCamelCase(mode)}`;
+  const label = SPECIAL_EFFECT_LABELS[mode] ?? splitCamelCase(mode);
+  return label.endsWith(" Reveal") ? label.slice(0, -" Reveal".length) : label;
+}
+
+export function readMorphDemoEffectLabel(mode: MorphMaskMode): string {
+  const label = readDemoEffectLabel(mode);
+  return label.endsWith("Reveal") ? label : `${label} Reveal`;
 }
 
 export function readDemoEffectCategory(mode: MorphMaskMode | SplatEffectMode): string {
@@ -169,6 +193,7 @@ const SPECIAL_EFFECT_LABELS: Partial<
   echoingRosetteTunnel: "Echoing Rosette Tunnel Reveal",
   foldedSilkGrid: "Folded Silk Grid Reveal",
   fractalBreathing: "Fractal Breathing",
+  flowerOfLife: "Flower of Life",
   girihBloomTunnel: "Girih Bloom Tunnel Reveal",
   girihTiles: "Girih Tiles Reveal",
   girihWaveCascade: "Girih Wave Cascade Reveal",
@@ -182,6 +207,7 @@ const SPECIAL_EFFECT_LABELS: Partial<
   phyllotaxisVortex: "Phyllotaxis Vortex",
   radialBloomTunnel: "Radial Bloom Tunnel",
   radialRibbonBloom: "Radial Ribbon Bloom Reveal",
+  recursiveEye: "Recursive Oval",
   recursiveTorusKnots: "Recursive Torus Knots",
   ribbonPortalBloom: "Ribbon Portal Bloom Reveal",
   ribbonRosetteField: "Ribbon Rosette Field Reveal",
@@ -189,6 +215,7 @@ const SPECIAL_EFFECT_LABELS: Partial<
   serpentLattice: "Ribbon Lattice Reveal",
   spiralGirihCurtain: "Spiral Girih Curtain Reveal",
   squareIfs: "Square IFS Reveal",
+  strangeAttractorFog: "Strange Attractor",
   truchetMaze: "Truchet Maze Reveal",
   volumetricKaleidoscope: "3DGS-Aware Kaleidoscope",
 };
