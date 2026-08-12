@@ -18,20 +18,22 @@ const SAMPLE_CLIP: CameraPathClip = {
     {
       fovDegrees: 75,
       id: "start",
+      pitchDegrees: 0,
       position: { x: 0, y: 1, z: 2 },
       rampToNext: "continuous",
       rollDegrees: 0,
-      target: { x: 0, y: 1, z: -2 },
       timeSeconds: 0,
+      yawDegrees: 0,
     },
     {
       fovDegrees: 68,
       id: "end",
+      pitchDegrees: -5,
       position: { x: 2, y: 1.5, z: 4 },
       rampToNext: "continuous",
       rollDegrees: 0,
-      target: { x: 0, y: 1, z: 0 },
       timeSeconds: 6,
+      yawDegrees: 25,
     },
   ],
   output: {
@@ -54,10 +56,32 @@ describe("cameraPathPackage", () => {
     const parsed = parseCameraPathDocument(JSON.parse(serializeCameraPathDocument(document)));
 
     expect(parsed.app).toBe("Morph Lab");
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.clip.output.aspectRatio).toBe("9:16");
     expect(parsed.clip.exportSettings.videoBitsPerSecond).toBe(30_000_000);
     expect(parsed.clip.keyframes).toHaveLength(2);
+  });
+
+  it("migrates schema 1 look-at targets to explicit yaw and pitch", () => {
+    const legacy = JSON.parse(serializeCameraPathDocument(createCameraPathDocument(SAMPLE_CLIP)));
+    legacy.schemaVersion = 1;
+    legacy.clip.keyframes = [
+      {
+        fovDegrees: 75,
+        id: "legacy",
+        position: { x: 0, y: 0, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
+        target: { x: 5, y: 0, z: 0 },
+        timeSeconds: 1,
+      },
+    ];
+
+    const parsed = parseCameraPathDocument(legacy);
+
+    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.clip.keyframes[0]?.yawDegrees).toBeCloseTo(90);
+    expect(parsed.clip.keyframes[0]?.pitchDegrees).toBeCloseTo(0);
   });
 
   it("packages MP4 bytes and path JSON as a ZIP download", async () => {

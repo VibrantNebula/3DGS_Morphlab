@@ -4,6 +4,20 @@ Notable changes to Morph Lab are recorded here. This project uses [Semantic Vers
 
 ## Unreleased
 
+## 0.8.43 - 2026-08-12
+
+### Changed
+
+- Rebuilt cinematic camera authoring around one deterministic playhead timeline and complete pose
+  keyframes containing position, yaw, pitch, roll, and FOV.
+- Camera path JSON schema 2 stores explicit orientation angles while continuing to import schema 1
+  look-at paths.
+
+### Fixed
+
+- Add Keyframe now inserts at the selected playhead time instead of appending at the clip end.
+- Editing or previewing camera roll is no longer overwritten by the normal locomotion update loop.
+
 ## 0.8.42 - 2026-08-12
 
 ### Fixed

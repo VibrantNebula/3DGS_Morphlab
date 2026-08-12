@@ -2,6 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
   type Camera,
+  Euler,
   type Object3D,
   PerspectiveCamera,
   type Scene,
@@ -21,7 +22,6 @@ export interface CameraPathControllerProps {
   readonly onRegister: (controller: CameraPathControllerApi | null) => void;
 }
 
-const TARGET_DISTANCE_METERS = 5;
 const EXPORT_PATH_PREFETCH_SAMPLES = 8;
 const EXPORT_WARMUP_MIN_FRAMES = 45;
 const EXPORT_WARMUP_MIN_MS = 1_500;
@@ -52,25 +52,20 @@ export function CameraPathController({ onRegister }: CameraPathControllerProps) 
 }
 
 function captureCurrentKeyframe(camera: Camera, timeSeconds: number): CameraKeyframe {
-  const direction = new Vector3();
-  camera.getWorldDirection(direction);
-  const target = camera.position.clone().add(direction.multiplyScalar(TARGET_DISTANCE_METERS));
+  const rotation = new Euler().setFromQuaternion(camera.quaternion, "YXZ");
   return {
     fovDegrees: camera instanceof PerspectiveCamera ? camera.fov : 75,
     id: crypto.randomUUID(),
+    pitchDegrees: radiansToDegrees(rotation.x),
     position: {
       x: camera.position.x,
       y: camera.position.y,
       z: camera.position.z,
     },
     rampToNext: "continuous",
-    rollDegrees: 0,
-    target: {
-      x: target.x,
-      y: target.y,
-      z: target.z,
-    },
+    rollDegrees: radiansToDegrees(rotation.z),
     timeSeconds,
+    yawDegrees: -radiansToDegrees(rotation.y),
   };
 }
 
@@ -337,10 +332,12 @@ function applyCameraFrame(camera: Camera, clip: CameraPathClip, timeSeconds: num
   }
 
   camera.position.set(frame.position.x, frame.position.y, frame.position.z);
-  camera.lookAt(frame.target.x, frame.target.y, frame.target.z);
-  if (frame.rollDegrees !== 0) {
-    camera.rotateZ(degreesToRadians(frame.rollDegrees));
-  }
+  camera.rotation.set(
+    degreesToRadians(frame.pitchDegrees),
+    -degreesToRadians(frame.yawDegrees),
+    degreesToRadians(frame.rollDegrees),
+    "YXZ",
+  );
   if (camera instanceof PerspectiveCamera) {
     camera.fov = frame.fovDegrees;
     camera.updateProjectionMatrix();
@@ -410,6 +407,10 @@ function readRecorderOptions(): {
 
 function degreesToRadians(value: number): number {
   return (value * Math.PI) / 180;
+}
+
+function radiansToDegrees(value: number): number {
+  return (value * 180) / Math.PI;
 }
 
 interface SparkRendererLike {

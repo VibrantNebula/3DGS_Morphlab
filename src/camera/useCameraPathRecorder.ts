@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { findCameraKeyframeAtTime, insertCameraKeyframeAtPlayhead } from "./cameraPathAuthoring";
 import { readOutputDimensions, sortCameraKeyframes } from "./cameraPathMath";
 import {
   createCameraPathDocument,
@@ -24,7 +25,7 @@ const DEFAULT_DURATION_SECONDS = 6;
 const DEFAULT_FPS = 30;
 const DEFAULT_VIDEO_BITS_PER_SECOND = 30_000_000;
 const DEFAULT_PREFER_HIGH_QUALITY_SPLATS = true;
-const MAX_KEYFRAMES = 12;
+const MAX_KEYFRAMES = 100;
 const DEFAULT_OUTPUT_ASPECT_RATIO: CameraOutputAspectRatio = "16:9";
 const DEFAULT_OUTPUT_RESOLUTION: CameraOutputResolution = "1080p";
 const DEFAULT_COMPOSITION_GUIDES: CameraCompositionGuides = {
@@ -93,7 +94,7 @@ export function useCameraPathRecorder(
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
   const [fps, setFpsState] = useState(DEFAULT_FPS);
   const [isBusy, setIsBusy] = useState(false);
-  const [isCinematicMode, setCinematicMode] = useState(false);
+  const [isCinematicMode, setCinematicModeState] = useState(false);
   const [keyframes, setKeyframes] = useState<readonly CameraKeyframe[]>([]);
   const [outputAspectRatio, setOutputAspectRatioState] = useState<CameraOutputAspectRatio>(
     DEFAULT_OUTPUT_ASPECT_RATIO,
@@ -128,6 +129,13 @@ export function useCameraPathRecorder(
   const canPreview = keyframes.length >= 2 && !isBusy;
   const canExport = canPreview;
 
+  useEffect(() => {
+    if (!isCinematicMode || editorViewMode !== "firstPerson" || !selectedKeyframeId) return;
+    const selected = keyframes.find((keyframe) => keyframe.id === selectedKeyframeId);
+    if (!selected) return;
+    controllerRef.current?.applyFrame(clip, selected.timeSeconds);
+  }, [clip, editorViewMode, isCinematicMode, keyframes, selectedKeyframeId]);
+
   const registerController = useCallback((controller: CameraPathControllerApi | null) => {
     controllerRef.current = controller;
   }, []);
@@ -139,20 +147,25 @@ export function useCameraPathRecorder(
       return;
     }
 
-    setKeyframes((current) => {
-      if (current.length >= MAX_KEYFRAMES) {
-        setStatusMessage(`Maximum ${MAX_KEYFRAMES} camera keyframes reached.`);
-        return current;
-      }
-
-      const timeSeconds = readNextKeyframeTime(current, durationSeconds);
-      const keyframe = controller.captureCurrentKeyframe(timeSeconds);
-      setSelectedKeyframeId(keyframe.id);
-      setPlayheadTimeSecondsState(timeSeconds);
-      setStatusMessage(`Captured camera keyframe at ${timeSeconds.toFixed(1)}s.`);
-      return sortCameraKeyframes([...current, keyframe]);
+    const timeSeconds = playheadTimeSeconds;
+    const captured = controller.captureCurrentKeyframe(timeSeconds);
+    const result = insertCameraKeyframeAtPlayhead({
+      captured,
+      fps,
+      keyframes,
+      maxKeyframes: MAX_KEYFRAMES,
+      playheadTimeSeconds: timeSeconds,
     });
-  }, [durationSeconds]);
+    if (result.kind === "limit") {
+      setStatusMessage(`Maximum ${MAX_KEYFRAMES} camera keyframes reached.`);
+      return;
+    }
+    setKeyframes(result.keyframes);
+    setSelectedKeyframeId(result.keyframe.id);
+    setStatusMessage(
+      `${result.kind === "updated" ? "Updated" : "Added"} camera keyframe at ${result.keyframe.timeSeconds.toFixed(2)}s.`,
+    );
+  }, [fps, keyframes, playheadTimeSeconds]);
 
   const clearKeyframes = useCallback(() => {
     setExportResult((current) => {
@@ -271,9 +284,10 @@ export function useCameraPathRecorder(
           ),
         });
         setFpsState(Math.round(clamp(loadedClip.fps, 12, 60)));
-        setKeyframes(sortCameraKeyframes(loadedClip.keyframes));
-        setSelectedKeyframeId(loadedClip.keyframes[0]?.id ?? null);
-        setPlayheadTimeSecondsState(0);
+        const loadedKeyframes = sortCameraKeyframes(loadedClip.keyframes);
+        setKeyframes(loadedKeyframes);
+        setSelectedKeyframeId(loadedKeyframes[0]?.id ?? null);
+        setPlayheadTimeSecondsState(loadedKeyframes[0]?.timeSeconds ?? 0);
         setOutputAspectRatioState(loadedClip.output.aspectRatio);
         setOutputResolutionState(loadedClip.output.resolution);
         setStatusMessage(`Loaded camera path JSON from ${file.name}.`);
@@ -287,12 +301,22 @@ export function useCameraPathRecorder(
 
   const removeKeyframe = useCallback((id: string) => {
     setKeyframes((current) => current.filter((keyframe) => keyframe.id !== id));
+    setSelectedKeyframeId((current) => (current === id ? null : current));
     setStatusMessage("Removed camera keyframe.");
   }, []);
 
-  const setDurationSeconds = useCallback((value: number) => {
-    setDurationSecondsState(clamp(value, 1, 60));
-  }, []);
+  const setDurationSeconds = useCallback(
+    (value: number) => {
+      const latestKeyframeTime = keyframes.reduce(
+        (latest, keyframe) => Math.max(latest, keyframe.timeSeconds),
+        0,
+      );
+      const nextDuration = clamp(Math.max(value, latestKeyframeTime), 1, 60);
+      setDurationSecondsState(nextDuration);
+      setPlayheadTimeSecondsState((current) => clamp(current, 0, nextDuration));
+    },
+    [keyframes],
+  );
 
   const setFps = useCallback((value: number) => {
     setFpsState(Math.round(clamp(value, 12, 60)));
@@ -322,36 +346,54 @@ export function useCameraPathRecorder(
 
   const setKeyframeTime = useCallback(
     (id: string, timeSeconds: number) => {
-      setKeyframes((current) =>
+      const nextTime = clamp(timeSeconds, 0, durationSeconds);
+      const occupied = findCameraKeyframeAtTime(
+        keyframes.filter((keyframe) => keyframe.id !== id),
+        nextTime,
+        fps,
+      );
+      if (occupied) {
+        setStatusMessage(`A keyframe already exists at ${occupied.timeSeconds.toFixed(2)}s.`);
+        return;
+      }
+      setKeyframes(
         sortCameraKeyframes(
-          current.map((keyframe) =>
-            keyframe.id === id
-              ? { ...keyframe, timeSeconds: clamp(timeSeconds, 0, durationSeconds) }
-              : keyframe,
+          keyframes.map((keyframe) =>
+            keyframe.id === id ? { ...keyframe, timeSeconds: nextTime } : keyframe,
           ),
         ),
       );
+      if (selectedKeyframeId === id) {
+        setPlayheadTimeSecondsState(nextTime);
+      }
     },
-    [durationSeconds],
+    [durationSeconds, fps, keyframes, selectedKeyframeId],
   );
 
   const setKeyframeValues = useCallback(
     (id: string, values: Partial<Omit<CameraKeyframe, "id">>) => {
       setKeyframes((current) =>
         sortCameraKeyframes(
-          current.map((keyframe) =>
-            keyframe.id === id
+          current.map((keyframe) => {
+            if (keyframe.id !== id) return keyframe;
+            const position = values.position
               ? {
-                  ...keyframe,
-                  ...values,
-                  timeSeconds: clamp(
-                    values.timeSeconds ?? keyframe.timeSeconds,
-                    0,
-                    durationSeconds,
-                  ),
+                  x: finiteOr(keyframe.position.x, values.position.x),
+                  y: finiteOr(keyframe.position.y, values.position.y),
+                  z: finiteOr(keyframe.position.z, values.position.z),
                 }
-              : keyframe,
-          ),
+              : keyframe.position;
+            return {
+              ...keyframe,
+              ...values,
+              fovDegrees: clamp(values.fovDegrees ?? keyframe.fovDegrees, 10, 140),
+              pitchDegrees: clamp(values.pitchDegrees ?? keyframe.pitchDegrees, -89, 89),
+              position,
+              rollDegrees: clamp(values.rollDegrees ?? keyframe.rollDegrees, -180, 180),
+              timeSeconds: clamp(values.timeSeconds ?? keyframe.timeSeconds, 0, durationSeconds),
+              yawDegrees: clamp(values.yawDegrees ?? keyframe.yawDegrees, -180, 180),
+            };
+          }),
         ),
       );
     },
@@ -362,27 +404,48 @@ export function useCameraPathRecorder(
     (timeSeconds: number) => {
       const nextTime = clamp(timeSeconds, 0, durationSeconds);
       setPlayheadTimeSecondsState(nextTime);
+      setSelectedKeyframeId(findCameraKeyframeAtTime(keyframes, nextTime, fps)?.id ?? null);
       if (editorViewMode === "firstPerson") {
         controllerRef.current?.applyFrame(clip, nextTime);
       }
     },
-    [clip, durationSeconds, editorViewMode],
+    [clip, durationSeconds, editorViewMode, fps, keyframes],
+  );
+
+  const selectKeyframe = useCallback(
+    (id: string | null) => {
+      setSelectedKeyframeId(id);
+      const keyframe = keyframes.find((candidate) => candidate.id === id);
+      if (!keyframe) return;
+      setPlayheadTimeSecondsState(keyframe.timeSeconds);
+      if (editorViewMode === "firstPerson") {
+        controllerRef.current?.applyFrame(clip, keyframe.timeSeconds);
+      }
+    },
+    [clip, editorViewMode, keyframes],
   );
 
   const updateSelectedKeyframeFromCurrentView = useCallback(() => {
     const controller = controllerRef.current;
-    if (!controller || !selectedKeyframeId) {
+    const selected = keyframes.find((keyframe) => keyframe.id === selectedKeyframeId);
+    if (!controller || !selected) {
       return;
     }
-    const captured = controller.captureCurrentKeyframe(playheadTimeSeconds);
-    setKeyframeValues(selectedKeyframeId, {
+    const captured = controller.captureCurrentKeyframe(selected.timeSeconds);
+    setKeyframeValues(selected.id, {
       fovDegrees: captured.fovDegrees,
+      pitchDegrees: captured.pitchDegrees,
       position: captured.position,
       rollDegrees: captured.rollDegrees,
-      target: captured.target,
+      yawDegrees: captured.yawDegrees,
     });
     setStatusMessage("Updated the selected keyframe from the current camera view.");
-  }, [playheadTimeSeconds, selectedKeyframeId, setKeyframeValues]);
+  }, [keyframes, selectedKeyframeId, setKeyframeValues]);
+
+  const setCinematicMode = useCallback((enabled: boolean) => {
+    setEditorViewMode("firstPerson");
+    setCinematicModeState(enabled);
+  }, []);
 
   const setOutputAspectRatio = useCallback((value: CameraOutputAspectRatio) => {
     setOutputAspectRatioState(value);
@@ -426,29 +489,16 @@ export function useCameraPathRecorder(
     setOutputResolution,
     setPlayheadTimeSeconds,
     selectedKeyframeId,
-    setSelectedKeyframeId,
+    setSelectedKeyframeId: selectKeyframe,
     statusMessage,
     updateSelectedKeyframeFromCurrentView,
   };
 }
 
-function readNextKeyframeTime(
-  keyframes: readonly CameraKeyframe[],
-  durationSeconds: number,
-): number {
-  if (keyframes.length === 0) {
-    return 0;
-  }
-
-  if (keyframes.length === 1) {
-    return durationSeconds;
-  }
-
-  const sorted = sortCameraKeyframes(keyframes);
-  const lastTime = sorted[sorted.length - 1]?.timeSeconds ?? 0;
-  return clamp(lastTime + 1, 0, durationSeconds);
-}
-
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+}
+
+function finiteOr(fallback: number, value: number): number {
+  return Number.isFinite(value) ? value : fallback;
 }

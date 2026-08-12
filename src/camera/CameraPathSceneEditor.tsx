@@ -8,7 +8,7 @@ import {
   PerspectiveCamera,
   Vector3,
 } from "three";
-import { interpolateCameraPath } from "./cameraPathMath";
+import { directionFromYawPitch, interpolateCameraPath } from "./cameraPathMath";
 import type { CameraKeyframe } from "./cameraPathTypes";
 import type { CameraPathRecorderState } from "./useCameraPathRecorder";
 
@@ -109,7 +109,10 @@ function DirectionLine({
 }) {
   const geometry = useMemo(() => {
     const start = vectorFromCameraPosition(keyframe);
-    const end = vectorFromCameraTarget(keyframe);
+    const direction = directionFromYawPitch(keyframe.yawDegrees, keyframe.pitchDegrees);
+    const end = start
+      .clone()
+      .add(new Vector3(direction.x, direction.y, direction.z).multiplyScalar(5));
     return createLineGeometry(start, end);
   }, [keyframe]);
   const line = useMemo(
@@ -157,10 +160,6 @@ function CameraIndexLabel({
 
 function vectorFromCameraPosition(keyframe: CameraKeyframe): Vector3 {
   return new Vector3(keyframe.position.x, keyframe.position.y, keyframe.position.z);
-}
-
-function vectorFromCameraTarget(keyframe: CameraKeyframe): Vector3 {
-  return new Vector3(keyframe.target.x, keyframe.target.y, keyframe.target.z);
 }
 
 function createLineGeometry(start: Vector3, end: Vector3): BufferGeometry {

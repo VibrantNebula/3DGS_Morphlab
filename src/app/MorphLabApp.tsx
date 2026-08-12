@@ -458,7 +458,9 @@ export function MorphLabApp() {
           )}
           <DesktopInputAdapter router={inputRouter} />
           <NonXrLocomotionRig
+            enabled={!cameraPathRecorder.isBusy}
             onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+            preserveRoll={cameraPathRecorder.isCinematicMode}
             router={inputRouter}
           />
           <XRLocomotionRig

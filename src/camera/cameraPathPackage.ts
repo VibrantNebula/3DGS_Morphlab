@@ -1,3 +1,4 @@
+import { readYawPitchFromTarget } from "./cameraPathMath";
 import type {
   CameraCompositionGuides,
   CameraKeyframe,
@@ -53,7 +54,7 @@ export function createCameraPathDocument(clip: CameraPathClip): CameraPathDocume
     app: "Morph Lab",
     clip,
     createdAt: new Date().toISOString(),
-    schemaVersion: 1,
+    schemaVersion: 2,
   };
 }
 
@@ -71,19 +72,21 @@ export function parseCameraPathDocument(value: unknown): CameraPathDocument {
   if (!isRecord(value)) {
     throw new Error("Camera path JSON must be an object.");
   }
-  if (value.app !== "Morph Lab" || value.schemaVersion !== 1) {
+  if (value.app !== "Morph Lab" || (value.schemaVersion !== 1 && value.schemaVersion !== 2)) {
     throw new Error("Camera path JSON is not a supported Morph Lab camera path.");
   }
 
+  const schemaVersion = value.schemaVersion;
+
   return {
     app: "Morph Lab",
-    clip: parseCameraPathClip(value.clip),
+    clip: parseCameraPathClip(value.clip, schemaVersion),
     createdAt: readString(value.createdAt, "createdAt"),
-    schemaVersion: 1,
+    schemaVersion: 2,
   };
 }
 
-function parseCameraPathClip(value: unknown): CameraPathClip {
+function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2): CameraPathClip {
   if (!isRecord(value)) {
     throw new Error("Camera path clip must be an object.");
   }
@@ -101,7 +104,9 @@ function parseCameraPathClip(value: unknown): CameraPathClip {
       ),
     },
     fps: readFiniteNumber(value.fps, "fps"),
-    keyframes: readArray(value.keyframes, "keyframes").map(parseCameraKeyframe),
+    keyframes: readArray(value.keyframes, "keyframes").map((keyframe) =>
+      parseCameraKeyframe(keyframe, schemaVersion),
+    ),
     output: {
       aspectRatio: readEnum(value.output, "output", "aspectRatio", ASPECT_RATIOS),
       guides: parseCompositionGuides(readRecord(value.output, "output").guides),
@@ -112,19 +117,29 @@ function parseCameraPathClip(value: unknown): CameraPathClip {
   };
 }
 
-function parseCameraKeyframe(value: unknown): CameraKeyframe {
+function parseCameraKeyframe(value: unknown, schemaVersion: 1 | 2): CameraKeyframe {
   if (!isRecord(value)) {
     throw new Error("Camera keyframe must be an object.");
   }
 
+  const position = parseVector3(value.position, "position");
+  const orientation =
+    schemaVersion === 1
+      ? readYawPitchFromTarget(position, parseVector3(value.target, "target"))
+      : {
+          pitchDegrees: readFiniteNumber(value.pitchDegrees, "pitchDegrees"),
+          yawDegrees: readFiniteNumber(value.yawDegrees, "yawDegrees"),
+        };
+
   return {
     fovDegrees: readFiniteNumber(value.fovDegrees, "fovDegrees"),
     id: readString(value.id, "id"),
-    position: parseVector3(value.position, "position"),
+    pitchDegrees: orientation.pitchDegrees,
+    position,
     rampToNext: readEnumValue(value.rampToNext, "rampToNext", RAMP_MODES),
     rollDegrees: readFiniteNumber(value.rollDegrees, "rollDegrees"),
-    target: parseVector3(value.target, "target"),
     timeSeconds: readFiniteNumber(value.timeSeconds, "timeSeconds"),
+    yawDegrees: orientation.yawDegrees,
   };
 }
 

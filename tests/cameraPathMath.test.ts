@@ -1,31 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
+  directionFromYawPitch,
   interpolateCameraPath,
   readOutputDimensions,
   readRampProgress,
+  readYawPitchFromTarget,
 } from "../src/camera/cameraPathMath";
 import type { CameraKeyframe } from "../src/camera/cameraPathTypes";
 
 describe("cameraPathMath", () => {
-  it("interpolates camera position, target, and fov between keyframes", () => {
+  it("interpolates camera position, rotation, and fov between keyframes", () => {
     const keyframes: readonly CameraKeyframe[] = [
       {
         fovDegrees: 70,
         id: "start",
+        pitchDegrees: -10,
         position: { x: 0, y: 1, z: 2 },
         rampToNext: "continuous",
         rollDegrees: 0,
-        target: { x: 0, y: 1, z: -3 },
         timeSeconds: 0,
+        yawDegrees: 170,
       },
       {
         fovDegrees: 90,
         id: "end",
+        pitchDegrees: 10,
         position: { x: 10, y: 3, z: 4 },
         rampToNext: "continuous",
         rollDegrees: 10,
-        target: { x: 5, y: 1, z: -1 },
         timeSeconds: 10,
+        yawDegrees: -170,
       },
     ];
 
@@ -33,8 +37,9 @@ describe("cameraPathMath", () => {
 
     expect(midpoint?.fovDegrees).toBe(80);
     expect(midpoint?.position).toEqual({ x: 5, y: 2, z: 3 });
+    expect(midpoint?.pitchDegrees).toBe(0);
     expect(midpoint?.rollDegrees).toBe(5);
-    expect(midpoint?.target).toEqual({ x: 2.5, y: 1, z: -2 });
+    expect(midpoint?.yawDegrees).toBe(180);
   });
 
   it("clamps outside the keyframe time range", () => {
@@ -42,11 +47,12 @@ describe("cameraPathMath", () => {
       {
         fovDegrees: 70,
         id: "start",
+        pitchDegrees: 0,
         position: { x: 0, y: 0, z: 0 },
         rampToNext: "continuous",
         rollDegrees: 0,
-        target: { x: 0, y: 0, z: -1 },
         timeSeconds: 2,
+        yawDegrees: 0,
       },
     ];
 
@@ -59,6 +65,21 @@ describe("cameraPathMath", () => {
     expect(readRampProgress("easeInOut", 0.5)).toBe(0.5);
     expect(readRampProgress("easeIn", 0.5)).toBe(0.25);
     expect(readRampProgress("easeOut", 0.5)).toBe(0.75);
+  });
+
+  it("round-trips explicit yaw and pitch through a camera direction", () => {
+    const direction = directionFromYawPitch(90, 30);
+    const orientation = readYawPitchFromTarget(
+      { x: 2, y: 3, z: 4 },
+      {
+        x: 2 + direction.x,
+        y: 3 + direction.y,
+        z: 4 + direction.z,
+      },
+    );
+
+    expect(orientation.yawDegrees).toBeCloseTo(90);
+    expect(orientation.pitchDegrees).toBeCloseTo(30);
   });
 
   it("reads output dimensions for common framing presets", () => {

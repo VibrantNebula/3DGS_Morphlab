@@ -10,10 +10,14 @@ const MAX_LOOK_PITCH_RADIANS = MathUtils.degToRad(86);
 const WORLD_FORWARD = new Vector3(0, 0, -1);
 
 export function NonXrLocomotionRig({
+  enabled = true,
   onControlsUpdateMeasured,
+  preserveRoll = false,
   router,
 }: {
+  readonly enabled?: boolean;
   readonly onControlsUpdateMeasured: (durationMs: number) => void;
+  readonly preserveRoll?: boolean;
   readonly router: InputRouter;
 }) {
   const { camera } = useThree();
@@ -24,7 +28,7 @@ export function NonXrLocomotionRig({
   const rotation = useRef(new Euler(0, 0, 0, "YXZ"));
 
   useFrame((_, deltaSeconds) => {
-    if (session) return;
+    if (session || !enabled) return;
     const startedAt = performance.now();
     const motion = router.readMotion();
     const [deltaLookX, deltaLookY] = router.consumeLookDelta();
@@ -35,7 +39,9 @@ export function NonXrLocomotionRig({
       -MAX_LOOK_PITCH_RADIANS,
       MAX_LOOK_PITCH_RADIANS,
     );
-    rotation.current.z = 0;
+    if (!preserveRoll) {
+      rotation.current.z = 0;
+    }
     camera.quaternion.setFromEuler(rotation.current);
 
     movement.current.set(motion.moveX, motion.elevate, motion.moveZ);

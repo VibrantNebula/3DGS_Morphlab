@@ -6,18 +6,8 @@ import {
   useId,
   useRef,
 } from "react";
-import type { CameraPathRampMode } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import { CameraOutputFramingPanel } from "./CameraOutputFramingPanel";
-import { CameraTrackEditor } from "./CameraTrackEditor";
-
-const RAMP_OPTIONS: readonly { readonly label: string; readonly value: CameraPathRampMode }[] = [
-  { label: "Continuous", value: "continuous" },
-  { label: "Ease In / Out", value: "easeInOut" },
-  { label: "Ease In", value: "easeIn" },
-  { label: "Ease Out", value: "easeOut" },
-  { label: "Hold", value: "hold" },
-];
 
 export function CameraPathPanel({
   cameraPathRecorder,
@@ -42,8 +32,8 @@ export function CameraPathPanel({
         type="file"
       />
       <p className="perf-panel__note">
-        Desktop capture uses continuous ramps to preserve speed through intermediate keyframes;
-        choose easing only when a segment should intentionally accelerate or settle.
+        Build a path by choosing a playhead time, positioning the camera, and adding one complete
+        camera pose. Each keyframe stores position, yaw, pitch, roll, and FOV.
       </p>
       <button
         className="camera-path-panel__editor-button"
@@ -52,14 +42,6 @@ export function CameraPathPanel({
       >
         Open Cinematic Editor
       </button>
-      <div className="splat-effect-transport">
-        <button type="button" onClick={cameraPathRecorder.addCurrentKeyframe}>
-          Add Current View
-        </button>
-        <button type="button" onClick={cameraPathRecorder.clearKeyframes}>
-          Clear
-        </button>
-      </div>
       <ControlRow label={`Duration ${cameraPathRecorder.durationSeconds.toFixed(1)}s`}>
         <input
           max="60"
@@ -85,66 +67,6 @@ export function CameraPathPanel({
       <CameraOutputFramingPanel cameraPathRecorder={cameraPathRecorder} />
       <Metric label="Frame Count" value={cameraPathRecorder.frameCount.toLocaleString()} />
       <Metric label="Keyframes" value={keyframes.length.toString()} />
-      <CameraTrackEditor
-        durationSeconds={cameraPathRecorder.durationSeconds}
-        keyframes={keyframes}
-      />
-      <div className="camera-path-panel__keyframes">
-        {keyframes.length === 0 ? (
-          <p className="perf-panel__note">No camera keyframes yet.</p>
-        ) : (
-          keyframes.map((keyframe, index) => (
-            <div className="camera-path-panel__keyframe" key={keyframe.id}>
-              <div>
-                <strong>{`Keyframe ${index + 1}`}</strong>
-                <span>{formatPose(keyframe)}</span>
-              </div>
-              <label>
-                <span>Time</span>
-                <input
-                  max={cameraPathRecorder.durationSeconds}
-                  min="0"
-                  onChange={(event) =>
-                    cameraPathRecorder.setKeyframeTime(
-                      keyframe.id,
-                      event.currentTarget.valueAsNumber,
-                    )
-                  }
-                  step="0.1"
-                  type="number"
-                  value={keyframe.timeSeconds}
-                />
-              </label>
-              <label>
-                <span>Ramp Out</span>
-                <select
-                  disabled={index === keyframes.length - 1}
-                  onChange={(event) =>
-                    cameraPathRecorder.setKeyframeRamp(
-                      keyframe.id,
-                      event.currentTarget.value as CameraPathRampMode,
-                    )
-                  }
-                  value={keyframe.rampToNext}
-                >
-                  {RAMP_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                aria-label={`Remove camera keyframe ${index + 1}`}
-                onClick={() => cameraPathRecorder.removeKeyframe(keyframe.id)}
-                type="button"
-              >
-                Remove
-              </button>
-            </div>
-          ))
-        )}
-      </div>
       <div className="splat-effect-transport">
         <button
           disabled={!cameraPathRecorder.canPreview}
@@ -195,18 +117,6 @@ export function CameraPathPanel({
       ) : null}
     </div>
   );
-}
-
-function formatPose(keyframe: {
-  readonly fovDegrees: number;
-  readonly position: { readonly x: number; readonly y: number; readonly z: number };
-  readonly rollDegrees: number;
-}): string {
-  return `pos ${keyframe.position.x.toFixed(2)}, ${keyframe.position.y.toFixed(
-    2,
-  )}, ${keyframe.position.z.toFixed(2)} / fov ${keyframe.fovDegrees.toFixed(
-    0,
-  )} / roll ${keyframe.rollDegrees.toFixed(0)}`;
 }
 
 function Metric({ label, value }: { readonly label: string; readonly value: string }) {

@@ -1,5 +1,4 @@
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
-import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraPathMath";
 import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import { DemoModeBrowser } from "../../demo/DemoPresetPanel";
@@ -110,18 +109,10 @@ export function CameraTab({
     <section className="mobile-hud__section">
       <div className="mobile-hud__button-row mobile-hud__button-row--two">
         <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
-          Add View
+          Add Keyframe
         </button>
-        <button
-          aria-pressed={cameraPathRecorder.editorViewMode === "overview"}
-          onClick={() =>
-            cameraPathRecorder.setEditorViewMode(
-              cameraPathRecorder.editorViewMode === "overview" ? "firstPerson" : "overview",
-            )
-          }
-          type="button"
-        >
-          {cameraPathRecorder.editorViewMode === "overview" ? "Overview" : "Camera"}
+        <button onClick={cameraPathRecorder.clearKeyframes} type="button">
+          Clear
         </button>
       </div>
       <MobileSlider
@@ -143,7 +134,9 @@ export function CameraTab({
       <label>
         <span>Keyframe</span>
         <select
-          onChange={(event) => cameraPathRecorder.setSelectedKeyframeId(event.currentTarget.value)}
+          onChange={(event) =>
+            cameraPathRecorder.setSelectedKeyframeId(event.currentTarget.value || null)
+          }
           value={selected?.id ?? ""}
         >
           <option value="">None</option>
@@ -167,8 +160,12 @@ export function CameraTab({
         >
           Preview
         </button>
-        <button onClick={cameraPathRecorder.clearKeyframes} type="button">
-          Clear
+        <button
+          disabled={cameraPathRecorder.keyframes.length === 0}
+          onClick={cameraPathRecorder.downloadCameraPathJson}
+          type="button"
+        >
+          Save Path
         </button>
       </div>
     </section>
@@ -182,20 +179,20 @@ function MobileCameraKeyframeFields({
   readonly cameraPathRecorder: CameraPathRecorderState;
   readonly keyframe: CameraKeyframe;
 }) {
-  const snapshot = readCameraTrackSnapshot(keyframe);
   const setPosition = (axis: "x" | "y" | "z", value: number) =>
     cameraPathRecorder.setKeyframeValues(keyframe.id, {
       position: { ...keyframe.position, [axis]: value },
     });
-  const setOrientation = (axis: "pitch" | "yaw", value: number) => {
-    const yaw = axis === "yaw" ? value : snapshot.panDegrees;
-    const pitch = axis === "pitch" ? value : snapshot.tiltDegrees;
-    cameraPathRecorder.setKeyframeValues(keyframe.id, {
-      target: targetFromPanTilt(keyframe.position, yaw, pitch, snapshot.targetDistanceMeters),
-    });
-  };
   return (
     <>
+      <MobileSlider
+        label={`Time ${keyframe.timeSeconds.toFixed(2)}s`}
+        max={cameraPathRecorder.durationSeconds}
+        min={0}
+        onChange={(value) => cameraPathRecorder.setKeyframeTime(keyframe.id, value)}
+        step={1 / cameraPathRecorder.fps}
+        value={keyframe.timeSeconds}
+      />
       <MobileSlider
         label={`X ${keyframe.position.x.toFixed(2)}`}
         max={20}
@@ -221,20 +218,24 @@ function MobileCameraKeyframeFields({
         value={keyframe.position.z}
       />
       <MobileSlider
-        label={`Yaw ${snapshot.panDegrees.toFixed(0)} deg`}
+        label={`Yaw ${keyframe.yawDegrees.toFixed(0)} deg`}
         max={180}
         min={-180}
-        onChange={(value) => setOrientation("yaw", value)}
+        onChange={(value) =>
+          cameraPathRecorder.setKeyframeValues(keyframe.id, { yawDegrees: value })
+        }
         step={1}
-        value={snapshot.panDegrees}
+        value={keyframe.yawDegrees}
       />
       <MobileSlider
-        label={`Pitch ${snapshot.tiltDegrees.toFixed(0)} deg`}
+        label={`Pitch ${keyframe.pitchDegrees.toFixed(0)} deg`}
         max={89}
         min={-89}
-        onChange={(value) => setOrientation("pitch", value)}
+        onChange={(value) =>
+          cameraPathRecorder.setKeyframeValues(keyframe.id, { pitchDegrees: value })
+        }
         step={1}
-        value={snapshot.tiltDegrees}
+        value={keyframe.pitchDegrees}
       />
       <MobileSlider
         label={`Roll ${keyframe.rollDegrees.toFixed(0)} deg`}
@@ -245,6 +246,16 @@ function MobileCameraKeyframeFields({
         }
         step={1}
         value={keyframe.rollDegrees}
+      />
+      <MobileSlider
+        label={`FOV ${keyframe.fovDegrees.toFixed(0)} deg`}
+        max={140}
+        min={10}
+        onChange={(value) =>
+          cameraPathRecorder.setKeyframeValues(keyframe.id, { fovDegrees: value })
+        }
+        step={1}
+        value={keyframe.fovDegrees}
       />
     </>
   );

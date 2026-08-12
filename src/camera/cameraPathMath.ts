@@ -9,15 +9,10 @@ import type {
 
 export interface InterpolatedCameraFrame {
   readonly fovDegrees: number;
+  readonly pitchDegrees: number;
   readonly position: CameraVector3;
   readonly rollDegrees: number;
-  readonly target: CameraVector3;
-}
-
-export interface CameraTrackSnapshot {
-  readonly targetDistanceMeters: number;
-  readonly panDegrees: number;
-  readonly tiltDegrees: number;
+  readonly yawDegrees: number;
 }
 
 const ASPECT_RATIOS: Record<CameraOutputAspectRatio, number> = {
@@ -75,42 +70,40 @@ export function interpolateCameraPath(
     );
     return {
       fovDegrees: lerp(start.fovDegrees, end.fovDegrees, progress),
+      pitchDegrees: lerpAngleDegrees(start.pitchDegrees, end.pitchDegrees, progress),
       position: lerpVector(start.position, end.position, progress),
-      rollDegrees: lerp(start.rollDegrees, end.rollDegrees, progress),
-      target: lerpVector(start.target, end.target, progress),
+      rollDegrees: lerpAngleDegrees(start.rollDegrees, end.rollDegrees, progress),
+      yawDegrees: lerpAngleDegrees(start.yawDegrees, end.yawDegrees, progress),
     };
   }
 
   return cloneFrame(lastKeyframe);
 }
 
-export function readCameraTrackSnapshot(keyframe: CameraKeyframe): CameraTrackSnapshot {
+export function readYawPitchFromTarget(
+  position: CameraVector3,
+  target: CameraVector3,
+): { readonly pitchDegrees: number; readonly yawDegrees: number } {
   const direction = {
-    x: keyframe.target.x - keyframe.position.x,
-    y: keyframe.target.y - keyframe.position.y,
-    z: keyframe.target.z - keyframe.position.z,
+    x: target.x - position.x,
+    y: target.y - position.y,
+    z: target.z - position.z,
   };
   const horizontalLength = Math.hypot(direction.x, direction.z);
   return {
-    panDegrees: radiansToDegrees(Math.atan2(direction.x, -direction.z)),
-    targetDistanceMeters: Math.max(0.001, Math.hypot(direction.x, direction.y, direction.z)),
-    tiltDegrees: radiansToDegrees(Math.atan2(direction.y, horizontalLength)),
+    pitchDegrees: radiansToDegrees(Math.atan2(direction.y, horizontalLength)),
+    yawDegrees: radiansToDegrees(Math.atan2(direction.x, -direction.z)),
   };
 }
 
-export function targetFromPanTilt(
-  position: CameraVector3,
-  panDegrees: number,
-  tiltDegrees: number,
-  targetDistanceMeters: number,
-): CameraVector3 {
-  const pan = degreesToRadians(panDegrees);
-  const tilt = degreesToRadians(tiltDegrees);
-  const horizontalDistance = Math.cos(tilt) * targetDistanceMeters;
+export function directionFromYawPitch(yawDegrees: number, pitchDegrees: number): CameraVector3 {
+  const yaw = degreesToRadians(yawDegrees);
+  const pitch = degreesToRadians(pitchDegrees);
+  const horizontalDistance = Math.cos(pitch);
   return {
-    x: position.x + Math.sin(pan) * horizontalDistance,
-    y: position.y + Math.sin(tilt) * targetDistanceMeters,
-    z: position.z - Math.cos(pan) * horizontalDistance,
+    x: Math.sin(yaw) * horizontalDistance,
+    y: Math.sin(pitch),
+    z: -Math.cos(yaw) * horizontalDistance,
   };
 }
 
@@ -158,9 +151,10 @@ export function sortCameraKeyframes(
 function cloneFrame(keyframe: CameraKeyframe): InterpolatedCameraFrame {
   return {
     fovDegrees: keyframe.fovDegrees,
+    pitchDegrees: keyframe.pitchDegrees,
     position: { ...keyframe.position },
     rollDegrees: keyframe.rollDegrees,
-    target: { ...keyframe.target },
+    yawDegrees: keyframe.yawDegrees,
   };
 }
 
@@ -174,6 +168,11 @@ function lerpVector(start: CameraVector3, end: CameraVector3, progress: number):
 
 function lerp(start: number, end: number, progress: number): number {
   return start + (end - start) * progress;
+}
+
+function lerpAngleDegrees(start: number, end: number, progress: number): number {
+  const delta = ((((end - start) % 360) + 540) % 360) - 180;
+  return start + delta * progress;
 }
 
 function clamp01(value: number): number {

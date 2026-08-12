@@ -1,18 +1,6 @@
-import { type MouseEvent, useMemo } from "react";
-import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraPathMath";
-import type { CameraKeyframe, CameraPathRampMode } from "../../camera/cameraPathTypes";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
-import { CameraOutputFramingPanel } from "./CameraOutputFramingPanel";
-
-const RAMP_OPTIONS: readonly { readonly label: string; readonly value: CameraPathRampMode }[] = [
-  { label: "Linear", value: "continuous" },
-  { label: "Ease In", value: "easeIn" },
-  { label: "Ease In Out", value: "easeInOut" },
-  { label: "Ease Out", value: "easeOut" },
-  { label: "Hold", value: "hold" },
-];
-
-const TRACKS = ["Position XYZ", "PTZ Pan / Tilt", "FOV / Roll"] as const;
 
 export function CinematicTimelineEditor({
   cameraPathRecorder,
@@ -22,267 +10,170 @@ export function CinematicTimelineEditor({
   const keyframes = cameraPathRecorder.keyframes;
   const selected =
     keyframes.find((keyframe) => keyframe.id === cameraPathRecorder.selectedKeyframeId) ?? null;
-  const activeSegment = useMemo(
-    () => readActiveSegment(keyframes, cameraPathRecorder.playheadTimeSeconds),
-    [cameraPathRecorder.playheadTimeSeconds, keyframes],
-  );
+  const scrubTimeline = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const range = event.currentTarget.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!range) return;
+    const bounds = range.getBoundingClientRect();
+    const progress = clamp((event.clientX - bounds.left) / Math.max(1, bounds.width), 0, 1);
+    const frame = Math.round(
+      progress * cameraPathRecorder.durationSeconds * cameraPathRecorder.fps,
+    );
+    cameraPathRecorder.setPlayheadTimeSeconds(frame / cameraPathRecorder.fps);
+  };
 
   return (
     <section className="cinematic-editor" aria-label="Cinematic camera editor">
       <header className="cinematic-editor__header">
         <div>
-          <span className="cinematic-editor__eyebrow">Cinematic Mode</span>
-          <h2>Camera Timeline</h2>
+          <span className="cinematic-editor__eyebrow">Camera Path</span>
+          <h2>Cinematic Editor</h2>
         </div>
         <div className="cinematic-editor__transport">
-          <button
-            aria-pressed={cameraPathRecorder.editorViewMode === "overview"}
-            onClick={() =>
-              cameraPathRecorder.setEditorViewMode(
-                cameraPathRecorder.editorViewMode === "overview" ? "firstPerson" : "overview",
-              )
-            }
-            type="button"
-          >
-            {cameraPathRecorder.editorViewMode === "overview" ? "Overview Camera" : "View Camera"}
-          </button>
           <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
-            Add Keyframe
+            {selected ? "Update Keyframe" : "Add Keyframe"}
           </button>
           <button
             disabled={!cameraPathRecorder.canPreview}
             onClick={cameraPathRecorder.preview}
             type="button"
           >
-            Preview From Playhead
+            Preview
           </button>
-          <button
-            disabled={!cameraPathRecorder.canExport}
-            onClick={cameraPathRecorder.exportVideo}
-            type="button"
-          >
-            Export ZIP
+          <button onClick={cameraPathRecorder.clearKeyframes} type="button">
+            Clear
           </button>
           <button onClick={() => cameraPathRecorder.setCinematicMode(false)} type="button">
-            Exit Editor
+            Done
           </button>
         </div>
       </header>
 
-      <div className="cinematic-editor__body">
-        <div className="cinematic-editor__timeline">
-          <TimelineRuler
-            durationSeconds={cameraPathRecorder.durationSeconds}
-            onScrub={cameraPathRecorder.setPlayheadTimeSeconds}
-            playheadTimeSeconds={cameraPathRecorder.playheadTimeSeconds}
-          />
-          {TRACKS.map((track) => (
-            <TimelineTrack
-              key={track}
-              durationSeconds={cameraPathRecorder.durationSeconds}
-              keyframes={keyframes}
-              label={track}
-              onSelect={cameraPathRecorder.setSelectedKeyframeId}
-              selectedKeyframeId={cameraPathRecorder.selectedKeyframeId}
-            />
-          ))}
-          <RampLane
-            durationSeconds={cameraPathRecorder.durationSeconds}
-            keyframes={keyframes}
-            onSelect={cameraPathRecorder.setSelectedKeyframeId}
-            selectedKeyframeId={cameraPathRecorder.selectedKeyframeId}
-          />
-          <input
-            aria-label="Timeline playhead"
-            className="cinematic-editor__playhead-input"
-            max={cameraPathRecorder.durationSeconds}
-            min="0"
-            onChange={(event) =>
-              cameraPathRecorder.setPlayheadTimeSeconds(event.currentTarget.valueAsNumber)
-            }
-            step={1 / cameraPathRecorder.fps}
-            type="range"
-            value={cameraPathRecorder.playheadTimeSeconds}
-          />
-          <span
-            aria-hidden="true"
-            className="cinematic-editor__playhead"
-            style={{
-              left: `${toPercent(cameraPathRecorder.playheadTimeSeconds, cameraPathRecorder.durationSeconds)}%`,
+      <div className="cinematic-editor__body cinematic-editor__body--simple">
+        <div className="cinematic-editor__timeline cinematic-editor__timeline--simple">
+          <div className="cinematic-editor__timeline-heading">
+            <div>
+              <strong>Playhead</strong>
+              <span>Click or drag to choose where the next keyframe belongs.</span>
+            </div>
+            <label>
+              <span>Time</span>
+              <input
+                aria-label="Playhead time"
+                max={cameraPathRecorder.durationSeconds}
+                min="0"
+                onChange={(event) =>
+                  cameraPathRecorder.setPlayheadTimeSeconds(event.currentTarget.valueAsNumber)
+                }
+                step={1 / cameraPathRecorder.fps}
+                type="number"
+                value={round(cameraPathRecorder.playheadTimeSeconds)}
+              />
+            </label>
+          </div>
+          <div
+            className="cinematic-editor__timeline-control"
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              scrubTimeline(event);
             }}
-          />
+            onPointerMove={(event) => {
+              if (event.buttons === 1) scrubTimeline(event);
+            }}
+          >
+            <input
+              aria-label="Camera timeline"
+              max={cameraPathRecorder.durationSeconds}
+              min="0"
+              onChange={(event) =>
+                cameraPathRecorder.setPlayheadTimeSeconds(event.currentTarget.valueAsNumber)
+              }
+              step={1 / cameraPathRecorder.fps}
+              type="range"
+              value={cameraPathRecorder.playheadTimeSeconds}
+            />
+            <div aria-hidden="true" className="cinematic-editor__timeline-markers">
+              {keyframes.map((keyframe) => (
+                <span
+                  className={
+                    keyframe.id === selected?.id
+                      ? "cinematic-editor__timeline-marker cinematic-editor__timeline-marker--selected"
+                      : "cinematic-editor__timeline-marker"
+                  }
+                  key={keyframe.id}
+                  style={{
+                    left: `${toPercent(keyframe.timeSeconds, cameraPathRecorder.durationSeconds)}%`,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="cinematic-editor__timeline-labels">
+              <span>0s</span>
+              <output>{cameraPathRecorder.playheadTimeSeconds.toFixed(2)}s</output>
+              <span>{cameraPathRecorder.durationSeconds.toFixed(1)}s</span>
+            </div>
+          </div>
+          <div className="cinematic-editor__keyframe-list" aria-label="Camera keyframes">
+            {keyframes.length === 0 ? (
+              <p>Move the camera, choose a time, then add a keyframe.</p>
+            ) : (
+              keyframes.map((keyframe, index) => (
+                <button
+                  aria-pressed={keyframe.id === selected?.id}
+                  key={keyframe.id}
+                  onClick={() => cameraPathRecorder.setSelectedKeyframeId(keyframe.id)}
+                  type="button"
+                >
+                  <strong>{index + 1}</strong>
+                  <span>{keyframe.timeSeconds.toFixed(2)}s</span>
+                </button>
+              ))
+            )}
+          </div>
         </div>
 
-        <aside className="cinematic-editor__inspector">
+        <aside className="cinematic-editor__inspector cinematic-editor__inspector--pose">
           <div className="cinematic-editor__inspector-title">
-            <span>Inspector</span>
+            <span>Camera Pose</span>
             <strong>
-              {selected ? `Keyframe ${keyframes.indexOf(selected) + 1}` : "Select a keyframe"}
+              {selected ? `${selected.timeSeconds.toFixed(2)}s` : "No keyframe selected"}
             </strong>
           </div>
           {selected ? (
             <KeyframeInspector cameraPathRecorder={cameraPathRecorder} keyframe={selected} />
           ) : (
-            <p>Select a diamond on any track, then edit its camera state here.</p>
+            <p>Select a keyframe to edit its position, rotation, and lens.</p>
           )}
-          {activeSegment ? (
-            <RampInspector cameraPathRecorder={cameraPathRecorder} segment={activeSegment} />
-          ) : null}
-          <CameraOutputFramingPanel cameraPathRecorder={cameraPathRecorder} />
         </aside>
       </div>
+
       <footer className="cinematic-editor__footer">
         <span>{cameraPathRecorder.statusMessage}</span>
-        <span>
-          {cameraPathRecorder.frameCount.toLocaleString()} frames · {cameraPathRecorder.fps} FPS
-        </span>
+        <span>{keyframes.length} keyframes</span>
       </footer>
     </section>
-  );
-}
-
-function TimelineRuler({
-  durationSeconds,
-  onScrub,
-  playheadTimeSeconds,
-}: {
-  readonly durationSeconds: number;
-  readonly onScrub: (timeSeconds: number) => void;
-  readonly playheadTimeSeconds: number;
-}) {
-  const steps = Math.max(2, Math.ceil(durationSeconds));
-  return (
-    <div className="cinematic-editor__ruler">
-      <span>Time</span>
-      <button
-        className="cinematic-editor__ruler-scale"
-        onClick={(event) => onScrub(readTimeFromPointer(event, durationSeconds))}
-        type="button"
-      >
-        {Array.from({ length: steps + 1 }, (_, index) => (
-          <span
-            key={`${durationSeconds}-${index / steps}`}
-            style={{ left: `${(index / steps) * 100}%` }}
-          >
-            {index === 0 || index === steps || index % Math.max(1, Math.round(steps / 6)) === 0
-              ? `${((durationSeconds * index) / steps).toFixed(1)}s`
-              : ""}
-          </span>
-        ))}
-        <output>{playheadTimeSeconds.toFixed(2)}s</output>
-      </button>
-    </div>
-  );
-}
-
-function TimelineTrack({
-  durationSeconds,
-  keyframes,
-  label,
-  onSelect,
-  selectedKeyframeId,
-}: {
-  readonly durationSeconds: number;
-  readonly keyframes: readonly CameraKeyframe[];
-  readonly label: string;
-  readonly onSelect: (id: string) => void;
-  readonly selectedKeyframeId: string | null;
-}) {
-  return (
-    <div className="cinematic-editor__track">
-      <span>{label}</span>
-      <div className="cinematic-editor__lane">
-        {keyframes.map((keyframe) => (
-          <button
-            aria-label={`Select ${label} keyframe at ${keyframe.timeSeconds.toFixed(2)} seconds`}
-            className={`cinematic-editor__key ${keyframe.id === selectedKeyframeId ? "cinematic-editor__key--selected" : ""}`}
-            key={keyframe.id}
-            onClick={() => onSelect(keyframe.id)}
-            style={{ left: `${toPercent(keyframe.timeSeconds, durationSeconds)}%` }}
-            type="button"
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RampLane({
-  durationSeconds,
-  keyframes,
-  onSelect,
-  selectedKeyframeId,
-}: {
-  readonly durationSeconds: number;
-  readonly keyframes: readonly CameraKeyframe[];
-  readonly onSelect: (id: string) => void;
-  readonly selectedKeyframeId: string | null;
-}) {
-  return (
-    <div className="cinematic-editor__track cinematic-editor__track--ramp">
-      <span>Segment Ramp</span>
-      <div className="cinematic-editor__lane cinematic-editor__lane--ramp">
-        {keyframes.slice(0, -1).map((keyframe, index) => {
-          const next = keyframes[index + 1];
-          if (!next) return null;
-          const left = toPercent(keyframe.timeSeconds, durationSeconds);
-          const width = toPercent(next.timeSeconds - keyframe.timeSeconds, durationSeconds);
-          return (
-            <button
-              aria-label={`Edit ${RAMP_OPTIONS.find((option) => option.value === keyframe.rampToNext)?.label ?? "ramp"} segment`}
-              className={`cinematic-editor__ramp cinematic-editor__ramp--${keyframe.rampToNext} ${keyframe.id === selectedKeyframeId ? "cinematic-editor__ramp--selected" : ""}`}
-              key={keyframe.id}
-              onClick={() => onSelect(keyframe.id)}
-              style={{ left: `${left}%`, width: `${width}%` }}
-              type="button"
-            >
-              <RampGlyph mode={keyframe.rampToNext} />
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function RampGlyph({ mode }: { readonly mode: CameraPathRampMode }) {
-  const paths: Record<CameraPathRampMode, string> = {
-    continuous: "M 2 18 L 46 3",
-    easeIn: "M 2 18 C 30 18, 38 10, 46 3",
-    easeInOut: "M 2 18 C 13 18, 35 3, 46 3",
-    easeOut: "M 2 18 C 10 10, 18 3, 46 3",
-    hold: "M 2 18 L 41 18 L 46 3",
-  };
-  return (
-    <svg aria-hidden="true" viewBox="0 0 48 21">
-      <path d={paths[mode]} />
-    </svg>
   );
 }
 
 function KeyframeInspector({
   cameraPathRecorder,
   keyframe,
-}: { readonly cameraPathRecorder: CameraPathRecorderState; readonly keyframe: CameraKeyframe }) {
-  const snapshot = readCameraTrackSnapshot(keyframe);
+}: {
+  readonly cameraPathRecorder: CameraPathRecorderState;
+  readonly keyframe: CameraKeyframe;
+}) {
   const setPosition = (axis: "x" | "y" | "z", value: number) =>
     cameraPathRecorder.setKeyframeValues(keyframe.id, {
       position: { ...keyframe.position, [axis]: value },
     });
-  const setPanTilt = (axis: "pan" | "tilt", value: number) => {
-    const pan = axis === "pan" ? value : snapshot.panDegrees;
-    const tilt = axis === "tilt" ? value : snapshot.tiltDegrees;
-    cameraPathRecorder.setKeyframeValues(keyframe.id, {
-      target: targetFromPanTilt(keyframe.position, pan, tilt, snapshot.targetDistanceMeters),
-    });
-  };
+
   return (
-    <div className="cinematic-editor__fields">
+    <div className="cinematic-editor__fields cinematic-editor__fields--pose">
       <NumberField
         label="Time"
         max={cameraPathRecorder.durationSeconds}
         min={0}
         onChange={(value) => cameraPathRecorder.setKeyframeTime(keyframe.id, value)}
+        step={1 / cameraPathRecorder.fps}
         value={keyframe.timeSeconds}
       />
       <div className="cinematic-editor__field-group">
@@ -304,26 +195,36 @@ function KeyframeInspector({
         />
       </div>
       <div className="cinematic-editor__field-group">
-        <span>Orientation</span>
+        <span>Rotation</span>
         <NumberField
           label="Yaw"
-          onChange={(value) => setPanTilt("pan", value)}
-          value={snapshot.panDegrees}
+          max={180}
+          min={-180}
+          onChange={(value) =>
+            cameraPathRecorder.setKeyframeValues(keyframe.id, { yawDegrees: value })
+          }
+          value={keyframe.yawDegrees}
         />
         <NumberField
           label="Pitch"
-          onChange={(value) => setPanTilt("tilt", value)}
-          value={snapshot.tiltDegrees}
+          max={89}
+          min={-89}
+          onChange={(value) =>
+            cameraPathRecorder.setKeyframeValues(keyframe.id, { pitchDegrees: value })
+          }
+          value={keyframe.pitchDegrees}
         />
         <NumberField
           label="Roll"
+          max={180}
+          min={-180}
           onChange={(value) =>
             cameraPathRecorder.setKeyframeValues(keyframe.id, { rollDegrees: value })
           }
           value={keyframe.rollDegrees}
         />
       </div>
-      <div className="cinematic-editor__field-group">
+      <div className="cinematic-editor__field-group cinematic-editor__field-group--lens">
         <span>Lens</span>
         <NumberField
           label="FOV"
@@ -337,38 +238,11 @@ function KeyframeInspector({
       </div>
       <div className="splat-effect-transport">
         <button onClick={cameraPathRecorder.updateSelectedKeyframeFromCurrentView} type="button">
-          Update From View
+          Capture Current View
         </button>
         <button onClick={() => cameraPathRecorder.removeKeyframe(keyframe.id)} type="button">
-          Remove
+          Remove Keyframe
         </button>
-      </div>
-    </div>
-  );
-}
-
-function RampInspector({
-  cameraPathRecorder,
-  segment,
-}: { readonly cameraPathRecorder: CameraPathRecorderState; readonly segment: CameraKeyframe }) {
-  return (
-    <div className="cinematic-editor__ramp-inspector">
-      <span>Selected Segment Ramp</span>
-      <div>
-        {RAMP_OPTIONS.map((option) => (
-          <button
-            aria-pressed={segment.rampToNext === option.value}
-            className={
-              segment.rampToNext === option.value ? "cinematic-editor__ramp-option--selected" : ""
-            }
-            key={option.value}
-            onClick={() => cameraPathRecorder.setKeyframeRamp(segment.id, option.value)}
-            type="button"
-          >
-            <RampGlyph mode={option.value} />
-            <small>{option.label}</small>
-          </button>
-        ))}
       </div>
     </div>
   );
@@ -379,12 +253,14 @@ function NumberField({
   max,
   min,
   onChange,
+  step = 0.01,
   value,
 }: {
   readonly label: string;
   readonly max?: number;
   readonly min?: number;
   readonly onChange: (value: number) => void;
+  readonly step?: number;
   readonly value: number;
 }) {
   return (
@@ -394,31 +270,22 @@ function NumberField({
         max={max}
         min={min}
         onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
-        step="0.01"
+        step={step}
         type="number"
-        value={Number.isFinite(value) ? value : 0}
+        value={round(value)}
       />
     </label>
   );
 }
 
-function readActiveSegment(
-  keyframes: readonly CameraKeyframe[],
-  timeSeconds: number,
-): CameraKeyframe | null {
-  return (
-    keyframes.slice(0, -1).find((keyframe, index) => {
-      const next = keyframes[index + 1];
-      return next ? timeSeconds >= keyframe.timeSeconds && timeSeconds <= next.timeSeconds : false;
-    }) ?? null
-  );
-}
-
-function readTimeFromPointer(event: MouseEvent<HTMLElement>, durationSeconds: number): number {
-  const bounds = event.currentTarget.getBoundingClientRect();
-  return ((event.clientX - bounds.left) / Math.max(1, bounds.width)) * durationSeconds;
+function round(value: number): number {
+  return Number.isFinite(value) ? Number(value.toFixed(3)) : 0;
 }
 
 function toPercent(timeSeconds: number, durationSeconds: number): number {
   return Math.min(100, Math.max(0, (timeSeconds / Math.max(0.001, durationSeconds)) * 100));
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }

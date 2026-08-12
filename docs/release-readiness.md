@@ -66,7 +66,7 @@ The pass covered startup and three repeated phone reloads; scene switching; all 
 modes; Fractal Reveal replay and previous/next reset behavior; the featured and complete effect
 decks; Control Studio section order and focused effect editing; Displacement Reveals; morph and
 continuous displacement modes; Audio Reactivity controls without granting capture permission;
-camera keyframe creation, transform editing, and overview mode; Rendering & Perf; FPS and Input
+camera keyframe creation and explicit position/yaw/pitch/roll/FOV editing; Rendering & Perf; FPS and Input
 Monitor diagnostics; Help/Demo open order; delayed tooltips; mobile tabs, scrolling, safe-area
 placement, and horizontal overflow; canonical status labels; and absence of desktop touch controls
 and public XR launch actions. The rendered scene remained visible behind open desktop controls.

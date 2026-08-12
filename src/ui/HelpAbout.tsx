@@ -110,9 +110,9 @@ export function HelpAbout({
 
         <HelpSection title="Camera &amp; Timeline">
           <p>
-            Open Cinematic Camera, add views as keyframes, then edit timing, position, yaw, pitch,
-            roll, FOV, output framing, and preview/export settings. The editor can switch between
-            camera playback and an overview path view.
+            Open Cinematic Camera, choose a playhead time, then add a complete camera keyframe.
+            Every keyframe exposes position, yaw, pitch, roll, and FOV controls plus preview and
+            export settings.
           </p>
         </HelpSection>
 

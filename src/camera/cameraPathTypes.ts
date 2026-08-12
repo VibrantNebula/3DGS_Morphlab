@@ -36,9 +36,10 @@ export interface CameraKeyframe {
   readonly id: string;
   readonly timeSeconds: number;
   readonly position: CameraVector3;
+  readonly yawDegrees: number;
+  readonly pitchDegrees: number;
   readonly rampToNext: CameraPathRampMode;
   readonly rollDegrees: number;
-  readonly target: CameraVector3;
   readonly fovDegrees: number;
 }
 
@@ -66,7 +67,7 @@ export interface CameraPathDocument {
   readonly app: "Morph Lab";
   readonly clip: CameraPathClip;
   readonly createdAt: string;
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
 }
 
 export interface CameraPathControllerApi {
