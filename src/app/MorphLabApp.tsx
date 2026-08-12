@@ -42,6 +42,8 @@ import { useSceneAnchor } from "../sceneAnchor/useSceneAnchor";
 import { useSplatEffects } from "../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../types/scene";
 import { HelpAbout } from "../ui/HelpAbout";
+import { CinematicTimelineEditor } from "../ui/desktop/CinematicTimelineEditor";
+import { CompositionOverlay } from "../ui/desktop/CompositionOverlay";
 import { DesktopHud } from "../ui/desktop/DesktopHud";
 import { MobileHud } from "../ui/mobile/MobileHud";
 import { MobileTouchControls } from "../ui/mobile/MobileTouchControls";
@@ -495,6 +497,13 @@ export function MorphLabApp() {
           />
         </XR>
       </Canvas>
+      <CompositionOverlay
+        cinematicMode={cameraPathRecorder.isCinematicMode}
+        output={cameraPathRecorder.outputSettings}
+      />
+      {cameraPathRecorder.isCinematicMode ? (
+        <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
+      ) : null}
       {isTouchLayout ? (
         <>
           <MobileHud

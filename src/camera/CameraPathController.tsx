@@ -83,11 +83,10 @@ async function previewCameraPath({
   readonly startTimeSeconds: number;
 }) {
   const original = captureCameraPose(camera);
-  const originalRenderer = captureRendererSize(gl);
 
   try {
-    prepareOutputRenderer({ camera, clip, gl });
-    await warmUpExportRender({ camera, clip, gl, scene, startTimeSeconds });
+    applyCameraFrame(camera, clip, startTimeSeconds);
+    await updateSparkRenderers(scene, camera);
     await animateCameraPath({
       camera,
       clip,
@@ -98,7 +97,6 @@ async function previewCameraPath({
     });
   } finally {
     restoreCameraPose(camera, original);
-    restoreRendererSize(gl, originalRenderer);
   }
 }
 

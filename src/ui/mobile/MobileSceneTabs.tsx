@@ -1,5 +1,4 @@
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
-import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import { DemoModeBrowser } from "../../demo/DemoPresetPanel";
 import type { DemoPreset } from "../../demo/demoPresets";
@@ -98,166 +97,23 @@ export function CameraTab({
 }: {
   readonly cameraPathRecorder: CameraPathRecorderState;
 }) {
-  const selected =
-    cameraPathRecorder.keyframes.find(
-      (keyframe) => keyframe.id === cameraPathRecorder.selectedKeyframeId,
-    ) ??
-    cameraPathRecorder.keyframes[0] ??
-    null;
+  const output = cameraPathRecorder.outputSettings;
 
   return (
     <section className="mobile-hud__section">
-      <div className="mobile-hud__button-row mobile-hud__button-row--two">
-        <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
-          Add Keyframe
-        </button>
-        <button onClick={cameraPathRecorder.clearKeyframes} type="button">
-          Clear
-        </button>
-      </div>
-      <MobileSlider
-        label={`Playhead ${cameraPathRecorder.playheadTimeSeconds.toFixed(2)}s`}
-        max={cameraPathRecorder.durationSeconds}
-        min={0}
-        onChange={cameraPathRecorder.setPlayheadTimeSeconds}
-        step={1 / cameraPathRecorder.fps}
-        value={cameraPathRecorder.playheadTimeSeconds}
-      />
-      <MobileSlider
-        label={`Duration ${cameraPathRecorder.durationSeconds.toFixed(1)}s`}
-        max={60}
-        min={1}
-        onChange={cameraPathRecorder.setDurationSeconds}
-        step={0.5}
-        value={cameraPathRecorder.durationSeconds}
-      />
-      <label>
-        <span>Keyframe</span>
-        <select
-          onChange={(event) =>
-            cameraPathRecorder.setSelectedKeyframeId(event.currentTarget.value || null)
-          }
-          value={selected?.id ?? ""}
-        >
-          <option value="">None</option>
-          {cameraPathRecorder.keyframes.map((keyframe, index) => (
-            <option key={keyframe.id} value={keyframe.id}>
-              {index + 1}: {keyframe.timeSeconds.toFixed(1)}s
-            </option>
-          ))}
-        </select>
-      </label>
-      {selected ? (
-        <MobileCameraKeyframeFields cameraPathRecorder={cameraPathRecorder} keyframe={selected} />
-      ) : (
-        <p className="mobile-hud__note">Add a view to begin authoring a camera path.</p>
-      )}
-      <div className="mobile-hud__button-row mobile-hud__button-row--two">
-        <button
-          disabled={!cameraPathRecorder.canPreview}
-          onClick={cameraPathRecorder.preview}
-          type="button"
-        >
-          Preview
-        </button>
-        <button
-          disabled={cameraPathRecorder.keyframes.length === 0}
-          onClick={cameraPathRecorder.downloadCameraPathJson}
-          type="button"
-        >
-          Save Path
-        </button>
-      </div>
+      <button
+        className="mobile-hud__primary-action"
+        onClick={() => cameraPathRecorder.setCinematicMode(true)}
+        type="button"
+      >
+        Launch Cinematic Editor
+      </button>
+      <p className="mobile-hud__note">
+        {cameraPathRecorder.keyframes.length} keyframes · {output.aspectRatio} ·{" "}
+        {output.width.toLocaleString()} x {output.height.toLocaleString()}
+      </p>
+      <p className="mobile-hud__note">{cameraPathRecorder.statusMessage}</p>
     </section>
-  );
-}
-
-function MobileCameraKeyframeFields({
-  cameraPathRecorder,
-  keyframe,
-}: {
-  readonly cameraPathRecorder: CameraPathRecorderState;
-  readonly keyframe: CameraKeyframe;
-}) {
-  const setPosition = (axis: "x" | "y" | "z", value: number) =>
-    cameraPathRecorder.setKeyframeValues(keyframe.id, {
-      position: { ...keyframe.position, [axis]: value },
-    });
-  return (
-    <>
-      <MobileSlider
-        label={`Time ${keyframe.timeSeconds.toFixed(2)}s`}
-        max={cameraPathRecorder.durationSeconds}
-        min={0}
-        onChange={(value) => cameraPathRecorder.setKeyframeTime(keyframe.id, value)}
-        step={1 / cameraPathRecorder.fps}
-        value={keyframe.timeSeconds}
-      />
-      <MobileSlider
-        label={`X ${keyframe.position.x.toFixed(2)}`}
-        max={20}
-        min={-20}
-        onChange={(value) => setPosition("x", value)}
-        step={0.05}
-        value={keyframe.position.x}
-      />
-      <MobileSlider
-        label={`Y ${keyframe.position.y.toFixed(2)}`}
-        max={20}
-        min={-20}
-        onChange={(value) => setPosition("y", value)}
-        step={0.05}
-        value={keyframe.position.y}
-      />
-      <MobileSlider
-        label={`Z ${keyframe.position.z.toFixed(2)}`}
-        max={20}
-        min={-20}
-        onChange={(value) => setPosition("z", value)}
-        step={0.05}
-        value={keyframe.position.z}
-      />
-      <MobileSlider
-        label={`Yaw ${keyframe.yawDegrees.toFixed(0)} deg`}
-        max={180}
-        min={-180}
-        onChange={(value) =>
-          cameraPathRecorder.setKeyframeValues(keyframe.id, { yawDegrees: value })
-        }
-        step={1}
-        value={keyframe.yawDegrees}
-      />
-      <MobileSlider
-        label={`Pitch ${keyframe.pitchDegrees.toFixed(0)} deg`}
-        max={89}
-        min={-89}
-        onChange={(value) =>
-          cameraPathRecorder.setKeyframeValues(keyframe.id, { pitchDegrees: value })
-        }
-        step={1}
-        value={keyframe.pitchDegrees}
-      />
-      <MobileSlider
-        label={`Roll ${keyframe.rollDegrees.toFixed(0)} deg`}
-        max={180}
-        min={-180}
-        onChange={(value) =>
-          cameraPathRecorder.setKeyframeValues(keyframe.id, { rollDegrees: value })
-        }
-        step={1}
-        value={keyframe.rollDegrees}
-      />
-      <MobileSlider
-        label={`FOV ${keyframe.fovDegrees.toFixed(0)} deg`}
-        max={140}
-        min={10}
-        onChange={(value) =>
-          cameraPathRecorder.setKeyframeValues(keyframe.id, { fovDegrees: value })
-        }
-        step={1}
-        value={keyframe.fovDegrees}
-      />
-    </>
   );
 }
 

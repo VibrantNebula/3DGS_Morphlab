@@ -28,8 +28,6 @@ import { readFeatureCategoryTitle } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
 import { AudioReactivityPanel } from "./AudioReactivityPanel";
 import { CameraPathPanel } from "./CameraPathPanel";
-import { CinematicTimelineEditor } from "./CinematicTimelineEditor";
-import { CompositionOverlay } from "./CompositionOverlay";
 import { DisplacementRevealsPanel } from "./DisplacementRevealsPanel";
 import { MorphEffectsPanel } from "./MorphEffectsPanel";
 import { SceneAnchorPanel } from "./SceneAnchorPanel";
@@ -133,13 +131,6 @@ export function DesktopHud({
   return (
     <>
       <DesktopFpsOverlay diagnostics={performance} />
-      <CompositionOverlay
-        cinematicMode={cameraPathRecorder.isCinematicMode}
-        output={cameraPathRecorder.outputSettings}
-      />
-      {cameraPathRecorder.isCinematicMode ? (
-        <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
-      ) : null}
       <aside
         className={`desktop-hud desktop-hud--${isOpen ? "expanded" : "collapsed"} ${
           cameraPathRecorder.isCinematicMode ? "desktop-hud--cinematic-hidden" : ""

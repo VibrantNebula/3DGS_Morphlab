@@ -189,26 +189,17 @@ export function useCameraPathRecorder(
     }
 
     setIsBusy(true);
-    setStatusMessage("Preparing HQ scene preview...");
+    setStatusMessage("Playing camera preview...");
     void (async () => {
-      const restoreRenderSettings =
-        clip.exportSettings.preferHighQualitySplats && options.prepareHighQualityRender
-          ? await options.prepareHighQualityRender()
-          : undefined;
-
-      try {
-        await controller.previewPath(clip, playheadTimeSeconds);
-        setStatusMessage("Preview complete.");
-      } finally {
-        restoreRenderSettings?.();
-      }
+      await controller.previewPath(clip, playheadTimeSeconds);
+      setStatusMessage("Preview complete.");
     })()
       .catch((error: unknown) => {
         console.error("Morph Lab camera preview failed.", error);
         setStatusMessage("Camera preview failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, isBusy, keyframes.length, options.prepareHighQualityRender, playheadTimeSeconds]);
+  }, [clip, isBusy, keyframes.length, playheadTimeSeconds]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;

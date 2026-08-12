@@ -1,13 +1,30 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
-import type { CameraKeyframe } from "../../camera/cameraPathTypes";
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
+import { shouldStartCinematicPreviewFromKeyboard } from "../../camera/cameraEditorShortcuts";
+import type {
+  CameraKeyframe,
+  CameraOutputAspectRatio,
+  CameraOutputResolution,
+} from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
+
+const ASPECT_RATIO_OPTIONS: readonly CameraOutputAspectRatio[] = [
+  "16:9",
+  "9:16",
+  "1:1",
+  "4:5",
+  "5:4",
+  "4:3",
+];
+const RESOLUTION_OPTIONS: readonly CameraOutputResolution[] = ["4k", "1080p", "720p", "480p"];
 
 export function CinematicTimelineEditor({
   cameraPathRecorder,
 }: {
   readonly cameraPathRecorder: CameraPathRecorderState;
 }) {
+  const pathInputRef = useRef<HTMLInputElement | null>(null);
   const keyframes = cameraPathRecorder.keyframes;
+  const output = cameraPathRecorder.outputSettings;
   const selected =
     keyframes.find((keyframe) => keyframe.id === cameraPathRecorder.selectedKeyframeId) ?? null;
   const scrubTimeline = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -21,14 +38,63 @@ export function CinematicTimelineEditor({
     cameraPathRecorder.setPlayheadTimeSeconds(frame / cameraPathRecorder.fps);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        !shouldStartCinematicPreviewFromKeyboard({
+          canPreview: cameraPathRecorder.canPreview,
+          code: event.code,
+          target: readShortcutTarget(event.target),
+        })
+      ) {
+        return;
+      }
+      event.preventDefault();
+      cameraPathRecorder.preview();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [cameraPathRecorder.canPreview, cameraPathRecorder.preview]);
+
   return (
     <section className="cinematic-editor" aria-label="Cinematic camera editor">
+      <input
+        accept=".json,application/json"
+        aria-label="Load camera path JSON"
+        hidden
+        onChange={(event) => {
+          cameraPathRecorder.loadCameraPathFile(event.currentTarget.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+        ref={pathInputRef}
+        type="file"
+      />
       <header className="cinematic-editor__header">
         <div>
           <span className="cinematic-editor__eyebrow">Camera Path</span>
-          <h2>Cinematic Editor</h2>
+          <h2>
+            Cinematic Editor
+            <small>
+              {output.aspectRatio} · {output.width.toLocaleString()} x{" "}
+              {output.height.toLocaleString()}
+            </small>
+          </h2>
         </div>
         <div className="cinematic-editor__transport">
+          <button
+            aria-pressed={cameraPathRecorder.editorViewMode === "firstPerson"}
+            onClick={() => cameraPathRecorder.setEditorViewMode("firstPerson")}
+            type="button"
+          >
+            First Person
+          </button>
+          <button
+            aria-pressed={cameraPathRecorder.editorViewMode === "overview"}
+            onClick={() => cameraPathRecorder.setEditorViewMode("overview")}
+            type="button"
+          >
+            Third Person
+          </button>
           <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
             {selected ? "Update Keyframe" : "Add Keyframe"}
           </button>
@@ -50,10 +116,44 @@ export function CinematicTimelineEditor({
 
       <div className="cinematic-editor__body cinematic-editor__body--simple">
         <div className="cinematic-editor__timeline cinematic-editor__timeline--simple">
+          <div className="cinematic-editor__settings-row">
+            <SelectField
+              label="Aspect"
+              onChange={(value) =>
+                cameraPathRecorder.setOutputAspectRatio(value as CameraOutputAspectRatio)
+              }
+              options={ASPECT_RATIO_OPTIONS}
+              value={output.aspectRatio}
+            />
+            <SelectField
+              label="Resolution"
+              onChange={(value) =>
+                cameraPathRecorder.setOutputResolution(value as CameraOutputResolution)
+              }
+              options={RESOLUTION_OPTIONS}
+              value={output.resolution}
+            />
+            <NumberField
+              label="Duration"
+              max={60}
+              min={1}
+              onChange={cameraPathRecorder.setDurationSeconds}
+              step={0.5}
+              value={cameraPathRecorder.durationSeconds}
+            />
+            <NumberField
+              label="FPS"
+              max={60}
+              min={12}
+              onChange={cameraPathRecorder.setFps}
+              step={1}
+              value={cameraPathRecorder.fps}
+            />
+          </div>
           <div className="cinematic-editor__timeline-heading">
             <div>
-              <strong>Playhead</strong>
-              <span>Click or drag to choose where the next keyframe belongs.</span>
+              <strong>Camera Pose Track</strong>
+              <span>Click or drag the rail. Space previews while this editor is open.</span>
             </div>
             <label>
               <span>Time</span>
@@ -148,9 +248,65 @@ export function CinematicTimelineEditor({
 
       <footer className="cinematic-editor__footer">
         <span>{cameraPathRecorder.statusMessage}</span>
-        <span>{keyframes.length} keyframes</span>
+        <div className="cinematic-editor__file-actions">
+          {cameraPathRecorder.exportResult ? (
+            <a
+              download={cameraPathRecorder.exportResult.fileName}
+              href={cameraPathRecorder.exportResult.objectUrl}
+            >
+              Download ZIP
+            </a>
+          ) : null}
+          <button
+            disabled={keyframes.length === 0 || cameraPathRecorder.isBusy}
+            onClick={cameraPathRecorder.downloadCameraPathJson}
+            type="button"
+          >
+            Save JSON
+          </button>
+          <button
+            disabled={cameraPathRecorder.isBusy}
+            onClick={() => pathInputRef.current?.click()}
+            type="button"
+          >
+            Load JSON
+          </button>
+          <button
+            disabled={!cameraPathRecorder.canExport}
+            onClick={cameraPathRecorder.exportVideo}
+            type="button"
+          >
+            Export ZIP
+          </button>
+          <span>{keyframes.length} keyframes</span>
+        </div>
       </footer>
     </section>
+  );
+}
+
+function SelectField({
+  label,
+  onChange,
+  options,
+  value,
+}: {
+  readonly label: string;
+  readonly onChange: (value: string) => void;
+  readonly options: readonly string[];
+  readonly value: string;
+}) {
+  return (
+    <label>
+      <span>{label}</span>
+      <select onChange={(event) => onChange(event.currentTarget.value)} value={value}>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -288,4 +444,17 @@ function toPercent(timeSeconds: number, durationSeconds: number): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+function readShortcutTarget(target: EventTarget | null): {
+  readonly isContentEditable: boolean;
+  readonly tagName: string;
+} | null {
+  if (!(target instanceof HTMLElement)) {
+    return null;
+  }
+  return {
+    isContentEditable: target.isContentEditable,
+    tagName: target.tagName,
+  };
 }

@@ -20,13 +20,14 @@ export function CompositionOverlay({
   readonly cinematicMode?: boolean;
   readonly output: CameraOutputSettings;
 }) {
-  const bottomInsetPixels = cinematicMode ? 388 : 0;
+  const bottomInsetPixels = cinematicMode ? 320 : 0;
   const [viewportSize, setViewportSize] = useState<ViewportSize>(() =>
     readViewportSize(bottomInsetPixels),
   );
 
   useEffect(() => {
     const handleResize = () => setViewportSize(readViewportSize(bottomInsetPixels));
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [bottomInsetPixels]);

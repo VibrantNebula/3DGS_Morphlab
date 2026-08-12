@@ -4,6 +4,21 @@ Notable changes to Morph Lab are recorded here. This project uses [Semantic Vers
 
 ## Unreleased
 
+## 0.8.45 - 2026-08-12
+
+### Changed
+
+- Camera preview now plays in the live viewport instead of using the export resize and warmup path.
+- Cinematic camera authoring controls now live in the dedicated editor instead of the main Control
+  Studio and mobile Camera tab.
+- The cinematic editor uses a compact single-track layout with visible aspect, resolution, duration,
+  FPS, JSON, preview, and export controls.
+
+### Added
+
+- Spacebar starts camera preview only while the cinematic editor is open and focus is not inside a
+  form control.
+
 ## 0.8.44 - 2026-08-12
 
 ### Added
