@@ -4,6 +4,13 @@ Notable changes to Morph Lab are recorded here. This project uses [Semantic Vers
 
 ## Unreleased
 
+## 0.8.42 - 2026-08-12
+
+### Fixed
+
+- Scene-to-scene fades now affect the rendered scene without painting over Control Studio, Demo
+  Gallery, Help, or mobile controls.
+
 ## 0.8.41 - 2026-08-12
 
 ### Fixed

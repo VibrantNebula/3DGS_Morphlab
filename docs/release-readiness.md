@@ -52,7 +52,7 @@ Use the visible product UI and browser developer tools:
 
 Use `Rendering & Perf` and its optional FPS overlay for regression checks. Diagnostics are throttled runtime indicators, not a GPU profiler. During normal viewing, mounted splat assets should return to one; two are expected only while a morph owns both source and target.
 
-### Latest recorded matrix: v0.8.41
+### Latest recorded matrix: v0.8.42
 
 Validated on 2026-08-12 in the in-app Chromium browser against the local Vite server:
 
@@ -70,6 +70,8 @@ camera keyframe creation, transform editing, and overview mode; Rendering & Perf
 Monitor diagnostics; Help/Demo open order; delayed tooltips; mobile tabs, scrolling, safe-area
 placement, and horizontal overflow; canonical status labels; and absence of desktop touch controls
 and public XR launch actions. The rendered scene remained visible behind open desktop controls.
+Scene-to-scene full-black transition frames remained below every interactive desktop and mobile
+HUD surface.
 
 Live microphone/system-audio capture and webcam tracking were not granted during this pass, so
 hardware/browser permission acceptance and real signal response still require an explicit device
