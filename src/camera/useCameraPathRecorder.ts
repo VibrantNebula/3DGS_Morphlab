@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CameraTimelineQaReport, runCameraTimelineQaProtocol } from "../qa/cameraTimelineQa";
 import { findCameraKeyframeAtTime, insertCameraKeyframeAtPlayhead } from "./cameraPathAuthoring";
 import { readOutputDimensions, sortCameraKeyframes } from "./cameraPathMath";
 import {
@@ -67,6 +68,7 @@ export interface CameraPathRecorderState {
   readonly preview: () => void;
   readonly registerController: (controller: CameraPathControllerApi | null) => void;
   readonly removeKeyframe: (id: string) => void;
+  readonly runAuthoringQa: (seed?: number) => CameraTimelineQaReport;
   readonly setCompositionGuide: (key: keyof CameraCompositionGuides, value: boolean) => void;
   readonly setDurationSeconds: (durationSeconds: number) => void;
   readonly setEditorViewMode: (mode: CameraEditorViewMode) => void;
@@ -442,6 +444,29 @@ export function useCameraPathRecorder(
     setStatusMessage("Updated the selected keyframe from the current camera view.");
   }, [keyframes, selectedKeyframeId, setKeyframeValues]);
 
+  const runAuthoringQa = useCallback(
+    (seed = 12_345) => {
+      const controller = controllerRef.current;
+      if (!controller) {
+        throw new Error("Camera QA is waiting for the 3D view.");
+      }
+      const report = runCameraTimelineQaProtocol({
+        controller,
+        durationSeconds,
+        fps,
+        seed,
+      });
+      setKeyframes(report.insertedKeyframes);
+      setSelectedKeyframeId(report.updatedKeyframe.id);
+      setPlayheadTimeSecondsState(report.updatedKeyframe.timeSeconds);
+      setStatusMessage(
+        `Camera QA ${report.status}: ${report.insertedKeyframes.length} keyframes, ${report.playbackSamples.length} playback samples, ${report.aspectRatios.length} output checks.`,
+      );
+      return report;
+    },
+    [durationSeconds, fps],
+  );
+
   const setCinematicMode = useCallback((enabled: boolean) => {
     setEditorViewMode("firstPerson");
     setCinematicModeState(enabled);
@@ -477,6 +502,7 @@ export function useCameraPathRecorder(
     preview,
     registerController,
     removeKeyframe,
+    runAuthoringQa,
     setCompositionGuide,
     setDurationSeconds,
     setEditorViewMode,

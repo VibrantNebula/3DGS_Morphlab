@@ -8,7 +8,7 @@ export type CameraPathRampMode = "continuous" | "easeIn" | "easeInOut" | "easeOu
 
 export type CameraEditorViewMode = "firstPerson" | "overview";
 
-export type CameraOutputAspectRatio = "16:9" | "9:16" | "1:1" | "5:4";
+export type CameraOutputAspectRatio = "16:9" | "9:16" | "1:1" | "4:5" | "5:4" | "4:3";
 
 export type CameraOutputResolution = "4k" | "1080p" | "720p" | "480p";
 

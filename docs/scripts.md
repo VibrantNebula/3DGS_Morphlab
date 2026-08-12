@@ -15,3 +15,7 @@
 - `npm run lint`: Biome.
 - `npm run lint:fix`: Biome write fixes.
 - `npm run test`: Vitest.
+- `npm run qa:camera`: focused camera timeline, keyframe editing, playback, and output-framing
+  tests.
+- Browser camera QA: run `npm run dev`, open the app with `?qa=1`, then call
+  `window.__MORPH_LAB_QA__.camera.runTimelineAuthoringQa()` from the browser automation console.

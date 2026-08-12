@@ -24,6 +24,7 @@ import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
 import { usePerformanceDiagnostics } from "../performance/usePerformanceDiagnostics";
+import { useMorphLabQaBridge } from "../qa/useMorphLabQaBridge";
 import { AudioAnalysisDriver } from "../rendering/AudioAnalysisDriver";
 import { MorphEffectDebug } from "../rendering/MorphEffectDebug";
 import { MorphEffectTimelineDriver } from "../rendering/MorphEffectTimelineDriver";
@@ -117,6 +118,10 @@ export function MorphLabApp() {
   }, [performanceDiagnostics, waitForNextSceneReady]);
   const cameraPathRecorder = useCameraPathRecorder({
     prepareHighQualityRender: prepareHighQualityCameraExport,
+  });
+  useMorphLabQaBridge({
+    appVersion: environment.appVersion,
+    cameraPathRecorder,
   });
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();

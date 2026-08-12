@@ -1,7 +1,14 @@
 import type { CameraOutputAspectRatio, CameraOutputResolution } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 
-const ASPECT_RATIO_OPTIONS: readonly CameraOutputAspectRatio[] = ["16:9", "9:16", "1:1", "5:4"];
+const ASPECT_RATIO_OPTIONS: readonly CameraOutputAspectRatio[] = [
+  "16:9",
+  "9:16",
+  "1:1",
+  "4:5",
+  "5:4",
+  "4:3",
+];
 const RESOLUTION_OPTIONS: readonly CameraOutputResolution[] = ["4k", "1080p", "720p", "480p"];
 
 export function CameraOutputFramingPanel({

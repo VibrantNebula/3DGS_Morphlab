@@ -4,6 +4,18 @@ Notable changes to Morph Lab are recorded here. This project uses [Semantic Vers
 
 ## Unreleased
 
+## 0.8.44 - 2026-08-12
+
+### Added
+
+- Added an opt-in `?qa=1` browser QA bridge for deterministic camera timeline authoring checks.
+- Added third-person selected-keyframe transform handles for camera path overview mode.
+- Added `4:5` and `4:3` camera output framing presets.
+
+### Changed
+
+- Documented the repeatable camera/timeline and aspect-ratio QA workflow for contributors.
+
 ## 0.8.43 - 2026-08-12
 
 ### Changed

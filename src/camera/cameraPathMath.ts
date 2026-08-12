@@ -17,6 +17,8 @@ export interface InterpolatedCameraFrame {
 
 const ASPECT_RATIOS: Record<CameraOutputAspectRatio, number> = {
   "1:1": 1,
+  "4:3": 4 / 3,
+  "4:5": 4 / 5,
   "5:4": 5 / 4,
   "9:16": 9 / 16,
   "16:9": 16 / 9,

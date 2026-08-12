@@ -50,6 +50,9 @@ npm run build
 
 Also run `npm run build:vercel` when changing scene catalogs, asset selection, environment handling, or deployment documentation. Manually exercise the affected browser workflow with assets you are authorized to use.
 
+Camera/timeline changes should also follow [docs/qa-testing.md](./docs/qa-testing.md), including
+the `?qa=1` browser bridge when the change affects live camera authoring or playback.
+
 GitHub Actions runs install, typecheck, lint, tests, and the production build on pull requests and pushes. A pull request should not be merged while a required check is failing. If a check is unrelated or flaky, describe the evidence in the pull request instead of bypassing it silently.
 
 ## Pull Requests

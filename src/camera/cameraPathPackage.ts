@@ -16,7 +16,14 @@ import { createZipBlob } from "./zipWriter";
 const CAMERA_PATH_ENTRY_NAME = "camera-path.json";
 const ZIP_MIME_TYPE = "application/zip";
 
-const ASPECT_RATIOS: readonly CameraOutputAspectRatio[] = ["16:9", "9:16", "1:1", "5:4"];
+const ASPECT_RATIOS: readonly CameraOutputAspectRatio[] = [
+  "16:9",
+  "9:16",
+  "1:1",
+  "4:5",
+  "5:4",
+  "4:3",
+];
 const RESOLUTIONS: readonly CameraOutputResolution[] = ["4k", "1080p", "720p", "480p"];
 const RAMP_MODES: readonly CameraPathRampMode[] = [
   "continuous",

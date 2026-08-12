@@ -86,5 +86,8 @@ describe("cameraPathMath", () => {
     expect(readOutputDimensions("16:9", "1080p")).toEqual({ height: 1080, width: 1920 });
     expect(readOutputDimensions("9:16", "1080p")).toEqual({ height: 1920, width: 1080 });
     expect(readOutputDimensions("1:1", "720p")).toEqual({ height: 1280, width: 1280 });
+    expect(readOutputDimensions("4:5", "1080p")).toEqual({ height: 1920, width: 1536 });
+    expect(readOutputDimensions("5:4", "1080p")).toEqual({ height: 1536, width: 1920 });
+    expect(readOutputDimensions("4:3", "720p")).toEqual({ height: 960, width: 1280 });
   });
 });

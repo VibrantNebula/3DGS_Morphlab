@@ -85,6 +85,7 @@ prerequisite and failure behavior is documented in [Setup](./docs/setup.md#verce
 - [Integration guide](./docs/integration.md)
 - [Architecture](./docs/architecture.md)
 - [Release readiness](./docs/release-readiness.md)
+- [QA testing](./docs/qa-testing.md)
 - [Contributing](./CONTRIBUTING.md)
 - [Release process](./RELEASING.md)
 - [Security policy](./SECURITY.md)
