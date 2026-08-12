@@ -16,13 +16,13 @@ const environment: AppEnvironment = {
 };
 
 describe("UI accessibility surfaces", () => {
-  it("exposes Help as a labelled modal dialog", () => {
+  it("exposes Help as a labelled dialog without making sibling launchers inert", () => {
     const markup = renderToStaticMarkup(
       <HelpAbout environment={environment} onOpenChange={vi.fn()} open />,
     );
 
     expect(markup).toContain('<dialog aria-labelledby="');
-    expect(markup).toContain('aria-modal="true"');
+    expect(markup).not.toContain("aria-modal");
     expect(markup).toContain('aria-label="Close Help and About"');
     expect(markup).toContain("Morph Lab vtest");
   });

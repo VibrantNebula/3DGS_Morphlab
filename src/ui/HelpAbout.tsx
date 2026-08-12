@@ -27,7 +27,7 @@ export function HelpAbout({
     if (open) {
       returnFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : triggerRef.current;
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) dialog.show();
       closeButtonRef.current?.focus();
       return;
     }
@@ -61,7 +61,6 @@ export function HelpAbout({
       </button>
       <dialog
         aria-labelledby={titleId}
-        aria-modal="true"
         className="help-about__panel"
         onCancel={(event) => {
           event.preventDefault();

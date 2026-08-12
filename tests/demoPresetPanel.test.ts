@@ -1,9 +1,30 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { DemoPresetButton } from "../src/demo/DemoPresetButton";
 import { applyMorphDemoCycle, applyMorphDemoSelection } from "../src/demo/DemoPresetPanel";
+import { DEMO_PRESETS } from "../src/demo/demoPresets";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "../src/morphEffects/morphEffectDefaults";
 import type { MorphEffectsState } from "../src/morphEffects/morphEffectTypes";
 
 describe("DemoPresetPanel", () => {
+  it("keeps delayed tooltip content out of the tree until it opens", () => {
+    const preset = DEMO_PRESETS[0];
+    expect(preset).toBeDefined();
+    if (!preset) return;
+
+    const hiddenMarkup = renderToStaticMarkup(
+      createElement(DemoPresetButton, { onApply: vi.fn(), preset, tooltipOpen: false }),
+    );
+    const openMarkup = renderToStaticMarkup(
+      createElement(DemoPresetButton, { onApply: vi.fn(), preset, tooltipOpen: true }),
+    );
+
+    expect(hiddenMarkup).not.toContain('role="tooltip"');
+    expect(openMarkup).toContain('role="tooltip"');
+    expect(openMarkup).toContain(preset.description);
+  });
+
   it("restarts Fractal Reveal demo cycles from black at zero progress", () => {
     const calls: string[] = [];
     const morphEffects = createMorphEffectsRecorder(calls);

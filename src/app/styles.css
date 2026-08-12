@@ -604,10 +604,6 @@ canvas {
   transform-origin: center;
 }
 
-.help-about__panel::backdrop {
-  background: rgb(2 5 8 / 72%);
-}
-
 .help-about__header {
   position: sticky;
   top: -18px;
@@ -2589,12 +2585,15 @@ canvas {
   }
 
   .help-about__panel {
+    top: max(72px, calc(env(safe-area-inset-top) + 64px));
+    bottom: max(12px, env(safe-area-inset-bottom));
     width: min(520px, calc(100vw - 24px));
     max-height: calc(
       100dvh -
-      max(12px, env(safe-area-inset-top)) -
+      max(72px, calc(env(safe-area-inset-top) + 64px)) -
       max(12px, env(safe-area-inset-bottom))
     );
+    margin: 0 auto;
     border-radius: 8px;
   }
 

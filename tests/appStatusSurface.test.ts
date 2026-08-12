@@ -17,6 +17,19 @@ describe("AppStatusSurface", () => {
     ).toBe("Girih Tiles · Fractal Reveal · Playing · 42%");
   });
 
+  it("uses the product label for internally named reveal masks", () => {
+    expect(
+      readMorphStatusChip({
+        ...DEFAULT_MORPH_EFFECT_SETTINGS,
+        enabled: true,
+        maskMode: "serpentLattice",
+        playbackMode: "manual",
+        progress: 1,
+        sourceMode: "black",
+      })?.label,
+    ).toBe("Ribbon Lattice · Fractal Reveal · 100%");
+  });
+
   it("labels Displacement Reveal playback as a distinct top-level mode", () => {
     expect(
       readSplatStatusChip({

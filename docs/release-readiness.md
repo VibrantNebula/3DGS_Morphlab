@@ -52,6 +52,30 @@ Use the visible product UI and browser developer tools:
 
 Use `Rendering & Perf` and its optional FPS overlay for regression checks. Diagnostics are throttled runtime indicators, not a GPU profiler. During normal viewing, mounted splat assets should return to one; two are expected only while a morph owns both source and target.
 
+### Latest recorded matrix: v0.8.41
+
+Validated on 2026-08-12 in the in-app Chromium browser against the local Vite server:
+
+| Surface | Viewport | Result |
+| --- | --- | --- |
+| Desktop web | 1280 x 720 | Passed |
+| Phone portrait | 390 x 844 | Passed |
+| Phone landscape | 844 x 390 | Passed |
+
+The pass covered startup and three repeated phone reloads; scene switching; all eight Demo Gallery
+modes; Fractal Reveal replay and previous/next reset behavior; the featured and complete effect
+decks; Control Studio section order and focused effect editing; Displacement Reveals; morph and
+continuous displacement modes; Audio Reactivity controls without granting capture permission;
+camera keyframe creation, transform editing, and overview mode; Rendering & Perf; FPS and Input
+Monitor diagnostics; Help/Demo open order; delayed tooltips; mobile tabs, scrolling, safe-area
+placement, and horizontal overflow; canonical status labels; and absence of desktop touch controls
+and public XR launch actions. The rendered scene remained visible behind open desktop controls.
+
+Live microphone/system-audio capture and webcam tracking were not granted during this pass, so
+hardware/browser permission acceptance and real signal response still require an explicit device
+test. The initial production bundle remains about 6.7 MB and Vite reports its existing chunk-size
+warning; this is a performance follow-up, not a build failure.
+
 ## Version and Release Consistency
 
 Before tagging:

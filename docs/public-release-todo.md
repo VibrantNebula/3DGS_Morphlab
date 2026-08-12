@@ -55,7 +55,7 @@ information or an external action that cannot be completed safely from the repos
   release instructions.
 - [x] Remove stale XR, Quest, hackathon, and version-specific copy from the active desktop/mobile v1 docs.
 - [ ] Split deferred XR and other optional tooling out of the initial web bundle after profiling.
-- [ ] Run the complete desktop and mobile browser matrix and record the result in
+- [x] Run the complete desktop and mobile browser matrix and record the result in
   [Release Readiness](./release-readiness.md).
 
 ## Post-blocker engineering backlog
@@ -66,7 +66,7 @@ information or an external action that cannot be completed safely from the repos
   analyzes the captured audio track.
 - [ ] Give the authored startup reveal a reduced-motion path and avoid driving React state on a
   fixed 40 ms interval when a frame-local timeline can provide the same result.
-- [ ] Keep delayed demo tooltips out of the accessibility tree while hidden and ensure scrolling
+- [x] Keep delayed demo tooltips out of the accessibility tree while hidden and ensure scrolling
   containers cannot clip the visible description.
 - [ ] Extract the renderer-neutral field and envelope contract from the large Spark/Dyno modifier
   into a smaller reusable module after the current conformance fixtures establish behavior.

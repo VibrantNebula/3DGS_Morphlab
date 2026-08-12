@@ -33,9 +33,11 @@ export function DemoPresetButton({
       >
         {preset.label}
       </button>
-      <span className="demo-preset-button__tooltip" id={tooltipId} role="tooltip">
-        {preset.description}
-      </span>
+      {tooltipOpen ? (
+        <span className="demo-preset-button__tooltip" id={tooltipId} role="tooltip">
+          {preset.description}
+        </span>
+      ) : null}
     </div>
   );
 }

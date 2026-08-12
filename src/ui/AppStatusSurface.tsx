@@ -2,6 +2,7 @@ import { readAudioReactiveEffectLabel } from "../audio/audioReactiveCopy";
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import { useAudioReactiveSnapshot } from "../audio/useAudioReactivity";
 import type { CameraPathRecorderState } from "../camera/useCameraPathRecorder";
+import { readDemoEffectLabel } from "../demo/demoEffectDecks";
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
 import type { SplatEffectMode, SplatEffectsState } from "../splatEffects/splatEffectTypes";
@@ -174,7 +175,7 @@ export function readMorphStatusChip(settings: MorphEffectSettings): StatusChip |
     return null;
   }
 
-  const pattern = formatModeLabel(settings.maskMode);
+  const pattern = readDemoEffectLabel(settings.maskMode);
   const progress = formatPercent(settings.progress);
 
   if (settings.sourceMode === "black") {

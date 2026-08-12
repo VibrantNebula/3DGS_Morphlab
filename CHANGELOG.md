@@ -4,6 +4,15 @@ Notable changes to Morph Lab are recorded here. This project uses [Semantic Vers
 
 ## Unreleased
 
+## 0.8.41 - 2026-08-12
+
+### Fixed
+
+- Help remains viewport-safe while allowing Demo Gallery to replace it directly; Help and Demo are
+  again mutually exclusive and mutually reachable.
+- The live status surface uses the canonical Ribbon Lattice label instead of its internal shader ID.
+- Demo descriptions enter the accessibility tree only after the intentional two-second tooltip delay.
+
 ## 0.8.40 - 2026-08-12
 
 ### Added
