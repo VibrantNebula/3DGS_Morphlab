@@ -1,4 +1,9 @@
 import type { ReactNode } from "react";
+import {
+  SYSTEM_AUDIO_CAPTURE_GUIDANCE,
+  readAudioSignalLabel,
+  readAudioSignalWarning,
+} from "../../audio/audioCaptureUi";
 import type {
   AudioFrequencyBand,
   AudioReactiveEffectMode,
@@ -32,12 +37,13 @@ const BAND_OPTIONS: readonly { readonly label: string; readonly value: AudioFreq
 export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivityState }) {
   const settings = audio.settings;
   const snapshot = useAudioReactiveSnapshot(audio);
+  const signalWarning = readAudioSignalWarning(audio.captureSource, audio.signalStatus);
 
   return (
     <div className="perf-panel__settings" aria-label="Audio reactivity settings">
       <p className="perf-panel__note">
         Live Web Audio analysis drives splat centers and opacity in the existing GPU modifier.
-        Palette tint is optional. System audio availability depends on the browser share picker.
+        Palette tint is optional. {SYSTEM_AUDIO_CAPTURE_GUIDANCE}
       </p>
       <ToggleStatusLabel enabled={settings.enabled}>
         <input
@@ -62,12 +68,14 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
       <dl className="perf-panel__metrics">
         <Metric label="Status" value={audio.status} />
         <Metric label="Source" value={formatSource(audio.captureSource)} />
+        <Metric label="Signal" value={readAudioSignalLabel(audio.signalStatus)} />
         <Metric label="Bass" value={formatLevel(snapshot.bass)} />
         <Metric label="Mid" value={formatLevel(snapshot.mid)} />
         <Metric label="Treble" value={formatLevel(snapshot.treble)} />
         <Metric label="Peak" value={formatLevel(snapshot.peak)} />
       </dl>
       {audio.errorMessage ? <p className="perf-panel__warning">{audio.errorMessage}</p> : null}
+      {signalWarning ? <p className="perf-panel__warning">{signalWarning}</p> : null}
 
       <label className="desktop-hud__select-label" htmlFor="audio-effect-mode">
         Audio Effect

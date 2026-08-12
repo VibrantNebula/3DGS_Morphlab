@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalSnapshotStore, useExternalSnapshot } from "../services/ExternalSnapshotStore";
 import { AudioAnalysisEngine } from "./AudioAnalysisEngine";
-import { AUDIO_UI_REFRESH_MS, DEFAULT_AUDIO_REACTIVE_SETTINGS } from "./audioReactiveDefaults";
+import {
+  AUDIO_SIGNAL_DETECTION_THRESHOLD,
+  AUDIO_SIGNAL_SILENCE_DELAY_MS,
+  AUDIO_UI_REFRESH_MS,
+  DEFAULT_AUDIO_REACTIVE_SETTINGS,
+} from "./audioReactiveDefaults";
+import { classifyAudioSignal } from "./audioReactiveMath";
 import type {
   AudioCaptureSource,
   AudioCaptureStatus,
   AudioReactiveSettings,
   AudioReactiveSnapshot,
   AudioReactivityState,
+  AudioSignalStatus,
 } from "./audioReactiveTypes";
 
 const SILENT_SNAPSHOT: AudioReactiveSnapshot = { bass: 0, full: 0, mid: 0, peak: 0, treble: 0 };
@@ -19,6 +26,9 @@ export function useAudioReactivity(): AudioReactivityState {
   }
   const engine = engineRef.current;
   const captureRequestIdRef = useRef(0);
+  const captureStartedAtMsRef = useRef(0);
+  const lastSignalAtMsRef = useRef<number | null>(null);
+  const signalStatusRef = useRef<AudioSignalStatus>("idle");
   const settingsRef = useRef<AudioReactiveSettings>(DEFAULT_AUDIO_REACTIVE_SETTINGS);
   const snapshotStoreRef = useRef(new ExternalSnapshotStore(SILENT_SNAPSHOT));
   const lastUiRefreshMsRef = useRef(0);
@@ -26,6 +36,13 @@ export function useAudioReactivity(): AudioReactivityState {
   const [status, setStatus] = useState<AudioCaptureStatus>("idle");
   const [captureSource, setCaptureSource] = useState<AudioCaptureSource>("none");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [signalStatus, setSignalStatus] = useState<AudioSignalStatus>("idle");
+
+  const updateSignalStatus = useCallback((next: AudioSignalStatus) => {
+    if (signalStatusRef.current === next) return;
+    signalStatusRef.current = next;
+    setSignalStatus(next);
+  }, []);
 
   const setSetting = useCallback(
     <Field extends keyof AudioReactiveSettings>(
@@ -49,14 +66,18 @@ export function useAudioReactivity(): AudioReactivityState {
     setStatus("idle");
     setErrorMessage(null);
     setEnabled(false);
+    lastSignalAtMsRef.current = null;
+    updateSignalStatus("idle");
     snapshotStoreRef.current.update(SILENT_SNAPSHOT);
-  }, [engine, setEnabled]);
+  }, [engine, setEnabled, updateSignalStatus]);
   const start = useCallback(
     async (source: Exclude<AudioCaptureSource, "none">) => {
       const requestId = captureRequestIdRef.current + 1;
       captureRequestIdRef.current = requestId;
       setStatus("requesting");
       setErrorMessage(null);
+      lastSignalAtMsRef.current = null;
+      updateSignalStatus("waiting");
       try {
         await engine.start(source);
         if (requestId !== captureRequestIdRef.current) {
@@ -65,6 +86,7 @@ export function useAudioReactivity(): AudioReactivityState {
         setCaptureSource(source);
         setStatus("active");
         setEnabled(true);
+        captureStartedAtMsRef.current = performance.now();
       } catch (error) {
         if (requestId !== captureRequestIdRef.current) {
           return;
@@ -77,9 +99,10 @@ export function useAudioReactivity(): AudioReactivityState {
         );
         setErrorMessage(readCaptureError(error));
         setEnabled(false);
+        updateSignalStatus("idle");
       }
     },
-    [engine, setEnabled],
+    [engine, setEnabled, updateSignalStatus],
   );
   const sampleFrame = useCallback(
     (nowMs: number) => {
@@ -88,10 +111,26 @@ export function useAudioReactivity(): AudioReactivityState {
         setCaptureSource("none");
         setStatus("idle");
         setEnabled(false);
+        lastSignalAtMsRef.current = null;
+        updateSignalStatus("idle");
         snapshotStoreRef.current.update(SILENT_SNAPSHOT);
         return;
       }
       const frame = engine.sample(nowMs, settingsRef.current);
+      const level = Math.max(frame.bass, frame.full, frame.mid, frame.peak, frame.treble);
+      if (level >= AUDIO_SIGNAL_DETECTION_THRESHOLD) {
+        lastSignalAtMsRef.current = nowMs;
+      }
+      updateSignalStatus(
+        classifyAudioSignal({
+          captureStartedAtMs: captureStartedAtMsRef.current,
+          lastSignalAtMs: lastSignalAtMsRef.current,
+          level,
+          nowMs,
+          silenceDelayMs: AUDIO_SIGNAL_SILENCE_DELAY_MS,
+          threshold: AUDIO_SIGNAL_DETECTION_THRESHOLD,
+        }),
+      );
       if (nowMs - lastUiRefreshMsRef.current < AUDIO_UI_REFRESH_MS) {
         return;
       }
@@ -104,7 +143,7 @@ export function useAudioReactivity(): AudioReactivityState {
         treble: frame.treble,
       });
     },
-    [engine, setEnabled],
+    [engine, setEnabled, updateSignalStatus],
   );
   const getFrame = useCallback(() => engine.getFrame(), [engine]);
 
@@ -117,6 +156,7 @@ export function useAudioReactivity(): AudioReactivityState {
       getFrame,
       sampleFrame,
       settings,
+      signalStatus,
       setEnabled,
       setSetting,
       snapshotStore: snapshotStoreRef.current,
@@ -133,6 +173,7 @@ export function useAudioReactivity(): AudioReactivityState {
       setEnabled,
       setSetting,
       settings,
+      signalStatus,
       start,
       status,
       stop,

@@ -1,3 +1,4 @@
+import { readAudioSignalLabel, readAudioSignalWarning } from "../../audio/audioCaptureUi";
 import type { AudioReactiveEffectMode, AudioReactivityState } from "../../audio/audioReactiveTypes";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
@@ -35,6 +36,7 @@ const AUDIO_EFFECT_OPTIONS: readonly {
 
 export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
   const settings = audio.settings;
+  const signalWarning = readAudioSignalWarning(audio.captureSource, audio.signalStatus);
   return (
     <section className="mobile-hud__section">
       <label
@@ -58,10 +60,11 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
       </div>
       <p className="mobile-hud__note">
         {audio.status === "active"
-          ? `${audio.captureSource === "microphone" ? "Microphone" : "System audio"} is driving the scene.`
+          ? `${audio.captureSource === "microphone" ? "Microphone" : "System audio"} connected · ${readAudioSignalLabel(audio.signalStatus)}`
           : "Choose an audio source to drive the scene."}
       </p>
       {audio.errorMessage ? <p className="mobile-hud__warning">{audio.errorMessage}</p> : null}
+      {signalWarning ? <p className="mobile-hud__warning">{signalWarning}</p> : null}
       <label>
         <span>Audio Effect</span>
         <select

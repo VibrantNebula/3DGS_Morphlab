@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_AUDIO_REACTIVE_SETTINGS } from "../src/audio/audioReactiveDefaults";
 import {
+  classifyAudioSignal,
   readFrequencyRangeAverage,
   smoothAudioLevel,
   writeLogSpectrum,
@@ -36,5 +37,21 @@ describe("audioReactiveMath", () => {
 
   it("keeps audio-reactive displacement color neutral by default", () => {
     expect(DEFAULT_AUDIO_REACTIVE_SETTINGS.colorIntensity).toBe(0);
+  });
+
+  it("distinguishes an arriving signal from a connected but silent stream", () => {
+    const common = {
+      captureStartedAtMs: 1_000,
+      lastSignalAtMs: null,
+      silenceDelayMs: 2_500,
+      threshold: 0.005,
+    };
+
+    expect(classifyAudioSignal({ ...common, level: 0, nowMs: 3_000 })).toBe("waiting");
+    expect(classifyAudioSignal({ ...common, level: 0, nowMs: 3_500 })).toBe("silent");
+    expect(classifyAudioSignal({ ...common, level: 0.02, nowMs: 3_500 })).toBe("receiving");
+    expect(classifyAudioSignal({ ...common, lastSignalAtMs: 3_000, level: 0, nowMs: 4_000 })).toBe(
+      "waiting",
+    );
   });
 });

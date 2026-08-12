@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { readAudioSignalLabel, readAudioSignalWarning } from "../audio/audioCaptureUi";
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
@@ -332,9 +333,13 @@ function AudioDemoControls({
   readonly onRetry: () => void;
 }) {
   const settings = audioReactivity.settings;
+  const signalWarning = readAudioSignalWarning(
+    audioReactivity.captureSource,
+    audioReactivity.signalStatus,
+  );
   const captureLabel =
     audioReactivity.status === "active"
-      ? `${audioReactivity.captureSource === "microphone" ? "Microphone" : "System audio"} active`
+      ? readAudioSignalLabel(audioReactivity.signalStatus)
       : audioReactivity.status === "requesting"
         ? "Waiting for audio access"
         : "Choose an audio source";
@@ -386,9 +391,19 @@ function AudioDemoControls({
       {audioReactivity.errorMessage ? (
         <p className="demo-presets__audio-status">{audioReactivity.errorMessage}</p>
       ) : null}
+      {signalWarning ? <p className="demo-presets__audio-status">{signalWarning}</p> : null}
       <div className="demo-presets__utility-actions">
-        <button onClick={onRetry} type="button">
-          Retry microphone
+        <button
+          onClick={() =>
+            audioReactivity.captureSource === "system"
+              ? void audioReactivity.startSystemAudio()
+              : onRetry()
+          }
+          type="button"
+        >
+          {audioReactivity.captureSource === "system"
+            ? "Choose system source again"
+            : "Retry microphone"}
         </button>
         <DemoDetailsButton onOpenDetails={onOpenDetails} />
       </div>

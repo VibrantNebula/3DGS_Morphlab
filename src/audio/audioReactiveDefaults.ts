@@ -5,6 +5,8 @@ export const AUDIO_SPECTRUM_BIN_COUNT = 16;
 export const AUDIO_UI_REFRESH_MS = 100;
 export const AUDIO_MIN_DECIBELS = -90;
 export const AUDIO_MAX_DECIBELS = -10;
+export const AUDIO_SIGNAL_DETECTION_THRESHOLD = 0.005;
+export const AUDIO_SIGNAL_SILENCE_DELAY_MS = 2_500;
 
 export const DEFAULT_AUDIO_REACTIVE_SETTINGS: AudioReactiveSettings = {
   attack: 0.72,

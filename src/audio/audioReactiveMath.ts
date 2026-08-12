@@ -3,6 +3,26 @@ export interface FrequencyRange {
   readonly minHz: number;
 }
 
+export function classifyAudioSignal({
+  captureStartedAtMs,
+  lastSignalAtMs,
+  level,
+  nowMs,
+  silenceDelayMs,
+  threshold,
+}: {
+  readonly captureStartedAtMs: number;
+  readonly lastSignalAtMs: number | null;
+  readonly level: number;
+  readonly nowMs: number;
+  readonly silenceDelayMs: number;
+  readonly threshold: number;
+}): "receiving" | "silent" | "waiting" {
+  if (level >= threshold) return "receiving";
+  const silenceStartedAtMs = lastSignalAtMs ?? captureStartedAtMs;
+  return nowMs - silenceStartedAtMs >= silenceDelayMs ? "silent" : "waiting";
+}
+
 export const AUDIO_FREQUENCY_RANGES = {
   bass: { maxHz: 250, minHz: 20 },
   full: { maxHz: 12_000, minHz: 20 },

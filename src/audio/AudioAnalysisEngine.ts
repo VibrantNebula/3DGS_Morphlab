@@ -18,6 +18,29 @@ import type {
 
 const FFT_SIZE = 1024;
 
+type SystemAudioTrackConstraints = MediaTrackConstraints & {
+  readonly suppressLocalAudioPlayback?: boolean;
+};
+
+type SystemAudioDisplayOptions = Omit<DisplayMediaStreamOptions, "audio"> & {
+  readonly audio?: boolean | SystemAudioTrackConstraints;
+  readonly preferCurrentTab?: boolean;
+  readonly surfaceSwitching?: "exclude" | "include";
+  readonly systemAudio?: "exclude" | "include";
+  readonly windowAudio?: "exclude" | "system" | "window";
+};
+
+export function createSystemAudioCaptureOptions(): SystemAudioDisplayOptions {
+  return {
+    audio: { suppressLocalAudioPlayback: false },
+    preferCurrentTab: false,
+    surfaceSwitching: "include",
+    systemAudio: "include",
+    video: { displaySurface: "browser" },
+    windowAudio: "system",
+  };
+}
+
 export class AudioAnalysisEngine {
   private analyser: AnalyserNode | null = null;
   private context: AudioContext | null = null;
@@ -190,11 +213,7 @@ async function requestAudioStream(
   if (!navigator.mediaDevices.getDisplayMedia) {
     throw new Error("System audio capture is not supported by this browser.");
   }
-  const stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true });
-  for (const videoTrack of stream.getVideoTracks()) {
-    videoTrack.stop();
-    stream.removeTrack(videoTrack);
-  }
+  const stream = await navigator.mediaDevices.getDisplayMedia(createSystemAudioCaptureOptions());
   if (stream.getAudioTracks().length === 0) {
     for (const track of stream.getTracks()) {
       track.stop();

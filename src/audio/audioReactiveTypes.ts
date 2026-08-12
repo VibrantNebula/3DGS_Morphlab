@@ -2,6 +2,7 @@ import type { ExternalSnapshotStore } from "../services/ExternalSnapshotStore";
 
 export type AudioCaptureSource = "microphone" | "none" | "system";
 export type AudioCaptureStatus = "active" | "error" | "idle" | "requesting" | "unsupported";
+export type AudioSignalStatus = "idle" | "receiving" | "silent" | "waiting";
 export type AudioFrequencyBand = "bass" | "full" | "mid" | "treble";
 export type AudioReactiveEffectMode =
   | "cymaticsRipple"
@@ -55,6 +56,7 @@ export interface AudioReactivityState {
   readonly getFrame: () => AudioReactiveFrame;
   readonly sampleFrame: (nowMs: number) => void;
   readonly settings: AudioReactiveSettings;
+  readonly signalStatus: AudioSignalStatus;
   readonly setEnabled: (enabled: boolean) => void;
   readonly setSetting: <Field extends keyof AudioReactiveSettings>(
     field: Field,
