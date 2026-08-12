@@ -18,7 +18,14 @@ import type {
   AudioSignalStatus,
 } from "./audioReactiveTypes";
 
-const SILENT_SNAPSHOT: AudioReactiveSnapshot = { bass: 0, full: 0, mid: 0, peak: 0, treble: 0 };
+const SILENT_SNAPSHOT: AudioReactiveSnapshot = {
+  bass: 0,
+  full: 0,
+  mid: 0,
+  peak: 0,
+  transient: 0,
+  treble: 0,
+};
 
 export function useAudioReactivity(): AudioReactivityState {
   const engineRef = useRef<AudioAnalysisEngine | null>(null);
@@ -144,6 +151,7 @@ export function useAudioReactivity(): AudioReactivityState {
         full: frame.full,
         mid: frame.mid,
         peak: frame.peak,
+        transient: frame.transient,
         treble: frame.treble,
       });
     },

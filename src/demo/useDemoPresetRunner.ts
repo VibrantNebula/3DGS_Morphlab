@@ -224,6 +224,7 @@ function applyAudioSettings(audioReactivity: AudioReactivityState, preset: DemoP
   audioReactivity.setSetting("displacementMeters", preset.audio.displacementMeters);
   audioReactivity.setSetting("effectMode", preset.audio.effectMode);
   audioReactivity.setSetting("inputGain", preset.audio.inputGain);
+  audioReactivity.setSetting("punch", preset.audio.punch);
   audioReactivity.setSetting("radiusMeters", preset.audio.radiusMeters);
   audioReactivity.setSetting("rippleFrequency", preset.audio.rippleFrequency);
   audioReactivity.setSetting("rippleSpeed", preset.audio.rippleSpeed);

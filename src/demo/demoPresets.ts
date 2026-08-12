@@ -37,6 +37,7 @@ export interface DemoPreset {
     | "displacementMeters"
     | "effectMode"
     | "inputGain"
+    | "punch"
     | "radiusMeters"
     | "rippleFrequency"
     | "rippleSpeed"
@@ -355,9 +356,10 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     audio: {
       band: "full",
       colorIntensity: 0,
-      displacementMeters: 0.45,
+      displacementMeters: 0.9,
       effectMode: "cymaticsRipple",
-      inputGain: 1.6,
+      inputGain: 1.8,
+      punch: 1.35,
       radiusMeters: LOCAL_EFFECT_RADIUS_DEFAULT_METERS,
       rippleFrequency: 3.5,
       rippleSpeed: 1.4,

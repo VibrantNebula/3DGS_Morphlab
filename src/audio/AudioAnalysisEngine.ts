@@ -6,7 +6,9 @@ import {
 } from "./audioReactiveDefaults";
 import {
   AUDIO_FREQUENCY_RANGES,
-  readFrequencyRangeAverage,
+  readFrequencyRangeEnergy,
+  readTransientTarget,
+  shapeAudioEnergy,
   smoothAudioLevel,
   writeLogSpectrum,
 } from "./audioReactiveMath";
@@ -91,60 +93,76 @@ export class AudioAnalysisEngine {
     const deltaSeconds = Math.min(0.25, Math.max(0, (nowMs - (this.lastSampleMs ?? nowMs)) / 1000));
     this.lastSampleMs = nowMs;
     const gain = Math.max(0, settings.inputGain);
-    const bass = readFrequencyRangeAverage(
+    const bass = readFrequencyRangeEnergy(
       this.frequencyData,
       context.sampleRate,
       FFT_SIZE,
       AUDIO_FREQUENCY_RANGES.bass,
     );
-    const mid = readFrequencyRangeAverage(
+    const mid = readFrequencyRangeEnergy(
       this.frequencyData,
       context.sampleRate,
       FFT_SIZE,
       AUDIO_FREQUENCY_RANGES.mid,
     );
-    const treble = readFrequencyRangeAverage(
+    const treble = readFrequencyRangeEnergy(
       this.frequencyData,
       context.sampleRate,
       FFT_SIZE,
       AUDIO_FREQUENCY_RANGES.treble,
     );
-    const full = readFrequencyRangeAverage(
+    const full = readFrequencyRangeEnergy(
       this.frequencyData,
       context.sampleRate,
       FFT_SIZE,
       AUDIO_FREQUENCY_RANGES.full,
     );
 
+    const targetBass = shapeAudioEnergy(bass, gain);
+    const targetMid = shapeAudioEnergy(mid, gain);
+    const targetTreble = shapeAudioEnergy(treble, gain);
+    const targetFull = shapeAudioEnergy(full, gain);
+    const transientTarget = readTransientTarget(
+      this.frame.bass,
+      Math.max(targetBass, targetFull),
+      settings.punch,
+    );
     this.frame.bass = smoothAudioLevel(
       this.frame.bass,
-      Math.min(1, bass * gain),
+      targetBass,
       deltaSeconds,
       settings.attack,
       settings.release,
     );
     this.frame.mid = smoothAudioLevel(
       this.frame.mid,
-      Math.min(1, mid * gain),
+      targetMid,
       deltaSeconds,
       settings.attack,
       settings.release,
     );
     this.frame.treble = smoothAudioLevel(
       this.frame.treble,
-      Math.min(1, treble * gain),
+      targetTreble,
       deltaSeconds,
       settings.attack,
       settings.release,
     );
     this.frame.full = smoothAudioLevel(
       this.frame.full,
-      Math.min(1, full * gain),
+      targetFull,
       deltaSeconds,
       settings.attack,
       settings.release,
     );
     this.frame.peak = Math.max(this.frame.bass, this.frame.mid, this.frame.treble);
+    this.frame.transient = smoothAudioLevel(
+      this.frame.transient,
+      transientTarget,
+      deltaSeconds,
+      1,
+      0.08,
+    );
     writeLogSpectrum(this.frame.spectrum, this.frequencyData, context.sampleRate, FFT_SIZE, gain);
     return this.frame;
   }
@@ -169,6 +187,7 @@ export class AudioAnalysisEngine {
     this.frame.treble = 0;
     this.frame.full = 0;
     this.frame.peak = 0;
+    this.frame.transient = 0;
   }
 }
 

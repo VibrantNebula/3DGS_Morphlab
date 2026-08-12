@@ -17,6 +17,7 @@ export interface AudioReactiveSettings {
   readonly centerY: number;
   readonly centerZ: number;
   readonly colorIntensity: number;
+  readonly debugField: boolean;
   readonly displacementMeters: number;
   readonly effectMode: AudioReactiveEffectMode;
   readonly enabled: boolean;
@@ -25,6 +26,7 @@ export interface AudioReactiveSettings {
   readonly inputGain: number;
   readonly meltDistanceMeters: number;
   readonly meltThreshold: number;
+  readonly punch: number;
   readonly radiusMeters: number;
   readonly release: number;
   readonly rippleFrequency: number;
@@ -40,6 +42,7 @@ export interface AudioReactiveFrame {
   peak: number;
   readonly spectrum: Float32Array;
   treble: number;
+  transient: number;
 }
 
 export interface AudioReactiveSnapshot {
@@ -48,6 +51,7 @@ export interface AudioReactiveSnapshot {
   readonly mid: number;
   readonly peak: number;
   readonly treble: number;
+  readonly transient: number;
 }
 
 export interface AudioReactivityState {

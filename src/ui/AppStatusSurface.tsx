@@ -1,3 +1,4 @@
+import { readAudioReactiveEffectLabel } from "../audio/audioReactiveCopy";
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import { useAudioReactiveSnapshot } from "../audio/useAudioReactivity";
 import type { CameraPathRecorderState } from "../camera/useCameraPathRecorder";
@@ -126,9 +127,7 @@ function readStatusChips({
 
   if (audioReactivity.settings.enabled) {
     chips.push({
-      label: `Audio ${formatModeLabel(audioReactivity.settings.effectMode)} · ${formatPercent(
-        audioLevel,
-      )}`,
+      label: `Audio ${readAudioReactiveEffectLabel(audioReactivity.settings.effectMode)} · ${formatPercent(audioLevel)}`,
       tone: audioReactivity.status === "error" ? "warning" : "active",
     });
   } else if (splatSettings.mode !== "off") {

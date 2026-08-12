@@ -15,6 +15,7 @@ import { InputRouter } from "../input/InputRouter";
 import { useTouchControlsAvailable, useTouchLayout } from "../input/useInputPlatform";
 import {
   INITIAL_FRACTAL_REVEAL,
+  INITIAL_FRACTAL_REVEAL_TOTAL_DURATION_MS,
   configureInitialFractalReveal,
   readInitialFractalRevealProgress,
 } from "../morphEffects/initialFractalReveal";
@@ -146,14 +147,14 @@ export function MorphLabApp() {
         return;
       }
       const elapsedMs = now - startedAt;
-      if (now - lastUpdateAt >= 40 || elapsedMs >= INITIAL_FRACTAL_REVEAL.durationMs) {
+      if (now - lastUpdateAt >= 40 || elapsedMs >= INITIAL_FRACTAL_REVEAL_TOTAL_DURATION_MS) {
         lastUpdateAt = now;
         morphEffects.seekProgress(readInitialFractalRevealProgress(elapsedMs));
       }
-      if (elapsedMs < INITIAL_FRACTAL_REVEAL.durationMs) {
+      if (elapsedMs < INITIAL_FRACTAL_REVEAL_TOTAL_DURATION_MS) {
         initialRevealFrameRef.current = requestAnimationFrame(animate);
       } else {
-        morphEffects.seekProgress(INITIAL_FRACTAL_REVEAL.targetProgress);
+        morphEffects.seekProgress(1);
         initialRevealFrameRef.current = null;
         setActiveOverlay((current) => current ?? "demo");
       }
@@ -416,6 +417,7 @@ export function MorphLabApp() {
           <CameraPathSceneEditor cameraPathRecorder={cameraPathRecorder} />
           <SplatEffectDebug
             anchorOffset={sceneAnchor.offset}
+            audioReactivity={audioReactivity}
             scene={activeScene}
             splatEffects={splatEffects}
           />

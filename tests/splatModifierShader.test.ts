@@ -19,8 +19,11 @@ describe("splat effect modifier shader source", () => {
 
     expect(source).toContain("morphLabSpectrumAt");
     expect(source).toContain("audioDistance * ${inputs.audioRippleFrequency}");
+    expect(source).toContain("float audioResponse = smoothstep");
     expect(source).toContain("float gateAlpha = smoothstep");
-    expect(source).toContain("float bassLevel = ${inputs.audioLevels}.x");
+    expect(source).toContain("${inputs.audioLevels}.x + ${inputs.audioTransient} * 0.45");
+    expect(source).toContain("audioResponse * (0.35 + ${inputs.audioTransient} * 1.65)");
+    expect(source).toContain("${inputs.audioDebugField} * audioFalloff");
     expect(source).toContain("${outputs.gsplat}.center.y = ${outputs.gsplat}.center.y -");
   });
 

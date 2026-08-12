@@ -1,6 +1,7 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Euler, Quaternion, Vector3 } from "three";
+import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import { anchorOffsetToRadians } from "../sceneAnchor/sceneAnchorMath";
 import type { SceneAnchorOffset } from "../sceneAnchor/sceneAnchorTypes";
 import type {
@@ -12,6 +13,7 @@ import type { SceneDefinition } from "../types/scene";
 
 export interface SplatEffectDebugProps {
   readonly anchorOffset: SceneAnchorOffset;
+  readonly audioReactivity: AudioReactivityState;
   readonly scene: SceneDefinition | null;
   readonly splatEffects: SplatEffectsState;
 }
@@ -20,11 +22,17 @@ const AXIS_LENGTH_METERS = 1.4;
 const CENTER_RADIUS_METERS = 0.05;
 const ROD_RADIUS_METERS = 0.006;
 
-export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEffectDebugProps) {
+export function SplatEffectDebug({
+  anchorOffset,
+  audioReactivity,
+  scene,
+  splatEffects,
+}: SplatEffectDebugProps) {
   const settings = splatEffects.settings;
   const twist = settings.twist;
   const fractal = settings.fractalBreathing;
   const volumetric = settings.volumetricKaleidoscope;
+  const audio = audioReactivity.settings;
   const anchorRotation = anchorOffsetToRadians(anchorOffset);
   const anchorRotationEuler = useMemo(
     () =>
@@ -60,7 +68,8 @@ export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEff
     !(
       (isFractalTessellationMode(settings.mode) && fractal.debugField) ||
       (settings.mode === "twist" && twist.debugField) ||
-      (settings.mode === "volumetricKaleidoscope" && volumetric.debugField)
+      (settings.mode === "volumetricKaleidoscope" && volumetric.debugField) ||
+      audio.debugField
     )
   ) {
     return null;
@@ -85,6 +94,16 @@ export function SplatEffectDebug({ anchorOffset, scene, splatEffects }: SplatEff
               color="#8cff9b"
               onAxisDrag={updateCenterAxis}
               radius={fractal.radiusMeters}
+            />
+          </group>
+        ) : null}
+        {audio.debugField ? (
+          <group position={[audio.centerX, audio.centerY, audio.centerZ]}>
+            <EffectCenterGizmo
+              centerValues={[audio.centerX, audio.centerY, audio.centerZ]}
+              color="#5dc7ff"
+              onAxisDrag={(axis, value) => audioReactivity.setSetting(readCenterField(axis), value)}
+              radius={audio.radiusMeters}
             />
           </group>
         ) : null}

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   INITIAL_FRACTAL_REVEAL,
+  INITIAL_FRACTAL_REVEAL_TOTAL_DURATION_MS,
   configureInitialFractalReveal,
   readInitialFractalRevealProgress,
 } from "../src/morphEffects/initialFractalReveal";
@@ -27,13 +28,25 @@ describe("initial Fractal Reveal", () => {
     ]);
   });
 
-  it("eases from black and holds precisely at 30 percent", () => {
+  it("eases to 30 percent, holds two seconds, then completes over one second", () => {
     expect(readInitialFractalRevealProgress(0)).toBe(0);
-    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs / 2)).toBeGreaterThan(
-      0.2,
-    );
-    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs)).toBe(0.3);
-    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs * 2)).toBe(0.3);
+    expect(
+      readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.introDurationMs / 2),
+    ).toBeGreaterThan(0.2);
+    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.introDurationMs)).toBe(0.3);
+    expect(
+      readInitialFractalRevealProgress(
+        INITIAL_FRACTAL_REVEAL.introDurationMs + INITIAL_FRACTAL_REVEAL.holdDurationMs - 1,
+      ),
+    ).toBe(0.3);
+    expect(
+      readInitialFractalRevealProgress(
+        INITIAL_FRACTAL_REVEAL.introDurationMs +
+          INITIAL_FRACTAL_REVEAL.holdDurationMs +
+          INITIAL_FRACTAL_REVEAL.completionDurationMs / 2,
+      ),
+    ).toBeCloseTo(0.65);
+    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL_TOTAL_DURATION_MS)).toBe(1);
   });
 });
 

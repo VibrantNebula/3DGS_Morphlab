@@ -77,6 +77,7 @@ export function createTwistModifierControls(): TwistModifierControls {
   const audioCenterUniform = dyno.dynoVec3(new Vector3());
   const audioColorIntensityUniform = dyno.dynoFloat(0);
   const audioDisplacementUniform = dyno.dynoFloat(0);
+  const audioDebugFieldUniform = dyno.dynoFloat(0);
   const audioEnabledUniform = dyno.dynoFloat(0);
   const audioGateSoftnessUniform = dyno.dynoFloat(0.04);
   const audioGateThresholdUniform = dyno.dynoFloat(0.1);
@@ -92,6 +93,7 @@ export function createTwistModifierControls(): TwistModifierControls {
   const audioSpectrum2Uniform = dyno.dynoVec4(new Vector4());
   const audioSpectrum3Uniform = dyno.dynoVec4(new Vector4());
   const audioTimeUniform = dyno.dynoFloat(0);
+  const audioTransientUniform = dyno.dynoFloat(0);
 
   const modifier = dyno.dynoBlock(
     { gsplat: dyno.Gsplat },
@@ -882,6 +884,7 @@ export function createTwistModifierControls(): TwistModifierControls {
           audioBand: "int",
           audioCenter: "vec3",
           audioColorIntensity: "float",
+          audioDebugField: "float",
           audioDisplacement: "float",
           audioEnabled: "float",
           audioGateSoftness: "float",
@@ -898,6 +901,7 @@ export function createTwistModifierControls(): TwistModifierControls {
           audioSpectrum2: "vec4",
           audioSpectrum3: "vec4",
           audioTime: "float",
+          audioTransient: "float",
           debugColor: "vec3",
           debugOpacity: "float",
           debugVisuals: "float",
@@ -1233,7 +1237,12 @@ export function createTwistModifierControls(): TwistModifierControls {
               audioDistance / safeAudioRadius
             );
             float selectedBand = morphLabAudioBand(${inputs.audioLevels}, ${inputs.audioBand});
-            float localIntensity = clamp(mix(selectedBand, radialSpectrum, 0.68), 0.0, 1.0);
+            float localIntensity = clamp(
+              mix(selectedBand, radialSpectrum, 0.4) * (1.0 + ${inputs.audioTransient} * 0.75),
+              0.0,
+              1.0
+            );
+            float audioResponse = smoothstep(0.015, 0.62, localIntensity);
             vec3 audioDirection = normalize(audioP + vec3(0.0001, 0.0002, 0.0003));
 
             if (${inputs.audioMode} == 0) {
@@ -1241,8 +1250,17 @@ export function createTwistModifierControls(): TwistModifierControls {
                 audioDistance * ${inputs.audioRippleFrequency} -
                 ${inputs.audioTime} * ${inputs.audioRippleSpeed} * 6.28318530718
               );
+              float harmonic = sin(
+                audioDistance * ${inputs.audioRippleFrequency} * 0.47 +
+                ${inputs.audioTime} * ${inputs.audioRippleSpeed} * 3.14159265359
+              );
+              float cymaticWave = ripple * 0.72 + harmonic * 0.28;
               ${outputs.gsplat}.center = ${outputs.gsplat}.center +
-                audioDirection * ripple * ${inputs.audioDisplacement} * localIntensity * audioFalloff;
+                audioDirection *
+                cymaticWave *
+                ${inputs.audioDisplacement} *
+                audioResponse *
+                audioFalloff;
             } else if (${inputs.audioMode} == 1) {
               vec3 pulseDirection = morphLabCurlNoiseVector(
                 audioP / safeAudioRadius,
@@ -1250,14 +1268,16 @@ export function createTwistModifierControls(): TwistModifierControls {
                 ${inputs.audioRippleFrequency}
               );
               ${outputs.gsplat}.center = ${outputs.gsplat}.center +
-                normalize(audioDirection + pulseDirection * 0.8) *
-                ${inputs.audioDisplacement} * localIntensity * audioFalloff;
+                normalize(audioDirection * (1.0 + ${inputs.audioTransient} * 1.4) + pulseDirection * 0.45) *
+                ${inputs.audioDisplacement} *
+                clamp(audioResponse * (0.35 + ${inputs.audioTransient} * 1.65), 0.0, 1.0) *
+                audioFalloff;
             } else if (${inputs.audioMode} == 2) {
               float gateSoftness = max(${inputs.audioGateSoftness}, 0.0001);
               float gateAlpha = smoothstep(
                 ${inputs.audioGateThreshold} - gateSoftness,
                 ${inputs.audioGateThreshold} + gateSoftness,
-                localIntensity
+                audioResponse
               );
               ${outputs.gsplat}.rgba.a = ${outputs.gsplat}.rgba.a * mix(
                 1.0,
@@ -1265,7 +1285,11 @@ export function createTwistModifierControls(): TwistModifierControls {
                 audioFalloff
               );
             } else if (${inputs.audioMode} == 3) {
-              float bassLevel = ${inputs.audioLevels}.x;
+              float bassLevel = clamp(
+                ${inputs.audioLevels}.x + ${inputs.audioTransient} * 0.45,
+                0.0,
+                1.0
+              );
               float meltTrigger = smoothstep(
                 ${inputs.audioMeltThreshold},
                 min(${inputs.audioMeltThreshold} + 0.08, 1.0),
@@ -1287,6 +1311,16 @@ export function createTwistModifierControls(): TwistModifierControls {
               audioColor,
               clamp(${inputs.audioColorIntensity} * localIntensity * audioFalloff, 0.0, 1.0)
             );
+            vec3 audioDebugColor = mix(
+              vec3(0.08, 0.55, 1.0),
+              vec3(1.0, 0.22, 0.68),
+              clamp(radialSpectrum + ${inputs.audioTransient} * 0.5, 0.0, 1.0)
+            );
+            ${outputs.gsplat}.rgba.rgb = mix(
+              ${outputs.gsplat}.rgba.rgb,
+              audioDebugColor,
+              ${inputs.audioDebugField} * audioFalloff * (0.18 + audioResponse * 0.62)
+            );
           }
         `),
       });
@@ -1295,6 +1329,7 @@ export function createTwistModifierControls(): TwistModifierControls {
         audioBand: audioBandUniform,
         audioCenter: audioCenterUniform,
         audioColorIntensity: audioColorIntensityUniform,
+        audioDebugField: audioDebugFieldUniform,
         audioDisplacement: audioDisplacementUniform,
         audioEnabled: audioEnabledUniform,
         audioGateSoftness: audioGateSoftnessUniform,
@@ -1311,6 +1346,7 @@ export function createTwistModifierControls(): TwistModifierControls {
         audioSpectrum2: audioSpectrum2Uniform,
         audioSpectrum3: audioSpectrum3Uniform,
         audioTime: audioTimeUniform,
+        audioTransient: audioTransientUniform,
         debugColor: debugColorUniform,
         debugOpacity: debugOpacityUniform,
         debugVisuals: debugVisualsUniform,
@@ -1441,6 +1477,7 @@ export function createTwistModifierControls(): TwistModifierControls {
         audioSettings?.centerZ ?? 0,
       );
       audioColorIntensityUniform.value = audioSettings?.colorIntensity ?? 0;
+      audioDebugFieldUniform.value = audioSettings?.debugField ? 1 : 0;
       audioDisplacementUniform.value = audioSettings?.displacementMeters ?? 0;
       audioGateSoftnessUniform.value = audioSettings?.gateSoftness ?? 0.04;
       audioGateThresholdUniform.value = audioSettings?.gateThreshold ?? 0.1;
@@ -1460,6 +1497,7 @@ export function createTwistModifierControls(): TwistModifierControls {
       setSpectrumVector(audioSpectrum2Uniform.value, audioFrame?.spectrum, 8);
       setSpectrumVector(audioSpectrum3Uniform.value, audioFrame?.spectrum, 12);
       audioTimeUniform.value = currentRuntimeSeconds;
+      audioTransientUniform.value = audioFrame?.transient ?? 0;
     },
   };
 }

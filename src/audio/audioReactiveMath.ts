@@ -50,6 +50,47 @@ export function readFrequencyRangeAverage(
   return sum / (end - start) / 255;
 }
 
+export function readFrequencyRangeEnergy(
+  frequencyData: Uint8Array,
+  sampleRate: number,
+  fftSize: number,
+  range: FrequencyRange,
+): number {
+  const hzPerBin = sampleRate / fftSize;
+  const start = clampIndex(Math.floor(range.minHz / hzPerBin), frequencyData.length);
+  const end = clampIndex(Math.ceil(range.maxHz / hzPerBin), frequencyData.length);
+  if (end <= start) return 0;
+
+  let sum = 0;
+  let sumSquares = 0;
+  let peak = 0;
+  for (let index = start; index < end; index += 1) {
+    const normalized = (frequencyData[index] ?? 0) / 255;
+    sum += normalized;
+    sumSquares += normalized * normalized;
+    peak = Math.max(peak, normalized);
+  }
+  const count = end - start;
+  const average = sum / count;
+  const rms = Math.sqrt(sumSquares / count);
+  return clamp(average * 0.15 + rms * 0.55 + peak * 0.3, 0, 1);
+}
+
+export function shapeAudioEnergy(rawEnergy: number, inputGain: number): number {
+  const noiseFloor = 0.012;
+  const normalized = clamp((rawEnergy - noiseFloor) / (1 - noiseFloor), 0, 1);
+  return clamp(1 - Math.exp(-normalized * Math.max(0, inputGain) * 2.4), 0, 1);
+}
+
+export function readTransientTarget(
+  previousLevel: number,
+  nextLevel: number,
+  punch: number,
+): number {
+  const rise = Math.max(0, nextLevel - previousLevel);
+  return clamp(rise * Math.max(0, punch) * 4.5 + nextLevel * 0.08, 0, 1);
+}
+
 export function smoothAudioLevel(
   previous: number,
   target: number,
@@ -77,11 +118,15 @@ export function writeLogSpectrum(
     const endT = (index + 1) / target.length;
     const minHz = minimumHz * (maximumHz / minimumHz) ** startT;
     const maxHz = minimumHz * (maximumHz / minimumHz) ** endT;
-    const value = readFrequencyRangeAverage(frequencyData, sampleRate, fftSize, { maxHz, minHz });
-    target[index] = Math.min(1, Math.max(0, value * inputGain));
+    const value = readFrequencyRangeEnergy(frequencyData, sampleRate, fftSize, { maxHz, minHz });
+    target[index] = shapeAudioEnergy(value, inputGain);
   }
 }
 
 function clampIndex(index: number, length: number): number {
   return Math.min(length, Math.max(0, index));
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }

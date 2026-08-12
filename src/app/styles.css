@@ -23,6 +23,18 @@ body {
   overflow: hidden;
 }
 
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .app-shell {
   position: relative;
   background: #090b0d;
@@ -62,6 +74,14 @@ canvas {
   box-shadow: 0 28px 90px rgb(0 0 0 / 58%);
   scrollbar-color: rgb(116 137 158 / 55%) transparent;
   scroll-behavior: smooth;
+  transform-origin: top left;
+}
+
+.desktop-hud:not(.desktop-hud--collapsed),
+.demo-presets__panel,
+.help-about__panel,
+.mobile-hud__sheet {
+  animation: surface-enter 180ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .desktop-hud--collapsed {
@@ -453,40 +473,35 @@ canvas {
 
 .help-about {
   position: fixed;
-  top: 50%;
-  right: 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
+  top: 14px;
+  right: 18px;
+  z-index: 43;
+  display: block;
   pointer-events: none;
-  transform: translateY(-50%);
 }
 
 .help-about__button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 88px;
-  border: 1px solid rgb(170 190 210 / 20%);
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  background: rgb(8 12 16 / 90%);
+  width: 50px;
+  height: 50px;
+  border: 1px solid rgb(103 188 238 / 38%);
+  border-radius: 8px;
+  background: rgb(7 18 25 / 90%);
   color: #f4f7fa;
   font: inherit;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 12px 36px rgb(0 0 0 / 32%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  backdrop-filter: blur(18px);
   writing-mode: horizontal-tb;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
 .help-about--open {
-  top: 76px;
-  align-items: start;
-  transform: none;
+  z-index: 44;
 }
 
 .help-about__button:hover,
@@ -494,8 +509,15 @@ canvas {
   background: #102233;
 }
 
+.help-about__button:hover {
+  border-color: rgb(103 188 238 / 52%);
+  transform: translateY(-1px);
+}
+
 .help-about__panel {
-  position: relative;
+  position: absolute;
+  top: 60px;
+  right: 0;
   width: min(440px, calc(100vw - 78px));
   max-height: min(720px, calc(100vh - 96px));
   margin: 0;
@@ -507,6 +529,7 @@ canvas {
   color: inherit;
   box-shadow: 0 18px 60px rgb(0 0 0 / 42%);
   pointer-events: auto;
+  transform-origin: top right;
 }
 
 .help-about__header {
@@ -675,7 +698,7 @@ canvas {
 .demo-presets {
   position: fixed;
   top: 14px;
-  right: 18px;
+  right: 78px;
   z-index: 41;
   display: grid;
   justify-items: end;
@@ -699,6 +722,8 @@ canvas {
   box-shadow: 0 18px 48px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
   backdrop-filter: blur(18px);
   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  animation: surface-enter 160ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transform-origin: top right;
 }
 
 .demo-presets__toggle strong {
@@ -2464,27 +2489,28 @@ canvas {
   }
 
   .help-about {
-    top: auto;
+    top: max(10px, env(safe-area-inset-top));
     right: max(10px, env(safe-area-inset-right));
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px);
+    bottom: auto;
     z-index: 42;
-    grid-template-columns: 1fr;
-    justify-items: end;
-    transform: none;
   }
 
   .help-about__button {
-    width: 46px;
-    height: 46px;
-    border-right: 1px solid rgb(170 190 210 / 20%);
-    border-radius: 999px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
     writing-mode: horizontal-tb;
   }
 
   .help-about__panel {
+    top: 52px;
     width: min(100vw - 24px, 520px);
     max-height: min(72dvh, 620px);
     border-radius: 8px;
+  }
+
+  .mobile-hud__bar-actions {
+    padding-right: 50px;
   }
 
   .mobile-controls {
@@ -2572,6 +2598,16 @@ canvas {
     color: #fff;
     font-size: 22px;
     touch-action: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-hud:not(.desktop-hud--collapsed),
+  .demo-presets__panel,
+  .demo-presets__toggle,
+  .help-about__panel,
+  .mobile-hud__sheet {
+    animation: none;
   }
 }
 

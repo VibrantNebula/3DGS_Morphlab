@@ -1,5 +1,11 @@
 import { readAudioSignalLabel, readAudioSignalWarning } from "../../audio/audioCaptureUi";
-import type { AudioReactiveEffectMode, AudioReactivityState } from "../../audio/audioReactiveTypes";
+import { AUDIO_REACTIVE_EFFECT_OPTIONS } from "../../audio/audioReactiveCopy";
+import type {
+  AudioFrequencyBand,
+  AudioReactiveEffectMode,
+  AudioReactivityState,
+} from "../../audio/audioReactiveTypes";
+import { useAudioReactiveSnapshot } from "../../audio/useAudioReactivity";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
   LOCAL_EFFECT_RADIUS_MIN_METERS,
@@ -24,18 +30,19 @@ import type { SceneDefinition } from "../../types/scene";
 import { PRODUCT_TERMS, readFractalRevealToggleLabel } from "../productTerminology";
 import { EffectTitle, MobileSlider } from "./MobileHudControls";
 
-const AUDIO_EFFECT_OPTIONS: readonly {
+const AUDIO_BAND_OPTIONS: readonly {
   readonly label: string;
-  readonly value: AudioReactiveEffectMode;
+  readonly value: AudioFrequencyBand;
 }[] = [
-  { label: "Cymatics Ripple", value: "cymaticsRipple" },
-  { label: "Displacement Pulse", value: "displacementPulse" },
-  { label: "Frequency Gate", value: "frequencyGate" },
-  { label: "Splat Melt", value: "splatMelt" },
+  { label: "Bass", value: "bass" },
+  { label: "Mid", value: "mid" },
+  { label: "Treble", value: "treble" },
+  { label: "Full Spectrum", value: "full" },
 ];
 
 export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
   const settings = audio.settings;
+  const snapshot = useAudioReactiveSnapshot(audio);
   const signalWarning = readAudioSignalWarning(audio.captureSource, audio.signalStatus);
   return (
     <section className="mobile-hud__section">
@@ -50,6 +57,16 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
         />
         Audio Reactivity {settings.enabled ? "Enabled" : "Disabled"}
       </label>
+      <label
+        className={`mobile-hud__toggle mobile-hud__toggle--${settings.debugField ? "on" : "off"}`}
+      >
+        <input
+          checked={settings.debugField}
+          onChange={(event) => audio.setSetting("debugField", event.currentTarget.checked)}
+          type="checkbox"
+        />
+        Audio Field Debug {settings.debugField ? "On" : "Off"}
+      </label>
       <div className="mobile-hud__button-row mobile-hud__button-row--two">
         <button onClick={() => void audio.startMicrophone()} type="button">
           Microphone
@@ -60,7 +77,7 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
       </div>
       <p className="mobile-hud__note">
         {audio.status === "active"
-          ? `${audio.captureSource === "microphone" ? "Microphone" : "System audio"} connected · ${readAudioSignalLabel(audio.signalStatus)}`
+          ? `${audio.captureSource === "microphone" ? "Microphone" : "System audio"} connected · ${readAudioSignalLabel(audio.signalStatus)} · ${Math.round(snapshot.full * 100)}% energy · ${Math.round(snapshot.transient * 100)}% transient`
           : "Choose an audio source to drive the scene."}
       </p>
       {audio.errorMessage ? <p className="mobile-hud__warning">{audio.errorMessage}</p> : null}
@@ -73,7 +90,22 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
           }
           value={settings.effectMode}
         >
-          {AUDIO_EFFECT_OPTIONS.map((option) => (
+          {AUDIO_REACTIVE_EFFECT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>Driving Band</span>
+        <select
+          onChange={(event) =>
+            audio.setSetting("band", event.currentTarget.value as AudioFrequencyBand)
+          }
+          value={settings.band}
+        >
+          {AUDIO_BAND_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
@@ -81,21 +113,61 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
         </select>
       </label>
       <MobileSlider
-        label={`Input Gain ${settings.inputGain.toFixed(2)}x`}
+        label={`Sensitivity ${settings.inputGain.toFixed(2)}x`}
         max={4}
         min={0.1}
         onChange={(value) => audio.setSetting("inputGain", value)}
         step={0.05}
         value={settings.inputGain}
       />
-      <MobileSlider
-        label={`Displacement ${settings.displacementMeters.toFixed(2)}m`}
-        max={8}
-        min={0}
-        onChange={(value) => audio.setSetting("displacementMeters", value)}
-        step={0.01}
-        value={settings.displacementMeters}
-      />
+      {settings.effectMode === "frequencyGate" ? (
+        <>
+          <MobileSlider
+            label={`Gate Threshold ${settings.gateThreshold.toFixed(2)}`}
+            max={1}
+            min={0}
+            onChange={(value) => audio.setSetting("gateThreshold", value)}
+            step={0.01}
+            value={settings.gateThreshold}
+          />
+          <MobileSlider
+            label={`Gate Softness ${settings.gateSoftness.toFixed(2)}`}
+            max={0.3}
+            min={0.005}
+            onChange={(value) => audio.setSetting("gateSoftness", value)}
+            step={0.005}
+            value={settings.gateSoftness}
+          />
+        </>
+      ) : settings.effectMode === "splatMelt" ? (
+        <>
+          <MobileSlider
+            label={`Bass Trigger ${settings.meltThreshold.toFixed(2)}`}
+            max={1}
+            min={0}
+            onChange={(value) => audio.setSetting("meltThreshold", value)}
+            step={0.01}
+            value={settings.meltThreshold}
+          />
+          <MobileSlider
+            label={`Melt Distance ${settings.meltDistanceMeters.toFixed(2)}m`}
+            max={8}
+            min={0}
+            onChange={(value) => audio.setSetting("meltDistanceMeters", value)}
+            step={0.05}
+            value={settings.meltDistanceMeters}
+          />
+        </>
+      ) : (
+        <MobileSlider
+          label={`Displacement ${settings.displacementMeters.toFixed(2)}m`}
+          max={8}
+          min={0}
+          onChange={(value) => audio.setSetting("displacementMeters", value)}
+          step={0.01}
+          value={settings.displacementMeters}
+        />
+      )}
       <MobileSlider
         label={`Radius ${settings.radiusMeters.toFixed(1)}m`}
         max={LOCAL_EFFECT_RADIUS_MAX_METERS}
@@ -105,13 +177,55 @@ export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
         value={settings.radiusMeters}
       />
       <MobileSlider
-        label={`Motion ${settings.rippleSpeed.toFixed(2)}x`}
-        max={6}
-        min={0}
-        onChange={(value) => audio.setSetting("rippleSpeed", value)}
-        step={0.05}
-        value={settings.rippleSpeed}
+        label={`Center X ${settings.centerX.toFixed(1)}m`}
+        max={60}
+        min={-60}
+        onChange={(value) => audio.setSetting("centerX", value)}
+        step={0.1}
+        value={settings.centerX}
       />
+      <MobileSlider
+        label={`Center Y ${settings.centerY.toFixed(1)}m`}
+        max={60}
+        min={-60}
+        onChange={(value) => audio.setSetting("centerY", value)}
+        step={0.1}
+        value={settings.centerY}
+      />
+      <MobileSlider
+        label={`Center Z ${settings.centerZ.toFixed(1)}m`}
+        max={60}
+        min={-60}
+        onChange={(value) => audio.setSetting("centerZ", value)}
+        step={0.1}
+        value={settings.centerZ}
+      />
+      <MobileSlider
+        label={`Beat Punch ${settings.punch.toFixed(2)}x`}
+        max={3}
+        min={0}
+        onChange={(value) => audio.setSetting("punch", value)}
+        step={0.05}
+        value={settings.punch}
+      />
+      <MobileSlider
+        label={`${settings.effectMode === "splatMelt" ? "Texture Scale" : "Field Frequency"} ${settings.rippleFrequency.toFixed(2)}`}
+        max={16}
+        min={0.1}
+        onChange={(value) => audio.setSetting("rippleFrequency", value)}
+        step={0.1}
+        value={settings.rippleFrequency}
+      />
+      {settings.effectMode !== "frequencyGate" ? (
+        <MobileSlider
+          label={`Motion ${settings.rippleSpeed.toFixed(2)}x`}
+          max={6}
+          min={0}
+          onChange={(value) => audio.setSetting("rippleSpeed", value)}
+          step={0.05}
+          value={settings.rippleSpeed}
+        />
+      ) : null}
       <button
         className="mobile-hud__wide-button"
         disabled={audio.status === "idle"}

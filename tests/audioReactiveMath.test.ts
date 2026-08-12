@@ -3,6 +3,9 @@ import { DEFAULT_AUDIO_REACTIVE_SETTINGS } from "../src/audio/audioReactiveDefau
 import {
   classifyAudioSignal,
   readFrequencyRangeAverage,
+  readFrequencyRangeEnergy,
+  readTransientTarget,
+  shapeAudioEnergy,
   smoothAudioLevel,
   writeLogSpectrum,
 } from "../src/audio/audioReactiveMath";
@@ -32,7 +35,27 @@ describe("audioReactiveMath", () => {
     writeLogSpectrum(target, frequencyData, 48_000, 1024, 2);
 
     expect([...target]).toHaveLength(16);
-    expect([...target].every((value) => value === 1)).toBe(true);
+    expect([...target].every((value) => value > 0.99 && value <= 1)).toBe(true);
+  });
+
+  it("keeps narrow spectral peaks meaningful instead of averaging them away", () => {
+    const frequencyData = new Uint8Array(32);
+    frequencyData[4] = 255;
+    const range = { maxHz: 6, minHz: 2 };
+
+    const average = readFrequencyRangeAverage(frequencyData, 32, 32, range);
+    const energy = readFrequencyRangeEnergy(frequencyData, 32, 32, range);
+
+    expect(energy).toBeGreaterThan(average);
+    expect(shapeAudioEnergy(energy, 1.8)).toBeGreaterThan(energy);
+  });
+
+  it("turns rising energy into a stronger transient than steady energy", () => {
+    const arrival = readTransientTarget(0.05, 0.65, 1.35);
+    const sustain = readTransientTarget(0.62, 0.65, 1.35);
+
+    expect(arrival).toBeGreaterThan(sustain * 4);
+    expect(arrival).toBeLessThanOrEqual(1);
   });
 
   it("keeps audio-reactive displacement color neutral by default", () => {

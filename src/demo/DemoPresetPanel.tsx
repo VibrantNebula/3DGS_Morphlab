@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { readAudioSignalLabel, readAudioSignalWarning } from "../audio/audioCaptureUi";
+import {
+  AUDIO_REACTIVE_EFFECT_OPTIONS,
+  readAudioReactiveEffectLabel,
+} from "../audio/audioReactiveCopy";
 import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import {
   LOCAL_EFFECT_RADIUS_MAX_METERS,
@@ -345,6 +349,13 @@ function AudioDemoControls({
         : audioReactivity.errorMessage && audioReactivity.lastRequestedSource === "system"
           ? "System audio unavailable"
           : "Choose an audio source";
+  const effectModes = AUDIO_REACTIVE_EFFECT_OPTIONS.map((option) => option.value);
+  const cycleEffect = (direction: -1 | 1) => {
+    audioReactivity.setSetting(
+      "effectMode",
+      cycleDeckValue(effectModes, settings.effectMode, direction),
+    );
+  };
   return (
     <section className="demo-presets__quick" aria-label="Audio Reactivity quick controls">
       <div className="demo-presets__navigator">
@@ -365,14 +376,32 @@ function AudioDemoControls({
             <strong>System audio</strong>
           </button>
         </div>
+        <div className="demo-presets__effect-navigation">
+          <button aria-label="Previous audio effect" onClick={() => cycleEffect(-1)} type="button">
+            <span>Effect</span>
+            <strong>← Previous</strong>
+          </button>
+          <button aria-label="Next audio effect" onClick={() => cycleEffect(1)} type="button">
+            <span>Effect</span>
+            <strong>Next →</strong>
+          </button>
+        </div>
       </div>
       <DemoSlider
-        label={`Input gain ${settings.inputGain.toFixed(2)}x`}
+        label={`Sensitivity ${settings.inputGain.toFixed(2)}x`}
         max={4}
         min={0.1}
         onChange={(value) => audioReactivity.setSetting("inputGain", value)}
         step={0.05}
         value={settings.inputGain}
+      />
+      <DemoSlider
+        label={`Beat punch ${settings.punch.toFixed(2)}x`}
+        max={3}
+        min={0}
+        onChange={(value) => audioReactivity.setSetting("punch", value)}
+        step={0.05}
+        value={settings.punch}
       />
       <DemoSlider
         label={`Displace ${settings.displacementMeters.toFixed(2)}m`}
@@ -414,10 +443,7 @@ function AudioDemoControls({
 }
 
 function formatAudioEffectLabel(mode: AudioReactivityState["settings"]["effectMode"]): string {
-  if (mode === "cymaticsRipple") return "Cymatics Ripple";
-  if (mode === "displacementPulse") return "Displacement Pulse";
-  if (mode === "frequencyGate") return "Frequency Gate";
-  return "Splat Melt";
+  return readAudioReactiveEffectLabel(mode);
 }
 
 function DisplacementRevealDemoControls({

@@ -4,6 +4,7 @@ import {
   readAudioSignalLabel,
   readAudioSignalWarning,
 } from "../../audio/audioCaptureUi";
+import { AUDIO_REACTIVE_EFFECT_OPTIONS } from "../../audio/audioReactiveCopy";
 import type {
   AudioFrequencyBand,
   AudioReactiveEffectMode,
@@ -16,16 +17,6 @@ import {
 } from "../../config/effectScale";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
-
-const EFFECT_OPTIONS: readonly {
-  readonly label: string;
-  readonly value: AudioReactiveEffectMode;
-}[] = [
-  { label: "Cymatics Ripple", value: "cymaticsRipple" },
-  { label: "Displacement Pulse", value: "displacementPulse" },
-  { label: "Splat Melt", value: "splatMelt" },
-  { label: "Frequency Gate", value: "frequencyGate" },
-];
 
 const BAND_OPTIONS: readonly { readonly label: string; readonly value: AudioFrequencyBand }[] = [
   { label: "Bass", value: "bass" },
@@ -54,6 +45,14 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         />
         {settings.enabled ? "Audio Reactivity Enabled" : "Audio Reactivity Disabled"}
       </ToggleStatusLabel>
+      <ToggleStatusLabel enabled={settings.debugField}>
+        <input
+          checked={settings.debugField}
+          onChange={(event) => audio.setSetting("debugField", event.currentTarget.checked)}
+          type="checkbox"
+        />
+        {settings.debugField ? "Audio Field Debug On" : "Audio Field Debug Off"}
+      </ToggleStatusLabel>
       <div className="desktop-hud__actions desktop-hud__actions--two">
         <button onClick={() => void audio.startMicrophone()} type="button">
           Use Microphone
@@ -73,6 +72,7 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         <Metric label="Mid" value={formatLevel(snapshot.mid)} />
         <Metric label="Treble" value={formatLevel(snapshot.treble)} />
         <Metric label="Peak" value={formatLevel(snapshot.peak)} />
+        <Metric label="Transient" value={formatLevel(snapshot.transient)} />
       </dl>
       {audio.errorMessage ? <p className="perf-panel__warning">{audio.errorMessage}</p> : null}
       {signalWarning ? <p className="perf-panel__warning">{signalWarning}</p> : null}
@@ -88,7 +88,7 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         }
         value={settings.effectMode}
       >
-        {EFFECT_OPTIONS.map((option) => (
+        {AUDIO_REACTIVE_EFFECT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
@@ -97,9 +97,15 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
       <SelectorStepperButtons
         ariaLabel="Cycle audio reactive effects"
         onChange={(value) => audio.setSetting("effectMode", value)}
-        options={EFFECT_OPTIONS}
+        options={AUDIO_REACTIVE_EFFECT_OPTIONS}
         value={settings.effectMode}
       />
+      <p className="perf-panel__note">
+        {
+          AUDIO_REACTIVE_EFFECT_OPTIONS.find((option) => option.value === settings.effectMode)
+            ?.description
+        }
+      </p>
 
       <label className="desktop-hud__select-label" htmlFor="audio-frequency-band">
         Driving Band
@@ -126,7 +132,7 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
       />
 
       <RangeControl
-        label="Input Gain"
+        label="Sensitivity"
         max={4}
         min={0.1}
         onChange={(value) => audio.setSetting("inputGain", value)}
@@ -142,6 +148,23 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         step={0.1}
         value={settings.radiusMeters}
       />
+      <div className="perf-panel__metrics">
+        <CenterControl
+          label="Center X"
+          onChange={(value) => audio.setSetting("centerX", value)}
+          value={settings.centerX}
+        />
+        <CenterControl
+          label="Center Y"
+          onChange={(value) => audio.setSetting("centerY", value)}
+          value={settings.centerY}
+        />
+        <CenterControl
+          label="Center Z"
+          onChange={(value) => audio.setSetting("centerZ", value)}
+          value={settings.centerZ}
+        />
+      </div>
       {settings.effectMode === "frequencyGate" ? (
         <>
           <RangeControl
@@ -193,7 +216,7 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         />
       )}
       <RangeControl
-        label="Ripple Frequency"
+        label={settings.effectMode === "splatMelt" ? "Texture Scale" : "Field Frequency"}
         max={16}
         min={0.1}
         onChange={(value) => audio.setSetting("rippleFrequency", value)}
@@ -207,6 +230,14 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         onChange={(value) => audio.setSetting("rippleSpeed", value)}
         step={0.05}
         value={settings.rippleSpeed}
+      />
+      <RangeControl
+        label="Beat Punch"
+        max={3}
+        min={0}
+        onChange={(value) => audio.setSetting("punch", value)}
+        step={0.05}
+        value={settings.punch}
       />
       <RangeControl
         label="Color Tint"
@@ -240,23 +271,6 @@ export function AudioReactivityPanel({ audio }: { readonly audio: AudioReactivit
         step={0.01}
         value={settings.smoothing}
       />
-      <div className="perf-panel__metrics">
-        <CenterControl
-          label="Center X"
-          onChange={(value) => audio.setSetting("centerX", value)}
-          value={settings.centerX}
-        />
-        <CenterControl
-          label="Center Y"
-          onChange={(value) => audio.setSetting("centerY", value)}
-          value={settings.centerY}
-        />
-        <CenterControl
-          label="Center Z"
-          onChange={(value) => audio.setSetting("centerZ", value)}
-          value={settings.centerZ}
-        />
-      </div>
     </div>
   );
 }
