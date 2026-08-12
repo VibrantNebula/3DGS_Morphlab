@@ -1,7 +1,7 @@
 export const EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL = {
   defaultDisplacementMeters: 0.72,
   description:
-    "Combine a Fractal Reveal opacity mask with temporary splat displacement at the moving fractal boundary. Open Fractal Reveals to change the pattern, timeline, softness, and displacement amount.",
+    "Combine a Fractal Reveal opacity mask with splat displacement that settles behind the moving fractal boundary. Open Fractal Reveals to change the pattern, timeline, softness, and displacement amount.",
   enabled: true,
   label: "Fractal + Displacement Reveal",
   maxDisplacementMeters: 3,

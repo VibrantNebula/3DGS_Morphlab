@@ -1,3 +1,4 @@
+import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraPathMath";
 import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
@@ -51,6 +52,7 @@ export function SceneTab({
 
 export function DemosTab({
   activePresetId,
+  audioReactivity,
   busy,
   morphEffects,
   onApplyPreset,
@@ -59,6 +61,7 @@ export function DemosTab({
   splatEffects,
 }: {
   readonly activePresetId: string | null;
+  readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
@@ -70,6 +73,7 @@ export function DemosTab({
     <section className="mobile-hud__section mobile-hud__demo-list">
       <DemoModeBrowser
         activePresetId={activePresetId}
+        audioReactivity={audioReactivity}
         busy={busy}
         morphEffects={morphEffects}
         onApplyPreset={onApplyPreset}

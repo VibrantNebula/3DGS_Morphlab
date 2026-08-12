@@ -75,6 +75,7 @@ export function DesktopHud({
   splatEffects,
   webcamHandField,
 }: DesktopHudProps) {
+  const [audioOpen, setAudioOpen] = useState(false);
   const [displacementOpen, setDisplacementOpen] = useState(false);
   const [displacementRevealOpen, setDisplacementRevealOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
@@ -96,6 +97,7 @@ export function DesktopHud({
       return;
     }
     setFocusedPanel(demoFocusPanel);
+    setAudioOpen(demoFocusPanel === "audio");
     setDisplacementOpen(demoFocusPanel === "displacement");
     setDisplacementRevealOpen(demoFocusPanel === "displacementReveal");
     setExperimentalMorphOpen(demoFocusPanel === "experimentalMorph");
@@ -200,11 +202,10 @@ export function DesktopHud({
             type="button"
           >
             <span aria-hidden="true" className="desktop-hud__launcher-mark">
-              ✦
+              🛠️
             </span>
             <span className="desktop-hud__launcher-copy">
               <strong>Create</strong>
-              <small>Open Control Studio</small>
             </span>
             <span aria-hidden="true" className="desktop-hud__launcher-arrow">
               →
@@ -358,18 +359,24 @@ export function DesktopHud({
               </details>
             ) : null}
 
+            {showPanel("audio") ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => {
+                  setAudioOpen(event.currentTarget.open);
+                  scrollOpenedSection(event.currentTarget);
+                }}
+                open={focusedPanel === "audio" || audioOpen}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
+                </summary>
+                <AudioReactivityPanel audio={audioReactivity} />
+              </details>
+            ) : null}
+
             {!focusedPanel ? (
               <>
-                <details
-                  className="desktop-hud__details"
-                  onToggle={(event) => scrollOpenedSection(event.currentTarget)}
-                >
-                  <summary className="desktop-hud__details-summary">
-                    <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
-                  </summary>
-                  <AudioReactivityPanel audio={audioReactivity} />
-                </details>
-
                 <SceneAnchorPanel
                   currentScene={currentScene}
                   onOpen={scrollOpenedSection}
@@ -452,6 +459,7 @@ function EffectSummaryLabel({
 }
 
 function readFocusPanelTitle(panel: DemoFocusPanel): string {
+  if (panel === "audio") return "Audio Reactivity";
   if (panel === "experimentalMorph") return readFeatureCategoryTitle("fractalReveals");
   if (panel === "displacementReveal") {
     return readFeatureCategoryTitle("displacementReveals");

@@ -15,7 +15,7 @@ export const DEFAULT_MORPH_EFFECT_SETTINGS: MorphEffectSettings = {
   experimentalFractalDisplacementMeters:
     EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
   invert: false,
-  maskMode: "girihTiles",
+  maskMode: "domainWarp",
   playbackMode: "manual",
   playbackCurve: "once",
   progress: 0,

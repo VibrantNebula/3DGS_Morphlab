@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { DemoPreset } from "../../demo/demoPresets";
@@ -11,6 +11,7 @@ import { AppStatusSurface } from "../AppStatusSurface";
 import { PRODUCT_TERMS } from "../productTerminology";
 import type { XRMenuState } from "../xr/useXRMenu";
 import {
+  AudioTab,
   DisplacementRevealsTab,
   EffectsTab,
   FractalRevealsTab,
@@ -19,6 +20,7 @@ import {
 import { CameraTab, DemosTab, QualityTab, SceneTab } from "./MobileSceneTabs";
 
 type MobileTab =
+  | "audio"
   | "camera"
   | "demos"
   | "displacementReveals"
@@ -34,6 +36,7 @@ export function MobileHud({
   cameraPathRecorder,
   catalogError,
   currentScene,
+  demoRequested,
   isCatalogLoading,
   isOpen,
   inputRouter,
@@ -52,6 +55,7 @@ export function MobileHud({
   readonly cameraPathRecorder: CameraPathRecorderState;
   readonly catalogError: string | null;
   readonly currentScene: SceneDefinition | null;
+  readonly demoRequested: boolean;
   readonly isCatalogLoading: boolean;
   readonly isOpen: boolean;
   readonly inputRouter: InputRouter;
@@ -68,6 +72,12 @@ export function MobileHud({
   const [tab, setTab] = useState<MobileTab>("scene");
   const contentRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    if (!demoRequested || !isOpen) return;
+    setTab("demos");
+    requestAnimationFrame(() => contentRef.current?.scrollTo({ behavior: "smooth", top: 0 }));
+  }, [demoRequested, isOpen]);
+
   const focusTab = (nextTab: MobileTab) => {
     setTab(nextTab);
     requestAnimationFrame(() => contentRef.current?.scrollTo({ behavior: "smooth", top: 0 }));
@@ -78,6 +88,10 @@ export function MobileHud({
     onOpenChange(true);
   };
   const openActiveDemoDetails = (preset: DemoPreset) => {
+    if (preset.focusPanel === "audio") {
+      focusTab("audio");
+      return;
+    }
     if (preset.focusPanel === "displacement") {
       focusTab("effects");
       return;
@@ -136,6 +150,7 @@ export function MobileHud({
                 "displacementReveals",
                 "morph",
                 "effects",
+                "audio",
                 "camera",
                 "demos",
                 "quality",
@@ -154,6 +169,7 @@ export function MobileHud({
           <div className="mobile-hud__content" ref={contentRef}>
             {tab === "scene" ? <SceneTab menu={menu} scenes={scenes} /> : null}
             {tab === "effects" ? <EffectsTab splatEffects={splatEffects} /> : null}
+            {tab === "audio" ? <AudioTab audio={audioReactivity} /> : null}
             {tab === "morph" ? (
               <MorphTab currentScene={currentScene} morphEffects={morphEffects} scenes={scenes} />
             ) : null}
@@ -167,6 +183,7 @@ export function MobileHud({
             {tab === "demos" ? (
               <DemosTab
                 activePresetId={activePresetId}
+                audioReactivity={audioReactivity}
                 busy={presetBusy}
                 morphEffects={morphEffects}
                 onApplyPreset={onApplyPreset}

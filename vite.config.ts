@@ -23,9 +23,35 @@ export default defineConfig(({ mode }) => {
       host: true,
       port: Number.isFinite(configuredPort) ? configuredPort : 5173,
     },
-    plugins: [sceneSettingsPlugin()],
+    plugins: [sceneSettingsPlugin(), projectDocumentationPlugin()],
   };
 });
+
+function projectDocumentationPlugin(): Plugin {
+  const readFractalDocumentation = (root: string) =>
+    readFile(join(root, "docs", "fractal-effects.md"), "utf8");
+  return {
+    configureServer(server) {
+      server.middlewares.use("/docs/fractal-effects.md", async (_request, response) => {
+        try {
+          response.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8" });
+          response.end(await readFractalDocumentation(server.config.root));
+        } catch {
+          response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          response.end("Fractal effects documentation was not found.");
+        }
+      });
+    },
+    async generateBundle() {
+      this.emitFile({
+        fileName: "docs/fractal-effects.md",
+        source: await readFractalDocumentation(process.cwd()),
+        type: "asset",
+      });
+    },
+    name: "morph-lab-project-documentation",
+  };
+}
 
 function sceneSettingsPlugin(): Plugin {
   return {

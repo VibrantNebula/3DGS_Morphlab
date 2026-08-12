@@ -13,15 +13,15 @@ import {
 describe("demo effect decks", () => {
   it("uses the curated four-effect morph deck for Fractal Reveal and Idle Morph demos", () => {
     expect(DEMO_MORPH_EFFECTS).toEqual([
+      "domainWarp",
       "girihTiles",
       "chrysanthemumTunnel",
-      "domainWarp",
       "domainMelt",
     ]);
     expect(DEMO_MORPH_EFFECTS.map(readMorphDemoEffectLabel)).toEqual([
+      "Domain Warp Reveal",
       "Girih Tiles Reveal",
       "Radial Bloom Tunnel Reveal",
-      "Domain Warp Reveal",
       "Domain Melt Reveal",
     ]);
   });

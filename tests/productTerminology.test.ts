@@ -9,6 +9,7 @@ const IGNORED_DIRS = new Set(["coverage", "dist", "node_modules"]);
 
 describe("product terminology", () => {
   it("defines the canonical reveal and morph vocabulary", () => {
+    expect(PRODUCT_TERMS.audioReactivity).toBe("Audio Reactivity");
     expect(PRODUCT_TERMS.displacementReveals).toBe("Displacement Reveals");
     expect(PRODUCT_TERMS.displacementReveal).toBe("Displacement Reveal");
     expect(PRODUCT_TERMS.continuousDisplacement).toBe("Continuous Displacement");

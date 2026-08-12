@@ -1,3 +1,4 @@
+import type { AudioReactiveSettings } from "../audio/audioReactiveTypes";
 import { EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL } from "../experimental/fractalDisplacementReveal";
 import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
 import type { PerformanceSettings } from "../performance/performanceTypes";
@@ -11,13 +12,33 @@ import type {
 } from "../splatEffects/splatEffectTypes";
 import { PRODUCT_TERMS } from "../ui/productTerminology";
 
-export type DemoFocusPanel = "displacement" | "displacementReveal" | "experimentalMorph" | "morph";
+export type DemoFocusPanel =
+  | "audio"
+  | "displacement"
+  | "displacementReveal"
+  | "experimentalMorph"
+  | "morph";
 
 export interface DemoPreset {
   readonly description: string;
   readonly id: string;
   readonly label: string;
-  readonly mode: "displacementReveal" | "instant" | "morphReveal" | "morphTransition";
+  readonly mode:
+    | "audioReactive"
+    | "displacementReveal"
+    | "instant"
+    | "morphReveal"
+    | "morphTransition";
+  readonly audio?: Pick<
+    AudioReactiveSettings,
+    | "band"
+    | "colorIntensity"
+    | "displacementMeters"
+    | "effectMode"
+    | "inputGain"
+    | "rippleFrequency"
+    | "rippleSpeed"
+  >;
   readonly currentSceneId: string;
   readonly targetSceneId: string | null;
   readonly focusPanel: DemoFocusPanel;
@@ -105,7 +126,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
         EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
       idleAnimationAmount: 1,
       invert: false,
-      maskMode: "girihTiles",
+      maskMode: "domainWarp",
       playbackCurve: "once",
       playbackMode: "manual",
       progress: 0,
@@ -136,7 +157,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
         EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.defaultDisplacementMeters,
       idleAnimationAmount: 1,
       invert: false,
-      maskMode: "girihTiles",
+      maskMode: "domainWarp",
       playbackCurve: "once",
       playbackMode: "manual",
       progress: 0.5,
@@ -318,6 +339,28 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
         ...GIRIH_DECAGON_DISPLACEMENT.fractalBreathing,
         colorIntensity: 1,
       },
+    },
+  },
+  {
+    id: "audio-reactivity",
+    label: PRODUCT_TERMS.audioReactivity,
+    description:
+      "Drive scene geometry from live sound. Allow microphone access, then open Audio Reactivity to choose the response mode, frequency band, gain, displacement, radius, motion, and optional color tint.",
+    mode: "audioReactive",
+    currentSceneId: "modern-house-sunset-landscape",
+    focusPanel: "audio",
+    targetSceneId: null,
+    audio: {
+      band: "full",
+      colorIntensity: 0,
+      displacementMeters: 0.45,
+      effectMode: "cymaticsRipple",
+      inputGain: 1.6,
+      rippleFrequency: 3.5,
+      rippleSpeed: 1.4,
+    },
+    performance: {
+      forceLowResolution: true,
     },
   },
 ];

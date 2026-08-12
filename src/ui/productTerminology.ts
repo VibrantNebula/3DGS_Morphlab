@@ -1,4 +1,5 @@
 export const PRODUCT_TERMS = {
+  audioReactivity: "Audio Reactivity",
   continuousDisplacement: "Continuous Displacement",
   displacementReveal: "Displacement Reveal",
   displacementReveals: "Displacement Reveals",

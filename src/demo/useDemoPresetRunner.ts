@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import type { MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../performance/performanceTypes";
 import type { SceneAlignmentSettings } from "../sceneAnchor/sceneAnchorTypes";
@@ -21,6 +22,7 @@ export interface DemoPresetRunnerState {
 
 export function useDemoPresetRunner({
   applySceneSettings,
+  audioReactivity,
   menu,
   morphEffects,
   performance,
@@ -28,6 +30,7 @@ export function useDemoPresetRunner({
   splatEffects,
 }: {
   readonly applySceneSettings: (settings: Record<string, SceneAlignmentSettings>) => void;
+  readonly audioReactivity: AudioReactivityState;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
   readonly performance: PerformanceDiagnosticsState;
@@ -62,6 +65,7 @@ export function useDemoPresetRunner({
       const runId = ++runIdRef.current;
       void runPreset({
         applySceneSettings,
+        audioReactivity,
         isCurrent: () => runId === runIdRef.current,
         menu,
         morphEffects,
@@ -75,7 +79,7 @@ export function useDemoPresetRunner({
         splatEffects,
       });
     },
-    [applySceneSettings, menu, morphEffects, performance, scenes, splatEffects],
+    [applySceneSettings, audioReactivity, menu, morphEffects, performance, scenes, splatEffects],
   );
 
   return { activePresetId, applyPreset, fadeVisible, focusPanel, focusSignal, running };
@@ -83,6 +87,7 @@ export function useDemoPresetRunner({
 
 async function runPreset({
   applySceneSettings,
+  audioReactivity,
   isCurrent,
   menu,
   morphEffects,
@@ -96,6 +101,7 @@ async function runPreset({
   splatEffects,
 }: {
   readonly applySceneSettings: (settings: Record<string, SceneAlignmentSettings>) => void;
+  readonly audioReactivity: AudioReactivityState;
   readonly isCurrent: () => boolean;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
@@ -113,11 +119,20 @@ async function runPreset({
   setFadeVisible(false);
   try {
     setFocusPanel(preset.focusPanel);
-    resetRuntimeState({ morphEffects, performance, splatEffects });
+    resetRuntimeState({ audioReactivity, morphEffects, performance, splatEffects });
     if (preset.sceneAlignment) {
       applySceneSettings(preset.sceneAlignment);
     }
     applyPerformanceSettings(performance, preset);
+
+    if (preset.mode === "audioReactive") {
+      menu.loadSceneById(preset.currentSceneId);
+      applyAudioSettings(audioReactivity, preset);
+      await audioReactivity.startMicrophone();
+      if (!isCurrent()) return;
+      setFocusSignal((value) => value + 1);
+      return;
+    }
 
     if (preset.mode === "morphReveal") {
       resetMorphState(morphEffects);
@@ -180,14 +195,17 @@ async function runPreset({
 }
 
 function resetRuntimeState({
+  audioReactivity,
   morphEffects,
   performance,
   splatEffects,
 }: {
+  readonly audioReactivity: AudioReactivityState;
   readonly morphEffects: MorphEffectsState;
   readonly performance: PerformanceDiagnosticsState;
   readonly splatEffects: SplatEffectsState;
 }) {
+  audioReactivity.stop();
   morphEffects.setValue("enabled", false);
   morphEffects.setValue("targetSceneId", null);
   morphEffects.setValue("playbackMode", "manual");
@@ -197,6 +215,17 @@ function resetRuntimeState({
   splatEffects.resetEffects();
   performance.setForceHighResolution(false);
   performance.setForceLowResolution(false);
+}
+
+function applyAudioSettings(audioReactivity: AudioReactivityState, preset: DemoPreset) {
+  if (!preset.audio) return;
+  audioReactivity.setSetting("band", preset.audio.band);
+  audioReactivity.setSetting("colorIntensity", preset.audio.colorIntensity);
+  audioReactivity.setSetting("displacementMeters", preset.audio.displacementMeters);
+  audioReactivity.setSetting("effectMode", preset.audio.effectMode);
+  audioReactivity.setSetting("inputGain", preset.audio.inputGain);
+  audioReactivity.setSetting("rippleFrequency", preset.audio.rippleFrequency);
+  audioReactivity.setSetting("rippleSpeed", preset.audio.rippleSpeed);
 }
 
 function applyMorphSettings(

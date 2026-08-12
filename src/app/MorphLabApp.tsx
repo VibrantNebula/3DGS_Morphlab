@@ -14,10 +14,10 @@ import { DesktopInputAdapter } from "../input/DesktopInputAdapter";
 import { InputRouter } from "../input/InputRouter";
 import { useTouchControlsAvailable, useTouchLayout } from "../input/useInputPlatform";
 import {
-  INITIAL_GIRIH_REVEAL,
-  configureInitialGirihReveal,
-  readInitialGirihRevealProgress,
-} from "../morphEffects/initialGirihReveal";
+  INITIAL_FRACTAL_REVEAL,
+  configureInitialFractalReveal,
+  readInitialFractalRevealProgress,
+} from "../morphEffects/initialFractalReveal";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -136,7 +136,7 @@ export function MorphLabApp() {
       const settings = morphEffects.getSettings();
       const stillInitialReveal =
         settings.enabled &&
-        settings.maskMode === INITIAL_GIRIH_REVEAL.maskMode &&
+        settings.maskMode === INITIAL_FRACTAL_REVEAL.maskMode &&
         settings.sourceMode === "black" &&
         settings.targetSceneId === sceneId &&
         settings.playbackMode === "manual";
@@ -145,15 +145,16 @@ export function MorphLabApp() {
         return;
       }
       const elapsedMs = now - startedAt;
-      if (now - lastUpdateAt >= 40 || elapsedMs >= INITIAL_GIRIH_REVEAL.durationMs) {
+      if (now - lastUpdateAt >= 40 || elapsedMs >= INITIAL_FRACTAL_REVEAL.durationMs) {
         lastUpdateAt = now;
-        morphEffects.seekProgress(readInitialGirihRevealProgress(elapsedMs));
+        morphEffects.seekProgress(readInitialFractalRevealProgress(elapsedMs));
       }
-      if (elapsedMs < INITIAL_GIRIH_REVEAL.durationMs) {
+      if (elapsedMs < INITIAL_FRACTAL_REVEAL.durationMs) {
         initialRevealFrameRef.current = requestAnimationFrame(animate);
       } else {
-        morphEffects.seekProgress(INITIAL_GIRIH_REVEAL.targetProgress);
+        morphEffects.seekProgress(INITIAL_FRACTAL_REVEAL.targetProgress);
         initialRevealFrameRef.current = null;
+        setActiveOverlay((current) => current ?? "demo");
       }
     };
     initialRevealFrameRef.current = requestAnimationFrame(animate);
@@ -227,7 +228,7 @@ export function MorphLabApp() {
     }
     initialRevealConfiguredRef.current = true;
     initialRevealPendingSceneRef.current = activeScene.id;
-    configureInitialGirihReveal(morphEffects, activeScene.id);
+    configureInitialFractalReveal(morphEffects, activeScene.id);
   }, [activeScene, morphEffects]);
   const morphTargetScene =
     scenes.find((scene) => scene.id === morphEffects.settings.targetSceneId) ?? null;
@@ -296,6 +297,7 @@ export function MorphLabApp() {
 
   const demos = useDemoPresetRunner({
     applySceneSettings,
+    audioReactivity,
     menu,
     morphEffects,
     performance: performanceDiagnostics,
@@ -464,7 +466,8 @@ export function MorphLabApp() {
             catalogError={catalog.errorMessage}
             currentScene={activeScene}
             isCatalogLoading={catalog.isLoading}
-            isOpen={mobileSettingsOpen}
+            demoRequested={activeOverlay === "demo"}
+            isOpen={mobileSettingsOpen || activeOverlay === "demo"}
             inputRouter={inputRouter}
             menu={menu}
             morphEffects={morphEffects}
@@ -507,6 +510,7 @@ export function MorphLabApp() {
           />
           <DemoPresetPanel
             activePresetId={demos.activePresetId}
+            audioReactivity={audioReactivity}
             busy={demos.running}
             morphEffects={morphEffects}
             onOpenChange={(open) => setActiveOverlay(open ? "demo" : null)}

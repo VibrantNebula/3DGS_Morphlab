@@ -1,3 +1,8 @@
+import type { AudioReactiveEffectMode, AudioReactivityState } from "../../audio/audioReactiveTypes";
+import {
+  LOCAL_EFFECT_RADIUS_MAX_METERS,
+  LOCAL_EFFECT_RADIUS_MIN_METERS,
+} from "../../config/effectScale";
 import {
   DEMO_DISPLACEMENT_EFFECTS,
   DEMO_MORPH_EFFECTS,
@@ -17,6 +22,104 @@ import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import type { SceneDefinition } from "../../types/scene";
 import { PRODUCT_TERMS, readFractalRevealToggleLabel } from "../productTerminology";
 import { EffectTitle, MobileSlider } from "./MobileHudControls";
+
+const AUDIO_EFFECT_OPTIONS: readonly {
+  readonly label: string;
+  readonly value: AudioReactiveEffectMode;
+}[] = [
+  { label: "Cymatics Ripple", value: "cymaticsRipple" },
+  { label: "Displacement Pulse", value: "displacementPulse" },
+  { label: "Frequency Gate", value: "frequencyGate" },
+  { label: "Splat Melt", value: "splatMelt" },
+];
+
+export function AudioTab({ audio }: { readonly audio: AudioReactivityState }) {
+  const settings = audio.settings;
+  return (
+    <section className="mobile-hud__section">
+      <label
+        className={`mobile-hud__toggle mobile-hud__toggle--${settings.enabled ? "on" : "off"}`}
+      >
+        <input
+          checked={settings.enabled}
+          disabled={audio.status !== "active"}
+          onChange={(event) => audio.setEnabled(event.currentTarget.checked)}
+          type="checkbox"
+        />
+        Audio Reactivity {settings.enabled ? "Enabled" : "Disabled"}
+      </label>
+      <div className="mobile-hud__button-row mobile-hud__button-row--two">
+        <button onClick={() => void audio.startMicrophone()} type="button">
+          Microphone
+        </button>
+        <button onClick={() => void audio.startSystemAudio()} type="button">
+          System Audio
+        </button>
+      </div>
+      <p className="mobile-hud__note">
+        {audio.status === "active"
+          ? `${audio.captureSource === "microphone" ? "Microphone" : "System audio"} is driving the scene.`
+          : "Choose an audio source to drive the scene."}
+      </p>
+      {audio.errorMessage ? <p className="mobile-hud__warning">{audio.errorMessage}</p> : null}
+      <label>
+        <span>Audio Effect</span>
+        <select
+          onChange={(event) =>
+            audio.setSetting("effectMode", event.currentTarget.value as AudioReactiveEffectMode)
+          }
+          value={settings.effectMode}
+        >
+          {AUDIO_EFFECT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <MobileSlider
+        label={`Input Gain ${settings.inputGain.toFixed(2)}x`}
+        max={4}
+        min={0.1}
+        onChange={(value) => audio.setSetting("inputGain", value)}
+        step={0.05}
+        value={settings.inputGain}
+      />
+      <MobileSlider
+        label={`Displacement ${settings.displacementMeters.toFixed(2)}m`}
+        max={8}
+        min={0}
+        onChange={(value) => audio.setSetting("displacementMeters", value)}
+        step={0.01}
+        value={settings.displacementMeters}
+      />
+      <MobileSlider
+        label={`Radius ${settings.radiusMeters.toFixed(1)}m`}
+        max={LOCAL_EFFECT_RADIUS_MAX_METERS}
+        min={LOCAL_EFFECT_RADIUS_MIN_METERS}
+        onChange={(value) => audio.setSetting("radiusMeters", value)}
+        step={0.1}
+        value={settings.radiusMeters}
+      />
+      <MobileSlider
+        label={`Motion ${settings.rippleSpeed.toFixed(2)}x`}
+        max={6}
+        min={0}
+        onChange={(value) => audio.setSetting("rippleSpeed", value)}
+        step={0.05}
+        value={settings.rippleSpeed}
+      />
+      <button
+        className="mobile-hud__wide-button"
+        disabled={audio.status === "idle"}
+        onClick={audio.stop}
+        type="button"
+      >
+        Stop Audio Capture
+      </button>
+    </section>
+  );
+}
 
 export function EffectsTab({ splatEffects }: { readonly splatEffects: SplatEffectsState }) {
   const settings = useSplatEffectSettings(splatEffects);

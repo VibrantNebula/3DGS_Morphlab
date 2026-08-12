@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { AudioReactivityState } from "../audio/audioReactiveTypes";
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
@@ -24,6 +25,7 @@ const DEMO_TOOLTIP_DELAY_MS = 2_000;
 
 export function DemoPresetPanel({
   activePresetId,
+  audioReactivity,
   busy,
   morphEffects,
   onOpenChange,
@@ -34,6 +36,7 @@ export function DemoPresetPanel({
   splatEffects,
 }: {
   readonly activePresetId: string | null;
+  readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
   readonly onOpenChange: (open: boolean) => void;
@@ -75,6 +78,7 @@ export function DemoPresetPanel({
           </div>
           <DemoModeBrowser
             activePresetId={activePresetId}
+            audioReactivity={audioReactivity}
             busy={busy}
             morphEffects={morphEffects}
             onApplyPreset={onApplyPreset}
@@ -90,6 +94,7 @@ export function DemoPresetPanel({
 
 export function DemoModeBrowser({
   activePresetId,
+  audioReactivity,
   busy,
   morphEffects,
   onApplyPreset,
@@ -98,6 +103,7 @@ export function DemoModeBrowser({
   splatEffects,
 }: {
   readonly activePresetId: string | null;
+  readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
@@ -162,6 +168,7 @@ export function DemoModeBrowser({
           <p className="demo-presets__description">{activePreset.description}</p>
           <DemoQuickControls
             activePreset={activePreset}
+            audioReactivity={audioReactivity}
             key={activePreset.id}
             morphEffects={morphEffects}
             onOpenDetails={onOpenDetails ? () => onOpenDetails(activePreset) : undefined}
@@ -186,17 +193,28 @@ export function DemoModeBrowser({
 
 export function DemoQuickControls({
   activePreset,
+  audioReactivity,
   morphEffects,
   onOpenDetails,
   onReplay,
   splatEffects,
 }: {
   readonly activePreset: DemoPreset;
+  readonly audioReactivity: AudioReactivityState;
   readonly morphEffects: MorphEffectsState;
   readonly onOpenDetails?: (() => void) | undefined;
   readonly onReplay: () => void;
   readonly splatEffects: SplatEffectsState;
 }) {
+  if (activePreset.focusPanel === "audio") {
+    return (
+      <AudioDemoControls
+        audioReactivity={audioReactivity}
+        onOpenDetails={onOpenDetails}
+        onRetry={onReplay}
+      />
+    );
+  }
   if (activePreset.focusPanel === "displacement") {
     return (
       <DisplacementDemoControls
@@ -224,6 +242,79 @@ export function DemoQuickControls({
       onReplay={onReplay}
     />
   );
+}
+
+function AudioDemoControls({
+  audioReactivity,
+  onOpenDetails,
+  onRetry,
+}: {
+  readonly audioReactivity: AudioReactivityState;
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onRetry: () => void;
+}) {
+  const settings = audioReactivity.settings;
+  const captureLabel =
+    audioReactivity.status === "active"
+      ? `${audioReactivity.captureSource === "microphone" ? "Microphone" : "System audio"} active`
+      : audioReactivity.status === "requesting"
+        ? "Waiting for audio access"
+        : "Choose an audio source";
+  return (
+    <section className="demo-presets__quick" aria-label="Audio Reactivity quick controls">
+      <div className="demo-presets__navigator">
+        <div className="demo-presets__effect-heading">
+          <div>
+            <span className="demo-presets__eyebrow">Live Audio</span>
+            <strong>{formatAudioEffectLabel(settings.effectMode)}</strong>
+          </div>
+          <span className="demo-presets__position">{captureLabel}</span>
+        </div>
+        <div className="demo-presets__effect-navigation">
+          <button onClick={() => void audioReactivity.startMicrophone()} type="button">
+            <span>Input</span>
+            <strong>Microphone</strong>
+          </button>
+          <button onClick={() => void audioReactivity.startSystemAudio()} type="button">
+            <span>Input</span>
+            <strong>System audio</strong>
+          </button>
+        </div>
+      </div>
+      <DemoSlider
+        label={`Input gain ${settings.inputGain.toFixed(2)}x`}
+        max={4}
+        min={0.1}
+        onChange={(value) => audioReactivity.setSetting("inputGain", value)}
+        step={0.05}
+        value={settings.inputGain}
+      />
+      <DemoSlider
+        label={`Displace ${settings.displacementMeters.toFixed(2)}m`}
+        max={8}
+        min={0}
+        onChange={(value) => audioReactivity.setSetting("displacementMeters", value)}
+        step={0.01}
+        value={settings.displacementMeters}
+      />
+      {audioReactivity.errorMessage ? (
+        <p className="demo-presets__audio-status">{audioReactivity.errorMessage}</p>
+      ) : null}
+      <div className="demo-presets__utility-actions">
+        <button onClick={onRetry} type="button">
+          Retry microphone
+        </button>
+        <DemoDetailsButton onOpenDetails={onOpenDetails} />
+      </div>
+    </section>
+  );
+}
+
+function formatAudioEffectLabel(mode: AudioReactivityState["settings"]["effectMode"]): string {
+  if (mode === "cymaticsRipple") return "Cymatics Ripple";
+  if (mode === "displacementPulse") return "Displacement Pulse";
+  if (mode === "frequencyGate") return "Frequency Gate";
+  return "Splat Melt";
 }
 
 function DisplacementRevealDemoControls({

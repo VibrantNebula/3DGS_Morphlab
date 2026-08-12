@@ -7,9 +7,9 @@ import type {
 } from "../splatEffects/splatEffectTypes";
 
 export const DEMO_MORPH_EFFECTS: readonly MorphMaskMode[] = [
+  "domainWarp",
   "girihTiles",
   "chrysanthemumTunnel",
-  "domainWarp",
   "domainMelt",
 ];
 

@@ -3,7 +3,7 @@ import type { AppEnvironment } from "../config/env";
 import { PRODUCT_TERMS } from "./productTerminology";
 
 const PROJECT_GITHUB_URL = "https://github.com/VibrantNebula/3DGS_Morphlab";
-const FRACTAL_DOCS_URL = `${PROJECT_GITHUB_URL}/blob/v0.7.0/mobile-universal-input/docs/fractal-effects.md`;
+const FRACTAL_DOCS_URL = "/docs/fractal-effects.md";
 
 export function HelpAbout({
   environment,

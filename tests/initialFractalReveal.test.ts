@@ -1,24 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  INITIAL_GIRIH_REVEAL,
-  configureInitialGirihReveal,
-  readInitialGirihRevealProgress,
-} from "../src/morphEffects/initialGirihReveal";
+  INITIAL_FRACTAL_REVEAL,
+  configureInitialFractalReveal,
+  readInitialFractalRevealProgress,
+} from "../src/morphEffects/initialFractalReveal";
 import { DEFAULT_MORPH_EFFECT_SETTINGS } from "../src/morphEffects/morphEffectDefaults";
 import type { MorphEffectsState } from "../src/morphEffects/morphEffectTypes";
 
-describe("initial Girih reveal", () => {
+describe("initial Fractal Reveal", () => {
   it("configures the first scene as a reveal from black", () => {
     const calls: string[] = [];
     const state = createMorphEffectsRecorder(calls);
 
-    configureInitialGirihReveal(state, "house");
+    configureInitialFractalReveal(state, "house");
 
     expect(calls).toEqual([
       "pause",
       "setValue:targetSceneId:house",
       "setValue:sourceMode:black",
-      "setValue:maskMode:girihTiles",
+      "setValue:maskMode:domainWarp",
       "setValue:playbackCurve:once",
       "setValue:idleAnimationAmount:1",
       "setValue:experimentalFractalDisplacementEnabled:false",
@@ -28,12 +28,12 @@ describe("initial Girih reveal", () => {
   });
 
   it("eases from black and holds precisely at 30 percent", () => {
-    expect(readInitialGirihRevealProgress(0)).toBe(0);
-    expect(readInitialGirihRevealProgress(INITIAL_GIRIH_REVEAL.durationMs / 2)).toBeGreaterThan(
+    expect(readInitialFractalRevealProgress(0)).toBe(0);
+    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs / 2)).toBeGreaterThan(
       0.2,
     );
-    expect(readInitialGirihRevealProgress(INITIAL_GIRIH_REVEAL.durationMs)).toBe(0.3);
-    expect(readInitialGirihRevealProgress(INITIAL_GIRIH_REVEAL.durationMs * 2)).toBe(0.3);
+    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs)).toBe(0.3);
+    expect(readInitialFractalRevealProgress(INITIAL_FRACTAL_REVEAL.durationMs * 2)).toBe(0.3);
   });
 });
 
