@@ -8,9 +8,18 @@ describe("demo presets", () => {
       "Idle Fractals",
       "Scene to Scene Morph",
       "Displacement Reveal",
-      "Fractal + Displacement Reveal (Experimental)",
+      "Fractal + Displacement Reveal",
       "Continuous Displacement (Debug Off)",
       "Continuous Displacement (Debug On)",
+    ]);
+    expect(DEMO_PRESETS.map((preset) => preset.focusPanel)).toEqual([
+      "experimentalMorph",
+      "morph",
+      "morph",
+      "displacementReveal",
+      "experimentalMorph",
+      "displacement",
+      "displacement",
     ]);
   });
 

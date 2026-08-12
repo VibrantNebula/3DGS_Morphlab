@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { DemoPreset } from "../../demo/demoPresets";
@@ -66,22 +66,27 @@ export function MobileHud({
   readonly splatEffects: SplatEffectsState;
 }) {
   const [tab, setTab] = useState<MobileTab>("scene");
+  const contentRef = useRef<HTMLDivElement | null>(null);
+
+  const focusTab = (nextTab: MobileTab) => {
+    setTab(nextTab);
+    requestAnimationFrame(() => contentRef.current?.scrollTo({ behavior: "smooth", top: 0 }));
+  };
 
   const openDemos = () => {
-    setTab("demos");
+    focusTab("demos");
     onOpenChange(true);
   };
-  const openActiveDemoDetails = () => {
-    const activePreset = presets.find((preset) => preset.id === activePresetId);
-    if (activePreset?.focusPanel === "displacement") {
-      setTab("effects");
+  const openActiveDemoDetails = (preset: DemoPreset) => {
+    if (preset.focusPanel === "displacement") {
+      focusTab("effects");
       return;
     }
-    if (activePreset?.focusPanel === "displacementReveal") {
-      setTab("displacementReveals");
+    if (preset.focusPanel === "displacementReveal") {
+      focusTab("displacementReveals");
       return;
     }
-    setTab(activePreset?.mode === "morphReveal" ? "reveals" : "morph");
+    focusTab(preset.focusPanel === "experimentalMorph" ? "reveals" : "morph");
   };
 
   return (
@@ -104,11 +109,12 @@ export function MobileHud({
         <div className="mobile-hud__bar-actions">
           <button
             aria-current={isOpen && tab === "demos" ? "page" : undefined}
+            aria-label="Open Demo Gallery"
             className="mobile-hud__demo-button"
             onClick={openDemos}
             type="button"
           >
-            Explore
+            Demos
           </button>
           <button
             aria-expanded={isOpen}
@@ -138,14 +144,14 @@ export function MobileHud({
               <button
                 aria-current={tab === value ? "page" : undefined}
                 key={value}
-                onClick={() => setTab(value)}
+                onClick={() => focusTab(value)}
                 type="button"
               >
                 {readTabLabel(value)}
               </button>
             ))}
           </nav>
-          <div className="mobile-hud__content">
+          <div className="mobile-hud__content" ref={contentRef}>
             {tab === "scene" ? <SceneTab menu={menu} scenes={scenes} /> : null}
             {tab === "effects" ? <EffectsTab splatEffects={splatEffects} /> : null}
             {tab === "morph" ? (

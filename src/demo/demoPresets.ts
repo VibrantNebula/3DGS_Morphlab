@@ -11,7 +11,7 @@ import type {
 } from "../splatEffects/splatEffectTypes";
 import { PRODUCT_TERMS } from "../ui/productTerminology";
 
-export type DemoFocusPanel = "displacement" | "displacementReveal" | "experimentalMorph";
+export type DemoFocusPanel = "displacement" | "displacementReveal" | "experimentalMorph" | "morph";
 
 export interface DemoPreset {
   readonly description: string;
@@ -121,7 +121,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     description: `Animate a fractal field continuously within one reality. Open ${PRODUCT_TERMS.morphEffects} to browse patterns and adjust blend, motion, mask scale, and playback.`,
     mode: "instant",
     currentSceneId: "alchemists-secret-hideout",
-    focusPanel: "experimentalMorph",
+    focusPanel: "morph",
     targetSceneId: "fantasy-meadow-with-distant-portal",
     morph: {
       assetMode: "forceLR",
@@ -167,7 +167,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     description: `Transform one reality into another. Open ${PRODUCT_TERMS.morphEffects} to select the target, mask, duration, playback curve, and edge treatment.`,
     mode: "morphTransition",
     currentSceneId: "neon-cyberpunk-study-enclave",
-    focusPanel: "experimentalMorph",
+    focusPanel: "morph",
     targetSceneId: "modern-house-sunset-landscape",
     morph: {
       assetMode: "forceLR",

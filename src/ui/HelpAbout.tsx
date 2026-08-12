@@ -81,25 +81,25 @@ export function HelpAbout({
           <HelpSection title={PRODUCT_TERMS.displacementReveals}>
             <p>
               {PRODUCT_TERMS.displacementReveals} reveal one reality through a moving geometry
-              front. Opacity accumulates behind the front while temporary displacement settles to
-              the original scene at completion. They are separate from both Fractal Reveals and
+              front. Opacity accumulates behind the front while geometry displacement settles to the
+              original scene at completion. They are separate from both Fractal Reveals and
               Displacement Effects.
             </p>
           </HelpSection>
 
-          <HelpSection title="Experimental Combined Reveal">
+          <HelpSection title="Fractal + Displacement Reveal">
             <p>
               Fractal + Displacement Reveal uses one fractal boundary for both visibility and
-              temporary geometry movement. Tune its pattern, softness, timeline, and displacement
-              under Fractal Reveals; geometry settles back to the target scene at completion.
+              geometry movement that settles by completion. Tune its pattern, softness, timeline,
+              and displacement under Fractal Reveals; geometry settles back to the target scene at
+              completion.
             </p>
           </HelpSection>
 
           <HelpSection title="About &amp; Credits">
             <p>
               Built with React, Three.js, React Three Fiber, Spark, and browser media APIs. XR code
-              is retained for a future experimental release; v1 is focused on desktop and mobile
-              web.
+              is retained for a future release; v1 is focused on desktop and mobile web.
             </p>
             <a href={PROJECT_GITHUB_URL} rel="noreferrer" target="_blank">
               Open the GitHub project

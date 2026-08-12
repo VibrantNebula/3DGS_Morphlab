@@ -1,7 +1,7 @@
 # Release Readiness
 
 This is the v0.8.4 desktop/mobile web release baseline. XR code is retained for a later
-experimental release, but XR is not part of the v1-facing release path.
+future release, but XR is not part of the v1-facing release path.
 
 ## Verification Baseline
 

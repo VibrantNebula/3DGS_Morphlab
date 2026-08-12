@@ -565,7 +565,21 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
               abs(distanceToPivot - revealRadius)
             );
             edgeBand *= smoothstep(0.001, 0.04, ${inputs.progress}) * (1.0 - step(0.999, ${inputs.progress}));
+            float displacementBand = edgeBand;
             if (${inputs.maskMode} > 0.5) {
+              float patternEdge = morphLabLine(
+                morphLabExperimentalField(
+                  ${inputs.maskMode},
+                  ${inputs.gsplat}.center,
+                  ${inputs.center},
+                  ${inputs.time}
+                ) - morphLabRevealPatternThreshold(${inputs.progress}),
+                max(${inputs.softness}, 0.0001) * 0.72
+              );
+              displacementBand = max(
+                displacementBand,
+                patternEdge * (1.0 - step(0.999, ${inputs.progress}))
+              );
               float detailStage = smoothstep(0.25, 0.86, ${inputs.progress});
               float detailEdge = morphLabLine(
                 morphLabExperimentalField(
@@ -587,13 +601,11 @@ export function createMorphMaskModifierControls(role: MorphMaskRole): MorphMaskM
                 cos(displacementP.z * 1.9 - ${inputs.time} * 0.7),
                 sin(displacementP.x * 2.1 + ${inputs.time} * 0.5)
               ) + radialDirection * 0.7);
-              float displacementStartup = smoothstep(0.0, 0.05, ${inputs.progress});
               float displacementSettle = 1.0 - smoothstep(0.78, 1.0, ${inputs.progress});
               ${outputs.gsplat}.center = ${inputs.gsplat}.center +
                 fractalDirection *
                 ${inputs.experimentalDisplacement} *
-                edgeBand *
-                displacementStartup *
+                displacementBand *
                 displacementSettle;
             }
 

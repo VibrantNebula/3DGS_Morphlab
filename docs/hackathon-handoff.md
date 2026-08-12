@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Vite prints local and network URLs. Desktop is best for code iteration. Mobile web testing should use a device or responsive browser viewport. XR code is retained for a later experimental release and is not part of the v1 demo path.
+Vite prints local and network URLs. Desktop is best for code iteration. Mobile web testing should use a device or responsive browser viewport. XR code is retained for a later release and is not part of the v1 demo path.
 
 ## Validation
 

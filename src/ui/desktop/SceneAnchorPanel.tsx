@@ -10,11 +10,17 @@ import type { SceneDefinition } from "../../types/scene";
 
 export interface SceneAnchorPanelProps {
   readonly currentScene: SceneDefinition | null;
+  readonly onOpen?: ((details: HTMLDetailsElement) => void) | undefined;
   readonly sceneAnchor: SceneAnchorState;
   readonly scenes: readonly SceneDefinition[];
 }
 
-export function SceneAnchorPanel({ currentScene, sceneAnchor, scenes }: SceneAnchorPanelProps) {
+export function SceneAnchorPanel({
+  currentScene,
+  onOpen,
+  sceneAnchor,
+  scenes,
+}: SceneAnchorPanelProps) {
   const anchorPoint = sceneAnchor.anchorPoint;
   const [settingsStatus, setSettingsStatus] = useState<string | null>(null);
 
@@ -54,7 +60,12 @@ export function SceneAnchorPanel({ currentScene, sceneAnchor, scenes }: SceneAnc
   }
 
   return (
-    <details className="desktop-hud__details">
+    <details
+      className="desktop-hud__details"
+      onToggle={(event) => {
+        if (event.currentTarget.open) onOpen?.(event.currentTarget);
+      }}
+    >
       <summary>Scene Alignment</summary>
       <div className="anchor-panel">
         <div className="anchor-panel__actions">

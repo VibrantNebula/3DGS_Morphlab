@@ -62,7 +62,7 @@ export function DemosTab({
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
-  readonly onOpenDetails: () => void;
+  readonly onOpenDetails: (preset: DemoPreset) => void;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
 }) {

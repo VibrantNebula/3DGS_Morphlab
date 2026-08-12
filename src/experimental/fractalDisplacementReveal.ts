@@ -1,9 +1,9 @@
 export const EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL = {
   defaultDisplacementMeters: 0.72,
   description:
-    "Combine a Fractal Reveal opacity mask with temporary splat displacement at the moving fractal boundary. Open Fractal Reveals to change the pattern, timeline, softness, and experimental displacement amount.",
+    "Combine a Fractal Reveal opacity mask with temporary splat displacement at the moving fractal boundary. Open Fractal Reveals to change the pattern, timeline, softness, and displacement amount.",
   enabled: true,
-  label: "Fractal + Displacement Reveal (Experimental)",
+  label: "Fractal + Displacement Reveal",
   maxDisplacementMeters: 3,
 } as const;
 
@@ -13,9 +13,8 @@ export function readExperimentalFractalDisplacementEnvelope(
 ): number {
   const p = clamp(progress, 0, 1);
   const edge = clamp(edgeStrength, 0, 1);
-  const startup = smoothstep(0, 0.05, p);
   const settle = 1 - smoothstep(0.78, 1, p);
-  return edge * startup * settle;
+  return edge * settle;
 }
 
 function clamp(value: number, min: number, max: number): number {

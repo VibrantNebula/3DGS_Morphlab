@@ -35,7 +35,7 @@ const MORPH_SHADER_STYLE_OPTIONS: readonly { readonly value: MorphShaderStyle }[
   { value: "plasma" },
 ];
 
-type MorphPanelMode = "fractalReveal" | "standard";
+type MorphPanelMode = "fractalMorph" | "fractalReveal" | "standard";
 
 export function MorphEffectsPanel({
   currentScene,
@@ -52,13 +52,14 @@ export function MorphEffectsPanel({
 }) {
   const settings = useMorphEffectSettings(morphEffects);
   const isFractalReveal = mode === "fractalReveal";
+  const isFractalPattern = mode !== "standard";
   const selectableScenes = scenes.filter(
     (scene) => isFractalReveal || settings.sourceMode === "black" || scene.id !== currentScene?.id,
   );
   const targetRealityIsSelected = Boolean(settings.targetSceneId);
   const toggleEnabled = (enabled: boolean) => {
     if (enabled) {
-      morphEffects.setValue("maskMode", isFractalReveal ? settings.maskMode : "radial");
+      morphEffects.setValue("maskMode", isFractalPattern ? settings.maskMode : "radial");
       morphEffects.setValue("sourceMode", isFractalReveal ? "black" : "scene");
     }
     morphEffects.setValue("enabled", enabled);
@@ -111,10 +112,10 @@ export function MorphEffectsPanel({
       <button type="button" onClick={onImportScene}>
         Import Scene
       </button>
-      {isFractalReveal ? (
+      {isFractalPattern ? (
         <>
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-mode">
-            Reveal Pattern
+            {isFractalReveal ? "Reveal Pattern" : "Fractal Pattern"}
           </label>
           <select
             className="desktop-hud__select"
@@ -209,13 +210,13 @@ export function MorphEffectsPanel({
             </optgroup>
           </select>
           <SelectorStepperButtons
-            ariaLabel="Cycle experimental morph effects"
+            ariaLabel="Cycle Fractal Reveals"
             onChange={(value) => morphEffects.setValue("maskMode", value)}
             options={FRACTAL_MORPH_EFFECT_OPTIONS}
             value={settings.maskMode}
           />
           <label className="desktop-hud__select-label" htmlFor="experimental-morph-playback">
-            Reveal Playback Type
+            {isFractalReveal ? "Reveal Playback Type" : "Morph Playback Type"}
           </label>
           <select
             className="desktop-hud__select"
@@ -232,7 +233,7 @@ export function MorphEffectsPanel({
             <option value="loop">Loop</option>
           </select>
           <SelectorStepperButtons
-            ariaLabel="Cycle experimental playback modes"
+            ariaLabel="Cycle Fractal Reveal playback modes"
             onChange={(value) => morphEffects.setValue("playbackCurve", value)}
             options={MORPH_PLAYBACK_OPTIONS}
             value={settings.playbackCurve}
@@ -271,12 +272,8 @@ export function MorphEffectsPanel({
             settings.playbackMode === "play"
               ? morphEffects.pause
               : () => {
-                  if (!isFractalReveal) {
-                    morphEffects.setValue("maskMode", "radial");
-                    morphEffects.setValue("sourceMode", "scene");
-                  } else {
-                    morphEffects.setValue("sourceMode", "black");
-                  }
+                  if (!isFractalPattern) morphEffects.setValue("maskMode", "radial");
+                  morphEffects.setValue("sourceMode", isFractalReveal ? "black" : "scene");
                   morphEffects.play();
                 }
           }
@@ -291,9 +288,7 @@ export function MorphEffectsPanel({
         <p className="perf-panel__warning">Target Reality Not Selected</p>
       ) : null}
       <ControlRow
-        label={`${
-          isFractalReveal ? "Reveal" : "Transition"
-        } Progress ${(settings.progress * 100).toFixed(0)}%`}
+        label={`${isFractalReveal ? "Reveal" : "Morph"} Progress ${(settings.progress * 100).toFixed(0)}%`}
       >
         <input
           max="1"
@@ -377,7 +372,7 @@ export function MorphEffectsPanel({
               </ToggleStatusLabel>
               {settings.experimentalFractalDisplacementEnabled ? (
                 <ControlRow
-                  label={`Experimental Displacement ${settings.experimentalFractalDisplacementMeters.toFixed(2)}m`}
+                  label={`Fractal Displacement ${settings.experimentalFractalDisplacementMeters.toFixed(2)}m`}
                 >
                   <input
                     max={EXPERIMENTAL_FRACTAL_DISPLACEMENT_REVEAL.maxDisplacementMeters}
@@ -427,7 +422,7 @@ export function MorphEffectsPanel({
           value={settings.softnessMeters}
         />
       </ControlRow>
-      {isFractalReveal ? (
+      {isFractalPattern ? (
         <ControlRow label={`Paused Fractal Motion ${settings.idleAnimationAmount.toFixed(2)}x`}>
           <input
             max="3"

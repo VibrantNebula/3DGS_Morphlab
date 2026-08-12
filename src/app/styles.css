@@ -61,16 +61,7 @@ canvas {
   background: rgb(7 11 15 / 96%);
   box-shadow: 0 28px 90px rgb(0 0 0 / 58%);
   scrollbar-color: rgb(116 137 158 / 55%) transparent;
-}
-
-.desktop-hud__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  border: 0;
-  background: rgb(0 3 6 / 52%);
-  cursor: default;
-  backdrop-filter: blur(3px);
+  scroll-behavior: smooth;
 }
 
 .desktop-hud--collapsed {
@@ -105,6 +96,52 @@ canvas {
   display: grid;
   gap: 8px;
   min-width: 0;
+}
+
+.desktop-hud__topbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.desktop-hud .desktop-hud__all-controls-button {
+  min-height: 40px;
+  padding: 0 12px;
+  color: #a4f4da;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.desktop-hud__focus-context {
+  overflow: hidden;
+  color: #9fb0c1;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desktop-hud--focused .desktop-hud__topbar {
+  margin-bottom: 0;
+  padding-top: 18px;
+  padding-bottom: 16px;
+}
+
+.desktop-hud--focused .desktop-hud__title {
+  gap: 5px;
+}
+
+.desktop-hud--focused .desktop-hud__title h1 {
+  font-size: 22px;
+}
+
+.desktop-hud--focused .desktop-hud__details {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.desktop-hud--focused .desktop-hud__details-summary {
+  display: none;
 }
 
 .desktop-hud__title h1 {
@@ -650,12 +687,12 @@ canvas {
 
 .demo-presets__toggle {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 11px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 9px;
   align-items: center;
-  min-width: 218px;
-  min-height: 62px;
-  padding: 9px 14px 9px 10px;
+  min-width: 168px;
+  min-height: 50px;
+  padding: 7px 12px 7px 8px;
   border: 1px solid rgb(103 188 238 / 38%);
   border-radius: 8px;
   background: rgb(7 18 25 / 90%);
@@ -668,26 +705,16 @@ canvas {
   transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
-.demo-presets__toggle > span:not(.demo-presets__toggle-mark) {
-  display: grid;
-  gap: 2px;
-}
-
 .demo-presets__toggle strong {
   font-size: 14px;
   line-height: 1.15;
 }
 
-.demo-presets__toggle small {
-  color: #91a8b8;
-  font-size: 11px;
-}
-
 .demo-presets__toggle-mark {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 7px;
   background: #14709c;
   color: white;
@@ -728,13 +755,12 @@ canvas {
   justify-content: space-between;
   gap: 12px;
   align-items: start;
-  margin: -18px -18px 18px;
+  margin: -18px -18px 14px;
   padding: 18px;
   border-bottom: 1px solid rgb(184 204 224 / 14%);
   background: rgb(7 11 15 / 96%);
 }
 
-.demo-presets__header span,
 .demo-presets__active-heading span {
   color: #68c8f2;
   font-size: 10px;
@@ -744,7 +770,7 @@ canvas {
 }
 
 .demo-presets__header h2 {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 20px;
   line-height: 1.1;
 }
@@ -767,22 +793,6 @@ canvas {
   gap: 14px;
 }
 
-.demo-presets__mode-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
-}
-
-.demo-presets__mode-heading strong {
-  font-size: 13px;
-}
-
-.demo-presets__mode-heading span {
-  color: #7f91a4;
-  font-size: 11px;
-}
-
 .demo-presets__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -798,22 +808,29 @@ canvas {
 .demo-presets__actions button,
 .demo-preset-button > button {
   width: 100%;
-  min-height: 50px;
-  padding: 8px 10px;
+  min-height: 42px;
+  padding: 7px 10px;
   border: 1px solid rgb(170 190 210 / 18%);
   border-radius: 8px;
   background: #071018;
   color: #f4f7fa;
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
 }
 
-.demo-preset-button:last-child:nth-child(odd) {
+.demo-preset-button--featured {
   grid-column: 1 / -1;
+}
+
+.demo-preset-button--featured > button {
+  min-height: 52px;
+  border-color: rgb(103 188 238 / 32%);
+  background: rgb(10 30 42 / 92%);
+  font-size: 13px;
 }
 
 .demo-preset-button__tooltip {
@@ -838,15 +855,18 @@ canvas {
   transition: opacity 120ms ease, transform 120ms ease;
 }
 
-.demo-preset-button:nth-child(even) .demo-preset-button__tooltip {
+.demo-preset-button:nth-child(odd):not(:first-child) .demo-preset-button__tooltip {
   right: 0;
   left: auto;
 }
 
-.demo-preset-button:last-child:nth-child(odd) .demo-preset-button__tooltip {
+.demo-preset-button--featured .demo-preset-button__tooltip {
+  width: 100%;
+}
+
+.demo-preset-button:nth-last-child(-n + 2) .demo-preset-button__tooltip {
   top: auto;
   bottom: calc(100% + 8px);
-  width: 100%;
 }
 
 .demo-preset-button--tooltip-open .demo-preset-button__tooltip {
@@ -2339,16 +2359,16 @@ canvas {
   }
 
   .mobile-hud__demo-list .demo-preset-button > button {
-    min-height: 54px;
+    min-height: 48px;
     padding: 8px 10px;
   }
 
-  .mobile-hud__demo-list .demo-preset-button:last-child:nth-child(odd) {
+  .mobile-hud__demo-list .demo-preset-button--featured {
     grid-column: 1 / -1;
   }
 
-  .mobile-hud__demo-list .demo-preset-button:nth-child(n + 5) {
-    grid-column: 1 / -1;
+  .mobile-hud__demo-list .demo-preset-button--featured > button {
+    min-height: 54px;
   }
 
   .mobile-hud__demo-list .demo-preset-button__tooltip {

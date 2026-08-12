@@ -16,7 +16,7 @@ export function DemoPresetButton({
   const tooltipId = `demo-tooltip-${preset.id}`;
   return (
     <div
-      className={`demo-preset-button${tooltipOpen ? " demo-preset-button--tooltip-open" : ""}`}
+      className={`demo-preset-button${preset.id === "morph-reveal" ? " demo-preset-button--featured" : ""}${tooltipOpen ? " demo-preset-button--tooltip-open" : ""}`}
       onBlur={() => onTooltipChange?.(null)}
       onFocus={() => onTooltipChange?.(preset.id)}
       onPointerEnter={() => onTooltipChange?.(preset.id)}

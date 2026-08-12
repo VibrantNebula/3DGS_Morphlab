@@ -7,7 +7,7 @@ import { CameraPathSceneEditor } from "../camera/CameraPathSceneEditor";
 import { useCameraPathRecorder } from "../camera/useCameraPathRecorder";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
-import { DEMO_PRESETS } from "../demo/demoPresets";
+import { DEMO_PRESETS, type DemoPreset } from "../demo/demoPresets";
 import { useDemoPresetRunner } from "../demo/useDemoPresetRunner";
 import { useWebcamHandField } from "../handTracking/useWebcamHandField";
 import { DesktopInputAdapter } from "../input/DesktopInputAdapter";
@@ -71,6 +71,10 @@ export function MorphLabApp() {
   const isTouchLayout = useTouchLayout();
   const touchControlsAvailable = useTouchControlsAvailable();
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
+  const [studioFocusRequest, setStudioFocusRequest] = useState({
+    panel: null as DemoPreset["focusPanel"] | null,
+    signal: 0,
+  });
   const desktopControlsOpen = activeOverlay === "desktopControls";
   const helpAboutOpen = activeOverlay === "help";
   const mobileSettingsOpen = activeOverlay === "mobileControls";
@@ -298,6 +302,13 @@ export function MorphLabApp() {
     scenes,
     splatEffects,
   });
+  const openDemoInControlStudio = useCallback((preset: DemoPreset) => {
+    setStudioFocusRequest((current) => ({
+      panel: preset.focusPanel,
+      signal: current.signal + 1,
+    }));
+    setActiveOverlay("desktopControls");
+  }, []);
 
   useEffect(() => {
     const unsubscribers = [
@@ -476,8 +487,8 @@ export function MorphLabApp() {
             catalogError={catalog.errorMessage}
             cameraPathRecorder={cameraPathRecorder}
             currentScene={activeScene}
-            demoFocusPanel={demos.focusPanel}
-            demoFocusSignal={demos.focusSignal}
+            demoFocusPanel={studioFocusRequest.panel}
+            demoFocusSignal={studioFocusRequest.signal}
             environment={environment}
             isCatalogLoading={catalog.isLoading}
             inputRouter={inputRouter}
@@ -501,7 +512,7 @@ export function MorphLabApp() {
             onOpenChange={(open) => setActiveOverlay(open ? "demo" : null)}
             onApplyPreset={demos.applyPreset}
             open={activeOverlay === "demo"}
-            onOpenStudio={() => setActiveOverlay("desktopControls")}
+            onOpenStudio={openDemoInControlStudio}
             presets={DEMO_PRESETS}
             splatEffects={splatEffects}
           />

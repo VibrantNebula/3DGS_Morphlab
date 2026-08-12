@@ -38,7 +38,7 @@ export function DemoPresetPanel({
   readonly morphEffects: MorphEffectsState;
   readonly onOpenChange: (open: boolean) => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
-  readonly onOpenStudio: () => void;
+  readonly onOpenStudio: (preset: DemoPreset) => void;
   readonly open: boolean;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
@@ -48,7 +48,7 @@ export function DemoPresetPanel({
       {!open ? (
         <button
           aria-expanded={false}
-          aria-label="Explore live demos"
+          aria-label="Open Demo Gallery"
           className="demo-presets__toggle"
           onClick={() => onOpenChange(true)}
           type="button"
@@ -57,17 +57,13 @@ export function DemoPresetPanel({
             ▶
           </span>
           <span>
-            <strong>Explore Demos</strong>
-            <small>Curated realtime looks</small>
+            <strong>Demo Gallery</strong>
           </span>
         </button>
       ) : (
         <div aria-busy={busy} className="demo-presets__panel">
           <div className="demo-presets__header">
-            <div>
-              <span>Live Gallery</span>
-              <h2>Explore Morph Lab</h2>
-            </div>
+            <h2>Demo Gallery</h2>
             <button
               aria-label="Close demos"
               className="demo-presets__close"
@@ -105,7 +101,7 @@ export function DemoModeBrowser({
   readonly busy: boolean;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
-  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onOpenDetails?: ((preset: DemoPreset) => void) | undefined;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
 }) {
@@ -145,10 +141,6 @@ export function DemoModeBrowser({
   );
   return (
     <div aria-busy={busy} className="demo-presets__browser">
-      <div className="demo-presets__mode-heading">
-        <strong>Demo modes</strong>
-        <span>{presets.length} experiences</span>
-      </div>
       <div className="demo-presets__actions">
         {presets.map((preset) => (
           <DemoPresetButton
@@ -172,7 +164,7 @@ export function DemoModeBrowser({
             activePreset={activePreset}
             key={activePreset.id}
             morphEffects={morphEffects}
-            onOpenDetails={onOpenDetails}
+            onOpenDetails={onOpenDetails ? () => onOpenDetails(activePreset) : undefined}
             onReplay={() => onApplyPreset(activePreset)}
             splatEffects={splatEffects}
           />
@@ -478,7 +470,7 @@ function DemoEffectNavigator<Value extends string>({
           onClick={() => selectLibraryView("curated")}
           type="button"
         >
-          Curated {curatedDeck.length}
+          Featured
         </button>
         <button
           aria-pressed={libraryView === "all"}
@@ -494,7 +486,9 @@ function DemoEffectNavigator<Value extends string>({
           <strong>{labelFor(current)}</strong>
         </div>
         <span className="demo-presets__position">
-          {libraryView === "curated" ? "Curated" : "All"} {currentIndex + 1} / {activeDeck.length}
+          {libraryView === "curated"
+            ? "Featured"
+            : `All ${currentIndex + 1} / ${activeDeck.length}`}
         </span>
       </div>
       {libraryView === "all" ? (

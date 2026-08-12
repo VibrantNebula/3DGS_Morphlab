@@ -60,9 +60,9 @@ For each splat, the field and a small spatial-order term produce a stable thresh
 
 Safe controls are `displacementMeters` (0-4.5, default 0.85), `fieldScale` (0.5-8, default 2.4), and `frontWidth` (0.03-0.3, default 0.12). Very narrow fronts can look sparse on low-resolution assets; very high displacement can pull isolated splats away from recognizable surfaces. Family changes restart at zero by design.
 
-### Experimental Fractal + Displacement Reveal
+### Fractal + Displacement Reveal
 
-This optional combined mode stays in the morph modifier so the fractal opacity mask and geometry displacement share one field, timeline, and target mesh. The existing fractal `edgeBand` drives temporary target-splat displacement; `smoothstep(0.0, 0.05, progress)` protects the black opening and `1 - smoothstep(0.78, 1.0, progress)` settles geometry before completion. Source splats are never displaced. The experiment configuration, public label, defaults, and enable flag live in `src/experimental/fractalDisplacementReveal.ts`; setting its `enabled` flag to false removes the demo and detailed controls without changing the stable reveal systems.
+This optional combined mode stays in the morph modifier so the fractal opacity mask and geometry displacement share one field, timeline, and target mesh. A field sampled at the current progress creates the displacement band from the opening frame, while `1 - smoothstep(0.78, 1.0, progress)` settles geometry before completion. Source splats are never displaced. The isolated configuration, public label, defaults, and enable flag live in `src/experimental/fractalDisplacementReveal.ts`; setting its `enabled` flag to false removes the demo and detailed controls without changing the stable reveal systems.
 
 `experimentalFractalDisplacementMeters` is clamped to 0-3m with a default of 0.72m. High values can separate the reveal edge into sparse fragments, especially on low-resolution assets. Adjust the Fractal Reveal pattern and softness first, then increase displacement.
 

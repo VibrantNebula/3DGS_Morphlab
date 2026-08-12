@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { AudioReactivityState } from "../../audio/audioReactiveTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
 import type { AppEnvironment } from "../../config/env";
@@ -78,6 +78,10 @@ export function DesktopHud({
   const [displacementOpen, setDisplacementOpen] = useState(false);
   const [displacementRevealOpen, setDisplacementRevealOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
+  const [radialMorphOpen, setRadialMorphOpen] = useState(false);
+  const [focusedPanel, setFocusedPanel] = useState<DemoFocusPanel | null>(null);
+  const hudRef = useRef<HTMLElement | null>(null);
+  const topbarRef = useRef<HTMLElement | null>(null);
   const displacementActive =
     splatEffects.settings.mode !== "off" && splatEffects.settings.mode !== "displacementReveal";
   const displacementRevealActive = splatEffects.settings.mode === "displacementReveal";
@@ -88,13 +92,32 @@ export function DesktopHud({
   const radialMorphActive =
     morphEffects.settings.enabled && morphEffects.settings.maskMode === "radial";
   useEffect(() => {
-    if (demoFocusSignal <= 0) {
+    if (demoFocusSignal <= 0 || !demoFocusPanel || !isOpen) {
       return;
     }
+    setFocusedPanel(demoFocusPanel);
     setDisplacementOpen(demoFocusPanel === "displacement");
     setDisplacementRevealOpen(demoFocusPanel === "displacementReveal");
     setExperimentalMorphOpen(demoFocusPanel === "experimentalMorph");
-  }, [demoFocusPanel, demoFocusSignal]);
+    setRadialMorphOpen(demoFocusPanel === "morph");
+    requestAnimationFrame(() => hudRef.current?.scrollTo({ behavior: "smooth", top: 0 }));
+  }, [demoFocusPanel, demoFocusSignal, isOpen]);
+
+  const scrollOpenedSection = (section: HTMLDetailsElement) => {
+    if (!section.open || focusedPanel) {
+      return;
+    }
+    requestAnimationFrame(() => {
+      const hud = hudRef.current;
+      if (!hud) return;
+      const topbarHeight = topbarRef.current?.offsetHeight ?? 0;
+      hud.scrollTo({
+        behavior: "smooth",
+        top: Math.max(0, section.offsetTop - topbarHeight - 12),
+      });
+    });
+  };
+  const showPanel = (panel: DemoFocusPanel) => !focusedPanel || focusedPanel === panel;
 
   return (
     <>
@@ -106,56 +129,74 @@ export function DesktopHud({
       {cameraPathRecorder.isCinematicMode ? (
         <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
       ) : null}
-      {isOpen ? (
-        <button
-          aria-label="Close Control Studio"
-          className="desktop-hud__backdrop"
-          onClick={() => onOpenChange(false)}
-          type="button"
-        />
-      ) : null}
       <aside
         className={`desktop-hud desktop-hud--${isOpen ? "expanded" : "collapsed"} ${
           cameraPathRecorder.isCinematicMode ? "desktop-hud--cinematic-hidden" : ""
-        }`}
+        } ${focusedPanel ? "desktop-hud--focused" : ""}`}
         aria-label="Morph Lab controls"
+        ref={hudRef}
       >
         {isOpen ? (
-          <header className="desktop-hud__topbar">
+          <header className="desktop-hud__topbar" ref={topbarRef}>
             <div className="desktop-hud__title">
               <span className="desktop-hud__eyebrow">Control Studio</span>
               <h1>
-                {environment.appName}
-                <small>{`v${environment.appVersion}`}</small>
+                {focusedPanel ? readFocusPanelTitle(focusedPanel) : environment.appName}
+                {!focusedPanel ? <small>{`v${environment.appVersion}`}</small> : null}
               </h1>
-              <AppStatusSurface
-                audioReactivity={audioReactivity}
-                cameraPathRecorder={cameraPathRecorder}
-                catalogError={catalogError}
-                currentScene={currentScene}
-                isCatalogLoading={isCatalogLoading}
-                menu={menu}
-                morphEffects={morphEffects}
-                splatEffects={splatEffects}
-              />
+              {focusedPanel ? (
+                <span className="desktop-hud__focus-context">
+                  {currentScene?.label ?? "No reality loaded"}
+                </span>
+              ) : (
+                <AppStatusSurface
+                  audioReactivity={audioReactivity}
+                  cameraPathRecorder={cameraPathRecorder}
+                  catalogError={catalogError}
+                  currentScene={currentScene}
+                  isCatalogLoading={isCatalogLoading}
+                  menu={menu}
+                  morphEffects={morphEffects}
+                  splatEffects={splatEffects}
+                />
+              )}
             </div>
-            <button
-              aria-expanded={isOpen}
-              aria-label="Close Control Studio"
-              className="desktop-hud__collapse-button"
-              onClick={() => onOpenChange(false)}
-              title="Close Control Studio"
-              type="button"
-            >
-              ×
-            </button>
+            <div className="desktop-hud__topbar-actions">
+              {focusedPanel ? (
+                <button
+                  className="desktop-hud__all-controls-button"
+                  onClick={() => {
+                    setFocusedPanel(null);
+                    requestAnimationFrame(() =>
+                      hudRef.current?.scrollTo({ behavior: "smooth", top: 0 }),
+                    );
+                  }}
+                  type="button"
+                >
+                  All controls
+                </button>
+              ) : null}
+              <button
+                aria-expanded={isOpen}
+                aria-label="Close Control Studio"
+                className="desktop-hud__collapse-button"
+                onClick={() => onOpenChange(false)}
+                title="Close Control Studio"
+                type="button"
+              >
+                ×
+              </button>
+            </div>
           </header>
         ) : (
           <button
             aria-expanded={false}
             aria-label="Open Control Studio"
             className="desktop-hud__launcher"
-            onClick={() => onOpenChange(true)}
+            onClick={() => {
+              setFocusedPanel(null);
+              onOpenChange(true);
+            }}
             type="button"
           >
             <span aria-hidden="true" className="desktop-hud__launcher-mark">
@@ -173,167 +214,218 @@ export function DesktopHud({
 
         {isOpen ? (
           <>
-            <dl className="desktop-hud__facts">
-              <Fact label="Current Reality Loaded" value={currentScene?.label ?? "None"} />
-              <Fact label="Previous Reality" value={previousScene?.label ?? "None"} />
-              <Fact label="Next Reality" value={nextScene?.label ?? "None"} />
-              <Fact label="File Size" value={formatBytes(menu.diagnostics.fileSizeBytes)} />
-              <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
-            </dl>
+            {!focusedPanel ? (
+              <dl className="desktop-hud__facts">
+                <Fact label="Current Reality Loaded" value={currentScene?.label ?? "None"} />
+                <Fact label="Previous Reality" value={previousScene?.label ?? "None"} />
+                <Fact label="Next Reality" value={nextScene?.label ?? "None"} />
+                <Fact label="File Size" value={formatBytes(menu.diagnostics.fileSizeBytes)} />
+                <Fact label="Splat Count" value={formatCount(menu.diagnostics.splatCount)} />
+              </dl>
+            ) : null}
 
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <span className="desktop-hud__summary-label">Reality Selector</span>
-              </summary>
-              <div className="desktop-hud__details-body">
-                <label className="desktop-hud__select-label" htmlFor="scene-select">
-                  Reality Selector
-                </label>
-                <select
-                  className="desktop-hud__select"
-                  id="scene-select"
-                  onChange={(event) => menu.selectScene(event.currentTarget.value)}
-                  value={menu.selectedSceneId ?? ""}
-                >
-                  {scenes.map((scene) => (
-                    <option key={scene.id} value={scene.id}>
-                      {scene.label}
-                    </option>
-                  ))}
-                </select>
-                <SelectorStepperButtons
-                  ariaLabel="Cycle realities"
-                  onChange={menu.selectScene}
-                  options={scenes.map((scene) => ({ value: scene.id }))}
-                  value={menu.selectedSceneId ?? ""}
-                />
+            {!focusedPanel ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => scrollOpenedSection(event.currentTarget)}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <span className="desktop-hud__summary-label">Reality Selector</span>
+                </summary>
+                <div className="desktop-hud__details-body">
+                  <label className="desktop-hud__select-label" htmlFor="scene-select">
+                    Reality Selector
+                  </label>
+                  <select
+                    className="desktop-hud__select"
+                    id="scene-select"
+                    onChange={(event) => menu.selectScene(event.currentTarget.value)}
+                    value={menu.selectedSceneId ?? ""}
+                  >
+                    {scenes.map((scene) => (
+                      <option key={scene.id} value={scene.id}>
+                        {scene.label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectorStepperButtons
+                    ariaLabel="Cycle realities"
+                    onChange={menu.selectScene}
+                    options={scenes.map((scene) => ({ value: scene.id }))}
+                    value={menu.selectedSceneId ?? ""}
+                  />
 
-                <div className="desktop-hud__actions">
-                  <button type="button" onClick={menu.loadPreviousScene}>
-                    ←
-                  </button>
-                  <button type="button" onClick={menu.loadSelectedScene}>
-                    Initialize Selected
-                  </button>
-                  <button type="button" onClick={menu.loadNextScene}>
-                    →
+                  <div className="desktop-hud__actions">
+                    <button type="button" onClick={menu.loadPreviousScene}>
+                      ←
+                    </button>
+                    <button type="button" onClick={menu.loadSelectedScene}>
+                      Initialize Selected
+                    </button>
+                    <button type="button" onClick={menu.loadNextScene}>
+                      →
+                    </button>
+                  </div>
+
+                  <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
+                    Import Scene
                   </button>
                 </div>
+              </details>
+            ) : null}
 
-                <button className="desktop-hud__xr-button" type="button" onClick={onImportScene}>
-                  Import Scene
-                </button>
-              </div>
-            </details>
+            {showPanel("experimentalMorph") ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => {
+                  setExperimentalMorphOpen(event.currentTarget.open);
+                  scrollOpenedSection(event.currentTarget);
+                }}
+                open={focusedPanel === "experimentalMorph" || experimentalMorphOpen}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <EffectSummaryLabel active={experimentalMorphActive}>
+                    {readFeatureCategoryTitle("fractalReveals")}
+                  </EffectSummaryLabel>
+                </summary>
+                <MorphEffectsPanel
+                  currentScene={currentScene}
+                  mode="fractalReveal"
+                  morphEffects={morphEffects}
+                  onImportScene={onImportScene}
+                  scenes={scenes}
+                />
+              </details>
+            ) : null}
 
-            <details
-              className="desktop-hud__details"
-              onToggle={(event) => setExperimentalMorphOpen(event.currentTarget.open)}
-              open={experimentalMorphOpen}
-            >
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={experimentalMorphActive}>
-                  {readFeatureCategoryTitle("fractalReveals")}
-                </EffectSummaryLabel>
-              </summary>
-              <MorphEffectsPanel
-                currentScene={currentScene}
-                mode="fractalReveal"
-                morphEffects={morphEffects}
-                onImportScene={onImportScene}
-                scenes={scenes}
-              />
-            </details>
+            {showPanel("displacementReveal") ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => {
+                  setDisplacementRevealOpen(event.currentTarget.open);
+                  scrollOpenedSection(event.currentTarget);
+                }}
+                open={focusedPanel === "displacementReveal" || displacementRevealOpen}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <EffectSummaryLabel active={displacementRevealActive}>
+                    {readFeatureCategoryTitle("displacementReveals")}
+                  </EffectSummaryLabel>
+                </summary>
+                <DisplacementRevealsPanel splatEffects={splatEffects} />
+              </details>
+            ) : null}
 
-            <details
-              className="desktop-hud__details"
-              onToggle={(event) => setDisplacementRevealOpen(event.currentTarget.open)}
-              open={displacementRevealOpen}
-            >
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={displacementRevealActive}>
-                  {readFeatureCategoryTitle("displacementReveals")}
-                </EffectSummaryLabel>
-              </summary>
-              <DisplacementRevealsPanel splatEffects={splatEffects} />
-            </details>
+            {showPanel("morph") ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => {
+                  setRadialMorphOpen(event.currentTarget.open);
+                  scrollOpenedSection(event.currentTarget);
+                }}
+                open={focusedPanel === "morph" || radialMorphOpen}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <EffectSummaryLabel active={radialMorphActive}>
+                    {readFeatureCategoryTitle("morphEffects")}
+                  </EffectSummaryLabel>
+                </summary>
+                <MorphEffectsPanel
+                  currentScene={currentScene}
+                  mode={focusedPanel === "morph" ? "fractalMorph" : "standard"}
+                  morphEffects={morphEffects}
+                  onImportScene={onImportScene}
+                  scenes={scenes}
+                />
+              </details>
+            ) : null}
 
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={radialMorphActive}>
-                  {readFeatureCategoryTitle("morphEffects")}
-                </EffectSummaryLabel>
-              </summary>
-              <MorphEffectsPanel
-                currentScene={currentScene}
-                morphEffects={morphEffects}
-                onImportScene={onImportScene}
-                scenes={scenes}
-              />
-            </details>
+            {showPanel("displacement") ? (
+              <details
+                className="desktop-hud__details"
+                onToggle={(event) => {
+                  setDisplacementOpen(event.currentTarget.open);
+                  scrollOpenedSection(event.currentTarget);
+                }}
+                open={focusedPanel === "displacement" || displacementOpen}
+              >
+                <summary className="desktop-hud__details-summary">
+                  <EffectSummaryLabel active={displacementActive}>
+                    Displacement Effects
+                  </EffectSummaryLabel>
+                </summary>
+                <SplatEffectsPanel splatEffects={splatEffects} />
+              </details>
+            ) : null}
 
-            <details
-              className="desktop-hud__details"
-              onToggle={(event) => setDisplacementOpen(event.currentTarget.open)}
-              open={displacementOpen}
-            >
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={displacementActive}>
-                  Displacement Effects
-                </EffectSummaryLabel>
-              </summary>
-              <SplatEffectsPanel splatEffects={splatEffects} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
-              </summary>
-              <AudioReactivityPanel audio={audioReactivity} />
-            </details>
-
-            <SceneAnchorPanel
-              currentScene={currentScene}
-              sceneAnchor={sceneAnchor}
-              scenes={scenes}
-            />
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <span className="desktop-hud__summary-label">Cinematic Camera</span>
-              </summary>
-              <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <EffectSummaryLabel active={webcamActive}>Experimental Webcam</EffectSummaryLabel>
-              </summary>
-              <WebcamHandFieldPanel webcamHandField={webcamHandField} />
-            </details>
-
-            <details className="desktop-hud__details">
-              <summary className="desktop-hud__details-summary">
-                <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
-                <button
-                  aria-pressed={performance.settings.showFpsOverlay}
-                  className="desktop-hud__summary-button"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    performance.setShowFpsOverlay(!performance.settings.showFpsOverlay);
-                  }}
-                  type="button"
+            {!focusedPanel ? (
+              <>
+                <details
+                  className="desktop-hud__details"
+                  onToggle={(event) => scrollOpenedSection(event.currentTarget)}
                 >
-                  FPS {performance.settings.showFpsOverlay ? "On" : "Off"}
-                </button>
-              </summary>
-              <PerformanceDiagnosticsPanel
-                currentScene={currentScene}
-                diagnostics={performance}
-                inputRouter={inputRouter}
-              />
-            </details>
+                  <summary className="desktop-hud__details-summary">
+                    <EffectSummaryLabel active={audioActive}>Audio Reactivity</EffectSummaryLabel>
+                  </summary>
+                  <AudioReactivityPanel audio={audioReactivity} />
+                </details>
+
+                <SceneAnchorPanel
+                  currentScene={currentScene}
+                  onOpen={scrollOpenedSection}
+                  sceneAnchor={sceneAnchor}
+                  scenes={scenes}
+                />
+
+                <details
+                  className="desktop-hud__details"
+                  onToggle={(event) => scrollOpenedSection(event.currentTarget)}
+                >
+                  <summary className="desktop-hud__details-summary">
+                    <span className="desktop-hud__summary-label">Cinematic Camera</span>
+                  </summary>
+                  <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
+                </details>
+
+                <details
+                  className="desktop-hud__details"
+                  onToggle={(event) => scrollOpenedSection(event.currentTarget)}
+                >
+                  <summary className="desktop-hud__details-summary">
+                    <EffectSummaryLabel active={webcamActive}>
+                      Experimental Webcam
+                    </EffectSummaryLabel>
+                  </summary>
+                  <WebcamHandFieldPanel webcamHandField={webcamHandField} />
+                </details>
+
+                <details
+                  className="desktop-hud__details"
+                  onToggle={(event) => scrollOpenedSection(event.currentTarget)}
+                >
+                  <summary className="desktop-hud__details-summary">
+                    <span className="desktop-hud__summary-label">Rendering &amp; Perf</span>
+                    <button
+                      aria-pressed={performance.settings.showFpsOverlay}
+                      className="desktop-hud__summary-button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        performance.setShowFpsOverlay(!performance.settings.showFpsOverlay);
+                      }}
+                      type="button"
+                    >
+                      FPS {performance.settings.showFpsOverlay ? "On" : "Off"}
+                    </button>
+                  </summary>
+                  <PerformanceDiagnosticsPanel
+                    currentScene={currentScene}
+                    diagnostics={performance}
+                    inputRouter={inputRouter}
+                  />
+                </details>
+              </>
+            ) : null}
           </>
         ) : null}
       </aside>
@@ -357,6 +449,15 @@ function EffectSummaryLabel({
       {children}
     </span>
   );
+}
+
+function readFocusPanelTitle(panel: DemoFocusPanel): string {
+  if (panel === "experimentalMorph") return readFeatureCategoryTitle("fractalReveals");
+  if (panel === "displacementReveal") {
+    return readFeatureCategoryTitle("displacementReveals");
+  }
+  if (panel === "morph") return readFeatureCategoryTitle("morphEffects");
+  return "Displacement Effects";
 }
 
 interface FactProps {

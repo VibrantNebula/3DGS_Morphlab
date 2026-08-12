@@ -2,7 +2,7 @@
 
 Desktop and mobile web Gaussian Splat reality lab.
 
-Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and experiments with displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later experimental release but is not a v1-facing entry point.
+Morph Lab loads immersive World Labs / Spark splat scenes, aligns them in a shared playspace, and combines displacement effects, Fractal Reveals, Morph Effects, and cinematic camera paths. The v1 release target is desktop and mobile web; XR code is retained for a later release but is not a v1-facing entry point.
 
 ## Quick Start
 
@@ -50,7 +50,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 - Scene deck with Previous / Next / Reality Selector.
 - Per-scene alignment offsets and saved anchor viewpoints.
 - Rendering diagnostics and optional FPS overlay.
-- Experimental displacement effects.
+- Parameterized displacement effects.
 - Microphone and browser-supported system-audio analysis with splat-space cymatics, pulse,
   frequency-gate, and bass-melt modes.
 - Fractal Reveals: zero-to-one cinematic/fractal reveals from black into a target scene.
@@ -60,7 +60,7 @@ Production Vercel currently serves active scenes as LR `.spz` files from Vercel 
 ## Important Caveats
 
 - This is creative web software. Review browser compatibility, asset licensing, and performance before redistribution.
-- RAD is still experimental in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
+- RAD is disabled in public deploys. Do not switch production back to RAD until every `.rad` manifest and `.radc` chunk is uploaded and verified.
 - World Labs scene assets may be large and may have separate license/usage terms. Confirm rights before redistribution.
 - This checkout currently contains about 1 GB of tracked scene assets. Treat external asset hosting and license review as prerequisites before distributing a lightweight source-only package.
 - Vite bundle size warnings are known and should be addressed before a broader public release.

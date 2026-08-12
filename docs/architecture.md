@@ -2,7 +2,7 @@
 
 ## Runtime Invariants
 
-- Targets: mobile touch and desktop web first; XR retained in code for a later experimental release.
+- Targets: mobile touch and desktop web first; XR retained in code for a later release.
 - XR UI is spatial Three.js content; no DOM overlay inside XR.
 - Normal mode owns one base `SplatMesh` tree.
 - Morph mode temporarily owns source + target splat trees; completion promotes the target.
