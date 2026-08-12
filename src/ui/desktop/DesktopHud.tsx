@@ -38,10 +38,12 @@ export interface DesktopHudProps {
   readonly environment: AppEnvironment;
   readonly isCatalogLoading: boolean;
   readonly inputRouter: InputRouter;
+  readonly isOpen: boolean;
   readonly menu: XRMenuState;
   readonly morphEffects: MorphEffectsState;
   readonly nextScene: SceneDefinition | null;
   readonly onImportScene: () => void;
+  readonly onOpenChange: (open: boolean) => void;
   readonly performance: PerformanceDiagnosticsState;
   readonly previousScene: SceneDefinition | null;
   readonly sceneAnchor: SceneAnchorState;
@@ -60,10 +62,12 @@ export function DesktopHud({
   environment,
   isCatalogLoading,
   inputRouter,
+  isOpen,
   menu,
   morphEffects,
   nextScene,
   onImportScene,
+  onOpenChange,
   performance,
   previousScene,
   sceneAnchor,
@@ -71,7 +75,6 @@ export function DesktopHud({
   splatEffects,
   webcamHandField,
 }: DesktopHudProps) {
-  const [controlsVisible, setControlsVisible] = useState(true);
   const [displacementOpen, setDisplacementOpen] = useState(false);
   const [displacementRevealOpen, setDisplacementRevealOpen] = useState(false);
   const [experimentalMorphOpen, setExperimentalMorphOpen] = useState(false);
@@ -88,7 +91,6 @@ export function DesktopHud({
     if (demoFocusSignal <= 0) {
       return;
     }
-    setControlsVisible(true);
     setDisplacementOpen(demoFocusPanel === "displacement");
     setDisplacementRevealOpen(demoFocusPanel === "displacementReveal");
     setExperimentalMorphOpen(demoFocusPanel === "experimentalMorph");
@@ -104,16 +106,28 @@ export function DesktopHud({
       {cameraPathRecorder.isCinematicMode ? (
         <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
       ) : null}
+      {isOpen ? (
+        <button
+          aria-label="Close Control Studio"
+          className="desktop-hud__backdrop"
+          onClick={() => onOpenChange(false)}
+          type="button"
+        />
+      ) : null}
       <aside
-        className={`desktop-hud desktop-hud--${controlsVisible ? "expanded" : "collapsed"} ${
+        className={`desktop-hud desktop-hud--${isOpen ? "expanded" : "collapsed"} ${
           cameraPathRecorder.isCinematicMode ? "desktop-hud--cinematic-hidden" : ""
         }`}
         aria-label="Morph Lab controls"
       >
-        <header className="desktop-hud__topbar">
-          {controlsVisible ? (
+        {isOpen ? (
+          <header className="desktop-hud__topbar">
             <div className="desktop-hud__title">
-              <h1>{`${environment.appName} v${environment.appVersion}`}</h1>
+              <span className="desktop-hud__eyebrow">Control Studio</span>
+              <h1>
+                {environment.appName}
+                <small>{`v${environment.appVersion}`}</small>
+              </h1>
               <AppStatusSurface
                 audioReactivity={audioReactivity}
                 cameraPathRecorder={cameraPathRecorder}
@@ -125,20 +139,39 @@ export function DesktopHud({
                 splatEffects={splatEffects}
               />
             </div>
-          ) : null}
+            <button
+              aria-expanded={isOpen}
+              aria-label="Close Control Studio"
+              className="desktop-hud__collapse-button"
+              onClick={() => onOpenChange(false)}
+              title="Close Control Studio"
+              type="button"
+            >
+              ×
+            </button>
+          </header>
+        ) : (
           <button
-            aria-expanded={controlsVisible}
-            aria-label={controlsVisible ? "Hide control panel" : "Show control panel"}
-            className="desktop-hud__collapse-button"
-            onClick={() => setControlsVisible((visible) => !visible)}
-            title={controlsVisible ? "Hide control panel" : "Show control panel"}
+            aria-expanded={false}
+            aria-label="Open Control Studio"
+            className="desktop-hud__launcher"
+            onClick={() => onOpenChange(true)}
             type="button"
           >
-            ⚙
+            <span aria-hidden="true" className="desktop-hud__launcher-mark">
+              ✦
+            </span>
+            <span className="desktop-hud__launcher-copy">
+              <strong>Create</strong>
+              <small>Open Control Studio</small>
+            </span>
+            <span aria-hidden="true" className="desktop-hud__launcher-arrow">
+              →
+            </span>
           </button>
-        </header>
+        )}
 
-        {controlsVisible ? (
+        {isOpen ? (
           <>
             <dl className="desktop-hud__facts">
               <Fact label="Current Reality Loaded" value={currentScene?.label ?? "None"} />

@@ -29,6 +29,7 @@ type MobileTab =
   | "scene";
 
 export function MobileHud({
+  activePresetId,
   audioReactivity,
   cameraPathRecorder,
   catalogError,
@@ -46,6 +47,7 @@ export function MobileHud({
   scenes,
   splatEffects,
 }: {
+  readonly activePresetId: string | null;
   readonly audioReactivity: AudioReactivityState;
   readonly cameraPathRecorder: CameraPathRecorderState;
   readonly catalogError: string | null;
@@ -68,6 +70,18 @@ export function MobileHud({
   const openDemos = () => {
     setTab("demos");
     onOpenChange(true);
+  };
+  const openActiveDemoDetails = () => {
+    const activePreset = presets.find((preset) => preset.id === activePresetId);
+    if (activePreset?.focusPanel === "displacement") {
+      setTab("effects");
+      return;
+    }
+    if (activePreset?.focusPanel === "displacementReveal") {
+      setTab("displacementReveals");
+      return;
+    }
+    setTab(activePreset?.mode === "morphReveal" ? "reveals" : "morph");
   };
 
   return (
@@ -94,7 +108,7 @@ export function MobileHud({
             onClick={openDemos}
             type="button"
           >
-            Demo
+            Explore
           </button>
           <button
             aria-expanded={isOpen}
@@ -102,7 +116,7 @@ export function MobileHud({
             onClick={() => onOpenChange(!isOpen)}
             type="button"
           >
-            {isOpen ? "Close" : "Menu"}
+            {isOpen ? "Close" : "Create"}
           </button>
         </div>
       </header>
@@ -145,7 +159,15 @@ export function MobileHud({
             ) : null}
             {tab === "camera" ? <CameraTab cameraPathRecorder={cameraPathRecorder} /> : null}
             {tab === "demos" ? (
-              <DemosTab busy={presetBusy} onApplyPreset={onApplyPreset} presets={presets} />
+              <DemosTab
+                activePresetId={activePresetId}
+                busy={presetBusy}
+                morphEffects={morphEffects}
+                onApplyPreset={onApplyPreset}
+                onOpenDetails={openActiveDemoDetails}
+                presets={presets}
+                splatEffects={splatEffects}
+              />
             ) : null}
             {tab === "quality" ? (
               <QualityTab inputRouter={inputRouter} performance={performance} />

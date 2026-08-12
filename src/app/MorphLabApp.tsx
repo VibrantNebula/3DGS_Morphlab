@@ -13,6 +13,11 @@ import { useWebcamHandField } from "../handTracking/useWebcamHandField";
 import { DesktopInputAdapter } from "../input/DesktopInputAdapter";
 import { InputRouter } from "../input/InputRouter";
 import { useTouchControlsAvailable, useTouchLayout } from "../input/useInputPlatform";
+import {
+  INITIAL_GIRIH_REVEAL,
+  configureInitialGirihReveal,
+  readInitialGirihRevealProgress,
+} from "../morphEffects/initialGirihReveal";
 import { useMorphEffects } from "../morphEffects/useMorphEffects";
 import { PerformanceMonitor } from "../performance/PerformanceMonitor";
 import { XRFpsOverlay } from "../performance/XRFpsOverlay";
@@ -49,7 +54,7 @@ const xrStore = createXRStore({
 
 const CAMERA_EXPORT_READY_TIMEOUT_MS = 8_000;
 const CAMERA_EXPORT_READY_SETTLE_MS = 700;
-type ActiveOverlay = "demo" | "help" | "mobileControls" | null;
+type ActiveOverlay = "demo" | "desktopControls" | "help" | "mobileControls" | null;
 
 function exitVrSession() {
   void xrStore
@@ -66,10 +71,14 @@ export function MorphLabApp() {
   const isTouchLayout = useTouchLayout();
   const touchControlsAvailable = useTouchControlsAvailable();
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
+  const desktopControlsOpen = activeOverlay === "desktopControls";
   const helpAboutOpen = activeOverlay === "help";
   const mobileSettingsOpen = activeOverlay === "mobileControls";
   const catalog = useSceneCatalog(environment.sceneCatalogUrl);
   const defaultSceneAlignmentsAppliedRef = useRef(false);
+  const initialRevealConfiguredRef = useRef(false);
+  const initialRevealFrameRef = useRef<number | null>(null);
+  const initialRevealPendingSceneRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importedScenes, setImportedScenes] = useState<readonly SceneDefinition[] | null>(null);
   const scenes = importedScenes ?? catalog.scenes;
@@ -111,12 +120,47 @@ export function MorphLabApp() {
     defaultSceneId: environment.defaultSceneId,
     scenes,
   });
+  const startInitialReveal = useCallback(() => {
+    const sceneId = initialRevealPendingSceneRef.current;
+    if (!sceneId) {
+      return;
+    }
+    initialRevealPendingSceneRef.current = null;
+    const startedAt = performance.now();
+    let lastUpdateAt = 0;
+    const animate = (now: number) => {
+      const settings = morphEffects.getSettings();
+      const stillInitialReveal =
+        settings.enabled &&
+        settings.maskMode === INITIAL_GIRIH_REVEAL.maskMode &&
+        settings.sourceMode === "black" &&
+        settings.targetSceneId === sceneId &&
+        settings.playbackMode === "manual";
+      if (!stillInitialReveal) {
+        initialRevealFrameRef.current = null;
+        return;
+      }
+      const elapsedMs = now - startedAt;
+      if (now - lastUpdateAt >= 40 || elapsedMs >= INITIAL_GIRIH_REVEAL.durationMs) {
+        lastUpdateAt = now;
+        morphEffects.seekProgress(readInitialGirihRevealProgress(elapsedMs));
+      }
+      if (elapsedMs < INITIAL_GIRIH_REVEAL.durationMs) {
+        initialRevealFrameRef.current = requestAnimationFrame(animate);
+      } else {
+        morphEffects.seekProgress(INITIAL_GIRIH_REVEAL.targetProgress);
+        initialRevealFrameRef.current = null;
+      }
+    };
+    initialRevealFrameRef.current = requestAnimationFrame(animate);
+  }, [morphEffects.getSettings, morphEffects.seekProgress]);
   const markSceneReady = useCallback(
     (metrics: Parameters<typeof menu.markSceneReady>[0]) => {
       menu.markSceneReady(metrics);
       sceneReadinessRef.current.markReady();
+      startInitialReveal();
     },
-    [menu.markSceneReady],
+    [menu.markSceneReady, startInitialReveal],
   );
   const markSceneError = useCallback(
     (message: string) => {
@@ -126,7 +170,15 @@ export function MorphLabApp() {
     [menu.markSceneError],
   );
 
-  useEffect(() => () => sceneReadinessRef.current.dispose(), []);
+  useEffect(
+    () => () => {
+      sceneReadinessRef.current.dispose();
+      if (initialRevealFrameRef.current !== null) {
+        cancelAnimationFrame(initialRevealFrameRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     document.title = `${environment.appName} v${environment.appVersion}`;
@@ -165,6 +217,14 @@ export function MorphLabApp() {
   );
 
   const activeScene = scenes.find((scene) => scene.id === menu.currentSceneId) ?? scenes[0] ?? null;
+  useEffect(() => {
+    if (!activeScene || initialRevealConfiguredRef.current) {
+      return;
+    }
+    initialRevealConfiguredRef.current = true;
+    initialRevealPendingSceneRef.current = activeScene.id;
+    configureInitialGirihReveal(morphEffects, activeScene.id);
+  }, [activeScene, morphEffects]);
   const morphTargetScene =
     scenes.find((scene) => scene.id === morphEffects.settings.targetSceneId) ?? null;
   const morphRevealsFromBlack = morphEffects.settings.sourceMode === "black";
@@ -387,6 +447,7 @@ export function MorphLabApp() {
       {isTouchLayout ? (
         <>
           <MobileHud
+            activePresetId={demos.activePresetId}
             audioReactivity={audioReactivity}
             cameraPathRecorder={cameraPathRecorder}
             catalogError={catalog.errorMessage}
@@ -420,10 +481,12 @@ export function MorphLabApp() {
             environment={environment}
             isCatalogLoading={catalog.isLoading}
             inputRouter={inputRouter}
+            isOpen={desktopControlsOpen}
             menu={menu}
             morphEffects={morphEffects}
             nextScene={nextScene}
             onImportScene={openSceneImporter}
+            onOpenChange={(open) => setActiveOverlay(open ? "desktopControls" : null)}
             performance={performanceDiagnostics}
             previousScene={previousScene}
             sceneAnchor={sceneAnchor}
@@ -438,6 +501,7 @@ export function MorphLabApp() {
             onOpenChange={(open) => setActiveOverlay(open ? "demo" : null)}
             onApplyPreset={demos.applyPreset}
             open={activeOverlay === "demo"}
+            onOpenStudio={() => setActiveOverlay("desktopControls")}
             presets={DEMO_PRESETS}
             splatEffects={splatEffects}
           />

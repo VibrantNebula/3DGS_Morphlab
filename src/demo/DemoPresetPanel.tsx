@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { MorphEffectSettings, MorphEffectsState } from "../morphEffects/morphEffectTypes";
 import { restartFractalReveal } from "../morphEffects/restartFractalReveal";
 import { useMorphEffectSettings } from "../morphEffects/useMorphEffects";
@@ -21,6 +22,7 @@ export function DemoPresetPanel({
   morphEffects,
   onOpenChange,
   onApplyPreset,
+  onOpenStudio,
   open,
   presets,
   splatEffects,
@@ -30,75 +32,183 @@ export function DemoPresetPanel({
   readonly morphEffects: MorphEffectsState;
   readonly onOpenChange: (open: boolean) => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onOpenStudio: () => void;
   readonly open: boolean;
   readonly presets: readonly DemoPreset[];
   readonly splatEffects: SplatEffectsState;
 }) {
-  const activePreset = presets.find((preset) => preset.id === activePresetId) ?? null;
-
   return (
     <aside className={`demo-presets demo-presets--${open ? "open" : "closed"}`}>
-      <button
-        aria-expanded={open}
-        aria-label={open ? "Hide demo presets" : "Show demo presets"}
-        className="demo-presets__toggle"
-        onClick={() => onOpenChange(!open)}
-        title={open ? "Hide demo presets" : "Show demo presets"}
-        type="button"
-      >
-        Demo
-      </button>
-      {open ? (
+      {!open ? (
+        <button
+          aria-expanded={false}
+          aria-label="Explore live demos"
+          className="demo-presets__toggle"
+          onClick={() => onOpenChange(true)}
+          type="button"
+        >
+          <span aria-hidden="true" className="demo-presets__toggle-mark">
+            ▶
+          </span>
+          <span>
+            <strong>Explore Demos</strong>
+            <small>Curated realtime looks</small>
+          </span>
+        </button>
+      ) : (
         <div aria-busy={busy} className="demo-presets__panel">
-          <h2>Demos</h2>
-          <div className="demo-presets__actions">
-            {presets.map((preset) => (
-              <DemoPresetButton
-                active={preset.id === activePresetId}
-                key={preset.id}
-                onApply={onApplyPreset}
-                preset={preset}
-              />
-            ))}
+          <div className="demo-presets__header">
+            <div>
+              <span>Live Gallery</span>
+              <h2>Explore Morph Lab</h2>
+            </div>
+            <button
+              aria-label="Close demos"
+              className="demo-presets__close"
+              onClick={() => onOpenChange(false)}
+              type="button"
+            >
+              ×
+            </button>
           </div>
-          {activePreset ? (
-            <DemoQuickControls
-              activePreset={activePreset}
-              morphEffects={morphEffects}
-              splatEffects={splatEffects}
-            />
-          ) : (
-            <p>Select a demo to reveal quick effect controls.</p>
-          )}
-          <p>Demo controls expose the active recipe for quick comparison.</p>
+          <DemoModeBrowser
+            activePresetId={activePresetId}
+            busy={busy}
+            morphEffects={morphEffects}
+            onApplyPreset={onApplyPreset}
+            onOpenDetails={onOpenStudio}
+            presets={presets}
+            splatEffects={splatEffects}
+          />
         </div>
-      ) : null}
+      )}
     </aside>
   );
 }
 
-function DemoQuickControls({
+export function DemoModeBrowser({
+  activePresetId,
+  busy,
+  morphEffects,
+  onApplyPreset,
+  onOpenDetails,
+  presets,
+  splatEffects,
+}: {
+  readonly activePresetId: string | null;
+  readonly busy: boolean;
+  readonly morphEffects: MorphEffectsState;
+  readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly presets: readonly DemoPreset[];
+  readonly splatEffects: SplatEffectsState;
+}) {
+  const activePreset = presets.find((preset) => preset.id === activePresetId) ?? null;
+  const activeExperienceRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!activePresetId) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      activeExperienceRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activePresetId]);
+  return (
+    <div aria-busy={busy} className="demo-presets__browser">
+      <div className="demo-presets__mode-heading">
+        <strong>Demo modes</strong>
+        <span>{presets.length} experiences</span>
+      </div>
+      <div className="demo-presets__actions">
+        {presets.map((preset) => (
+          <DemoPresetButton
+            active={preset.id === activePresetId}
+            key={preset.id}
+            onApply={onApplyPreset}
+            preset={preset}
+          />
+        ))}
+      </div>
+      {activePreset ? (
+        <div className="demo-presets__active-experience" ref={activeExperienceRef}>
+          <div className="demo-presets__active-heading">
+            <span>Now exploring</span>
+            <strong>{activePreset.label}</strong>
+          </div>
+          <p className="demo-presets__description">{activePreset.description}</p>
+          <DemoQuickControls
+            activePreset={activePreset}
+            morphEffects={morphEffects}
+            onOpenDetails={onOpenDetails}
+            onReplay={() => onApplyPreset(activePreset)}
+            splatEffects={splatEffects}
+          />
+        </div>
+      ) : (
+        <button
+          className="demo-presets__start"
+          disabled={busy || !presets[0]}
+          onClick={() => presets[0] && onApplyPreset(presets[0])}
+          type="button"
+        >
+          <span aria-hidden="true">▶</span>
+          Start with Fractal Reveal
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function DemoQuickControls({
   activePreset,
   morphEffects,
+  onOpenDetails,
+  onReplay,
   splatEffects,
 }: {
   readonly activePreset: DemoPreset;
   readonly morphEffects: MorphEffectsState;
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onReplay: () => void;
   readonly splatEffects: SplatEffectsState;
 }) {
   if (activePreset.focusPanel === "displacement") {
-    return <DisplacementDemoControls splatEffects={splatEffects} />;
+    return (
+      <DisplacementDemoControls
+        onOpenDetails={onOpenDetails}
+        onReplay={onReplay}
+        splatEffects={splatEffects}
+      />
+    );
   }
   if (activePreset.focusPanel === "displacementReveal") {
-    return <DisplacementRevealDemoControls splatEffects={splatEffects} />;
+    return (
+      <DisplacementRevealDemoControls
+        onOpenDetails={onOpenDetails}
+        onReplay={onReplay}
+        splatEffects={splatEffects}
+      />
+    );
   }
 
-  return <MorphDemoControls activePreset={activePreset} morphEffects={morphEffects} />;
+  return (
+    <MorphDemoControls
+      activePreset={activePreset}
+      morphEffects={morphEffects}
+      onOpenDetails={onOpenDetails}
+      onReplay={onReplay}
+    />
+  );
 }
 
 function DisplacementRevealDemoControls({
+  onOpenDetails,
+  onReplay,
   splatEffects,
 }: {
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onReplay: () => void;
   readonly splatEffects: SplatEffectsState;
 }) {
   const settings = useSplatEffectSettings(splatEffects);
@@ -114,18 +224,13 @@ function DisplacementRevealDemoControls({
   };
   return (
     <section className="demo-presets__quick" aria-label="Displacement Reveal quick controls">
-      <div>
-        <span className="demo-presets__eyebrow">Displacement Reveals</span>
-        <strong>{readDisplacementRevealPatternLabel(reveal.pattern)}</strong>
-      </div>
-      <div className="demo-presets__cycler">
-        <button aria-label="Previous displacement reveal" onClick={() => cycle(-1)} type="button">
-          ←
-        </button>
-        <button aria-label="Next displacement reveal" onClick={() => cycle(1)} type="button">
-          →
-        </button>
-      </div>
+      <DemoEffectNavigator
+        category="Displacement Reveals"
+        current={reveal.pattern}
+        deck={DISPLACEMENT_REVEAL_PATTERNS}
+        labelFor={readDisplacementRevealPatternLabel}
+        onCycle={cycle}
+      />
       <DemoSlider
         label={`Reveal ${(settings.timeline.progress * 100).toFixed(0)}%`}
         max={1}
@@ -149,10 +254,11 @@ function DisplacementRevealDemoControls({
         >
           {settings.timeline.isPlaying ? "Pause" : "Play"}
         </button>
-        <button onClick={splatEffects.restart} type="button">
-          Restart
+        <button onClick={onReplay} type="button">
+          Replay Demo
         </button>
       </div>
+      <DemoDetailsButton onOpenDetails={onOpenDetails} />
     </section>
   );
 }
@@ -160,9 +266,13 @@ function DisplacementRevealDemoControls({
 function MorphDemoControls({
   activePreset,
   morphEffects,
+  onOpenDetails,
+  onReplay,
 }: {
   readonly activePreset: DemoPreset;
   readonly morphEffects: MorphEffectsState;
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onReplay: () => void;
 }) {
   const settings = useMorphEffectSettings(morphEffects);
   const cycleMorphEffect = (direction: -1 | 1) => {
@@ -176,22 +286,13 @@ function MorphDemoControls({
 
   return (
     <section className="demo-presets__quick" aria-label="Morph demo quick controls">
-      <div>
-        <span className="demo-presets__eyebrow">{readDemoEffectCategory(settings.maskMode)}</span>
-        <strong>{readDemoEffectLabel(settings.maskMode)}</strong>
-      </div>
-      <div className="demo-presets__cycler">
-        <button
-          aria-label="Previous morph effect"
-          type="button"
-          onClick={() => cycleMorphEffect(-1)}
-        >
-          ←
-        </button>
-        <button aria-label="Next morph effect" type="button" onClick={() => cycleMorphEffect(1)}>
-          →
-        </button>
-      </div>
+      <DemoEffectNavigator
+        category={readDemoEffectCategory(settings.maskMode)}
+        current={settings.maskMode}
+        deck={DEMO_MORPH_EFFECTS}
+        labelFor={readDemoEffectLabel}
+        onCycle={cycleMorphEffect}
+      />
       <DemoSlider
         label={`Blend ${(settings.progress * 100).toFixed(0)}%`}
         max={1}
@@ -208,6 +309,12 @@ function MorphDemoControls({
         step={0.01}
         value={settings.idleAnimationAmount}
       />
+      <div className="demo-presets__utility-actions">
+        <button onClick={onReplay} type="button">
+          ↻ Replay Demo
+        </button>
+        <DemoDetailsButton onOpenDetails={onOpenDetails} />
+      </div>
     </section>
   );
 }
@@ -241,8 +348,12 @@ export function applyMorphDemoCycle({
 }
 
 function DisplacementDemoControls({
+  onOpenDetails,
+  onReplay,
   splatEffects,
 }: {
+  readonly onOpenDetails?: (() => void) | undefined;
+  readonly onReplay: () => void;
   readonly splatEffects: SplatEffectsState;
 }) {
   const settings = useSplatEffectSettings(splatEffects);
@@ -255,26 +366,13 @@ function DisplacementDemoControls({
 
   return (
     <section className="demo-presets__quick" aria-label="Displacement demo quick controls">
-      <div>
-        <span className="demo-presets__eyebrow">{readDemoEffectCategory(selectedMode)}</span>
-        <strong>{readDemoEffectLabel(selectedMode)}</strong>
-      </div>
-      <div className="demo-presets__cycler">
-        <button
-          aria-label="Previous displacement effect"
-          type="button"
-          onClick={() => cycleDisplacementEffect(-1)}
-        >
-          ←
-        </button>
-        <button
-          aria-label="Next displacement effect"
-          type="button"
-          onClick={() => cycleDisplacementEffect(1)}
-        >
-          →
-        </button>
-      </div>
+      <DemoEffectNavigator
+        category={readDemoEffectCategory(selectedMode)}
+        current={selectedMode}
+        deck={DEMO_DISPLACEMENT_EFFECTS}
+        labelFor={readDemoEffectLabel}
+        onCycle={cycleDisplacementEffect}
+      />
       <DemoSlider
         label={`Displace ${fractal.displacementMeters.toFixed(2)}m`}
         max={4.5}
@@ -291,8 +389,75 @@ function DisplacementDemoControls({
         step={1}
         value={fractal.radiusMeters}
       />
+      <div className="demo-presets__utility-actions">
+        <button onClick={onReplay} type="button">
+          ↻ Replay Demo
+        </button>
+        <DemoDetailsButton onOpenDetails={onOpenDetails} />
+      </div>
     </section>
   );
+}
+
+function DemoEffectNavigator<Value extends string>({
+  category,
+  current,
+  deck,
+  labelFor,
+  onCycle,
+}: {
+  readonly category: string;
+  readonly current: Value;
+  readonly deck: readonly Value[];
+  readonly labelFor: (value: Value) => string;
+  readonly onCycle: (direction: -1 | 1) => void;
+}) {
+  const currentIndex = Math.max(0, deck.indexOf(current));
+  const previous = cycleDeckValue(deck, current, -1);
+  const next = cycleDeckValue(deck, current, 1);
+  return (
+    <div className="demo-presets__navigator">
+      <div className="demo-presets__effect-heading">
+        <div>
+          <span className="demo-presets__eyebrow">{category}</span>
+          <strong>{labelFor(current)}</strong>
+        </div>
+        <span className="demo-presets__position">
+          {currentIndex + 1} / {deck.length}
+        </span>
+      </div>
+      <div className="demo-presets__effect-navigation">
+        <button
+          aria-label={`Previous effect: ${labelFor(previous)}`}
+          onClick={() => onCycle(-1)}
+          type="button"
+        >
+          <span>← Previous</span>
+          <strong>{labelFor(previous)}</strong>
+        </button>
+        <button
+          aria-label={`Next effect: ${labelFor(next)}`}
+          onClick={() => onCycle(1)}
+          type="button"
+        >
+          <span>Next →</span>
+          <strong>{labelFor(next)}</strong>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DemoDetailsButton({
+  onOpenDetails,
+}: {
+  readonly onOpenDetails?: (() => void) | undefined;
+}) {
+  return onOpenDetails ? (
+    <button className="demo-presets__details-button" onClick={onOpenDetails} type="button">
+      Fine tune in Control Studio →
+    </button>
+  ) : null;
 }
 
 function DemoSlider({

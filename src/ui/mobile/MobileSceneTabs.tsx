@@ -1,10 +1,12 @@
 import { readCameraTrackSnapshot, targetFromPanTilt } from "../../camera/cameraPathMath";
 import type { CameraKeyframe } from "../../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../../camera/useCameraPathRecorder";
-import { DemoPresetButton } from "../../demo/DemoPresetButton";
+import { DemoModeBrowser } from "../../demo/DemoPresetPanel";
 import type { DemoPreset } from "../../demo/demoPresets";
 import type { InputRouter } from "../../input/InputRouter";
+import type { MorphEffectsState } from "../../morphEffects/morphEffectTypes";
 import type { PerformanceDiagnosticsState } from "../../performance/performanceTypes";
+import type { SplatEffectsState } from "../../splatEffects/splatEffectTypes";
 import type { SceneDefinition } from "../../types/scene";
 import { InputDebugMonitor } from "../InputDebugMonitor";
 import type { XRMenuState } from "../xr/useXRMenu";
@@ -48,19 +50,33 @@ export function SceneTab({
 }
 
 export function DemosTab({
+  activePresetId,
   busy,
+  morphEffects,
   onApplyPreset,
+  onOpenDetails,
   presets,
+  splatEffects,
 }: {
+  readonly activePresetId: string | null;
   readonly busy: boolean;
+  readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onOpenDetails: () => void;
   readonly presets: readonly DemoPreset[];
+  readonly splatEffects: SplatEffectsState;
 }) {
   return (
-    <section aria-busy={busy} className="mobile-hud__section mobile-hud__demo-list">
-      {presets.map((preset) => (
-        <DemoPresetButton key={preset.id} onApply={onApplyPreset} preset={preset} />
-      ))}
+    <section className="mobile-hud__section mobile-hud__demo-list">
+      <DemoModeBrowser
+        activePresetId={activePresetId}
+        busy={busy}
+        morphEffects={morphEffects}
+        onApplyPreset={onApplyPreset}
+        onOpenDetails={onOpenDetails}
+        presets={presets}
+        splatEffects={splatEffects}
+      />
     </section>
   );
 }
