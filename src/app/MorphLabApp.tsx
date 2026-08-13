@@ -138,6 +138,7 @@ export function MorphLabApp() {
     captureEffectSnapshot: cinematicEffects.captureEffectSnapshot,
     prepareHighQualityRender: prepareHighQualityCameraExport,
   });
+  const showGlobalChrome = !cameraPathRecorder.isCinematicMode;
   useMorphLabQaBridge({
     appVersion: environment.appVersion,
     cameraPathRecorder,
@@ -523,7 +524,7 @@ export function MorphLabApp() {
           splatEffects={splatEffects}
         />
       ) : null}
-      {isTouchLayout ? (
+      {showGlobalChrome && isTouchLayout ? (
         <>
           <MobileHud
             activePresetId={demos.activePresetId}
@@ -553,7 +554,7 @@ export function MorphLabApp() {
             />
           ) : null}
         </>
-      ) : (
+      ) : showGlobalChrome ? (
         <>
           <DesktopHud
             audioReactivity={audioReactivity}
@@ -598,12 +599,14 @@ export function MorphLabApp() {
             splatEffects={splatEffects}
           />
         </>
-      )}
-      <HelpAbout
-        environment={environment}
-        onOpenChange={(open) => setActiveOverlay(open ? "help" : null)}
-        open={helpAboutOpen}
-      />
+      ) : null}
+      {showGlobalChrome ? (
+        <HelpAbout
+          environment={environment}
+          onOpenChange={(open) => setActiveOverlay(open ? "help" : null)}
+          open={helpAboutOpen}
+        />
+      ) : null}
       <div
         aria-hidden="true"
         className={`demo-fade demo-fade--${demos.fadeVisible ? "visible" : "hidden"}`}

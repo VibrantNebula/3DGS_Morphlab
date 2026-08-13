@@ -215,7 +215,7 @@ export function CinematicTimelineEditor({
             </a>
           ) : null}
           <button onClick={() => cameraPathRecorder.setCinematicMode(false)} type="button">
-            Done
+            Exit Cinematics
           </button>
         </div>
       </header>
