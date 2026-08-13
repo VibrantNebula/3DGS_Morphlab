@@ -113,6 +113,13 @@ export function CinematicTimelineEditor({
             {selected ? "Update Keyframe" : "Add Keyframe"}
           </button>
           <button
+            disabled={keyframes.length === 0 || cameraPathRecorder.isBusy}
+            onClick={cameraPathRecorder.createLoopFromFirstKeyframe}
+            type="button"
+          >
+            Create Loop
+          </button>
+          <button
             disabled={!cameraPathRecorder.canPreview}
             onClick={cameraPathRecorder.preview}
             type="button"
@@ -163,6 +170,20 @@ export function CinematicTimelineEditor({
               step={1}
               value={cameraPathRecorder.fps}
             />
+            <label className="cinematic-editor__smoothness">
+              <span>Path Smoothness {Math.round(cameraPathRecorder.pathSmoothness * 100)}%</span>
+              <input
+                aria-label="Path smoothness"
+                max="1"
+                min="0"
+                onChange={(event) =>
+                  cameraPathRecorder.setPathSmoothness(event.currentTarget.valueAsNumber)
+                }
+                step="0.01"
+                type="range"
+                value={cameraPathRecorder.pathSmoothness}
+              />
+            </label>
           </div>
           <div className="cinematic-editor__timeline-heading">
             <div>

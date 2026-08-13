@@ -48,6 +48,7 @@ const SAMPLE_CLIP: CameraPathClip = {
     resolution: "1080p",
     width: 1080,
   },
+  pathSmoothness: 0.65,
 };
 
 describe("cameraPathPackage", () => {
@@ -59,6 +60,7 @@ describe("cameraPathPackage", () => {
     expect(parsed.schemaVersion).toBe(2);
     expect(parsed.clip.output.aspectRatio).toBe("9:16");
     expect(parsed.clip.exportSettings.videoBitsPerSecond).toBe(30_000_000);
+    expect(parsed.clip.pathSmoothness).toBe(0.65);
     expect(parsed.clip.keyframes).toHaveLength(2);
   });
 
@@ -80,6 +82,7 @@ describe("cameraPathPackage", () => {
     const parsed = parseCameraPathDocument(legacy);
 
     expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.clip.pathSmoothness).toBe(0.65);
     expect(parsed.clip.keyframes[0]?.yawDegrees).toBeCloseTo(90);
     expect(parsed.clip.keyframes[0]?.pitchDegrees).toBeCloseTo(0);
   });

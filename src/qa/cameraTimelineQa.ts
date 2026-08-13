@@ -215,6 +215,7 @@ function createQaClip({
       resolution: "1080p",
       width: 1920,
     },
+    pathSmoothness: 0,
   };
 }
 

@@ -121,6 +121,7 @@ function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2): CameraPathCl
       resolution: readEnum(value.output, "output", "resolution", RESOLUTIONS),
       width: readFiniteNumber(readRecord(value.output, "output").width, "output.width"),
     },
+    pathSmoothness: isFiniteNumber(value.pathSmoothness) ? clamp(value.pathSmoothness, 0, 1) : 0,
   };
 }
 
@@ -224,10 +225,18 @@ function readBoolean(value: unknown, fieldName: string): boolean {
 }
 
 function readFiniteNumber(value: unknown, fieldName: string): number {
-  if (typeof value === "number" && Number.isFinite(value)) {
+  if (isFiniteNumber(value)) {
     return value;
   }
   throw new Error(`${fieldName} must be a number.`);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -40,7 +40,7 @@ class FakeCameraController {
   readonly camera = new PerspectiveCamera(75, 16 / 9, 0.01, 1000);
 
   applyFrame(clip: CameraPathClip, timeSeconds: number) {
-    const frame = interpolateCameraPath(clip.keyframes, timeSeconds);
+    const frame = interpolateCameraPath(clip.keyframes, timeSeconds, clip.pathSmoothness);
     if (!frame) return;
     applyKeyframeToCamera(this.camera, {
       ...frame,

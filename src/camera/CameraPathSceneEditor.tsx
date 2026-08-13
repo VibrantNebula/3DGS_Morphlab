@@ -29,10 +29,21 @@ export function CameraPathSceneEditor({
   const { camera } = useThree();
   const keyframes = cameraPathRecorder.keyframes;
   const selectedId = cameraPathRecorder.selectedKeyframeId;
-  const playheadFrame = interpolateCameraPath(keyframes, cameraPathRecorder.playheadTimeSeconds);
+  const playheadFrame = interpolateCameraPath(
+    keyframes,
+    cameraPathRecorder.playheadTimeSeconds,
+    cameraPathRecorder.pathSmoothness,
+  );
   const sortedKeyframes = useMemo(
     () => [...keyframes].sort((left, right) => left.timeSeconds - right.timeSeconds),
     [keyframes],
+  );
+  const firstPersonHiddenKeyframes = useMemo(
+    () =>
+      cameraPathRecorder.editorViewMode === "firstPerson"
+        ? readFirstPersonHiddenKeyframes(sortedKeyframes, cameraPathRecorder.playheadTimeSeconds)
+        : new Set<string>(),
+    [cameraPathRecorder.editorViewMode, cameraPathRecorder.playheadTimeSeconds, sortedKeyframes],
   );
 
   useEffect(() => {
@@ -48,8 +59,15 @@ export function CameraPathSceneEditor({
 
   return (
     <group name="MorphLab.CameraPathSceneEditor">
-      <PathSegments keyframes={sortedKeyframes} />
+      <PathSegments
+        durationSeconds={cameraPathRecorder.durationSeconds}
+        keyframes={sortedKeyframes}
+        pathSmoothness={cameraPathRecorder.pathSmoothness}
+      />
       {sortedKeyframes.map((keyframe, index) => {
+        if (firstPersonHiddenKeyframes.has(keyframe.id)) {
+          return null;
+        }
         const selected = keyframe.id === selectedId;
         const position = vectorFromCameraPosition(keyframe);
         return (
@@ -89,21 +107,39 @@ export function CameraPathSceneEditor({
   );
 }
 
-function PathSegments({ keyframes }: { readonly keyframes: readonly CameraKeyframe[] }) {
+function PathSegments({
+  durationSeconds,
+  keyframes,
+  pathSmoothness,
+}: {
+  readonly durationSeconds: number;
+  readonly keyframes: readonly CameraKeyframe[];
+  readonly pathSmoothness: number;
+}) {
   if (keyframes.length < 2) {
+    return null;
+  }
+  const sampleCount = Math.min(120, Math.max(16, Math.ceil(durationSeconds * 10)));
+  const samples = Array.from({ length: sampleCount + 1 }, (_, index) => {
+    const progress = index / sampleCount;
+    return interpolateCameraPath(keyframes, durationSeconds * progress, pathSmoothness);
+  }).filter((sample): sample is NonNullable<typeof sample> => sample !== null);
+  if (samples.length < 2) {
     return null;
   }
   return (
     <>
-      {keyframes.slice(0, -1).map((keyframe, index) => {
-        const next = keyframes[index + 1];
-        if (!next) return null;
+      {samples.slice(0, -1).map((sample, index) => {
+        const next = samples[index + 1];
+        if (!next) {
+          return null;
+        }
         return (
           <PathSegment
             index={index}
-            key={`${keyframe.id}-${next.id}`}
-            segmentCount={keyframes.length - 1}
-            start={keyframe}
+            key={`${index}-${sample.position.x}-${next.position.x}`}
+            segmentCount={samples.length - 1}
+            start={sample}
             end={next}
           />
         );
@@ -118,10 +154,10 @@ function PathSegment({
   segmentCount,
   start,
 }: {
-  readonly end: CameraKeyframe;
+  readonly end: { readonly position: CameraKeyframe["position"] };
   readonly index: number;
   readonly segmentCount: number;
-  readonly start: CameraKeyframe;
+  readonly start: { readonly position: CameraKeyframe["position"] };
 }) {
   const geometry = useMemo(
     () =>
@@ -154,6 +190,31 @@ function PathSegment({
     [line],
   );
   return <primitive object={line} renderOrder={8_900} />;
+}
+
+function readFirstPersonHiddenKeyframes(
+  keyframes: readonly CameraKeyframe[],
+  timeSeconds: number,
+): Set<string> {
+  const hidden = new Set<string>();
+  if (keyframes.length === 0) {
+    return hidden;
+  }
+
+  const nextIndex = keyframes.findIndex((keyframe) => keyframe.timeSeconds > timeSeconds + 0.0001);
+  if (nextIndex <= 0) {
+    hidden.add(keyframes[0]?.id ?? "");
+    return hidden;
+  }
+  if (nextIndex === -1) {
+    hidden.add(keyframes[keyframes.length - 1]?.id ?? "");
+    return hidden;
+  }
+
+  hidden.add(keyframes[nextIndex - 1]?.id ?? "");
+  hidden.add(keyframes[nextIndex]?.id ?? "");
+  hidden.delete("");
+  return hidden;
 }
 
 function CameraMarker({
@@ -544,7 +605,9 @@ function CameraIndexLabel({
   );
 }
 
-function vectorFromCameraPosition(keyframe: CameraKeyframe): Vector3 {
+function vectorFromCameraPosition(keyframe: {
+  readonly position: CameraKeyframe["position"];
+}): Vector3 {
   return new Vector3(keyframe.position.x, keyframe.position.y, keyframe.position.z);
 }
 

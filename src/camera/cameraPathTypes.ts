@@ -49,6 +49,7 @@ export interface CameraPathClip {
   readonly fps: number;
   readonly keyframes: readonly CameraKeyframe[];
   readonly output: CameraOutputSettings;
+  readonly pathSmoothness: number;
 }
 
 export interface CameraPathExportResult {
@@ -74,5 +75,9 @@ export interface CameraPathControllerApi {
   readonly applyFrame: (clip: CameraPathClip, timeSeconds: number) => void;
   readonly captureCurrentKeyframe: (timeSeconds: number) => CameraKeyframe;
   readonly exportPath: (clip: CameraPathClip) => Promise<CameraPathVideoExportResult>;
-  readonly previewPath: (clip: CameraPathClip, startTimeSeconds?: number) => Promise<void>;
+  readonly previewPath: (
+    clip: CameraPathClip,
+    startTimeSeconds?: number,
+    onTimeSeconds?: (timeSeconds: number) => void,
+  ) => Promise<void>;
 }

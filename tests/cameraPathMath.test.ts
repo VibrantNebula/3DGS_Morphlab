@@ -67,6 +67,58 @@ describe("cameraPathMath", () => {
     expect(readRampProgress("easeOut", 0.5)).toBe(0.75);
   });
 
+  it("blends camera positions from linear rails to a smoothed curve", () => {
+    const keyframes: readonly CameraKeyframe[] = [
+      {
+        fovDegrees: 70,
+        id: "a",
+        pitchDegrees: 0,
+        position: { x: 0, y: 0, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
+        timeSeconds: 0,
+        yawDegrees: 0,
+      },
+      {
+        fovDegrees: 70,
+        id: "b",
+        pitchDegrees: 0,
+        position: { x: 4, y: 0, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
+        timeSeconds: 2,
+        yawDegrees: 0,
+      },
+      {
+        fovDegrees: 70,
+        id: "c",
+        pitchDegrees: 0,
+        position: { x: 4, y: 4, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
+        timeSeconds: 4,
+        yawDegrees: 0,
+      },
+      {
+        fovDegrees: 70,
+        id: "d",
+        pitchDegrees: 0,
+        position: { x: 8, y: 4, z: 0 },
+        rampToNext: "continuous",
+        rollDegrees: 0,
+        timeSeconds: 6,
+        yawDegrees: 0,
+      },
+    ];
+
+    const linear = interpolateCameraPath(keyframes, 2.5, 0);
+    const smooth = interpolateCameraPath(keyframes, 2.5, 1);
+
+    expect(linear?.position).toEqual({ x: 4, y: 1, z: 0 });
+    expect(smooth?.position.x).not.toBeCloseTo(linear?.position.x ?? 0);
+    expect(smooth?.position.y).not.toBeCloseTo(linear?.position.y ?? 0);
+  });
+
   it("round-trips explicit yaw and pitch through a camera direction", () => {
     const direction = directionFromYawPitch(90, 30);
     const orientation = readYawPitchFromTarget(

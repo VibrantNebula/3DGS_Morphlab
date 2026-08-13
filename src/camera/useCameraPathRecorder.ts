@@ -57,11 +57,13 @@ export interface CameraPathRecorderState {
   readonly isCinematicMode: boolean;
   readonly keyframes: readonly CameraKeyframe[];
   readonly outputSettings: CameraOutputSettings;
+  readonly pathSmoothness: number;
   readonly playheadTimeSeconds: number;
   readonly selectedKeyframeId: string | null;
   readonly statusMessage: string;
   readonly addCurrentKeyframe: () => void;
   readonly clearKeyframes: () => void;
+  readonly createLoopFromFirstKeyframe: () => void;
   readonly downloadCameraPathJson: () => void;
   readonly exportVideo: () => void;
   readonly loadCameraPathFile: (file: File | null) => void;
@@ -79,6 +81,7 @@ export interface CameraPathRecorderState {
   readonly setCinematicMode: (enabled: boolean) => void;
   readonly setOutputAspectRatio: (aspectRatio: CameraOutputAspectRatio) => void;
   readonly setOutputResolution: (resolution: CameraOutputResolution) => void;
+  readonly setPathSmoothness: (pathSmoothness: number) => void;
   readonly setPlayheadTimeSeconds: (timeSeconds: number) => void;
   readonly setSelectedKeyframeId: (id: string | null) => void;
   readonly updateSelectedKeyframeFromCurrentView: () => void;
@@ -103,6 +106,7 @@ export function useCameraPathRecorder(
   );
   const [outputResolution, setOutputResolutionState] =
     useState<CameraOutputResolution>(DEFAULT_OUTPUT_RESOLUTION);
+  const [pathSmoothness, setPathSmoothnessState] = useState(0);
   const [statusMessage, setStatusMessage] = useState("Add at least two camera keyframes.");
   const [playheadTimeSeconds, setPlayheadTimeSecondsState] = useState(0);
   const [selectedKeyframeId, setSelectedKeyframeId] = useState<string | null>(null);
@@ -125,8 +129,9 @@ export function useCameraPathRecorder(
       fps,
       keyframes: sortCameraKeyframes(keyframes),
       output: outputSettings,
+      pathSmoothness,
     }),
-    [durationSeconds, exportSettings, fps, keyframes, outputSettings],
+    [durationSeconds, exportSettings, fps, keyframes, outputSettings, pathSmoothness],
   );
   const canPreview = keyframes.length >= 2 && !isBusy;
   const canExport = canPreview;
@@ -191,7 +196,12 @@ export function useCameraPathRecorder(
     setIsBusy(true);
     setStatusMessage("Playing camera preview...");
     void (async () => {
-      await controller.previewPath(clip, playheadTimeSeconds);
+      await controller.previewPath(clip, playheadTimeSeconds, (timeSeconds) => {
+        setPlayheadTimeSecondsState(timeSeconds);
+        setSelectedKeyframeId(
+          findCameraKeyframeAtTime(clip.keyframes, timeSeconds, clip.fps)?.id ?? null,
+        );
+      });
       setStatusMessage("Preview complete.");
     })()
       .catch((error: unknown) => {
@@ -283,6 +293,7 @@ export function useCameraPathRecorder(
         setPlayheadTimeSecondsState(loadedKeyframes[0]?.timeSeconds ?? 0);
         setOutputAspectRatioState(loadedClip.output.aspectRatio);
         setOutputResolutionState(loadedClip.output.resolution);
+        setPathSmoothnessState(clamp(loadedClip.pathSmoothness, 0, 1));
         setStatusMessage(`Loaded camera path JSON from ${file.name}.`);
       })
       .catch((error: unknown) => {
@@ -297,6 +308,31 @@ export function useCameraPathRecorder(
     setSelectedKeyframeId((current) => (current === id ? null : current));
     setStatusMessage("Removed camera keyframe.");
   }, []);
+
+  const createLoopFromFirstKeyframe = useCallback(() => {
+    const sorted = sortCameraKeyframes(keyframes);
+    const first = sorted[0];
+    if (!first) {
+      setStatusMessage("Add a camera keyframe before creating a loop.");
+      return;
+    }
+
+    const loopTime = durationSeconds;
+    const endFrameEpsilon = 0.5 / fps;
+    const loopKeyframe: CameraKeyframe = {
+      ...first,
+      id: crypto.randomUUID(),
+      timeSeconds: loopTime,
+    };
+    const nextKeyframes = sortCameraKeyframes([
+      ...sorted.filter((keyframe) => Math.abs(keyframe.timeSeconds - loopTime) > endFrameEpsilon),
+      loopKeyframe,
+    ]);
+    setKeyframes(nextKeyframes);
+    setSelectedKeyframeId(loopKeyframe.id);
+    setPlayheadTimeSecondsState(loopTime);
+    setStatusMessage(`Created a loop keyframe at ${loopTime.toFixed(2)}s from keyframe 1.`);
+  }, [durationSeconds, fps, keyframes]);
 
   const setDurationSeconds = useCallback(
     (value: number) => {
@@ -471,11 +507,16 @@ export function useCameraPathRecorder(
     setOutputResolutionState(value);
   }, []);
 
+  const setPathSmoothness = useCallback((value: number) => {
+    setPathSmoothnessState(clamp(value, 0, 1));
+  }, []);
+
   return {
     addCurrentKeyframe,
     canExport,
     canPreview,
     clearKeyframes,
+    createLoopFromFirstKeyframe,
     durationSeconds,
     downloadCameraPathJson,
     editorViewMode,
@@ -489,6 +530,7 @@ export function useCameraPathRecorder(
     keyframes,
     loadCameraPathFile,
     outputSettings,
+    pathSmoothness,
     playheadTimeSeconds,
     preview,
     registerController,
@@ -504,6 +546,7 @@ export function useCameraPathRecorder(
     setCinematicMode,
     setOutputAspectRatio,
     setOutputResolution,
+    setPathSmoothness,
     setPlayheadTimeSeconds,
     selectedKeyframeId,
     setSelectedKeyframeId: selectKeyframe,

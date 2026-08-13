@@ -37,8 +37,15 @@ export function CameraPathController({ onRegister }: CameraPathControllerProps) 
       },
       captureCurrentKeyframe: (timeSeconds) => captureCurrentKeyframe(camera, timeSeconds),
       exportPath: (clip) => exportCameraPath({ camera, clip, gl, scene }),
-      previewPath: (clip, startTimeSeconds = 0) =>
-        previewCameraPath({ camera, clip, gl, scene, startTimeSeconds }),
+      previewPath: (clip, startTimeSeconds, onTimeSeconds) =>
+        previewCameraPath({
+          camera,
+          clip,
+          gl,
+          onTimeSeconds,
+          scene,
+          startTimeSeconds: startTimeSeconds ?? 0,
+        }),
     }),
     [camera, gl, scene],
   );
@@ -73,12 +80,14 @@ async function previewCameraPath({
   camera,
   clip,
   gl,
+  onTimeSeconds,
   scene,
   startTimeSeconds,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
+  readonly onTimeSeconds?: ((timeSeconds: number) => void) | undefined;
   readonly scene: Scene;
   readonly startTimeSeconds: number;
 }) {
@@ -90,6 +99,7 @@ async function previewCameraPath({
       camera,
       clip,
       gl,
+      onTimeSeconds,
       scene,
       shouldHoldFinalFrame: false,
       startTimeSeconds,
@@ -189,6 +199,7 @@ function animateCameraPath({
   camera,
   clip,
   gl,
+  onTimeSeconds,
   scene,
   shouldHoldFinalFrame,
   startTimeSeconds,
@@ -196,6 +207,7 @@ function animateCameraPath({
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
+  readonly onTimeSeconds?: ((timeSeconds: number) => void) | undefined;
   readonly scene: Scene;
   readonly shouldHoldFinalFrame: boolean;
   readonly startTimeSeconds: number;
@@ -209,6 +221,7 @@ function animateCameraPath({
       const elapsedMs = performance.now() - startedAtMs;
       const timeSeconds = Math.min(clip.durationSeconds, safeStartTime + elapsedMs / 1000);
       applyCameraFrame(camera, clip, timeSeconds);
+      onTimeSeconds?.(timeSeconds);
       gl.render(scene, camera);
 
       if (elapsedMs < durationMs) {
@@ -323,7 +336,7 @@ function nextAnimationFrame(): Promise<void> {
 }
 
 function applyCameraFrame(camera: Camera, clip: CameraPathClip, timeSeconds: number) {
-  const frame = interpolateCameraPath(clip.keyframes, timeSeconds);
+  const frame = interpolateCameraPath(clip.keyframes, timeSeconds, clip.pathSmoothness);
   if (!frame) {
     return;
   }

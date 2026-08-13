@@ -34,6 +34,7 @@ const OUTPUT_LONG_EDGE_PIXELS: Record<CameraOutputResolution, number> = {
 export function interpolateCameraPath(
   keyframes: readonly CameraKeyframe[],
   timeSeconds: number,
+  pathSmoothness = 0,
 ): InterpolatedCameraFrame | null {
   if (keyframes.length === 0) {
     return null;
@@ -70,10 +71,12 @@ export function interpolateCameraPath(
       start.rampToNext,
       (timeSeconds - start.timeSeconds) / duration,
     );
+    const linearPosition = lerpVector(start.position, end.position, progress);
+    const curvedPosition = interpolateSmoothPosition(sorted, index, progress);
     return {
       fovDegrees: lerp(start.fovDegrees, end.fovDegrees, progress),
       pitchDegrees: lerpAngleDegrees(start.pitchDegrees, end.pitchDegrees, progress),
-      position: lerpVector(start.position, end.position, progress),
+      position: lerpVector(linearPosition, curvedPosition, clamp01(pathSmoothness)),
       rollDegrees: lerpAngleDegrees(start.rollDegrees, end.rollDegrees, progress),
       yawDegrees: lerpAngleDegrees(start.yawDegrees, end.yawDegrees, progress),
     };
@@ -166,6 +169,38 @@ function lerpVector(start: CameraVector3, end: CameraVector3, progress: number):
     y: lerp(start.y, end.y, progress),
     z: lerp(start.z, end.z, progress),
   };
+}
+
+function interpolateSmoothPosition(
+  keyframes: readonly CameraKeyframe[],
+  segmentIndex: number,
+  progress: number,
+): CameraVector3 {
+  const p0 = keyframes[Math.max(0, segmentIndex - 1)]?.position;
+  const p1 = keyframes[segmentIndex]?.position;
+  const p2 = keyframes[segmentIndex + 1]?.position;
+  const p3 = keyframes[Math.min(keyframes.length - 1, segmentIndex + 2)]?.position;
+  if (!p0 || !p1 || !p2 || !p3 || keyframes.length < 3) {
+    return p1 && p2 ? lerpVector(p1, p2, progress) : (p1 ?? p2 ?? { x: 0, y: 0, z: 0 });
+  }
+
+  return {
+    x: catmullRom(p0.x, p1.x, p2.x, p3.x, progress),
+    y: catmullRom(p0.y, p1.y, p2.y, p3.y, progress),
+    z: catmullRom(p0.z, p1.z, p2.z, p3.z, progress),
+  };
+}
+
+function catmullRom(p0: number, p1: number, p2: number, p3: number, t: number): number {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    0.5 *
+    (2 * p1 +
+      (-p0 + p2) * t +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+  );
 }
 
 function lerp(start: number, end: number, progress: number): number {

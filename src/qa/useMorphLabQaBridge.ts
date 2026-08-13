@@ -1,5 +1,9 @@
-import { useEffect } from "react";
-import type { CameraOutputAspectRatio, CameraOutputResolution } from "../camera/cameraPathTypes";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import type {
+  CameraKeyframe,
+  CameraOutputAspectRatio,
+  CameraOutputResolution,
+} from "../camera/cameraPathTypes";
 import type { CameraPathRecorderState } from "../camera/useCameraPathRecorder";
 import { type CameraTimelineQaReport, readAspectRatioQaMatrix } from "./cameraTimelineQa";
 
@@ -23,7 +27,9 @@ export interface CameraQaState {
   readonly fps: number;
   readonly height: number;
   readonly isCinematicMode: boolean;
+  readonly keyframes: readonly CameraKeyframe[];
   readonly keyframeCount: number;
+  readonly pathSmoothness: number;
   readonly playheadTimeSeconds: number;
   readonly resolution: CameraOutputResolution;
   readonly selectedKeyframeId: string | null;
@@ -44,31 +50,38 @@ export function useMorphLabQaBridge({
   readonly appVersion: string;
   readonly cameraPathRecorder: CameraPathRecorderState;
 }) {
+  const cameraPathRecorderRef = useRef(cameraPathRecorder);
+
   useEffect(() => {
+    cameraPathRecorderRef.current = cameraPathRecorder;
+  }, [cameraPathRecorder]);
+
+  useLayoutEffect(() => {
     const enabled = new URLSearchParams(window.location.search).get("qa") === "1";
     if (!enabled) {
       return;
     }
 
-    const readState = () => readCameraQaState(cameraPathRecorder);
+    const readState = () => readCameraQaState(cameraPathRecorderRef.current);
     window.__MORPH_LAB_QA__ = {
       camera: {
         readState,
-        runTimelineAuthoringQa: (seed?: number) => cameraPathRecorder.runAuthoringQa(seed),
+        runTimelineAuthoringQa: (seed?: number) =>
+          cameraPathRecorderRef.current.runAuthoringQa(seed),
         setAspectRatio: (aspectRatio) => {
-          cameraPathRecorder.setOutputAspectRatio(aspectRatio);
+          cameraPathRecorderRef.current.setOutputAspectRatio(aspectRatio);
           return readState();
         },
         setCinematicMode: (enabled) => {
-          cameraPathRecorder.setCinematicMode(enabled);
+          cameraPathRecorderRef.current.setCinematicMode(enabled);
           return readState();
         },
         setEditorViewMode: (mode) => {
-          cameraPathRecorder.setEditorViewMode(mode);
+          cameraPathRecorderRef.current.setEditorViewMode(mode);
           return readState();
         },
         setResolution: (resolution) => {
-          cameraPathRecorder.setOutputResolution(resolution);
+          cameraPathRecorderRef.current.setOutputResolution(resolution);
           return readState();
         },
       },
@@ -79,7 +92,7 @@ export function useMorphLabQaBridge({
     return () => {
       window.__MORPH_LAB_QA__ = undefined;
     };
-  }, [appVersion, cameraPathRecorder]);
+  }, [appVersion]);
 }
 
 function readCameraQaState(cameraPathRecorder: CameraPathRecorderState): CameraQaState {
@@ -90,7 +103,9 @@ function readCameraQaState(cameraPathRecorder: CameraPathRecorderState): CameraQ
     fps: cameraPathRecorder.fps,
     height: cameraPathRecorder.outputSettings.height,
     isCinematicMode: cameraPathRecorder.isCinematicMode,
+    keyframes: cameraPathRecorder.keyframes,
     keyframeCount: cameraPathRecorder.keyframes.length,
+    pathSmoothness: cameraPathRecorder.pathSmoothness,
     playheadTimeSeconds: cameraPathRecorder.playheadTimeSeconds,
     resolution: cameraPathRecorder.outputSettings.resolution,
     selectedKeyframeId: cameraPathRecorder.selectedKeyframeId,
