@@ -34,7 +34,7 @@ const OUTPUT_LONG_EDGE_PIXELS: Record<CameraOutputResolution, number> = {
 export function interpolateCameraPath(
   keyframes: readonly CameraKeyframe[],
   timeSeconds: number,
-  pathSmoothness = 0,
+  pathSmoothness = 1,
 ): InterpolatedCameraFrame | null {
   if (keyframes.length === 0) {
     return null;

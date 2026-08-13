@@ -1157,7 +1157,7 @@ function KeyframeInspector({
           value={keyframe.position.z}
         />
       </div>
-      <div className="cinematic-editor__field-group">
+      <div className="cinematic-editor__field-group cinematic-editor__field-group--rotation">
         <span>Rotation</span>
         <NumberField
           label="Yaw"
@@ -1186,9 +1186,6 @@ function KeyframeInspector({
           }
           value={keyframe.rollDegrees}
         />
-      </div>
-      <div className="cinematic-editor__field-group cinematic-editor__field-group--lens">
-        <span>Lens</span>
         <NumberField
           label="FOV"
           max={140}

@@ -117,6 +117,13 @@ describe("cameraPathPackage", () => {
     expect(parsed.clip.keyframes[0]?.pitchDegrees).toBeCloseTo(0);
   });
 
+  it("defaults imported paths without smoothing metadata to a fully smooth path", () => {
+    const document = JSON.parse(serializeCameraPathDocument(createCameraPathDocument(SAMPLE_CLIP)));
+    document.clip.pathSmoothness = undefined;
+
+    expect(parseCameraPathDocument(document).clip.pathSmoothness).toBe(1);
+  });
+
   it("packages MP4 bytes and path JSON as a ZIP download", async () => {
     const video: CameraPathVideoExportResult = {
       blob: new Blob([new Uint8Array([1, 2, 3, 4])], { type: "video/mp4" }),

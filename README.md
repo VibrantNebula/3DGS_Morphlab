@@ -1,6 +1,6 @@
-# Morph Lab
+# Splat Morph Lab
 
-Morph Lab is a React and Three.js workspace for viewing and transforming Gaussian Splat scenes with Spark. It includes scene alignment, displacement and reveal effects, morph transitions, audio reactivity, performance diagnostics, and cinematic camera tools.
+Splat Morph Lab is a React and Three.js workspace for viewing and transforming Gaussian Splat scenes with Spark. It includes scene alignment, displacement and reveal effects, morph transitions, audio reactivity, performance diagnostics, and cinematic camera tools.
 
 The public v1 scope is desktop and mobile web. XR support is deferred. Some XR-related source and dependencies remain in the repository, but XR is not a supported release target or contributor acceptance baseline.
 
@@ -23,7 +23,7 @@ npm run dev
 
 Open the URL printed by Vite. `npm ci` is the supported install path because it reproduces `package-lock.json`; use `npm install` only when intentionally changing dependencies.
 
-Morph Lab is distributed as source code, not as a licensed scene library. A successful startup does not guarantee that the catalog's asset URLs are available. Configure your own catalog and assets before evaluating scene loading. See [Setup](./docs/setup.md) for local and hosted asset options.
+Splat Morph Lab is distributed as source code, not as a licensed scene library. A successful startup does not guarantee that the catalog's asset URLs are available. Configure your own catalog and assets before evaluating scene loading. See [Setup](./docs/setup.md) for local and hosted asset options.
 
 ## Bring Your Own Assets
 
@@ -91,7 +91,8 @@ prerequisite and failure behavior is documented in [Setup](./docs/setup.md#verce
 - [Security policy](./SECURITY.md)
 - [Code of Conduct](./CODE_OF_CONDUCT.md)
 - [Changelog](./CHANGELOG.md)
+- [SEO and GEO plan](./docs/seo-geo-plan.md)
 
 ## License
 
-Morph Lab source code is available under the [MIT License](./LICENSE). Scene data and other third-party assets may have separate terms and are not covered by the source-code license.
+Splat Morph Lab source code is available under the [MIT License](./LICENSE). Scene data and other third-party assets may have separate terms and are not covered by the source-code license.

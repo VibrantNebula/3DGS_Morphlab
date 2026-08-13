@@ -137,7 +137,7 @@ function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2 | 3): CameraPa
       resolution: readEnum(value.output, "output", "resolution", RESOLUTIONS),
       width: readFiniteNumber(readRecord(value.output, "output").width, "output.width"),
     },
-    pathSmoothness: isFiniteNumber(value.pathSmoothness) ? clamp(value.pathSmoothness, 0, 1) : 0,
+    pathSmoothness: isFiniteNumber(value.pathSmoothness) ? clamp(value.pathSmoothness, 0, 1) : 1,
   };
 }
 

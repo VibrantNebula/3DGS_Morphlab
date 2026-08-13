@@ -4,7 +4,7 @@ import { readAppEnvironment } from "../src/config/env";
 describe("readAppEnvironment", () => {
   it("uses defaults when optional env values are absent", () => {
     const environment = readAppEnvironment({} as ImportMetaEnv);
-    expect(environment.appName).toBe("Morph Lab");
+    expect(environment.appName).toBe("Splat Morph Lab");
     expect(environment.appVersion).toMatch(/^\d+\.\d+\.\d+/);
     expect(environment.sceneCatalogUrl).toBe("/config/scenes.json");
     expect(environment.defaultSceneId).toBeNull();

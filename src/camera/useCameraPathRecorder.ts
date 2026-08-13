@@ -8,6 +8,7 @@ import {
   readCameraPathDocumentFile,
   serializeCameraPathDocument,
 } from "./cameraPathPackage";
+import { previewCameraPathFromStart } from "./cameraPathPreview";
 import type {
   CameraCompositionGuides,
   CameraEditorViewMode,
@@ -33,6 +34,7 @@ const DEFAULT_PREFER_HIGH_QUALITY_SPLATS = true;
 const MAX_KEYFRAMES = 100;
 const DEFAULT_OUTPUT_ASPECT_RATIO: CameraOutputAspectRatio = "16:9";
 const DEFAULT_OUTPUT_RESOLUTION: CameraOutputResolution = "1080p";
+const DEFAULT_PATH_SMOOTHNESS = 1;
 const DEFAULT_COMPOSITION_GUIDES: CameraCompositionGuides = {
   centerCrossEnabled: true,
   dimOutsideFrame: true,
@@ -132,7 +134,7 @@ export function useCameraPathRecorder(
   );
   const [outputResolution, setOutputResolutionState] =
     useState<CameraOutputResolution>(DEFAULT_OUTPUT_RESOLUTION);
-  const [pathSmoothness, setPathSmoothnessState] = useState(0);
+  const [pathSmoothness, setPathSmoothnessState] = useState(DEFAULT_PATH_SMOOTHNESS);
   const [statusMessage, setStatusMessage] = useState(
     "Add two camera keyframes or start with an effect clip.",
   );
@@ -329,10 +331,16 @@ export function useCameraPathRecorder(
       return;
     }
 
+    const previewStartTimeSeconds = 0;
+    setPlayheadTimeSecondsState(previewStartTimeSeconds);
+    setSelectedKeyframeId(
+      findCameraKeyframeAtTime(clip.keyframes, previewStartTimeSeconds, clip.fps)?.id ?? null,
+    );
+    applyEffectAtTime(previewStartTimeSeconds, false);
     setIsBusy(true);
     setStatusMessage("Playing cinematic preview...");
     void (async () => {
-      await controller.previewPath(clip, playheadTimeSeconds, (timeSeconds) => {
+      await previewCameraPathFromStart(controller, clip, (timeSeconds) => {
         applyEffectAtTime(timeSeconds, false);
         setPlayheadTimeSecondsState(timeSeconds);
         setSelectedKeyframeId(
@@ -346,7 +354,7 @@ export function useCameraPathRecorder(
         setStatusMessage("Cinematic preview failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [applyEffectAtTime, clip, effectClips.length, isBusy, keyframes.length, playheadTimeSeconds]);
+  }, [applyEffectAtTime, clip, effectClips.length, isBusy, keyframes.length]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;

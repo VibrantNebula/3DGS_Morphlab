@@ -1,12 +1,14 @@
 import { type ThreeEvent, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BufferGeometry,
   type Camera,
+  Euler,
   Line,
   LineBasicMaterial,
   MathUtils,
   PerspectiveCamera,
+  Quaternion,
   Vector3,
   type Vector3Tuple,
 } from "three";
@@ -15,8 +17,6 @@ import {
   type CameraSceneRotationAxis,
   type CameraSceneTransformAxis,
   applyCameraKeyframeDragDelta,
-  nudgeCameraKeyframePosition,
-  nudgeCameraKeyframeRotation,
 } from "./cameraPathSceneEditorMath";
 import type { CameraKeyframe } from "./cameraPathTypes";
 import type { CameraPathRecorderState } from "./useCameraPathRecorder";
@@ -233,44 +233,47 @@ function CameraMarker({
   readonly selected: boolean;
 }) {
   const position = vectorFromCameraPosition(keyframe);
-  const direction = directionFromYawPitch(keyframe.yawDegrees, keyframe.pitchDegrees);
-  const lensPosition = new Vector3(direction.x, direction.y, direction.z).multiplyScalar(0.2);
+  const rotation = cameraRotationFromKeyframe(keyframe);
   const tone = readPathGreyscale(index, 6);
+  const scale = selected ? 1.16 : 1;
   return (
     <group
       name={`MorphLab.CameraPathCameraMarker.${index + 1}`}
       position={[position.x, position.y, position.z]}
+      rotation={rotation}
+      scale={scale}
     >
       {/* Three ray events do not expose DOM keyboard semantics. */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: selectable 3D scene control */}
       <mesh onClick={onClick}>
-        <boxGeometry
-          args={[selected ? 0.28 : 0.22, selected ? 0.2 : 0.16, selected ? 0.18 : 0.14]}
-        />
+        <boxGeometry args={[0.34, 0.24, 0.22]} />
         <meshBasicMaterial
           color={selected ? "#ffffff" : tone}
           depthTest={false}
           transparent
-          opacity={selected ? 0.98 : 0.86}
+          opacity={selected ? 1 : 0.92}
         />
       </mesh>
-      <mesh position={[lensPosition.x, lensPosition.y, lensPosition.z]}>
-        <sphereGeometry args={[selected ? 0.09 : 0.07, 16, 10]} />
+      <mesh position={[0, 0.15, -0.01]}>
+        <boxGeometry args={[0.16, 0.08, 0.14]} />
+        <meshBasicMaterial color="#d4d4d8" depthTest={false} />
+      </mesh>
+      <mesh position={[0, 0, -0.17]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.1, 0.125, 0.18, 24]} />
         <meshBasicMaterial
-          color={selected ? "#f8fafc" : "#d4d4d8"}
+          color={selected ? "#f8fafc" : "#a3a3a3"}
           depthTest={false}
           transparent
-          opacity={0.94}
+          opacity={0.98}
         />
       </mesh>
-      <mesh>
-        <torusGeometry args={[selected ? 0.18 : 0.145, 0.012, 8, 36]} />
-        <meshBasicMaterial
-          color={selected ? "#ffffff" : "#9ca3af"}
-          depthTest={false}
-          transparent
-          opacity={selected ? 0.95 : 0.62}
-        />
+      <mesh position={[0, 0, -0.27]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.086, 24]} />
+        <meshBasicMaterial color="#111827" depthTest={false} transparent opacity={0.96} />
+      </mesh>
+      <mesh position={[-0.12, 0.15, -0.01]}>
+        <boxGeometry args={[0.055, 0.055, 0.1]} />
+        <meshBasicMaterial color="#737373" depthTest={false} />
       </mesh>
     </group>
   );
@@ -283,40 +286,97 @@ function SelectedKeyframeWidget({
   readonly keyframe: CameraKeyframe;
   readonly setKeyframeValues: CameraPathRecorderState["setKeyframeValues"];
 }) {
+  const { camera, gl, size } = useThree();
+  const [activeAxis, setActiveAxis] = useState<
+    CameraSceneRotationAxis | CameraSceneTransformAxis | null
+  >(null);
+  const [hoveredAxis, setHoveredAxis] = useState<
+    CameraSceneRotationAxis | CameraSceneTransformAxis | null
+  >(null);
   const dragRef = useRef<{
     readonly axis: CameraSceneRotationAxis | CameraSceneTransformAxis;
     readonly keyframe: CameraKeyframe;
     readonly pointerId: number;
+    readonly screenAxisX: number;
+    readonly screenAxisY: number;
     readonly startX: number;
     readonly startY: number;
   } | null>(null);
+
+  useEffect(() => {
+    gl.domElement.style.cursor = activeAxis ? "grabbing" : hoveredAxis ? "grab" : "";
+    return () => {
+      gl.domElement.style.cursor = "";
+    };
+  }, [activeAxis, gl, hoveredAxis]);
+
+  useEffect(() => {
+    if (!activeAxis) {
+      return;
+    }
+    const continueDrag = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) {
+        return;
+      }
+      const deltaPixels =
+        (event.clientX - drag.startX) * drag.screenAxisX +
+        (event.clientY - drag.startY) * drag.screenAxisY;
+      setKeyframeValues(
+        drag.keyframe.id,
+        applyCameraKeyframeDragDelta({
+          axis: drag.axis,
+          deltaPixels,
+          keyframe: drag.keyframe,
+        }),
+      );
+    };
+    const finishDrag = () => {
+      dragRef.current = null;
+      setActiveAxis(null);
+    };
+    window.addEventListener("blur", finishDrag);
+    window.addEventListener("pointercancel", finishDrag, true);
+    window.addEventListener("pointermove", continueDrag, true);
+    window.addEventListener("pointerup", finishDrag, true);
+    return () => {
+      window.removeEventListener("blur", finishDrag);
+      window.removeEventListener("pointercancel", finishDrag, true);
+      window.removeEventListener("pointermove", continueDrag, true);
+      window.removeEventListener("pointerup", finishDrag, true);
+    };
+  }, [activeAxis, setKeyframeValues]);
+
   const startDrag =
     (axis: CameraSceneRotationAxis | CameraSceneTransformAxis) =>
     (event: ThreeEvent<PointerEvent>) => {
       event.stopPropagation();
       event.nativeEvent.preventDefault();
+      const screenAxis = readHandleScreenAxis(axis, keyframe, camera, size.width, size.height);
       dragRef.current = {
         axis,
         keyframe,
         pointerId: event.pointerId,
+        screenAxisX: screenAxis.x,
+        screenAxisY: screenAxis.y,
         startX: event.clientX,
         startY: event.clientY,
       };
+      setActiveAxis(axis);
       const eventTarget = event.target;
       if (isPointerCaptureTarget(eventTarget)) {
         eventTarget.setPointerCapture(event.pointerId);
       }
     };
-  const continueDrag = (event: ThreeEvent<PointerEvent>) => {
+  const continueSceneDrag = (event: ThreeEvent<PointerEvent>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) {
       return;
     }
     event.stopPropagation();
     const deltaPixels =
-      drag.axis === "y" || drag.axis === "pitchDegrees"
-        ? drag.startY - event.clientY
-        : event.clientX - drag.startX;
+      (event.clientX - drag.startX) * drag.screenAxisX +
+      (event.clientY - drag.startY) * drag.screenAxisY;
     setKeyframeValues(
       drag.keyframe.id,
       applyCameraKeyframeDragDelta({
@@ -326,166 +386,169 @@ function SelectedKeyframeWidget({
       }),
     );
   };
-  const stopDrag = (event: ThreeEvent<PointerEvent>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) {
-      return;
-    }
-    event.stopPropagation();
-    dragRef.current = null;
-  };
+  const setHover = (axis: CameraSceneRotationAxis | CameraSceneTransformAxis | null) =>
+    setHoveredAxis(axis);
 
   return (
     <group
       name="MorphLab.CameraPathSelectedKeyframeWidget"
       position={[keyframe.position.x, keyframe.position.y, keyframe.position.z]}
-      onPointerMove={continueDrag}
-      onPointerUp={stopDrag}
-      onPointerLeave={stopDrag}
     >
       <PositionHandle
+        active={activeAxis === "x"}
         axis="x"
         color="#fb7185"
         direction={[1, 0, 0]}
+        hovered={hoveredAxis === "x"}
+        onDrag={continueSceneDrag}
         onDragStart={startDrag("x")}
-        onNudge={(direction) =>
-          setKeyframeValues(keyframe.id, {
-            position: nudgeCameraKeyframePosition(keyframe, "x", direction),
-          })
-        }
+        onHover={setHover}
       />
       <PositionHandle
+        active={activeAxis === "y"}
         axis="y"
         color="#86efac"
         direction={[0, 1, 0]}
+        hovered={hoveredAxis === "y"}
+        onDrag={continueSceneDrag}
         onDragStart={startDrag("y")}
-        onNudge={(direction) =>
-          setKeyframeValues(keyframe.id, {
-            position: nudgeCameraKeyframePosition(keyframe, "y", direction),
-          })
-        }
+        onHover={setHover}
       />
       <PositionHandle
+        active={activeAxis === "z"}
         axis="z"
         color="#60a5fa"
         direction={[0, 0, 1]}
+        hovered={hoveredAxis === "z"}
+        onDrag={continueSceneDrag}
         onDragStart={startDrag("z")}
-        onNudge={(direction) =>
-          setKeyframeValues(keyframe.id, {
-            position: nudgeCameraKeyframePosition(keyframe, "z", direction),
-          })
-        }
+        onHover={setHover}
       />
       <RotationHandle
+        active={activeAxis === "yawDegrees"}
         axis="yawDegrees"
         color="#fde047"
+        hovered={hoveredAxis === "yawDegrees"}
+        onDrag={continueSceneDrag}
         rotation={[Math.PI / 2, 0, 0]}
         onDragStart={startDrag("yawDegrees")}
-        onNudge={(direction) =>
-          setKeyframeValues(
-            keyframe.id,
-            nudgeCameraKeyframeRotation(keyframe, "yawDegrees", direction),
-          )
-        }
+        onHover={setHover}
       />
       <RotationHandle
+        active={activeAxis === "pitchDegrees"}
         axis="pitchDegrees"
         color="#c084fc"
+        hovered={hoveredAxis === "pitchDegrees"}
+        onDrag={continueSceneDrag}
         rotation={[0, Math.PI / 2, 0]}
         onDragStart={startDrag("pitchDegrees")}
-        onNudge={(direction) =>
-          setKeyframeValues(
-            keyframe.id,
-            nudgeCameraKeyframeRotation(keyframe, "pitchDegrees", direction),
-          )
-        }
+        onHover={setHover}
       />
       <RotationHandle
+        active={activeAxis === "rollDegrees"}
         axis="rollDegrees"
         color="#f97316"
+        hovered={hoveredAxis === "rollDegrees"}
+        onDrag={continueSceneDrag}
         rotation={[0, 0, 0]}
         onDragStart={startDrag("rollDegrees")}
-        onNudge={(direction) =>
-          setKeyframeValues(
-            keyframe.id,
-            nudgeCameraKeyframeRotation(keyframe, "rollDegrees", direction),
-          )
-        }
+        onHover={setHover}
       />
     </group>
   );
 }
 
 function PositionHandle({
+  active,
   axis,
   color,
   direction,
+  hovered,
+  onDrag,
   onDragStart,
-  onNudge,
+  onHover,
 }: {
+  readonly active: boolean;
   readonly axis: CameraSceneTransformAxis;
   readonly color: string;
   readonly direction: Vector3Tuple;
+  readonly hovered: boolean;
+  readonly onDrag: (event: ThreeEvent<PointerEvent>) => void;
   readonly onDragStart: (event: ThreeEvent<PointerEvent>) => void;
-  readonly onNudge: (direction: -1 | 1) => void;
+  readonly onHover: (axis: CameraSceneRotationAxis | CameraSceneTransformAxis | null) => void;
 }) {
-  const position = direction.map((value) => value * 0.55) as Vector3Tuple;
+  const quaternion = useMemo(
+    () =>
+      new Quaternion().setFromUnitVectors(
+        new Vector3(0, 1, 0),
+        new Vector3(...direction).normalize(),
+      ),
+    [direction],
+  );
+  const opacity = active || hovered ? 1 : 0.5;
   return (
-    <group name={`MorphLab.CameraPathPositionHandle.${axis}`}>
-      {/* Three ray events do not expose DOM keyboard semantics; use the inspector for keyboard edits. */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: selectable 3D scene transform control */}
-      <mesh
-        onClick={(event) => {
-          event.stopPropagation();
-          onNudge(1);
-        }}
-        onContextMenu={(event) => {
-          event.stopPropagation();
-          onNudge(-1);
-        }}
-        onPointerDown={onDragStart}
-        position={position}
-      >
-        <boxGeometry
-          args={[axis === "x" ? 0.9 : 0.06, axis === "y" ? 0.9 : 0.06, axis === "z" ? 0.9 : 0.06]}
-        />
-        <meshBasicMaterial color={color} depthTest={false} transparent opacity={0.95} />
+    <group
+      name={`MorphLab.CameraPathPositionHandle.${axis}`}
+      onPointerDown={onDragStart}
+      onPointerMove={onDrag}
+      onPointerOut={() => !active && onHover(null)}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        onHover(axis);
+      }}
+      quaternion={quaternion}
+    >
+      <mesh position={[0, 0.42, 0]}>
+        <cylinderGeometry args={[0.07, 0.07, 0.84, 10]} />
+        <meshBasicMaterial color={color} depthTest={false} transparent opacity={opacity} />
+      </mesh>
+      <mesh position={[0, 0.9, 0]}>
+        <coneGeometry args={[0.16, 0.28, 12]} />
+        <meshBasicMaterial color={color} depthTest={false} transparent opacity={opacity} />
       </mesh>
     </group>
   );
 }
 
 function RotationHandle({
+  active,
   axis,
   color,
+  hovered,
+  onDrag,
   onDragStart,
-  onNudge,
+  onHover,
   rotation,
 }: {
+  readonly active: boolean;
   readonly axis: CameraSceneRotationAxis;
   readonly color: string;
+  readonly hovered: boolean;
+  readonly onDrag: (event: ThreeEvent<PointerEvent>) => void;
   readonly onDragStart: (event: ThreeEvent<PointerEvent>) => void;
-  readonly onNudge: (direction: -1 | 1) => void;
+  readonly onHover: (axis: CameraSceneRotationAxis | CameraSceneTransformAxis | null) => void;
   readonly rotation: Vector3Tuple;
 }) {
+  const opacity = active || hovered ? 1 : 0.46;
   return (
-    // Three ray events do not expose DOM keyboard semantics; use the inspector for keyboard edits.
-    // biome-ignore lint/a11y/useKeyWithClickEvents: selectable 3D scene rotation control
-    <mesh
-      name={`MorphLab.CameraPathRotationHandle.${axis}`}
-      onClick={(event) => {
-        event.stopPropagation();
-        onNudge(1);
-      }}
-      onContextMenu={(event) => {
-        event.stopPropagation();
-        onNudge(-1);
-      }}
-      onPointerDown={onDragStart}
-      rotation={rotation}
-    >
-      <torusGeometry args={[0.82, 0.012, 8, 48]} />
-      <meshBasicMaterial color={color} depthTest={false} transparent opacity={0.86} />
-    </mesh>
+    <group name={`MorphLab.CameraPathRotationHandle.${axis}`} rotation={rotation}>
+      <mesh raycast={() => null}>
+        <torusGeometry args={[0.82, active || hovered ? 0.035 : 0.022, 10, 64]} />
+        <meshBasicMaterial color={color} depthTest={false} transparent opacity={opacity} />
+      </mesh>
+      <mesh
+        onPointerDown={onDragStart}
+        onPointerMove={onDrag}
+        onPointerOut={() => !active && onHover(null)}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          onHover(axis);
+        }}
+      >
+        <torusGeometry args={[0.82, 0.09, 8, 48]} />
+        <meshBasicMaterial depthTest={false} transparent opacity={0.001} />
+      </mesh>
+    </group>
   );
 }
 
@@ -496,6 +559,46 @@ function isPointerCaptureTarget(value: EventTarget | null): value is EventTarget
     value &&
       "setPointerCapture" in value &&
       typeof (value as { readonly setPointerCapture?: unknown }).setPointerCapture === "function",
+  );
+}
+
+function readHandleScreenAxis(
+  axis: CameraSceneRotationAxis | CameraSceneTransformAxis,
+  keyframe: CameraKeyframe,
+  camera: Camera,
+  viewportWidth: number,
+  viewportHeight: number,
+): { readonly x: number; readonly y: number } {
+  if (axis === "yawDegrees" || axis === "rollDegrees") {
+    return { x: 1, y: 0 };
+  }
+  if (axis === "pitchDegrees") {
+    return { x: 0, y: -1 };
+  }
+
+  const origin = vectorFromCameraPosition(keyframe).project(camera);
+  const worldAxis =
+    axis === "x"
+      ? new Vector3(1, 0, 0)
+      : axis === "y"
+        ? new Vector3(0, 1, 0)
+        : new Vector3(0, 0, 1);
+  const projectedEnd = vectorFromCameraPosition(keyframe).add(worldAxis).project(camera);
+  const screenX = (projectedEnd.x - origin.x) * viewportWidth * 0.5;
+  const screenY = (origin.y - projectedEnd.y) * viewportHeight * 0.5;
+  const length = Math.hypot(screenX, screenY);
+  if (length < 0.001) {
+    return axis === "y" ? { x: 0, y: -1 } : { x: 1, y: 0 };
+  }
+  return { x: screenX / length, y: screenY / length };
+}
+
+function cameraRotationFromKeyframe(keyframe: CameraKeyframe): Euler {
+  return new Euler(
+    MathUtils.degToRad(keyframe.pitchDegrees),
+    -MathUtils.degToRad(keyframe.yawDegrees),
+    MathUtils.degToRad(keyframe.rollDegrees),
+    "YXZ",
   );
 }
 

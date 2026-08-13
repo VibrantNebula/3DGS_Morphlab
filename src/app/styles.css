@@ -2351,6 +2351,10 @@ canvas {
   grid-template-columns: auto minmax(0, 1fr) repeat(2, minmax(0, 1fr));
 }
 
+.cinematic-editor__field-group--rotation {
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+}
+
 .cinematic-editor__field-group > span,
 .cinematic-editor__ramp-inspector > span {
   color: #9fb0c1;
