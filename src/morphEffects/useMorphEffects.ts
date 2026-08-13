@@ -29,6 +29,16 @@ export function useMorphEffects(): MorphEffectsState {
     [commitSettings],
   );
 
+  const applySettings = useCallback(
+    (nextSettings: MorphEffectSettings, syncUi = false) => {
+      const clamped = clampMorphEffectSettings(nextSettings);
+      settingsRef.current = clamped;
+      settingsStore.update(clamped);
+      if (syncUi) setSettings(clamped);
+    },
+    [settingsStore],
+  );
+
   const setValue = useCallback(
     <Field extends keyof MorphEffectSettings>(field: Field, value: MorphEffectSettings[Field]) => {
       updateSettings((current) => {
@@ -121,6 +131,7 @@ export function useMorphEffects(): MorphEffectsState {
 
   return useMemo(
     () => ({
+      applySettings,
       getSettings,
       pause,
       play,
@@ -131,7 +142,18 @@ export function useMorphEffects(): MorphEffectsState {
       subscribeSettings: settingsStore.subscribe,
       tick,
     }),
-    [getSettings, pause, play, reset, seekProgress, setValue, settings, settingsStore, tick],
+    [
+      applySettings,
+      getSettings,
+      pause,
+      play,
+      reset,
+      seekProgress,
+      setValue,
+      settings,
+      settingsStore,
+      tick,
+    ],
   );
 }
 

@@ -41,6 +41,7 @@ export function DemoPresetPanel({
   morphEffects,
   onOpenChange,
   onApplyPreset,
+  onLaunchCinematicEditor,
   onOpenStudio,
   onSelectScene,
   open,
@@ -55,6 +56,7 @@ export function DemoPresetPanel({
   readonly morphEffects: MorphEffectsState;
   readonly onOpenChange: (open: boolean) => void;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onLaunchCinematicEditor: () => void;
   readonly onOpenStudio: (preset: DemoPreset) => void;
   readonly onSelectScene: (preset: DemoPreset, sceneId: string) => void;
   readonly open: boolean;
@@ -99,6 +101,7 @@ export function DemoPresetPanel({
             currentSceneId={currentSceneId}
             morphEffects={morphEffects}
             onApplyPreset={onApplyPreset}
+            onLaunchCinematicEditor={onLaunchCinematicEditor}
             onOpenDetails={onOpenStudio}
             onSelectScene={onSelectScene}
             presets={presets}
@@ -118,6 +121,7 @@ export function DemoModeBrowser({
   currentSceneId,
   morphEffects,
   onApplyPreset,
+  onLaunchCinematicEditor,
   onOpenDetails,
   onSelectScene,
   presets,
@@ -130,6 +134,7 @@ export function DemoModeBrowser({
   readonly currentSceneId: string | null;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
+  readonly onLaunchCinematicEditor?: (() => void) | undefined;
   readonly onOpenDetails?: ((preset: DemoPreset) => void) | undefined;
   readonly onSelectScene: (preset: DemoPreset, sceneId: string) => void;
   readonly presets: readonly DemoPreset[];
@@ -215,12 +220,12 @@ export function DemoModeBrowser({
       ) : (
         <button
           className="demo-presets__start"
-          disabled={busy || !presets[0]}
-          onClick={() => presets[0] && onApplyPreset(presets[0])}
+          disabled={busy || !onLaunchCinematicEditor}
+          onClick={onLaunchCinematicEditor}
           type="button"
         >
           <span aria-hidden="true">▶</span>
-          Start with Fractal Reveal
+          Launch Cinematic Editor
         </button>
       )}
     </div>

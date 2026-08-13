@@ -197,6 +197,7 @@ function createQaClip({
 }): CameraPathClip {
   return {
     durationSeconds,
+    effectClips: [],
     exportSettings: {
       preferHighQualitySplats: false,
       videoBitsPerSecond: 30_000_000,

@@ -53,7 +53,11 @@ export function CameraPathSceneEditor({
     applyOverviewCamera(camera, keyframes);
   }, [camera, cameraPathRecorder.editorViewMode, keyframes]);
 
-  if (!cameraPathRecorder.isCinematicMode || keyframes.length === 0) {
+  if (
+    !cameraPathRecorder.isCinematicMode ||
+    !cameraPathRecorder.outputSettings.guides.enabled ||
+    keyframes.length === 0
+  ) {
     return null;
   }
 

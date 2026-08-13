@@ -110,9 +110,11 @@ export function HelpAbout({
 
         <HelpSection title="Camera &amp; Timeline">
           <p>
-            Open Cinematic Camera, choose a playhead time, then add a complete camera keyframe.
+            Open Cinematic Editor, choose a playhead time, then add a complete camera keyframe.
             Every keyframe exposes position, yaw, pitch, roll, and FOV controls plus preview and
-            export settings.
+            export settings. Add Fractal Reveal, Idle Fractals, Scene to Scene Morph, or
+            Displacement clips on the same timeline, then capture parameter keyframes at the
+            playhead.
           </p>
         </HelpSection>
 

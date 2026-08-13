@@ -5,6 +5,7 @@ import { useAudioReactivity } from "../audio/useAudioReactivity";
 import { CameraPathController } from "../camera/CameraPathController";
 import { CameraPathSceneEditor } from "../camera/CameraPathSceneEditor";
 import { useCameraPathRecorder } from "../camera/useCameraPathRecorder";
+import { useCinematicEffectRuntime } from "../camera/useCinematicEffectRuntime";
 import { readAppEnvironment } from "../config/env";
 import { DemoPresetPanel } from "../demo/DemoPresetPanel";
 import { DEMO_PRESETS, type DemoPreset } from "../demo/demoPresets";
@@ -118,13 +119,6 @@ export function MorphLabApp() {
       performanceDiagnostics.setLodEnabled(previousSettings.lodEnabled);
     };
   }, [performanceDiagnostics, waitForNextSceneReady]);
-  const cameraPathRecorder = useCameraPathRecorder({
-    prepareHighQualityRender: prepareHighQualityCameraExport,
-  });
-  useMorphLabQaBridge({
-    appVersion: environment.appVersion,
-    cameraPathRecorder,
-  });
   const morphEffects = useMorphEffects();
   const splatEffects = useSplatEffects();
   const audioReactivity = useAudioReactivity();
@@ -133,6 +127,26 @@ export function MorphLabApp() {
     defaultSceneId: environment.defaultSceneId,
     scenes,
   });
+  const cinematicEffects = useCinematicEffectRuntime({
+    menu,
+    morphEffects,
+    scenes,
+    splatEffects,
+  });
+  const cameraPathRecorder = useCameraPathRecorder({
+    applyEffectFrame: cinematicEffects.applyEffectFrame,
+    captureEffectSnapshot: cinematicEffects.captureEffectSnapshot,
+    prepareHighQualityRender: prepareHighQualityCameraExport,
+  });
+  useMorphLabQaBridge({
+    appVersion: environment.appVersion,
+    cameraPathRecorder,
+  });
+  useEffect(() => {
+    if (cameraPathRecorder.isCinematicMode) {
+      setActiveOverlay(null);
+    }
+  }, [cameraPathRecorder.isCinematicMode]);
   const startInitialReveal = useCallback(() => {
     const sceneId = initialRevealPendingSceneRef.current;
     if (!sceneId) {
@@ -502,7 +516,12 @@ export function MorphLabApp() {
         output={cameraPathRecorder.outputSettings}
       />
       {cameraPathRecorder.isCinematicMode ? (
-        <CinematicTimelineEditor cameraPathRecorder={cameraPathRecorder} />
+        <CinematicTimelineEditor
+          cameraPathRecorder={cameraPathRecorder}
+          morphEffects={morphEffects}
+          scenes={scenes}
+          splatEffects={splatEffects}
+        />
       ) : null}
       {isTouchLayout ? (
         <>
@@ -569,6 +588,10 @@ export function MorphLabApp() {
             onApplyPreset={demos.applyPreset}
             open={activeOverlay === "demo"}
             onOpenStudio={openDemoInControlStudio}
+            onLaunchCinematicEditor={() => {
+              setActiveOverlay(null);
+              cameraPathRecorder.setCinematicMode(true);
+            }}
             onSelectScene={selectDemoScene}
             presets={DEMO_PRESETS}
             scenes={scenes}

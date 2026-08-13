@@ -45,6 +45,16 @@ export function useSplatEffects(): SplatEffectsState {
     [commitSettings],
   );
 
+  const applySettings = useCallback(
+    (nextSettings: SplatEffectSettings, syncUi = false) => {
+      const clamped = clampSplatEffectSettings(nextSettings);
+      settingsRef.current = clamped;
+      settingsStore.update(clamped);
+      if (syncUi) setSettings(clamped);
+    },
+    [settingsStore],
+  );
+
   const setMode = useCallback(
     (mode: SplatEffectMode) => {
       updateSettings((current) => ({
@@ -254,6 +264,7 @@ export function useSplatEffects(): SplatEffectsState {
 
   return useMemo(
     () => ({
+      applySettings,
       getAnimatedSettings,
       getSettings,
       pause,
@@ -275,6 +286,7 @@ export function useSplatEffects(): SplatEffectsState {
       tick,
     }),
     [
+      applySettings,
       getAnimatedSettings,
       getSettings,
       pause,

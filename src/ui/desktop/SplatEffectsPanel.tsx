@@ -22,7 +22,7 @@ import { useSplatEffectSettings } from "../../splatEffects/useSplatEffects";
 import { SelectorStepperButtons } from "./SelectorStepperButtons";
 import { ToggleStatusLabel } from "./ToggleStatusLabel";
 
-const SPLAT_EFFECT_MODE_OPTIONS: readonly { readonly value: SplatEffectMode }[] = [
+export const SPLAT_EFFECT_MODE_OPTIONS: readonly { readonly value: SplatEffectMode }[] = [
   { value: "twist" },
   { value: "volumetricKaleidoscope" },
   { value: "screenKaleidoscope" },

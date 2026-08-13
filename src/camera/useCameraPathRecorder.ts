@@ -20,7 +20,11 @@ import type {
   CameraPathExportResult,
   CameraPathRampMode,
   CameraVideoExportSettings,
+  CinematicEffectClip,
+  CinematicEffectKind,
+  CinematicEffectSnapshot,
 } from "./cameraPathTypes";
+import { readCinematicEffectFrame, sortCinematicEffectClips } from "./cinematicEffectTimeline";
 
 const DEFAULT_DURATION_SECONDS = 6;
 const DEFAULT_FPS = 30;
@@ -32,7 +36,7 @@ const DEFAULT_OUTPUT_RESOLUTION: CameraOutputResolution = "1080p";
 const DEFAULT_COMPOSITION_GUIDES: CameraCompositionGuides = {
   centerCrossEnabled: true,
   dimOutsideFrame: true,
-  enabled: false,
+  enabled: true,
   thirdsEnabled: true,
 };
 const DEFAULT_EXPORT_SETTINGS: CameraVideoExportSettings = {
@@ -41,6 +45,11 @@ const DEFAULT_EXPORT_SETTINGS: CameraVideoExportSettings = {
 };
 
 export interface CameraPathRecorderOptions {
+  readonly applyEffectFrame?: (
+    frame: ReturnType<typeof readCinematicEffectFrame>,
+    syncUi: boolean,
+  ) => void;
+  readonly captureEffectSnapshot?: (kind: CinematicEffectKind) => CinematicEffectSnapshot;
   readonly prepareHighQualityRender?: () => Promise<(() => void) | undefined>;
 }
 
@@ -51,6 +60,7 @@ export interface CameraPathRecorderState {
   readonly exportSettings: CameraVideoExportSettings;
   readonly exportResult: CameraPathExportResult | null;
   readonly editorViewMode: CameraEditorViewMode;
+  readonly effectClips: readonly CinematicEffectClip[];
   readonly fps: number;
   readonly frameCount: number;
   readonly isBusy: boolean;
@@ -60,8 +70,12 @@ export interface CameraPathRecorderState {
   readonly pathSmoothness: number;
   readonly playheadTimeSeconds: number;
   readonly selectedKeyframeId: string | null;
+  readonly selectedEffectClipId: string | null;
+  readonly selectedEffectKeyframeId: string | null;
   readonly statusMessage: string;
   readonly addCurrentKeyframe: () => void;
+  readonly addEffectClip: (kind: CinematicEffectKind) => void;
+  readonly addOrUpdateEffectKeyframe: () => void;
   readonly clearKeyframes: () => void;
   readonly createLoopFromFirstKeyframe: () => void;
   readonly downloadCameraPathJson: () => void;
@@ -70,10 +84,19 @@ export interface CameraPathRecorderState {
   readonly preview: () => void;
   readonly registerController: (controller: CameraPathControllerApi | null) => void;
   readonly removeKeyframe: (id: string) => void;
+  readonly removeEffectClip: (id: string) => void;
+  readonly removeEffectKeyframe: (id: string) => void;
   readonly runAuthoringQa: (seed?: number) => CameraTimelineQaReport;
   readonly setCompositionGuide: (key: keyof CameraCompositionGuides, value: boolean) => void;
   readonly setDurationSeconds: (durationSeconds: number) => void;
   readonly setEditorViewMode: (mode: CameraEditorViewMode) => void;
+  readonly setEffectClipRange: (
+    id: string,
+    startTimeSeconds: number,
+    endTimeSeconds: number,
+  ) => void;
+  readonly setEffectKeyframeSnapshot: (id: string, snapshot: CinematicEffectSnapshot) => void;
+  readonly setEffectKeyframeTime: (id: string, timeSeconds: number) => void;
   readonly setFps: (fps: number) => void;
   readonly setKeyframeRamp: (id: string, rampToNext: CameraPathRampMode) => void;
   readonly setKeyframeTime: (id: string, timeSeconds: number) => void;
@@ -84,6 +107,8 @@ export interface CameraPathRecorderState {
   readonly setPathSmoothness: (pathSmoothness: number) => void;
   readonly setPlayheadTimeSeconds: (timeSeconds: number) => void;
   readonly setSelectedKeyframeId: (id: string | null) => void;
+  readonly setSelectedEffectClipId: (id: string | null) => void;
+  readonly setSelectedEffectKeyframeId: (id: string | null) => void;
   readonly updateSelectedKeyframeFromCurrentView: () => void;
 }
 
@@ -94,6 +119,7 @@ export function useCameraPathRecorder(
   const [compositionGuides, setCompositionGuides] = useState(DEFAULT_COMPOSITION_GUIDES);
   const [durationSeconds, setDurationSecondsState] = useState(DEFAULT_DURATION_SECONDS);
   const [editorViewMode, setEditorViewMode] = useState<CameraEditorViewMode>("firstPerson");
+  const [effectClips, setEffectClips] = useState<readonly CinematicEffectClip[]>([]);
   const [exportSettings, setExportSettings] =
     useState<CameraVideoExportSettings>(DEFAULT_EXPORT_SETTINGS);
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
@@ -107,9 +133,15 @@ export function useCameraPathRecorder(
   const [outputResolution, setOutputResolutionState] =
     useState<CameraOutputResolution>(DEFAULT_OUTPUT_RESOLUTION);
   const [pathSmoothness, setPathSmoothnessState] = useState(0);
-  const [statusMessage, setStatusMessage] = useState("Add at least two camera keyframes.");
+  const [statusMessage, setStatusMessage] = useState(
+    "Add two camera keyframes or start with an effect clip.",
+  );
   const [playheadTimeSeconds, setPlayheadTimeSecondsState] = useState(0);
   const [selectedKeyframeId, setSelectedKeyframeId] = useState<string | null>(null);
+  const [selectedEffectClipId, setSelectedEffectClipIdState] = useState<string | null>(null);
+  const [selectedEffectKeyframeId, setSelectedEffectKeyframeIdState] = useState<string | null>(
+    null,
+  );
 
   const frameCount = Math.max(1, Math.round(durationSeconds * fps));
   const outputSettings = useMemo<CameraOutputSettings>(() => {
@@ -125,15 +157,16 @@ export function useCameraPathRecorder(
   const clip = useMemo<CameraPathClip>(
     () => ({
       durationSeconds,
+      effectClips: sortCinematicEffectClips(effectClips),
       exportSettings,
       fps,
       keyframes: sortCameraKeyframes(keyframes),
       output: outputSettings,
       pathSmoothness,
     }),
-    [durationSeconds, exportSettings, fps, keyframes, outputSettings, pathSmoothness],
+    [durationSeconds, effectClips, exportSettings, fps, keyframes, outputSettings, pathSmoothness],
   );
-  const canPreview = keyframes.length >= 2 && !isBusy;
+  const canPreview = (keyframes.length >= 2 || effectClips.length > 0) && !isBusy;
   const canExport = canPreview;
 
   useEffect(() => {
@@ -146,6 +179,14 @@ export function useCameraPathRecorder(
   const registerController = useCallback((controller: CameraPathControllerApi | null) => {
     controllerRef.current = controller;
   }, []);
+
+  const applyEffectAtTime = useCallback(
+    (timeSeconds: number, syncUi: boolean) => {
+      if (!options.applyEffectFrame || effectClips.length === 0) return;
+      options.applyEffectFrame(readCinematicEffectFrame(effectClips, timeSeconds), syncUi);
+    },
+    [effectClips, options.applyEffectFrame],
+  );
 
   const addCurrentKeyframe = useCallback(() => {
     const controller = controllerRef.current;
@@ -169,10 +210,105 @@ export function useCameraPathRecorder(
     }
     setKeyframes(result.keyframes);
     setSelectedKeyframeId(result.keyframe.id);
+    setSelectedEffectClipIdState(null);
+    setSelectedEffectKeyframeIdState(null);
     setStatusMessage(
       `${result.kind === "updated" ? "Updated" : "Added"} camera keyframe at ${result.keyframe.timeSeconds.toFixed(2)}s.`,
     );
   }, [fps, keyframes, playheadTimeSeconds]);
+
+  const addEffectClip = useCallback(
+    (kind: CinematicEffectKind) => {
+      if (!options.captureEffectSnapshot) return;
+      const startTimeSeconds = Math.min(playheadTimeSeconds, Math.max(0, durationSeconds - 0.25));
+      const nextClipStart = effectClips
+        .map((clip) => clip.startTimeSeconds)
+        .filter((timeSeconds) => timeSeconds > startTimeSeconds + 0.0001)
+        .sort((left, right) => left - right)[0];
+      const endTimeSeconds = nextClipStart ?? durationSeconds;
+      const keyframeId = crypto.randomUUID();
+      const initialSnapshot = createInitialEffectSnapshot(
+        kind,
+        options.captureEffectSnapshot(kind),
+      );
+      const effectClip: CinematicEffectClip = {
+        endTimeSeconds,
+        id: crypto.randomUUID(),
+        keyframes: [
+          {
+            id: keyframeId,
+            snapshot: initialSnapshot,
+            timeSeconds: startTimeSeconds,
+          },
+        ],
+        kind,
+        startTimeSeconds,
+      };
+      setEffectClips((current) =>
+        sortCinematicEffectClips([
+          ...current
+            .filter((clip) => Math.abs(clip.startTimeSeconds - startTimeSeconds) > 0.0001)
+            .map((clip) =>
+              clip.startTimeSeconds < startTimeSeconds && clip.endTimeSeconds > startTimeSeconds
+                ? {
+                    ...clip,
+                    endTimeSeconds: startTimeSeconds,
+                    keyframes: clip.keyframes.filter(
+                      (keyframe) => keyframe.timeSeconds <= startTimeSeconds,
+                    ),
+                  }
+                : clip,
+            ),
+          effectClip,
+        ]),
+      );
+      setSelectedEffectClipIdState(effectClip.id);
+      setSelectedEffectKeyframeIdState(keyframeId);
+      setSelectedKeyframeId(null);
+      setStatusMessage(`Added ${readEffectKindLabel(kind)} clip.`);
+      options.applyEffectFrame?.(readCinematicEffectFrame([effectClip], startTimeSeconds), true);
+    },
+    [durationSeconds, effectClips, options, playheadTimeSeconds],
+  );
+
+  const addOrUpdateEffectKeyframe = useCallback(() => {
+    if (!selectedEffectClipId || !options.captureEffectSnapshot) return;
+    const effectClip = effectClips.find((candidate) => candidate.id === selectedEffectClipId);
+    if (!effectClip) return;
+    const timeSeconds = clamp(
+      playheadTimeSeconds,
+      effectClip.startTimeSeconds,
+      effectClip.endTimeSeconds,
+    );
+    const occupied = effectClip.keyframes.find(
+      (keyframe) => Math.abs(keyframe.timeSeconds - timeSeconds) <= 0.5 / fps,
+    );
+    const keyframeId = occupied?.id ?? crypto.randomUUID();
+    const nextKeyframe = {
+      id: keyframeId,
+      snapshot: options.captureEffectSnapshot(effectClip.kind),
+      timeSeconds,
+    };
+    setEffectClips((current) =>
+      sortCinematicEffectClips(
+        current.map((candidate) =>
+          candidate.id === effectClip.id
+            ? {
+                ...candidate,
+                keyframes: [
+                  ...candidate.keyframes.filter((keyframe) => keyframe.id !== keyframeId),
+                  nextKeyframe,
+                ].sort((left, right) => left.timeSeconds - right.timeSeconds),
+              }
+            : candidate,
+        ),
+      ),
+    );
+    setSelectedEffectKeyframeIdState(keyframeId);
+    setStatusMessage(
+      `${occupied ? "Updated" : "Added"} effect keyframe at ${timeSeconds.toFixed(2)}s.`,
+    );
+  }, [effectClips, fps, options, playheadTimeSeconds, selectedEffectClipId]);
 
   const clearKeyframes = useCallback(() => {
     setExportResult((current) => {
@@ -189,14 +325,15 @@ export function useCameraPathRecorder(
 
   const preview = useCallback(() => {
     const controller = controllerRef.current;
-    if (!controller || keyframes.length < 2 || isBusy) {
+    if (!controller || (keyframes.length < 2 && effectClips.length === 0) || isBusy) {
       return;
     }
 
     setIsBusy(true);
-    setStatusMessage("Playing camera preview...");
+    setStatusMessage("Playing cinematic preview...");
     void (async () => {
       await controller.previewPath(clip, playheadTimeSeconds, (timeSeconds) => {
+        applyEffectAtTime(timeSeconds, false);
         setPlayheadTimeSecondsState(timeSeconds);
         setSelectedKeyframeId(
           findCameraKeyframeAtTime(clip.keyframes, timeSeconds, clip.fps)?.id ?? null,
@@ -206,14 +343,14 @@ export function useCameraPathRecorder(
     })()
       .catch((error: unknown) => {
         console.error("Morph Lab camera preview failed.", error);
-        setStatusMessage("Camera preview failed.");
+        setStatusMessage("Cinematic preview failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, isBusy, keyframes.length, playheadTimeSeconds]);
+  }, [applyEffectAtTime, clip, effectClips.length, isBusy, keyframes.length, playheadTimeSeconds]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;
-    if (!controller || keyframes.length < 2 || isBusy) {
+    if (!controller || (keyframes.length < 2 && effectClips.length === 0) || isBusy) {
       return;
     }
 
@@ -234,7 +371,9 @@ export function useCameraPathRecorder(
           : undefined;
 
       try {
-        const video = await controller.exportPath(clip);
+        const video = await controller.exportPath(clip, (timeSeconds) => {
+          applyEffectAtTime(timeSeconds, false);
+        });
         const result = await createCameraPathZip({ clip, video });
         setExportResult(result);
         setStatusMessage(`Export ready: ${result.fileName}`);
@@ -247,11 +386,20 @@ export function useCameraPathRecorder(
         setStatusMessage(error instanceof Error ? error.message : "Camera export failed.");
       })
       .finally(() => setIsBusy(false));
-  }, [clip, fps, frameCount, isBusy, keyframes.length, options]);
+  }, [
+    applyEffectAtTime,
+    clip,
+    effectClips.length,
+    fps,
+    frameCount,
+    isBusy,
+    keyframes.length,
+    options,
+  ]);
 
   const downloadCameraPathJson = useCallback(() => {
-    if (keyframes.length === 0) {
-      setStatusMessage("Add at least one camera keyframe before saving JSON.");
+    if (keyframes.length === 0 && effectClips.length === 0) {
+      setStatusMessage("Add a camera keyframe or effect clip before saving JSON.");
       return;
     }
 
@@ -266,7 +414,7 @@ export function useCameraPathRecorder(
     link.click();
     URL.revokeObjectURL(objectUrl);
     setStatusMessage("Camera path JSON saved.");
-  }, [clip, keyframes.length]);
+  }, [clip, effectClips.length, keyframes.length]);
 
   const loadCameraPathFile = useCallback((file: File | null) => {
     if (!file) {
@@ -288,8 +436,12 @@ export function useCameraPathRecorder(
         });
         setFpsState(Math.round(clamp(loadedClip.fps, 12, 60)));
         const loadedKeyframes = sortCameraKeyframes(loadedClip.keyframes);
+        const loadedEffectClips = sortCinematicEffectClips(loadedClip.effectClips);
         setKeyframes(loadedKeyframes);
+        setEffectClips(loadedEffectClips);
         setSelectedKeyframeId(loadedKeyframes[0]?.id ?? null);
+        setSelectedEffectClipIdState(null);
+        setSelectedEffectKeyframeIdState(null);
         setPlayheadTimeSecondsState(loadedKeyframes[0]?.timeSeconds ?? 0);
         setOutputAspectRatioState(loadedClip.output.aspectRatio);
         setOutputResolutionState(loadedClip.output.resolution);
@@ -308,6 +460,86 @@ export function useCameraPathRecorder(
     setSelectedKeyframeId((current) => (current === id ? null : current));
     setStatusMessage("Removed camera keyframe.");
   }, []);
+
+  const removeEffectClip = useCallback(
+    (id: string) => {
+      const next = effectClips.filter((clip) => clip.id !== id);
+      setEffectClips(next);
+      setSelectedEffectClipIdState((current) => (current === id ? null : current));
+      setSelectedEffectKeyframeIdState(null);
+      options.applyEffectFrame?.(readCinematicEffectFrame(next, playheadTimeSeconds), true);
+      setStatusMessage("Removed effect clip.");
+    },
+    [effectClips, options.applyEffectFrame, playheadTimeSeconds],
+  );
+
+  const removeEffectKeyframe = useCallback((id: string) => {
+    setEffectClips((current) =>
+      current.map((clip) => ({
+        ...clip,
+        keyframes: clip.keyframes.filter((keyframe) => keyframe.id !== id),
+      })),
+    );
+    setSelectedEffectKeyframeIdState((current) => (current === id ? null : current));
+    setStatusMessage("Removed effect keyframe.");
+  }, []);
+
+  const setEffectClipRange = useCallback(
+    (id: string, startTimeSeconds: number, endTimeSeconds: number) => {
+      const start = clamp(startTimeSeconds, 0, Math.max(0, durationSeconds - 0.05));
+      const end = clamp(endTimeSeconds, start + 0.05, durationSeconds);
+      setEffectClips((current) =>
+        sortCinematicEffectClips(
+          current.map((clip) =>
+            clip.id === id
+              ? {
+                  ...clip,
+                  endTimeSeconds: end,
+                  keyframes: clip.keyframes.map((keyframe) => ({
+                    ...keyframe,
+                    timeSeconds: clamp(keyframe.timeSeconds, start, end),
+                  })),
+                  startTimeSeconds: start,
+                }
+              : clip,
+          ),
+        ),
+      );
+    },
+    [durationSeconds],
+  );
+
+  const setEffectKeyframeTime = useCallback((id: string, timeSeconds: number) => {
+    setEffectClips((current) =>
+      current.map((clip) => ({
+        ...clip,
+        keyframes: clip.keyframes
+          .map((keyframe) =>
+            keyframe.id === id
+              ? {
+                  ...keyframe,
+                  timeSeconds: clamp(timeSeconds, clip.startTimeSeconds, clip.endTimeSeconds),
+                }
+              : keyframe,
+          )
+          .sort((left, right) => left.timeSeconds - right.timeSeconds),
+      })),
+    );
+  }, []);
+
+  const setEffectKeyframeSnapshot = useCallback(
+    (id: string, snapshot: CinematicEffectSnapshot) => {
+      const next = effectClips.map((clip) => ({
+        ...clip,
+        keyframes: clip.keyframes.map((keyframe) =>
+          keyframe.id === id ? { ...keyframe, snapshot } : keyframe,
+        ),
+      }));
+      setEffectClips(next);
+      options.applyEffectFrame?.(readCinematicEffectFrame(next, playheadTimeSeconds), true);
+    },
+    [effectClips, options.applyEffectFrame, playheadTimeSeconds],
+  );
 
   const createLoopFromFirstKeyframe = useCallback(() => {
     const sorted = sortCameraKeyframes(keyframes);
@@ -340,11 +572,15 @@ export function useCameraPathRecorder(
         (latest, keyframe) => Math.max(latest, keyframe.timeSeconds),
         0,
       );
-      const nextDuration = clamp(Math.max(value, latestKeyframeTime), 1, 60);
+      const latestEffectTime = effectClips.reduce(
+        (latest, effectClip) => Math.max(latest, effectClip.endTimeSeconds),
+        0,
+      );
+      const nextDuration = clamp(Math.max(value, latestKeyframeTime, latestEffectTime), 1, 60);
       setDurationSecondsState(nextDuration);
       setPlayheadTimeSecondsState((current) => clamp(current, 0, nextDuration));
     },
-    [keyframes],
+    [effectClips, keyframes],
   );
 
   const setFps = useCallback((value: number) => {
@@ -434,16 +670,19 @@ export function useCameraPathRecorder(
       const nextTime = clamp(timeSeconds, 0, durationSeconds);
       setPlayheadTimeSecondsState(nextTime);
       setSelectedKeyframeId(findCameraKeyframeAtTime(keyframes, nextTime, fps)?.id ?? null);
+      applyEffectAtTime(nextTime, true);
       if (editorViewMode === "firstPerson") {
         controllerRef.current?.applyFrame(clip, nextTime);
       }
     },
-    [clip, durationSeconds, editorViewMode, fps, keyframes],
+    [applyEffectAtTime, clip, durationSeconds, editorViewMode, fps, keyframes],
   );
 
   const selectKeyframe = useCallback(
     (id: string | null) => {
       setSelectedKeyframeId(id);
+      setSelectedEffectClipIdState(null);
+      setSelectedEffectKeyframeIdState(null);
       const keyframe = keyframes.find((candidate) => candidate.id === id);
       if (!keyframe) return;
       setPlayheadTimeSecondsState(keyframe.timeSeconds);
@@ -452,6 +691,37 @@ export function useCameraPathRecorder(
       }
     },
     [clip, editorViewMode, keyframes],
+  );
+
+  const selectEffectClip = useCallback(
+    (id: string | null) => {
+      setSelectedEffectClipIdState(id);
+      setSelectedKeyframeId(null);
+      const effectClip = effectClips.find((candidate) => candidate.id === id);
+      const keyframe = effectClip?.keyframes[0];
+      setSelectedEffectKeyframeIdState(keyframe?.id ?? null);
+      if (keyframe) {
+        setPlayheadTimeSecondsState(keyframe.timeSeconds);
+        applyEffectAtTime(keyframe.timeSeconds, true);
+      }
+    },
+    [applyEffectAtTime, effectClips],
+  );
+
+  const selectEffectKeyframe = useCallback(
+    (id: string | null) => {
+      setSelectedEffectKeyframeIdState(id);
+      setSelectedKeyframeId(null);
+      const effectClip = effectClips.find((clip) =>
+        clip.keyframes.some((keyframe) => keyframe.id === id),
+      );
+      const keyframe = effectClip?.keyframes.find((candidate) => candidate.id === id);
+      if (!effectClip || !keyframe) return;
+      setSelectedEffectClipIdState(effectClip.id);
+      setPlayheadTimeSecondsState(keyframe.timeSeconds);
+      applyEffectAtTime(keyframe.timeSeconds, true);
+    },
+    [applyEffectAtTime, effectClips],
   );
 
   const updateSelectedKeyframeFromCurrentView = useCallback(() => {
@@ -513,6 +783,8 @@ export function useCameraPathRecorder(
 
   return {
     addCurrentKeyframe,
+    addEffectClip,
+    addOrUpdateEffectKeyframe,
     canExport,
     canPreview,
     clearKeyframes,
@@ -520,6 +792,7 @@ export function useCameraPathRecorder(
     durationSeconds,
     downloadCameraPathJson,
     editorViewMode,
+    effectClips,
     exportSettings,
     exportResult,
     exportVideo,
@@ -535,10 +808,15 @@ export function useCameraPathRecorder(
     preview,
     registerController,
     removeKeyframe,
+    removeEffectClip,
+    removeEffectKeyframe,
     runAuthoringQa,
     setCompositionGuide,
     setDurationSeconds,
     setEditorViewMode,
+    setEffectClipRange,
+    setEffectKeyframeSnapshot,
+    setEffectKeyframeTime,
     setFps,
     setKeyframeRamp,
     setKeyframeTime,
@@ -549,10 +827,52 @@ export function useCameraPathRecorder(
     setPathSmoothness,
     setPlayheadTimeSeconds,
     selectedKeyframeId,
+    selectedEffectClipId,
+    selectedEffectKeyframeId,
     setSelectedKeyframeId: selectKeyframe,
+    setSelectedEffectClipId: selectEffectClip,
+    setSelectedEffectKeyframeId: selectEffectKeyframe,
     statusMessage,
     updateSelectedKeyframeFromCurrentView,
   };
+}
+
+function readEffectKindLabel(kind: CinematicEffectKind): string {
+  if (kind === "fractalReveal") return "Fractal Reveal";
+  if (kind === "idleFractals") return "Idle Fractals";
+  if (kind === "sceneMorph") return "Scene Morph";
+  return "Displacement";
+}
+
+function createInitialEffectSnapshot(
+  kind: CinematicEffectKind,
+  snapshot: CinematicEffectSnapshot,
+): CinematicEffectSnapshot {
+  if (snapshot.morph) {
+    const progress = kind === "idleFractals" ? 0.5 : 0;
+    return {
+      ...snapshot,
+      morph: {
+        ...snapshot.morph,
+        elapsedSeconds: progress * snapshot.morph.durationSeconds,
+        progress,
+      },
+    };
+  }
+  if (snapshot.splat) {
+    return {
+      ...snapshot,
+      splat: {
+        ...snapshot.splat,
+        timeline: {
+          ...snapshot.splat.timeline,
+          elapsedSeconds: 0,
+          progress: 0,
+        },
+      },
+    };
+  }
+  return snapshot;
 }
 
 function clamp(value: number, min: number, max: number): number {

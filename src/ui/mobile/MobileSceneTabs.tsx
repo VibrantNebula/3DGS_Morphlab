@@ -53,6 +53,7 @@ export function DemosTab({
   audioReactivity,
   busy,
   currentSceneId,
+  cameraPathRecorder,
   morphEffects,
   onApplyPreset,
   onOpenDetails,
@@ -65,6 +66,7 @@ export function DemosTab({
   readonly audioReactivity: AudioReactivityState;
   readonly busy: boolean;
   readonly currentSceneId: string | null;
+  readonly cameraPathRecorder: CameraPathRecorderState;
   readonly morphEffects: MorphEffectsState;
   readonly onApplyPreset: (preset: DemoPreset) => void;
   readonly onOpenDetails: (preset: DemoPreset) => void;
@@ -82,6 +84,7 @@ export function DemosTab({
         currentSceneId={currentSceneId}
         morphEffects={morphEffects}
         onApplyPreset={onApplyPreset}
+        onLaunchCinematicEditor={() => cameraPathRecorder.setCinematicMode(true)}
         onOpenDetails={onOpenDetails}
         onSelectScene={onSelectScene}
         presets={presets}

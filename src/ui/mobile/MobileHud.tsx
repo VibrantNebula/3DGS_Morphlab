@@ -187,6 +187,7 @@ export function MobileHud({
                 activePresetId={activePresetId}
                 audioReactivity={audioReactivity}
                 busy={presetBusy}
+                cameraPathRecorder={cameraPathRecorder}
                 currentSceneId={currentScene?.id ?? null}
                 morphEffects={morphEffects}
                 onApplyPreset={onApplyPreset}

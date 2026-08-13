@@ -1,3 +1,6 @@
+import type { MorphEffectSettings } from "../morphEffects/morphEffectTypes";
+import type { SplatEffectSettings } from "../splatEffects/splatEffectTypes";
+
 export interface CameraVector3 {
   readonly x: number;
   readonly y: number;
@@ -43,8 +46,32 @@ export interface CameraKeyframe {
   readonly fovDegrees: number;
 }
 
+export type CinematicEffectKind = "displacement" | "fractalReveal" | "idleFractals" | "sceneMorph";
+
+export interface CinematicEffectSnapshot {
+  readonly morph: MorphEffectSettings | null;
+  readonly sceneAId: string | null;
+  readonly sceneBId: string | null;
+  readonly splat: SplatEffectSettings | null;
+}
+
+export interface CinematicEffectKeyframe {
+  readonly id: string;
+  readonly snapshot: CinematicEffectSnapshot;
+  readonly timeSeconds: number;
+}
+
+export interface CinematicEffectClip {
+  readonly endTimeSeconds: number;
+  readonly id: string;
+  readonly keyframes: readonly CinematicEffectKeyframe[];
+  readonly kind: CinematicEffectKind;
+  readonly startTimeSeconds: number;
+}
+
 export interface CameraPathClip {
   readonly durationSeconds: number;
+  readonly effectClips: readonly CinematicEffectClip[];
   readonly exportSettings: CameraVideoExportSettings;
   readonly fps: number;
   readonly keyframes: readonly CameraKeyframe[];
@@ -68,13 +95,16 @@ export interface CameraPathDocument {
   readonly app: "Morph Lab";
   readonly clip: CameraPathClip;
   readonly createdAt: string;
-  readonly schemaVersion: 2;
+  readonly schemaVersion: 3;
 }
 
 export interface CameraPathControllerApi {
   readonly applyFrame: (clip: CameraPathClip, timeSeconds: number) => void;
   readonly captureCurrentKeyframe: (timeSeconds: number) => CameraKeyframe;
-  readonly exportPath: (clip: CameraPathClip) => Promise<CameraPathVideoExportResult>;
+  readonly exportPath: (
+    clip: CameraPathClip,
+    onTimeSeconds?: (timeSeconds: number) => void,
+  ) => Promise<CameraPathVideoExportResult>;
   readonly previewPath: (
     clip: CameraPathClip,
     startTimeSeconds?: number,

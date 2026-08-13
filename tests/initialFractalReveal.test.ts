@@ -52,6 +52,7 @@ describe("initial Fractal Reveal", () => {
 
 function createMorphEffectsRecorder(calls: string[]): MorphEffectsState {
   return {
+    applySettings: vi.fn(),
     getSettings: () => DEFAULT_MORPH_EFFECT_SETTINGS,
     pause: vi.fn(() => calls.push("pause")),
     play: vi.fn(() => calls.push("play")),

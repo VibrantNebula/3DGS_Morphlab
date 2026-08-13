@@ -8,7 +8,7 @@ export function CameraPathPanel({
   const output = cameraPathRecorder.outputSettings;
 
   return (
-    <div className="perf-panel__settings" aria-label="Cinematic camera launcher">
+    <div className="perf-panel__settings" aria-label="Cinematic Editor launcher">
       <button
         className="camera-path-panel__editor-button"
         onClick={() => cameraPathRecorder.setCinematicMode(true)}

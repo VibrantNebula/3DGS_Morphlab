@@ -10,6 +10,9 @@ import type {
   CameraPathRampMode,
   CameraPathVideoExportResult,
   CameraVector3,
+  CinematicEffectClip,
+  CinematicEffectKind,
+  CinematicEffectSnapshot,
 } from "./cameraPathTypes";
 import { createZipBlob } from "./zipWriter";
 
@@ -31,6 +34,12 @@ const RAMP_MODES: readonly CameraPathRampMode[] = [
   "easeInOut",
   "easeOut",
   "hold",
+];
+const EFFECT_KINDS: readonly CinematicEffectKind[] = [
+  "displacement",
+  "fractalReveal",
+  "idleFractals",
+  "sceneMorph",
 ];
 
 export async function createCameraPathZip({
@@ -61,7 +70,7 @@ export function createCameraPathDocument(clip: CameraPathClip): CameraPathDocume
     app: "Morph Lab",
     clip,
     createdAt: new Date().toISOString(),
-    schemaVersion: 2,
+    schemaVersion: 3,
   };
 }
 
@@ -79,7 +88,10 @@ export function parseCameraPathDocument(value: unknown): CameraPathDocument {
   if (!isRecord(value)) {
     throw new Error("Camera path JSON must be an object.");
   }
-  if (value.app !== "Morph Lab" || (value.schemaVersion !== 1 && value.schemaVersion !== 2)) {
+  if (
+    value.app !== "Morph Lab" ||
+    (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3)
+  ) {
     throw new Error("Camera path JSON is not a supported Morph Lab camera path.");
   }
 
@@ -89,17 +101,21 @@ export function parseCameraPathDocument(value: unknown): CameraPathDocument {
     app: "Morph Lab",
     clip: parseCameraPathClip(value.clip, schemaVersion),
     createdAt: readString(value.createdAt, "createdAt"),
-    schemaVersion: 2,
+    schemaVersion: 3,
   };
 }
 
-function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2): CameraPathClip {
+function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2 | 3): CameraPathClip {
   if (!isRecord(value)) {
     throw new Error("Camera path clip must be an object.");
   }
 
   return {
     durationSeconds: readFiniteNumber(value.durationSeconds, "durationSeconds"),
+    effectClips:
+      schemaVersion >= 3
+        ? readArray(value.effectClips, "effectClips").map(parseCinematicEffectClip)
+        : [],
     exportSettings: {
       preferHighQualitySplats: readBoolean(
         readRecord(value.exportSettings, "exportSettings").preferHighQualitySplats,
@@ -125,7 +141,7 @@ function parseCameraPathClip(value: unknown, schemaVersion: 1 | 2): CameraPathCl
   };
 }
 
-function parseCameraKeyframe(value: unknown, schemaVersion: 1 | 2): CameraKeyframe {
+function parseCameraKeyframe(value: unknown, schemaVersion: 1 | 2 | 3): CameraKeyframe {
   if (!isRecord(value)) {
     throw new Error("Camera keyframe must be an object.");
   }
@@ -149,6 +165,36 @@ function parseCameraKeyframe(value: unknown, schemaVersion: 1 | 2): CameraKeyfra
     timeSeconds: readFiniteNumber(value.timeSeconds, "timeSeconds"),
     yawDegrees: orientation.yawDegrees,
   };
+}
+
+function parseCinematicEffectClip(value: unknown): CinematicEffectClip {
+  if (!isRecord(value)) {
+    throw new Error("Effect clip must be an object.");
+  }
+  return {
+    endTimeSeconds: readFiniteNumber(value.endTimeSeconds, "effectClip.endTimeSeconds"),
+    id: readString(value.id, "effectClip.id"),
+    keyframes: readArray(value.keyframes, "effectClip.keyframes").map((keyframe) => {
+      const record = readRecord(keyframe, "effectKeyframe");
+      return {
+        id: readString(record.id, "effectKeyframe.id"),
+        snapshot: parseCinematicEffectSnapshot(record.snapshot),
+        timeSeconds: readFiniteNumber(record.timeSeconds, "effectKeyframe.timeSeconds"),
+      };
+    }),
+    kind: readEnumValue(value.kind, "effectClip.kind", EFFECT_KINDS),
+    startTimeSeconds: readFiniteNumber(value.startTimeSeconds, "effectClip.startTimeSeconds"),
+  };
+}
+
+function parseCinematicEffectSnapshot(value: unknown): CinematicEffectSnapshot {
+  const record = readRecord(value, "effectSnapshot");
+  return {
+    morph: readNullableSettingsRecord(record.morph, "effectSnapshot.morph"),
+    sceneAId: readNullableString(record.sceneAId, "effectSnapshot.sceneAId"),
+    sceneBId: readNullableString(record.sceneBId, "effectSnapshot.sceneBId"),
+    splat: readNullableSettingsRecord(record.splat, "effectSnapshot.splat"),
+  } as CinematicEffectSnapshot;
 }
 
 function parseVector3(value: unknown, fieldName: string): CameraVector3 {
@@ -215,6 +261,19 @@ function readString(value: unknown, fieldName: string): string {
     return value;
   }
   throw new Error(`${fieldName} must be text.`);
+}
+
+function readNullableString(value: unknown, fieldName: string): string | null {
+  if (value === null) return null;
+  return readString(value, fieldName);
+}
+
+function readNullableSettingsRecord(
+  value: unknown,
+  fieldName: string,
+): Record<string, unknown> | null {
+  if (value === null) return null;
+  return structuredClone(readRecord(value, fieldName));
 }
 
 function readBoolean(value: unknown, fieldName: string): boolean {

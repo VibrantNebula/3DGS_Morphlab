@@ -177,6 +177,7 @@ export interface SplatEffectTimelineSettings {
 }
 
 export interface SplatEffectsState {
+  readonly applySettings: (settings: SplatEffectSettings, syncUi?: boolean) => void;
   readonly getAnimatedSettings: () => SplatEffectSettings;
   readonly getSettings: () => SplatEffectSettings;
   readonly pause: () => void;

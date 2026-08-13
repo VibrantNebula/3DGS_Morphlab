@@ -103,6 +103,7 @@ export interface MorphEffectSettings {
 }
 
 export interface MorphEffectsState {
+  readonly applySettings: (settings: MorphEffectSettings, syncUi?: boolean) => void;
   readonly getSettings: () => MorphEffectSettings;
   readonly pause: () => void;
   readonly play: () => void;

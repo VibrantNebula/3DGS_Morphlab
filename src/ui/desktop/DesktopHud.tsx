@@ -389,7 +389,7 @@ export function DesktopHud({
                   onToggle={(event) => scrollOpenedSection(event.currentTarget)}
                 >
                   <summary className="desktop-hud__details-summary">
-                    <span className="desktop-hud__summary-label">Cinematic Camera</span>
+                    <span className="desktop-hud__summary-label">Cinematic Editor</span>
                   </summary>
                   <CameraPathPanel cameraPathRecorder={cameraPathRecorder} />
                 </details>

@@ -20,23 +20,24 @@ export function CompositionOverlay({
   readonly cinematicMode?: boolean;
   readonly output: CameraOutputSettings;
 }) {
-  const bottomInsetPixels = cinematicMode ? 320 : 0;
-  const [viewportSize, setViewportSize] = useState<ViewportSize>(() =>
-    readViewportSize(bottomInsetPixels),
-  );
+  const [viewportSize, setViewportSize] = useState<ViewportSize>(readViewportSize);
 
   useEffect(() => {
-    const handleResize = () => setViewportSize(readViewportSize(bottomInsetPixels));
+    const handleResize = () => setViewportSize(readViewportSize());
+    const canvas = document.querySelector("canvas");
+    const resizeObserver = canvas ? new ResizeObserver(handleResize) : null;
+    if (canvas) resizeObserver?.observe(canvas);
     handleResize();
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [bottomInsetPixels]);
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   const frame = useMemo(() => readFrameRect(viewportSize, output), [output, viewportSize]);
-  const guides = cinematicMode
-    ? { ...output.guides, centerCrossEnabled: true, dimOutsideFrame: true, enabled: true }
-    : output.guides;
-  if (!guides.enabled) {
+  const guides = output.guides;
+  if (!cinematicMode && !guides.enabled) {
     return null;
   }
 
@@ -45,7 +46,9 @@ export function CompositionOverlay({
       aria-hidden="true"
       className={`composition-overlay ${cinematicMode ? "composition-overlay--cinematic" : ""}`}
     >
-      {guides.dimOutsideFrame ? <CompositionMasks frame={frame} viewport={viewportSize} /> : null}
+      {cinematicMode || guides.dimOutsideFrame ? (
+        <CompositionMasks frame={frame} viewport={viewportSize} />
+      ) : null}
       <div
         className="composition-overlay__frame"
         style={{
@@ -55,8 +58,8 @@ export function CompositionOverlay({
           width: frame.width,
         }}
       >
-        {guides.thirdsEnabled ? <RuleOfThirds /> : null}
-        {guides.centerCrossEnabled ? <CenterGuide /> : null}
+        {guides.enabled && guides.thirdsEnabled ? <RuleOfThirds /> : null}
+        {guides.enabled && guides.centerCrossEnabled ? <CenterGuide /> : null}
       </div>
     </div>
   );
@@ -136,13 +139,15 @@ function readFrameRect(viewport: ViewportSize, output: CameraOutputSettings): Fr
   };
 }
 
-function readViewportSize(bottomInsetPixels = 0): ViewportSize {
+function readViewportSize(): ViewportSize {
   if (typeof window === "undefined") {
     return { height: 1, width: 1 };
   }
 
+  const canvas = document.querySelector("canvas");
+  const bounds = canvas?.getBoundingClientRect();
   return {
-    height: Math.max(1, window.innerHeight - bottomInsetPixels),
-    width: window.innerWidth,
+    height: Math.max(1, bounds?.height ?? window.innerHeight),
+    width: Math.max(1, bounds?.width ?? window.innerWidth),
   };
 }

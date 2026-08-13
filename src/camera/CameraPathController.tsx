@@ -36,7 +36,8 @@ export function CameraPathController({ onRegister }: CameraPathControllerProps) 
         gl.render(scene, camera);
       },
       captureCurrentKeyframe: (timeSeconds) => captureCurrentKeyframe(camera, timeSeconds),
-      exportPath: (clip) => exportCameraPath({ camera, clip, gl, scene }),
+      exportPath: (clip, onTimeSeconds) =>
+        exportCameraPath({ camera, clip, gl, onTimeSeconds, scene }),
       previewPath: (clip, startTimeSeconds, onTimeSeconds) =>
         previewCameraPath({
           camera,
@@ -113,11 +114,13 @@ async function exportCameraPath({
   camera,
   clip,
   gl,
+  onTimeSeconds,
   scene,
 }: {
   readonly camera: Camera;
   readonly clip: CameraPathClip;
   readonly gl: WebGLRenderer;
+  readonly onTimeSeconds?: ((timeSeconds: number) => void) | undefined;
   readonly scene: Scene;
 }): Promise<CameraPathVideoExportResult> {
   const canvas = gl.domElement;
@@ -155,6 +158,7 @@ async function exportCameraPath({
       camera,
       clip,
       gl,
+      onTimeSeconds,
       scene,
       shouldHoldFinalFrame: true,
       startTimeSeconds: 0,

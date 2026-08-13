@@ -6,9 +6,36 @@ import {
   serializeCameraPathDocument,
 } from "../src/camera/cameraPathPackage";
 import type { CameraPathClip, CameraPathVideoExportResult } from "../src/camera/cameraPathTypes";
+import { cloneDefaultMorphEffectSettings } from "../src/morphEffects/morphEffectMath";
 
 const SAMPLE_CLIP: CameraPathClip = {
   durationSeconds: 6,
+  effectClips: [
+    {
+      endTimeSeconds: 6,
+      id: "reveal",
+      keyframes: [
+        {
+          id: "reveal-start",
+          snapshot: {
+            morph: {
+              ...cloneDefaultMorphEffectSettings(),
+              enabled: true,
+              progress: 0,
+              sourceMode: "black",
+              targetSceneId: "scene-a",
+            },
+            sceneAId: "scene-a",
+            sceneBId: "scene-a",
+            splat: null,
+          },
+          timeSeconds: 0,
+        },
+      ],
+      kind: "fractalReveal",
+      startTimeSeconds: 0,
+    },
+  ],
   exportSettings: {
     preferHighQualitySplats: true,
     videoBitsPerSecond: 30_000_000,
@@ -57,11 +84,13 @@ describe("cameraPathPackage", () => {
     const parsed = parseCameraPathDocument(JSON.parse(serializeCameraPathDocument(document)));
 
     expect(parsed.app).toBe("Morph Lab");
-    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.schemaVersion).toBe(3);
     expect(parsed.clip.output.aspectRatio).toBe("9:16");
     expect(parsed.clip.exportSettings.videoBitsPerSecond).toBe(30_000_000);
     expect(parsed.clip.pathSmoothness).toBe(0.65);
     expect(parsed.clip.keyframes).toHaveLength(2);
+    expect(parsed.clip.effectClips[0]?.kind).toBe("fractalReveal");
+    expect(parsed.clip.effectClips[0]?.keyframes[0]?.snapshot.morph?.sourceMode).toBe("black");
   });
 
   it("migrates schema 1 look-at targets to explicit yaw and pitch", () => {
@@ -81,7 +110,8 @@ describe("cameraPathPackage", () => {
 
     const parsed = parseCameraPathDocument(legacy);
 
-    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.clip.effectClips).toEqual([]);
     expect(parsed.clip.pathSmoothness).toBe(0.65);
     expect(parsed.clip.keyframes[0]?.yawDegrees).toBeCloseTo(90);
     expect(parsed.clip.keyframes[0]?.pitchDegrees).toBeCloseTo(0);
