@@ -86,7 +86,6 @@ async function previewCameraPath({
 
   try {
     applyCameraFrame(camera, clip, startTimeSeconds);
-    await updateSparkRenderers(scene, camera);
     await animateCameraPath({
       camera,
       clip,

@@ -33,7 +33,9 @@ export function CompositionOverlay({
   }, [bottomInsetPixels]);
 
   const frame = useMemo(() => readFrameRect(viewportSize, output), [output, viewportSize]);
-  const guides = output.guides;
+  const guides = cinematicMode
+    ? { ...output.guides, centerCrossEnabled: true, dimOutsideFrame: true, enabled: true }
+    : output.guides;
   if (!guides.enabled) {
     return null;
   }

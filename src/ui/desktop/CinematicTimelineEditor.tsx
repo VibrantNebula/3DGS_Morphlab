@@ -1,5 +1,11 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
 import { shouldStartCinematicPreviewFromKeyboard } from "../../camera/cameraEditorShortcuts";
+import {
+  formatFrameTimeLabel,
+  frameToTimeSeconds,
+  readTimelineFrameCount,
+  timeSecondsToFrame,
+} from "../../camera/cameraPathTimeline";
 import type {
   CameraKeyframe,
   CameraOutputAspectRatio,
@@ -25,6 +31,14 @@ export function CinematicTimelineEditor({
   const pathInputRef = useRef<HTMLInputElement | null>(null);
   const keyframes = cameraPathRecorder.keyframes;
   const output = cameraPathRecorder.outputSettings;
+  const playheadFrame = timeSecondsToFrame(
+    cameraPathRecorder.playheadTimeSeconds,
+    cameraPathRecorder.fps,
+  );
+  const timelineFrames = readTimelineFrameCount(
+    cameraPathRecorder.durationSeconds,
+    cameraPathRecorder.fps,
+  );
   const selected =
     keyframes.find((keyframe) => keyframe.id === cameraPathRecorder.selectedKeyframeId) ?? null;
   const scrubTimeline = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -134,7 +148,7 @@ export function CinematicTimelineEditor({
               value={output.resolution}
             />
             <NumberField
-              label="Duration"
+              label="Duration (S)"
               max={60}
               min={1}
               onChange={cameraPathRecorder.setDurationSeconds}
@@ -167,6 +181,22 @@ export function CinematicTimelineEditor({
                 step={1 / cameraPathRecorder.fps}
                 type="number"
                 value={round(cameraPathRecorder.playheadTimeSeconds)}
+              />
+            </label>
+            <label>
+              <span>Frame</span>
+              <input
+                aria-label="Playhead frame"
+                max={timelineFrames}
+                min="0"
+                onChange={(event) =>
+                  cameraPathRecorder.setPlayheadTimeSeconds(
+                    frameToTimeSeconds(event.currentTarget.valueAsNumber, cameraPathRecorder.fps),
+                  )
+                }
+                step={1}
+                type="number"
+                value={playheadFrame}
               />
             </label>
           </div>
@@ -207,9 +237,16 @@ export function CinematicTimelineEditor({
               ))}
             </div>
             <div className="cinematic-editor__timeline-labels">
-              <span>0s</span>
-              <output>{cameraPathRecorder.playheadTimeSeconds.toFixed(2)}s</output>
-              <span>{cameraPathRecorder.durationSeconds.toFixed(1)}s</span>
+              <span>0f/0s</span>
+              <output>
+                {formatFrameTimeLabel(
+                  cameraPathRecorder.playheadTimeSeconds,
+                  cameraPathRecorder.fps,
+                )}
+              </output>
+              <span>
+                {formatFrameTimeLabel(cameraPathRecorder.durationSeconds, cameraPathRecorder.fps)}
+              </span>
             </div>
           </div>
           <div className="cinematic-editor__keyframe-list" aria-label="Camera keyframes">
@@ -224,7 +261,7 @@ export function CinematicTimelineEditor({
                   type="button"
                 >
                   <strong>{index + 1}</strong>
-                  <span>{keyframe.timeSeconds.toFixed(2)}s</span>
+                  <span>{formatFrameTimeLabel(keyframe.timeSeconds, cameraPathRecorder.fps)}</span>
                 </button>
               ))
             )}
@@ -235,7 +272,9 @@ export function CinematicTimelineEditor({
           <div className="cinematic-editor__inspector-title">
             <span>Camera Pose</span>
             <strong>
-              {selected ? `${selected.timeSeconds.toFixed(2)}s` : "No keyframe selected"}
+              {selected
+                ? formatFrameTimeLabel(selected.timeSeconds, cameraPathRecorder.fps)
+                : "No keyframe selected"}
             </strong>
           </div>
           {selected ? (
@@ -325,12 +364,25 @@ function KeyframeInspector({
   return (
     <div className="cinematic-editor__fields cinematic-editor__fields--pose">
       <NumberField
-        label="Time"
+        label="Time (S)"
         max={cameraPathRecorder.durationSeconds}
         min={0}
         onChange={(value) => cameraPathRecorder.setKeyframeTime(keyframe.id, value)}
         step={1 / cameraPathRecorder.fps}
         value={keyframe.timeSeconds}
+      />
+      <NumberField
+        label="Frame"
+        max={readTimelineFrameCount(cameraPathRecorder.durationSeconds, cameraPathRecorder.fps)}
+        min={0}
+        onChange={(value) =>
+          cameraPathRecorder.setKeyframeTime(
+            keyframe.id,
+            frameToTimeSeconds(value, cameraPathRecorder.fps),
+          )
+        }
+        step={1}
+        value={timeSecondsToFrame(keyframe.timeSeconds, cameraPathRecorder.fps)}
       />
       <div className="cinematic-editor__field-group">
         <span>Position</span>

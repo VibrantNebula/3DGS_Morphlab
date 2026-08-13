@@ -5,6 +5,7 @@ import {
   type Camera,
   Line,
   LineBasicMaterial,
+  MathUtils,
   PerspectiveCamera,
   Vector3,
   type Vector3Tuple,
@@ -29,28 +30,9 @@ export function CameraPathSceneEditor({
   const keyframes = cameraPathRecorder.keyframes;
   const selectedId = cameraPathRecorder.selectedKeyframeId;
   const playheadFrame = interpolateCameraPath(keyframes, cameraPathRecorder.playheadTimeSeconds);
-  const pathLine = useMemo(() => {
-    const geometry = new BufferGeometry();
-    geometry.setFromPoints(keyframes.map((keyframe) => vectorFromCameraPosition(keyframe)));
-    return new Line(
-      geometry,
-      new LineBasicMaterial({
-        color: "#7dd3fc",
-        depthTest: false,
-        opacity: 0.78,
-        transparent: true,
-      }),
-    );
-  }, [keyframes]);
-
-  useEffect(
-    () => () => {
-      pathLine.geometry.dispose();
-      if (pathLine.material instanceof LineBasicMaterial) {
-        pathLine.material.dispose();
-      }
-    },
-    [pathLine],
+  const sortedKeyframes = useMemo(
+    () => [...keyframes].sort((left, right) => left.timeSeconds - right.timeSeconds),
+    [keyframes],
   );
 
   useEffect(() => {
@@ -66,30 +48,22 @@ export function CameraPathSceneEditor({
 
   return (
     <group name="MorphLab.CameraPathSceneEditor">
-      {keyframes.length > 1 ? <primitive object={pathLine} /> : null}
-      {keyframes.map((keyframe, index) => {
+      <PathSegments keyframes={sortedKeyframes} />
+      {sortedKeyframes.map((keyframe, index) => {
         const selected = keyframe.id === selectedId;
         const position = vectorFromCameraPosition(keyframe);
         return (
           <group key={keyframe.id}>
-            {/* Three ray events do not expose DOM keyboard semantics. */}
-            {/* biome-ignore lint/a11y/useKeyWithClickEvents: selectable 3D scene control */}
-            <mesh
+            <CameraMarker
+              index={index}
+              keyframe={keyframe}
               onClick={(event) => {
                 event.stopPropagation();
                 cameraPathRecorder.setSelectedKeyframeId(keyframe.id);
                 cameraPathRecorder.setPlayheadTimeSeconds(keyframe.timeSeconds);
               }}
-              position={position}
-            >
-              <sphereGeometry args={[selected ? 0.16 : 0.11, 16, 12]} />
-              <meshBasicMaterial
-                color={selected ? "#facc15" : "#38bdf8"}
-                depthTest={false}
-                transparent
-                opacity={0.9}
-              />
-            </mesh>
+              selected={selected}
+            />
             <DirectionLine keyframe={keyframe} selected={selected} />
             <CameraFrustum keyframe={keyframe} selected={selected} />
             <CameraIndexLabel position={position} value={index + 1} />
@@ -111,6 +85,128 @@ export function CameraPathSceneEditor({
           <meshBasicMaterial color="#fb7185" depthTest={false} transparent opacity={0.92} />
         </mesh>
       ) : null}
+    </group>
+  );
+}
+
+function PathSegments({ keyframes }: { readonly keyframes: readonly CameraKeyframe[] }) {
+  if (keyframes.length < 2) {
+    return null;
+  }
+  return (
+    <>
+      {keyframes.slice(0, -1).map((keyframe, index) => {
+        const next = keyframes[index + 1];
+        if (!next) return null;
+        return (
+          <PathSegment
+            index={index}
+            key={`${keyframe.id}-${next.id}`}
+            segmentCount={keyframes.length - 1}
+            start={keyframe}
+            end={next}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function PathSegment({
+  end,
+  index,
+  segmentCount,
+  start,
+}: {
+  readonly end: CameraKeyframe;
+  readonly index: number;
+  readonly segmentCount: number;
+  readonly start: CameraKeyframe;
+}) {
+  const geometry = useMemo(
+    () =>
+      new BufferGeometry().setFromPoints([
+        vectorFromCameraPosition(start),
+        vectorFromCameraPosition(end),
+      ]),
+    [end, start],
+  );
+  const line = useMemo(
+    () =>
+      new Line(
+        geometry,
+        new LineBasicMaterial({
+          color: readPathGreyscale(index, segmentCount),
+          depthTest: false,
+          opacity: 0.9,
+          transparent: true,
+        }),
+      ),
+    [geometry, index, segmentCount],
+  );
+  useEffect(
+    () => () => {
+      line.geometry.dispose();
+      if (line.material instanceof LineBasicMaterial) {
+        line.material.dispose();
+      }
+    },
+    [line],
+  );
+  return <primitive object={line} renderOrder={8_900} />;
+}
+
+function CameraMarker({
+  index,
+  keyframe,
+  onClick,
+  selected,
+}: {
+  readonly index: number;
+  readonly keyframe: CameraKeyframe;
+  readonly onClick: (event: ThreeEvent<MouseEvent>) => void;
+  readonly selected: boolean;
+}) {
+  const position = vectorFromCameraPosition(keyframe);
+  const direction = directionFromYawPitch(keyframe.yawDegrees, keyframe.pitchDegrees);
+  const lensPosition = new Vector3(direction.x, direction.y, direction.z).multiplyScalar(0.2);
+  const tone = readPathGreyscale(index, 6);
+  return (
+    <group
+      name={`MorphLab.CameraPathCameraMarker.${index + 1}`}
+      position={[position.x, position.y, position.z]}
+    >
+      {/* Three ray events do not expose DOM keyboard semantics. */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: selectable 3D scene control */}
+      <mesh onClick={onClick}>
+        <boxGeometry
+          args={[selected ? 0.28 : 0.22, selected ? 0.2 : 0.16, selected ? 0.18 : 0.14]}
+        />
+        <meshBasicMaterial
+          color={selected ? "#ffffff" : tone}
+          depthTest={false}
+          transparent
+          opacity={selected ? 0.98 : 0.86}
+        />
+      </mesh>
+      <mesh position={[lensPosition.x, lensPosition.y, lensPosition.z]}>
+        <sphereGeometry args={[selected ? 0.09 : 0.07, 16, 10]} />
+        <meshBasicMaterial
+          color={selected ? "#f8fafc" : "#d4d4d8"}
+          depthTest={false}
+          transparent
+          opacity={0.94}
+        />
+      </mesh>
+      <mesh>
+        <torusGeometry args={[selected ? 0.18 : 0.145, 0.012, 8, 36]} />
+        <meshBasicMaterial
+          color={selected ? "#ffffff" : "#9ca3af"}
+          depthTest={false}
+          transparent
+          opacity={selected ? 0.95 : 0.62}
+        />
+      </mesh>
     </group>
   );
 }
@@ -452,13 +548,20 @@ function vectorFromCameraPosition(keyframe: CameraKeyframe): Vector3 {
   return new Vector3(keyframe.position.x, keyframe.position.y, keyframe.position.z);
 }
 
-function createLineGeometry(start: Vector3, end: Vector3): BufferGeometry {
+function createLineGeometry(start: Vector3, end: Vector3, maxLength = 1.8): BufferGeometry {
   const direction = end.clone().sub(start);
-  const length = Math.max(0.5, Math.min(1.8, direction.length()));
+  const length = Math.max(0.5, Math.min(maxLength, direction.length()));
   return new BufferGeometry().setFromPoints([
     start,
     start.clone().add(direction.normalize().multiplyScalar(length)),
   ]);
+}
+
+function readPathGreyscale(index: number, segmentCount: number): string {
+  const progress = segmentCount <= 1 ? 1 : index / (segmentCount - 1);
+  const value = Math.round(MathUtils.lerp(36, 244, progress));
+  const channel = value.toString(16).padStart(2, "0");
+  return `#${channel}${channel}${channel}`;
 }
 
 function applyOverviewCamera(camera: Camera, keyframes: readonly CameraKeyframe[]) {
