@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   applyCameraKeyframeDragDelta,
+  cameraKeyframePoseDiffers,
   nudgeCameraKeyframePosition,
   nudgeCameraKeyframeRotation,
+  readScrubbedNumber,
 } from "../src/camera/cameraPathSceneEditorMath";
 import type { CameraKeyframe } from "../src/camera/cameraPathTypes";
 
@@ -30,6 +32,38 @@ describe("camera path scene editor math", () => {
     ).toEqual({
       rollDegrees: -1.8,
     });
+  });
+
+  it("detects unsaved camera pose movement with wrapped-angle tolerance", () => {
+    expect(
+      cameraKeyframePoseDiffers(frame, { ...frame, position: { ...frame.position, x: 1.2 } }),
+    ).toBe(true);
+    expect(
+      cameraKeyframePoseDiffers({ ...frame, yawDegrees: 180 }, { ...frame, yawDegrees: -180 }),
+    ).toBe(false);
+    expect(cameraKeyframePoseDiffers(frame, { ...frame, fovDegrees: 61 })).toBe(true);
+  });
+
+  it("scrubs numeric fields in both pointer axes and respects bounds", () => {
+    expect(
+      readScrubbedNumber({
+        deltaX: 20,
+        deltaY: -10,
+        sensitivity: 0.02,
+        startValue: 1,
+        step: 0.01,
+      }),
+    ).toBe(1.6);
+    expect(
+      readScrubbedNumber({
+        deltaX: -100,
+        deltaY: 0,
+        min: -5,
+        sensitivity: 0.25,
+        startValue: 0,
+        step: 0.01,
+      }),
+    ).toBe(-5);
   });
 });
 

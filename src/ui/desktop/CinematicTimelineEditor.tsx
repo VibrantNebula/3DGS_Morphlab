@@ -1,5 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { shouldStartCinematicPreviewFromKeyboard } from "../../camera/cameraEditorShortcuts";
+import { readScrubbedNumber } from "../../camera/cameraPathSceneEditorMath";
 import {
   formatFrameTimeLabel,
   frameToTimeSeconds,
@@ -161,7 +162,15 @@ export function CinematicTimelineEditor({
           >
             Third Person
           </button>
-          <button onClick={cameraPathRecorder.addCurrentKeyframe} type="button">
+          <button
+            className={
+              selected && cameraPathRecorder.selectedKeyframeViewDirty
+                ? "cinematic-editor__update-keyframe cinematic-editor__update-keyframe--dirty"
+                : "cinematic-editor__update-keyframe"
+            }
+            onClick={cameraPathRecorder.addCurrentKeyframe}
+            type="button"
+          >
             {selected ? "Update Keyframe" : "Add Keyframe"}
           </button>
           <button
@@ -1144,16 +1153,19 @@ function KeyframeInspector({
         <NumberField
           label="X"
           onChange={(value) => setPosition("x", value)}
+          scrubSensitivity={0.02}
           value={keyframe.position.x}
         />
         <NumberField
           label="Y"
           onChange={(value) => setPosition("y", value)}
+          scrubSensitivity={0.02}
           value={keyframe.position.y}
         />
         <NumberField
           label="Z"
           onChange={(value) => setPosition("z", value)}
+          scrubSensitivity={0.02}
           value={keyframe.position.z}
         />
       </div>
@@ -1166,6 +1178,7 @@ function KeyframeInspector({
           onChange={(value) =>
             cameraPathRecorder.setKeyframeValues(keyframe.id, { yawDegrees: value })
           }
+          scrubSensitivity={0.25}
           value={keyframe.yawDegrees}
         />
         <NumberField
@@ -1175,6 +1188,7 @@ function KeyframeInspector({
           onChange={(value) =>
             cameraPathRecorder.setKeyframeValues(keyframe.id, { pitchDegrees: value })
           }
+          scrubSensitivity={0.25}
           value={keyframe.pitchDegrees}
         />
         <NumberField
@@ -1184,6 +1198,7 @@ function KeyframeInspector({
           onChange={(value) =>
             cameraPathRecorder.setKeyframeValues(keyframe.id, { rollDegrees: value })
           }
+          scrubSensitivity={0.25}
           value={keyframe.rollDegrees}
         />
         <NumberField
@@ -1213,6 +1228,7 @@ function NumberField({
   max,
   min,
   onChange,
+  scrubSensitivity,
   step = 0.01,
   value,
 }: {
@@ -1220,12 +1236,77 @@ function NumberField({
   readonly max?: number;
   readonly min?: number;
   readonly onChange: (value: number) => void;
+  readonly scrubSensitivity?: number;
   readonly step?: number;
   readonly value: number;
 }) {
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const scrubRef = useRef<{
+    pointerId: number;
+    startValue: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+  const stopScrubbing = (event: ReactPointerEvent<HTMLSpanElement>) => {
+    if (scrubRef.current?.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    scrubRef.current = null;
+    setIsScrubbing(false);
+  };
+
   return (
     <label>
-      <span>{label}</span>
+      <span
+        className={
+          scrubSensitivity === undefined
+            ? undefined
+            : isScrubbing
+              ? "cinematic-editor__scrub-label cinematic-editor__scrub-label--active"
+              : "cinematic-editor__scrub-label"
+        }
+        onPointerCancel={scrubSensitivity === undefined ? undefined : stopScrubbing}
+        onPointerDown={
+          scrubSensitivity === undefined
+            ? undefined
+            : (event) => {
+                if (event.button !== 0) return;
+                event.preventDefault();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                scrubRef.current = {
+                  pointerId: event.pointerId,
+                  startValue: value,
+                  startX: event.clientX,
+                  startY: event.clientY,
+                };
+                setIsScrubbing(true);
+              }
+        }
+        onPointerMove={
+          scrubSensitivity === undefined
+            ? undefined
+            : (event) => {
+                const scrub = scrubRef.current;
+                if (!scrub || scrub.pointerId !== event.pointerId) return;
+                onChange(
+                  readScrubbedNumber({
+                    deltaX: event.clientX - scrub.startX,
+                    deltaY: event.clientY - scrub.startY,
+                    max: max ?? Number.POSITIVE_INFINITY,
+                    min: min ?? Number.NEGATIVE_INFINITY,
+                    sensitivity: scrubSensitivity * (event.shiftKey ? 0.2 : 1),
+                    startValue: scrub.startValue,
+                    step,
+                  }),
+                );
+              }
+        }
+        onPointerUp={scrubSensitivity === undefined ? undefined : stopScrubbing}
+        title={scrubSensitivity === undefined ? undefined : `Drag to adjust ${label}`}
+      >
+        {label}
+      </span>
       <input
         max={max}
         min={min}

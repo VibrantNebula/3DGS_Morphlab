@@ -92,22 +92,19 @@ async function previewCameraPath({
   readonly scene: Scene;
   readonly startTimeSeconds: number;
 }) {
-  const original = captureCameraPose(camera);
-
-  try {
-    applyCameraFrame(camera, clip, startTimeSeconds);
-    await animateCameraPath({
-      camera,
-      clip,
-      gl,
-      onTimeSeconds,
-      scene,
-      shouldHoldFinalFrame: false,
-      startTimeSeconds,
-    });
-  } finally {
-    restoreCameraPose(camera, original);
-  }
+  applyCameraFrame(camera, clip, startTimeSeconds);
+  onTimeSeconds?.(startTimeSeconds);
+  gl.render(scene, camera);
+  await nextAnimationFrame();
+  await animateCameraPath({
+    camera,
+    clip,
+    gl,
+    onTimeSeconds,
+    scene,
+    shouldHoldFinalFrame: false,
+    startTimeSeconds,
+  });
 }
 
 async function exportCameraPath({

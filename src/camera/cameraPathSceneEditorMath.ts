@@ -6,6 +6,44 @@ export type CameraSceneRotationAxis = "pitchDegrees" | "rollDegrees" | "yawDegre
 const POSITION_NUDGE_METERS = 0.25;
 const ROTATION_NUDGE_DEGREES = 5;
 
+export function cameraKeyframePoseDiffers(
+  expected: CameraKeyframe,
+  current: CameraKeyframe,
+  tolerance = 0.002,
+): boolean {
+  return (
+    Math.abs(expected.position.x - current.position.x) > tolerance ||
+    Math.abs(expected.position.y - current.position.y) > tolerance ||
+    Math.abs(expected.position.z - current.position.z) > tolerance ||
+    angleDistance(expected.yawDegrees, current.yawDegrees) > tolerance ||
+    angleDistance(expected.pitchDegrees, current.pitchDegrees) > tolerance ||
+    angleDistance(expected.rollDegrees, current.rollDegrees) > tolerance ||
+    Math.abs(expected.fovDegrees - current.fovDegrees) > tolerance
+  );
+}
+
+export function readScrubbedNumber({
+  deltaX,
+  deltaY,
+  max = Number.POSITIVE_INFINITY,
+  min = Number.NEGATIVE_INFINITY,
+  sensitivity,
+  startValue,
+  step,
+}: {
+  readonly deltaX: number;
+  readonly deltaY: number;
+  readonly max?: number;
+  readonly min?: number;
+  readonly sensitivity: number;
+  readonly startValue: number;
+  readonly step: number;
+}): number {
+  const rawValue = startValue + (deltaX - deltaY) * sensitivity;
+  const snappedValue = step > 0 ? Math.round(rawValue / step) * step : rawValue;
+  return Math.min(max, Math.max(min, Number(snappedValue.toFixed(6))));
+}
+
 export function nudgeCameraKeyframePosition(
   keyframe: CameraKeyframe,
   axis: CameraSceneTransformAxis,
@@ -60,6 +98,10 @@ function clampRotation(axis: CameraSceneRotationAxis, value: number): number {
 
 function wrapDegrees(value: number): number {
   return ((((value + 180) % 360) + 360) % 360) - 180;
+}
+
+function angleDistance(left: number, right: number): number {
+  return Math.abs(wrapDegrees(left - right));
 }
 
 function round(value: number): number {

@@ -9,6 +9,7 @@ import {
   serializeCameraPathDocument,
 } from "./cameraPathPackage";
 import { previewCameraPathFromStart } from "./cameraPathPreview";
+import { cameraKeyframePoseDiffers } from "./cameraPathSceneEditorMath";
 import type {
   CameraCompositionGuides,
   CameraEditorViewMode,
@@ -72,6 +73,7 @@ export interface CameraPathRecorderState {
   readonly pathSmoothness: number;
   readonly playheadTimeSeconds: number;
   readonly selectedKeyframeId: string | null;
+  readonly selectedKeyframeViewDirty: boolean;
   readonly selectedEffectClipId: string | null;
   readonly selectedEffectKeyframeId: string | null;
   readonly statusMessage: string;
@@ -140,6 +142,7 @@ export function useCameraPathRecorder(
   );
   const [playheadTimeSeconds, setPlayheadTimeSecondsState] = useState(0);
   const [selectedKeyframeId, setSelectedKeyframeId] = useState<string | null>(null);
+  const [selectedKeyframeViewDirty, setSelectedKeyframeViewDirty] = useState(false);
   const [selectedEffectClipId, setSelectedEffectClipIdState] = useState<string | null>(null);
   const [selectedEffectKeyframeId, setSelectedEffectKeyframeIdState] = useState<string | null>(
     null,
@@ -172,15 +175,36 @@ export function useCameraPathRecorder(
   const canExport = canPreview;
 
   useEffect(() => {
-    if (!isCinematicMode || editorViewMode !== "firstPerson" || !selectedKeyframeId) return;
+    if (isBusy || !isCinematicMode || editorViewMode !== "firstPerson" || !selectedKeyframeId) {
+      return;
+    }
     const selected = keyframes.find((keyframe) => keyframe.id === selectedKeyframeId);
     if (!selected) return;
     controllerRef.current?.applyFrame(clip, selected.timeSeconds);
-  }, [clip, editorViewMode, isCinematicMode, keyframes, selectedKeyframeId]);
+  }, [clip, editorViewMode, isBusy, isCinematicMode, keyframes, selectedKeyframeId]);
 
   const registerController = useCallback((controller: CameraPathControllerApi | null) => {
     controllerRef.current = controller;
   }, []);
+
+  useEffect(() => {
+    if (!isCinematicMode || isBusy || editorViewMode !== "firstPerson" || !selectedKeyframeId) {
+      setSelectedKeyframeViewDirty(false);
+      return;
+    }
+    const selected = keyframes.find((keyframe) => keyframe.id === selectedKeyframeId);
+    if (!selected) {
+      setSelectedKeyframeViewDirty(false);
+      return;
+    }
+    const intervalId = window.setInterval(() => {
+      const current = controllerRef.current?.captureCurrentKeyframe(selected.timeSeconds);
+      if (current && cameraKeyframePoseDiffers(selected, current)) {
+        setSelectedKeyframeViewDirty(true);
+      }
+    }, 180);
+    return () => window.clearInterval(intervalId);
+  }, [editorViewMode, isBusy, isCinematicMode, keyframes, selectedKeyframeId]);
 
   const applyEffectAtTime = useCallback(
     (timeSeconds: number, syncUi: boolean) => {
@@ -212,6 +236,7 @@ export function useCameraPathRecorder(
     }
     setKeyframes(result.keyframes);
     setSelectedKeyframeId(result.keyframe.id);
+    setSelectedKeyframeViewDirty(false);
     setSelectedEffectClipIdState(null);
     setSelectedEffectKeyframeIdState(null);
     setStatusMessage(
@@ -321,6 +346,7 @@ export function useCameraPathRecorder(
     });
     setKeyframes([]);
     setSelectedKeyframeId(null);
+    setSelectedKeyframeViewDirty(false);
     setPlayheadTimeSecondsState(0);
     setStatusMessage("Camera path cleared.");
   }, []);
@@ -645,6 +671,9 @@ export function useCameraPathRecorder(
 
   const setKeyframeValues = useCallback(
     (id: string, values: Partial<Omit<CameraKeyframe, "id">>) => {
+      if (id === selectedKeyframeId) {
+        setSelectedKeyframeViewDirty(true);
+      }
       setKeyframes((current) =>
         sortCameraKeyframes(
           current.map((keyframe) => {
@@ -670,7 +699,7 @@ export function useCameraPathRecorder(
         ),
       );
     },
-    [durationSeconds],
+    [durationSeconds, selectedKeyframeId],
   );
 
   const setPlayheadTimeSeconds = useCallback(
@@ -678,6 +707,7 @@ export function useCameraPathRecorder(
       const nextTime = clamp(timeSeconds, 0, durationSeconds);
       setPlayheadTimeSecondsState(nextTime);
       setSelectedKeyframeId(findCameraKeyframeAtTime(keyframes, nextTime, fps)?.id ?? null);
+      setSelectedKeyframeViewDirty(false);
       applyEffectAtTime(nextTime, true);
       if (editorViewMode === "firstPerson") {
         controllerRef.current?.applyFrame(clip, nextTime);
@@ -689,6 +719,7 @@ export function useCameraPathRecorder(
   const selectKeyframe = useCallback(
     (id: string | null) => {
       setSelectedKeyframeId(id);
+      setSelectedKeyframeViewDirty(false);
       setSelectedEffectClipIdState(null);
       setSelectedEffectKeyframeIdState(null);
       const keyframe = keyframes.find((candidate) => candidate.id === id);
@@ -746,6 +777,7 @@ export function useCameraPathRecorder(
       rollDegrees: captured.rollDegrees,
       yawDegrees: captured.yawDegrees,
     });
+    setSelectedKeyframeViewDirty(false);
     setStatusMessage("Updated the selected keyframe from the current camera view.");
   }, [keyframes, selectedKeyframeId, setKeyframeValues]);
 
@@ -774,6 +806,7 @@ export function useCameraPathRecorder(
 
   const setCinematicMode = useCallback((enabled: boolean) => {
     setEditorViewMode("firstPerson");
+    setSelectedKeyframeViewDirty(false);
     setCinematicModeState(enabled);
   }, []);
 
@@ -835,6 +868,7 @@ export function useCameraPathRecorder(
     setPathSmoothness,
     setPlayheadTimeSeconds,
     selectedKeyframeId,
+    selectedKeyframeViewDirty,
     selectedEffectClipId,
     selectedEffectKeyframeId,
     setSelectedKeyframeId: selectKeyframe,

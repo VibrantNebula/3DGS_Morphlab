@@ -1789,6 +1789,24 @@ canvas {
   color: #e0f7ff;
 }
 
+@keyframes cinematic-update-reminder {
+  0%,
+  100% {
+    border-color: rgb(104 184 255 / 55%);
+    box-shadow: 0 0 0 0 rgb(104 184 255 / 0%);
+  }
+  50% {
+    border-color: #68b8ff;
+    box-shadow: 0 0 0 4px rgb(104 184 255 / 14%);
+  }
+}
+
+.cinematic-editor__update-keyframe--dirty {
+  background: rgb(14 116 144 / 42%);
+  color: #e0f7ff;
+  animation: cinematic-update-reminder 1.8s ease-in-out infinite;
+}
+
 .cinematic-editor__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(310px, 0.4fr);
@@ -2368,6 +2386,25 @@ canvas {
   min-width: 0;
   color: #8fa1b4;
   font-size: 10px;
+}
+
+.cinematic-editor__scrub-label {
+  display: flex;
+  width: 100%;
+  min-height: 18px;
+  align-items: center;
+  padding: 2px 3px;
+  margin: -2px -3px;
+  border-radius: 3px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.cinematic-editor__scrub-label:hover,
+.cinematic-editor__scrub-label--active {
+  background: rgb(104 184 255 / 13%);
+  color: #9fd3ff;
 }
 
 .cinematic-editor__fields input {
@@ -3004,6 +3041,10 @@ canvas {
   .demo-presets__toggle,
   .help-about__panel,
   .mobile-hud__sheet {
+    animation: none;
+  }
+
+  .cinematic-editor__update-keyframe--dirty {
     animation: none;
   }
 
