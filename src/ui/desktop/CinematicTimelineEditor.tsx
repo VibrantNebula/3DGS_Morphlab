@@ -185,7 +185,7 @@ export function CinematicTimelineEditor({
             onClick={cameraPathRecorder.preview}
             type="button"
           >
-            Preview
+            {cameraPathRecorder.isPreviewing ? "Restart Preview" : "Preview"}
           </button>
           <button onClick={cameraPathRecorder.clearKeyframes} type="button">
             Clear Cameras

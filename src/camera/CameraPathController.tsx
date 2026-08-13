@@ -1,5 +1,5 @@
 import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   type Camera,
   Euler,
@@ -11,6 +11,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { interpolateCameraPath } from "./cameraPathMath";
+import { createCameraPreviewGeneration } from "./cameraPathPreview";
 import type {
   CameraKeyframe,
   CameraPathClip,
@@ -28,6 +29,7 @@ const EXPORT_WARMUP_MIN_MS = 1_500;
 
 export function CameraPathController({ onRegister }: CameraPathControllerProps) {
   const { camera, gl, scene } = useThree();
+  const previewGenerationRef = useRef(createCameraPreviewGeneration());
 
   const controller = useMemo<CameraPathControllerApi>(
     () => ({
@@ -36,24 +38,32 @@ export function CameraPathController({ onRegister }: CameraPathControllerProps) 
         gl.render(scene, camera);
       },
       captureCurrentKeyframe: (timeSeconds) => captureCurrentKeyframe(camera, timeSeconds),
-      exportPath: (clip, onTimeSeconds) =>
-        exportCameraPath({ camera, clip, gl, onTimeSeconds, scene }),
-      previewPath: (clip, startTimeSeconds, onTimeSeconds) =>
-        previewCameraPath({
+      exportPath: (clip, onTimeSeconds) => {
+        previewGenerationRef.current.cancel();
+        return exportCameraPath({ camera, clip, gl, onTimeSeconds, scene });
+      },
+      previewPath: (clip, startTimeSeconds, onTimeSeconds) => {
+        const generation = previewGenerationRef.current.start();
+        return previewCameraPath({
           camera,
           clip,
           gl,
           onTimeSeconds,
           scene,
+          shouldContinue: generation.shouldContinue,
           startTimeSeconds: startTimeSeconds ?? 0,
-        }),
+        });
+      },
     }),
     [camera, gl, scene],
   );
 
   useEffect(() => {
     onRegister(controller);
-    return () => onRegister(null);
+    return () => {
+      previewGenerationRef.current.cancel();
+      onRegister(null);
+    };
   }, [controller, onRegister]);
 
   return null;
@@ -83,6 +93,7 @@ async function previewCameraPath({
   gl,
   onTimeSeconds,
   scene,
+  shouldContinue,
   startTimeSeconds,
 }: {
   readonly camera: Camera;
@@ -90,8 +101,10 @@ async function previewCameraPath({
   readonly gl: WebGLRenderer;
   readonly onTimeSeconds?: ((timeSeconds: number) => void) | undefined;
   readonly scene: Scene;
+  readonly shouldContinue: () => boolean;
   readonly startTimeSeconds: number;
 }) {
+  if (!shouldContinue()) return;
   applyCameraFrame(camera, clip, startTimeSeconds);
   onTimeSeconds?.(startTimeSeconds);
   gl.render(scene, camera);
@@ -102,6 +115,7 @@ async function previewCameraPath({
     gl,
     onTimeSeconds,
     scene,
+    shouldContinue,
     shouldHoldFinalFrame: false,
     startTimeSeconds,
   });
@@ -203,6 +217,7 @@ function animateCameraPath({
   onTimeSeconds,
   scene,
   shouldHoldFinalFrame,
+  shouldContinue = () => true,
   startTimeSeconds,
 }: {
   readonly camera: Camera;
@@ -211,6 +226,7 @@ function animateCameraPath({
   readonly onTimeSeconds?: ((timeSeconds: number) => void) | undefined;
   readonly scene: Scene;
   readonly shouldHoldFinalFrame: boolean;
+  readonly shouldContinue?: () => boolean;
   readonly startTimeSeconds: number;
 }): Promise<void> {
   const startedAtMs = performance.now();
@@ -219,6 +235,10 @@ function animateCameraPath({
 
   return new Promise((resolve) => {
     const step = () => {
+      if (!shouldContinue()) {
+        resolve();
+        return;
+      }
       const elapsedMs = performance.now() - startedAtMs;
       const timeSeconds = Math.min(clip.durationSeconds, safeStartTime + elapsedMs / 1000);
       applyCameraFrame(camera, clip, timeSeconds);

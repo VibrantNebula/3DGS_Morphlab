@@ -8,7 +8,7 @@ import {
   readCameraPathDocumentFile,
   serializeCameraPathDocument,
 } from "./cameraPathPackage";
-import { previewCameraPathFromStart } from "./cameraPathPreview";
+import { canStartCameraPreview, previewCameraPathFromStart } from "./cameraPathPreview";
 import { cameraKeyframePoseDiffers } from "./cameraPathSceneEditorMath";
 import type {
   CameraCompositionGuides,
@@ -67,6 +67,7 @@ export interface CameraPathRecorderState {
   readonly fps: number;
   readonly frameCount: number;
   readonly isBusy: boolean;
+  readonly isPreviewing: boolean;
   readonly isCinematicMode: boolean;
   readonly keyframes: readonly CameraKeyframe[];
   readonly outputSettings: CameraOutputSettings;
@@ -120,6 +121,7 @@ export function useCameraPathRecorder(
   options: CameraPathRecorderOptions = {},
 ): CameraPathRecorderState {
   const controllerRef = useRef<CameraPathControllerApi | null>(null);
+  const previewRequestIdRef = useRef(0);
   const [compositionGuides, setCompositionGuides] = useState(DEFAULT_COMPOSITION_GUIDES);
   const [durationSeconds, setDurationSecondsState] = useState(DEFAULT_DURATION_SECONDS);
   const [editorViewMode, setEditorViewMode] = useState<CameraEditorViewMode>("firstPerson");
@@ -129,6 +131,7 @@ export function useCameraPathRecorder(
   const [exportResult, setExportResult] = useState<CameraPathExportResult | null>(null);
   const [fps, setFpsState] = useState(DEFAULT_FPS);
   const [isBusy, setIsBusy] = useState(false);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [isCinematicMode, setCinematicModeState] = useState(false);
   const [keyframes, setKeyframes] = useState<readonly CameraKeyframe[]>([]);
   const [outputAspectRatio, setOutputAspectRatioState] = useState<CameraOutputAspectRatio>(
@@ -171,8 +174,9 @@ export function useCameraPathRecorder(
     }),
     [durationSeconds, effectClips, exportSettings, fps, keyframes, outputSettings, pathSmoothness],
   );
-  const canPreview = (keyframes.length >= 2 || effectClips.length > 0) && !isBusy;
-  const canExport = canPreview;
+  const hasPreviewContent = keyframes.length >= 2 || effectClips.length > 0;
+  const canPreview = canStartCameraPreview({ hasContent: hasPreviewContent, isBusy, isPreviewing });
+  const canExport = hasPreviewContent && !isBusy;
 
   useEffect(() => {
     if (isBusy || !isCinematicMode || editorViewMode !== "firstPerson" || !selectedKeyframeId) {
@@ -353,10 +357,12 @@ export function useCameraPathRecorder(
 
   const preview = useCallback(() => {
     const controller = controllerRef.current;
-    if (!controller || (keyframes.length < 2 && effectClips.length === 0) || isBusy) {
+    if (!controller || !canPreview) {
       return;
     }
 
+    const requestId = previewRequestIdRef.current + 1;
+    previewRequestIdRef.current = requestId;
     const previewStartTimeSeconds = 0;
     setPlayheadTimeSecondsState(previewStartTimeSeconds);
     setSelectedKeyframeId(
@@ -364,6 +370,7 @@ export function useCameraPathRecorder(
     );
     applyEffectAtTime(previewStartTimeSeconds, false);
     setIsBusy(true);
+    setIsPreviewing(true);
     setStatusMessage("Playing cinematic preview...");
     void (async () => {
       await previewCameraPathFromStart(controller, clip, (timeSeconds) => {
@@ -373,14 +380,23 @@ export function useCameraPathRecorder(
           findCameraKeyframeAtTime(clip.keyframes, timeSeconds, clip.fps)?.id ?? null,
         );
       });
-      setStatusMessage("Preview complete.");
+      if (previewRequestIdRef.current === requestId) {
+        setStatusMessage("Preview complete.");
+      }
     })()
       .catch((error: unknown) => {
-        console.error("Morph Lab camera preview failed.", error);
-        setStatusMessage("Cinematic preview failed.");
+        if (previewRequestIdRef.current === requestId) {
+          console.error("Morph Lab camera preview failed.", error);
+          setStatusMessage("Cinematic preview failed.");
+        }
       })
-      .finally(() => setIsBusy(false));
-  }, [applyEffectAtTime, clip, effectClips.length, isBusy, keyframes.length]);
+      .finally(() => {
+        if (previewRequestIdRef.current === requestId) {
+          setIsPreviewing(false);
+          setIsBusy(false);
+        }
+      });
+  }, [applyEffectAtTime, canPreview, clip]);
 
   const exportVideo = useCallback(() => {
     const controller = controllerRef.current;
@@ -840,6 +856,7 @@ export function useCameraPathRecorder(
     fps,
     frameCount,
     isBusy,
+    isPreviewing,
     isCinematicMode,
     keyframes,
     loadCameraPathFile,
