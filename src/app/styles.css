@@ -111,16 +111,18 @@ canvas {
   touch-action: none;
 }
 
-.app-shell--cinematic canvas {
-  height: calc(100% - var(--cinematic-editor-height));
+.scene-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.app-shell--cinematic .scene-viewport {
+  bottom: var(--cinematic-editor-height);
 }
 
 .desktop-hud--cinematic-hidden {
   display: none;
-}
-
-.composition-overlay--cinematic {
-  bottom: var(--cinematic-editor-height);
 }
 
 .desktop-hud {
@@ -692,19 +694,19 @@ canvas {
 }
 
 .composition-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
 }
 
 .composition-overlay__mask {
-  position: fixed;
+  position: absolute;
   background: rgb(2 5 8 / 46%);
 }
 
 .composition-overlay__frame {
-  position: fixed;
+  position: absolute;
   border: 1px solid rgb(180 210 240 / 46%);
   box-shadow: inset 0 0 0 1px rgb(10 18 26 / 40%), 0 0 0 1px rgb(0 0 0 / 24%);
 }
@@ -2483,10 +2485,7 @@ canvas {
   .cinematic-editor {
     padding: 10px;
   }
-  .app-shell--cinematic canvas {
-    height: calc(100% - var(--cinematic-editor-height));
-  }
-  .composition-overlay--cinematic {
+  .app-shell--cinematic .scene-viewport {
     bottom: var(--cinematic-editor-height);
   }
   .cinematic-editor__body {

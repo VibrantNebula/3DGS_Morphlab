@@ -17,6 +17,7 @@ import {
   type CameraSceneRotationAxis,
   type CameraSceneTransformAxis,
   applyCameraKeyframeDragDelta,
+  readFirstPersonHiddenKeyframes,
 } from "./cameraPathSceneEditorMath";
 import type { CameraKeyframe } from "./cameraPathTypes";
 import type { CameraPathRecorderState } from "./useCameraPathRecorder";
@@ -45,6 +46,7 @@ export function CameraPathSceneEditor({
         : new Set<string>(),
     [cameraPathRecorder.editorViewMode, cameraPathRecorder.playheadTimeSeconds, sortedKeyframes],
   );
+  const firstPersonGuides = cameraPathRecorder.editorViewMode === "firstPerson";
 
   useEffect(() => {
     if (cameraPathRecorder.editorViewMode !== "overview" || keyframes.length === 0) {
@@ -66,6 +68,7 @@ export function CameraPathSceneEditor({
       <PathSegments
         durationSeconds={cameraPathRecorder.durationSeconds}
         keyframes={sortedKeyframes}
+        muted={firstPersonGuides}
         pathSmoothness={cameraPathRecorder.pathSmoothness}
       />
       {sortedKeyframes.map((keyframe, index) => {
@@ -79,6 +82,7 @@ export function CameraPathSceneEditor({
             <CameraMarker
               index={index}
               keyframe={keyframe}
+              muted={firstPersonGuides}
               onClick={(event) => {
                 event.stopPropagation();
                 cameraPathRecorder.setSelectedKeyframeId(keyframe.id);
@@ -86,9 +90,9 @@ export function CameraPathSceneEditor({
               }}
               selected={selected}
             />
-            <DirectionLine keyframe={keyframe} selected={selected} />
-            <CameraFrustum keyframe={keyframe} selected={selected} />
-            <CameraIndexLabel position={position} value={index + 1} />
+            <DirectionLine keyframe={keyframe} muted={firstPersonGuides} selected={selected} />
+            <CameraFrustum keyframe={keyframe} muted={firstPersonGuides} selected={selected} />
+            <CameraIndexLabel muted={firstPersonGuides} position={position} value={index + 1} />
             {selected && cameraPathRecorder.editorViewMode === "overview" ? (
               <SelectedKeyframeWidget
                 keyframe={keyframe}
@@ -98,7 +102,7 @@ export function CameraPathSceneEditor({
           </group>
         );
       })}
-      {playheadFrame ? (
+      {playheadFrame && !firstPersonGuides ? (
         <mesh
           name="MorphLab.CameraPathPlayhead"
           position={[playheadFrame.position.x, playheadFrame.position.y, playheadFrame.position.z]}
@@ -114,10 +118,12 @@ export function CameraPathSceneEditor({
 function PathSegments({
   durationSeconds,
   keyframes,
+  muted,
   pathSmoothness,
 }: {
   readonly durationSeconds: number;
   readonly keyframes: readonly CameraKeyframe[];
+  readonly muted: boolean;
   readonly pathSmoothness: number;
 }) {
   if (keyframes.length < 2) {
@@ -142,6 +148,7 @@ function PathSegments({
           <PathSegment
             index={index}
             key={`${index}-${sample.position.x}-${next.position.x}`}
+            muted={muted}
             segmentCount={samples.length - 1}
             start={sample}
             end={next}
@@ -155,11 +162,13 @@ function PathSegments({
 function PathSegment({
   end,
   index,
+  muted,
   segmentCount,
   start,
 }: {
   readonly end: { readonly position: CameraKeyframe["position"] };
   readonly index: number;
+  readonly muted: boolean;
   readonly segmentCount: number;
   readonly start: { readonly position: CameraKeyframe["position"] };
 }) {
@@ -178,11 +187,11 @@ function PathSegment({
         new LineBasicMaterial({
           color: readPathGreyscale(index, segmentCount),
           depthTest: false,
-          opacity: 0.9,
+          opacity: muted ? 0.3 : 0.9,
           transparent: true,
         }),
       ),
-    [geometry, index, segmentCount],
+    [geometry, index, muted, segmentCount],
   );
   useEffect(
     () => () => {
@@ -196,39 +205,16 @@ function PathSegment({
   return <primitive object={line} renderOrder={8_900} />;
 }
 
-function readFirstPersonHiddenKeyframes(
-  keyframes: readonly CameraKeyframe[],
-  timeSeconds: number,
-): Set<string> {
-  const hidden = new Set<string>();
-  if (keyframes.length === 0) {
-    return hidden;
-  }
-
-  const nextIndex = keyframes.findIndex((keyframe) => keyframe.timeSeconds > timeSeconds + 0.0001);
-  if (nextIndex <= 0) {
-    hidden.add(keyframes[0]?.id ?? "");
-    return hidden;
-  }
-  if (nextIndex === -1) {
-    hidden.add(keyframes[keyframes.length - 1]?.id ?? "");
-    return hidden;
-  }
-
-  hidden.add(keyframes[nextIndex - 1]?.id ?? "");
-  hidden.add(keyframes[nextIndex]?.id ?? "");
-  hidden.delete("");
-  return hidden;
-}
-
 function CameraMarker({
   index,
   keyframe,
+  muted,
   onClick,
   selected,
 }: {
   readonly index: number;
   readonly keyframe: CameraKeyframe;
+  readonly muted: boolean;
   readonly onClick: (event: ThreeEvent<MouseEvent>) => void;
   readonly selected: boolean;
 }) {
@@ -251,12 +237,17 @@ function CameraMarker({
           color={selected ? "#ffffff" : tone}
           depthTest={false}
           transparent
-          opacity={selected ? 1 : 0.92}
+          opacity={muted ? 0.28 : selected ? 1 : 0.92}
         />
       </mesh>
       <mesh position={[0, 0.15, -0.01]}>
         <boxGeometry args={[0.16, 0.08, 0.14]} />
-        <meshBasicMaterial color="#d4d4d8" depthTest={false} />
+        <meshBasicMaterial
+          color="#d4d4d8"
+          depthTest={false}
+          transparent
+          opacity={muted ? 0.24 : 1}
+        />
       </mesh>
       <mesh position={[0, 0, -0.17]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.1, 0.125, 0.18, 24]} />
@@ -264,16 +255,26 @@ function CameraMarker({
           color={selected ? "#f8fafc" : "#a3a3a3"}
           depthTest={false}
           transparent
-          opacity={0.98}
+          opacity={muted ? 0.28 : 0.98}
         />
       </mesh>
       <mesh position={[0, 0, -0.27]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.086, 24]} />
-        <meshBasicMaterial color="#111827" depthTest={false} transparent opacity={0.96} />
+        <meshBasicMaterial
+          color="#111827"
+          depthTest={false}
+          transparent
+          opacity={muted ? 0.3 : 0.96}
+        />
       </mesh>
       <mesh position={[-0.12, 0.15, -0.01]}>
         <boxGeometry args={[0.055, 0.055, 0.1]} />
-        <meshBasicMaterial color="#737373" depthTest={false} />
+        <meshBasicMaterial
+          color="#737373"
+          depthTest={false}
+          transparent
+          opacity={muted ? 0.24 : 1}
+        />
       </mesh>
     </group>
   );
@@ -604,9 +605,11 @@ function cameraRotationFromKeyframe(keyframe: CameraKeyframe): Euler {
 
 function CameraFrustum({
   keyframe,
+  muted,
   selected,
 }: {
   readonly keyframe: CameraKeyframe;
+  readonly muted: boolean;
   readonly selected: boolean;
 }) {
   const geometry = useMemo(() => {
@@ -637,10 +640,10 @@ function CameraFrustum({
           color: selected ? "#fef08a" : "#bae6fd",
           depthTest: false,
           transparent: true,
-          opacity: selected ? 0.95 : 0.54,
+          opacity: muted ? 0.22 : selected ? 0.95 : 0.54,
         }),
       ),
-    [geometry, selected],
+    [geometry, muted, selected],
   );
   useEffect(
     () => () => {
@@ -656,9 +659,11 @@ function CameraFrustum({
 
 function DirectionLine({
   keyframe,
+  muted,
   selected,
 }: {
   readonly keyframe: CameraKeyframe;
+  readonly muted: boolean;
   readonly selected: boolean;
 }) {
   const geometry = useMemo(() => {
@@ -676,9 +681,11 @@ function DirectionLine({
         new LineBasicMaterial({
           color: "#93c5fd",
           depthTest: false,
+          opacity: muted ? 0.24 : 1,
+          transparent: true,
         }),
       ),
-    [geometry],
+    [geometry, muted],
   );
   useEffect(() => {
     if (line.material instanceof LineBasicMaterial) {
@@ -698,16 +705,23 @@ function DirectionLine({
 }
 
 function CameraIndexLabel({
+  muted,
   position,
   value,
 }: {
+  readonly muted: boolean;
   readonly position: Vector3;
   readonly value: number;
 }) {
   return (
     <mesh position={[position.x, position.y + 0.24, position.z]}>
       <planeGeometry args={[0.18, 0.18]} />
-      <meshBasicMaterial color={value % 2 === 0 ? "#bae6fd" : "#fef08a"} depthTest={false} />
+      <meshBasicMaterial
+        color={value % 2 === 0 ? "#bae6fd" : "#fef08a"}
+        depthTest={false}
+        transparent
+        opacity={muted ? 0.34 : 1}
+      />
     </mesh>
   );
 }

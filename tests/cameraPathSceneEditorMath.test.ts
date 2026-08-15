@@ -4,6 +4,7 @@ import {
   cameraKeyframePoseDiffers,
   nudgeCameraKeyframePosition,
   nudgeCameraKeyframeRotation,
+  readFirstPersonHiddenKeyframes,
   readScrubbedNumber,
 } from "../src/camera/cameraPathSceneEditorMath";
 import type { CameraKeyframe } from "../src/camera/cameraPathTypes";
@@ -64,6 +65,18 @@ describe("camera path scene editor math", () => {
         step: 0.01,
       }),
     ).toBe(-5);
+  });
+
+  it("hides the active first-person camera and the transition destination", () => {
+    const keyframes = [
+      { ...frame, id: "start", timeSeconds: 0 },
+      { ...frame, id: "middle", timeSeconds: 2 },
+      { ...frame, id: "end", timeSeconds: 4 },
+    ];
+
+    expect([...readFirstPersonHiddenKeyframes(keyframes, 0)]).toEqual(["start", "middle"]);
+    expect([...readFirstPersonHiddenKeyframes(keyframes, 3)]).toEqual(["middle", "end"]);
+    expect([...readFirstPersonHiddenKeyframes(keyframes, 4)]).toEqual(["end"]);
   });
 });
 

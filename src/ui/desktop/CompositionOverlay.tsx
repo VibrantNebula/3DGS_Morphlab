@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CameraOutputSettings } from "../../camera/cameraPathTypes";
 
-interface ViewportSize {
+export interface ViewportSize {
   readonly height: number;
   readonly width: number;
 }
 
-interface FrameRect {
+export interface FrameRect {
   readonly height: number;
   readonly left: number;
   readonly top: number;
@@ -20,32 +20,31 @@ export function CompositionOverlay({
   readonly cinematicMode?: boolean;
   readonly output: CameraOutputSettings;
 }) {
-  const [viewportSize, setViewportSize] = useState<ViewportSize>(readViewportSize);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const [viewportSize, setViewportSize] = useState<ViewportSize>({ height: 1, width: 1 });
 
-  useEffect(() => {
-    const handleResize = () => setViewportSize(readViewportSize());
-    const canvas = document.querySelector("canvas");
-    const resizeObserver = canvas ? new ResizeObserver(handleResize) : null;
-    if (canvas) resizeObserver?.observe(canvas);
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!cinematicMode || !overlay) return;
+    const handleResize = () => setViewportSize(readElementSize(overlay));
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(overlay);
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => {
-      resizeObserver?.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [cinematicMode]);
 
   const frame = useMemo(() => readFrameRect(viewportSize, output), [output, viewportSize]);
   const guides = output.guides;
-  if (!cinematicMode && !guides.enabled) {
+  if (!cinematicMode) {
     return null;
   }
 
   return (
-    <div
-      aria-hidden="true"
-      className={`composition-overlay ${cinematicMode ? "composition-overlay--cinematic" : ""}`}
-    >
+    <div aria-hidden="true" className="composition-overlay" ref={overlayRef}>
       {cinematicMode || guides.dimOutsideFrame ? (
         <CompositionMasks frame={frame} viewport={viewportSize} />
       ) : null}
@@ -125,7 +124,7 @@ function CenterGuide() {
   );
 }
 
-function readFrameRect(viewport: ViewportSize, output: CameraOutputSettings): FrameRect {
+export function readFrameRect(viewport: ViewportSize, output: CameraOutputSettings): FrameRect {
   const targetAspect = output.width / output.height;
   const viewportAspect = viewport.width / viewport.height;
   const width = viewportAspect > targetAspect ? viewport.height * targetAspect : viewport.width;
@@ -139,15 +138,10 @@ function readFrameRect(viewport: ViewportSize, output: CameraOutputSettings): Fr
   };
 }
 
-function readViewportSize(): ViewportSize {
-  if (typeof window === "undefined") {
-    return { height: 1, width: 1 };
-  }
-
-  const canvas = document.querySelector("canvas");
-  const bounds = canvas?.getBoundingClientRect();
+function readElementSize(element: HTMLElement): ViewportSize {
+  const bounds = element.getBoundingClientRect();
   return {
-    height: Math.max(1, bounds?.height ?? window.innerHeight),
-    width: Math.max(1, bounds?.width ?? window.innerWidth),
+    height: Math.max(1, bounds.height),
+    width: Math.max(1, bounds.width),
   };
 }

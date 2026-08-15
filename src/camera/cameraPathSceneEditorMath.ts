@@ -44,6 +44,26 @@ export function readScrubbedNumber({
   return Math.min(max, Math.max(min, Number(snappedValue.toFixed(6))));
 }
 
+export function readFirstPersonHiddenKeyframes(
+  keyframes: readonly CameraKeyframe[],
+  timeSeconds: number,
+): Set<string> {
+  const hidden = new Set<string>();
+  if (keyframes.length === 0) return hidden;
+
+  const nextIndex = keyframes.findIndex((keyframe) => keyframe.timeSeconds > timeSeconds + 0.0001);
+  if (nextIndex === -1) {
+    hidden.add(keyframes[keyframes.length - 1]?.id ?? "");
+  } else if (nextIndex === 0) {
+    hidden.add(keyframes[0]?.id ?? "");
+  } else {
+    hidden.add(keyframes[nextIndex - 1]?.id ?? "");
+    hidden.add(keyframes[nextIndex]?.id ?? "");
+  }
+  hidden.delete("");
+  return hidden;
+}
+
 export function nudgeCameraKeyframePosition(
   keyframe: CameraKeyframe,
   axis: CameraSceneTransformAxis,

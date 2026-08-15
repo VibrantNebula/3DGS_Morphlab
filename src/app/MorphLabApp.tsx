@@ -415,107 +415,109 @@ export function MorphLabApp() {
         ref={fileInputRef}
         type="file"
       />
-      <Canvas
-        camera={{ far: 1000, fov: 75, near: 0.01, position: [0, 0, 0] }}
-        dpr={performanceDiagnostics.settings.rendererPixelRatio}
-        gl={{ antialias: false, powerPreference: "high-performance" }}
-      >
-        <XR store={xrStore}>
-          <color
-            attach="background"
-            args={[
-              morphShouldRender && morphRevealsFromBlack
-                ? "#000000"
-                : (activeScene?.backgroundColor ?? "#111111"),
-            ]}
-          />
-          <PerformanceMonitor diagnostics={performanceDiagnostics} />
-          <AudioAnalysisDriver audio={audioReactivity} />
-          <MorphEffectTimelineDriver morphEffects={morphEffects} />
-          <SplatEffectTimelineDriver splatEffects={splatEffects} />
-          <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
-          <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
-          <CameraPathController onRegister={cameraPathRecorder.registerController} />
-          <CameraPathSceneEditor cameraPathRecorder={cameraPathRecorder} />
-          <SplatEffectDebug
-            anchorOffset={sceneAnchor.offset}
-            audioReactivity={audioReactivity}
-            scene={activeScene}
-            splatEffects={splatEffects}
-          />
-          <MorphEffectDebug
-            anchorOffset={sceneAnchor.offset}
-            morphEffects={morphEffects}
-            scene={activeScene}
-          />
-          {morphShouldRender ? (
-            <MorphScene
-              key={morphSceneTopology}
-              anchorOffset={sceneAnchor.offset}
-              currentScene={activeScene}
-              morphEffects={morphEffects}
-              onError={markSceneError}
-              onLoadDuration={performanceDiagnostics.recordSceneLoad}
-              onLoading={menu.markSceneLoading}
-              onReady={markSceneReady}
-              lodEnabled={performanceDiagnostics.settings.lodEnabled}
-              targetScene={morphTargetScene}
+      <div className="scene-viewport">
+        <Canvas
+          camera={{ far: 1000, fov: 75, near: 0.01, position: [0, 0, 0] }}
+          dpr={performanceDiagnostics.settings.rendererPixelRatio}
+          gl={{ antialias: false, powerPreference: "high-performance" }}
+        >
+          <XR store={xrStore}>
+            <color
+              attach="background"
+              args={[
+                morphShouldRender && morphRevealsFromBlack
+                  ? "#000000"
+                  : (activeScene?.backgroundColor ?? "#111111"),
+              ]}
             />
-          ) : (
-            <SparkScene
-              key={splatSceneTopology}
-              audioReactivity={audioReactivity}
+            <PerformanceMonitor diagnostics={performanceDiagnostics} />
+            <AudioAnalysisDriver audio={audioReactivity} />
+            <MorphEffectTimelineDriver morphEffects={morphEffects} />
+            <SplatEffectTimelineDriver splatEffects={splatEffects} />
+            <SceneAnchorProbe anchor={sceneAnchor} preserveViewSignal={menu.preserveViewSignal} />
+            <SceneAlignmentDebug sceneAnchor={sceneAnchor} />
+            <CameraPathController onRegister={cameraPathRecorder.registerController} />
+            <CameraPathSceneEditor cameraPathRecorder={cameraPathRecorder} />
+            <SplatEffectDebug
               anchorOffset={sceneAnchor.offset}
-              forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
-              forceLowResolution={performanceDiagnostics.settings.forceLowResolution}
-              lodEnabled={performanceDiagnostics.settings.lodEnabled}
-              onError={markSceneError}
-              onLoadDuration={performanceDiagnostics.recordSceneLoad}
-              onLoading={menu.markSceneLoading}
-              onReady={markSceneReady}
+              audioReactivity={audioReactivity}
               scene={activeScene}
               splatEffects={splatEffects}
-              webcamHandField={webcamHandField}
             />
-          )}
-          <DesktopInputAdapter router={inputRouter} />
-          <NonXrLocomotionRig
-            enabled={!cameraPathRecorder.isBusy}
-            onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
-            preserveRoll={cameraPathRecorder.isCinematicMode}
-            router={inputRouter}
-          />
-          <XRLocomotionRig
-            inputRouter={inputRouter}
-            menu={menu}
-            onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
-            sceneAnchor={sceneAnchor}
-          />
-          <XRFpsOverlay diagnostics={performanceDiagnostics} />
-          <XRLoadingOverlay menu={menu} />
-          <XRMenu
-            audioReactivity={audioReactivity}
-            catalogError={catalog.errorMessage}
-            currentScene={activeScene}
-            environment={environment}
-            isCatalogLoading={catalog.isLoading}
-            menu={menu}
-            morphEffects={morphEffects}
-            nextScene={nextScene}
-            onImportScene={openSceneImporter}
-            onExitVr={exitVrSession}
-            performance={performanceDiagnostics}
-            previousScene={previousScene}
-            sceneAnchor={sceneAnchor}
-            scenes={scenes}
-            splatEffects={splatEffects}
-          />
-        </XR>
-      </Canvas>
-      <CompositionOverlay
-        cinematicMode={cameraPathRecorder.isCinematicMode}
-        output={cameraPathRecorder.outputSettings}
-      />
+            <MorphEffectDebug
+              anchorOffset={sceneAnchor.offset}
+              morphEffects={morphEffects}
+              scene={activeScene}
+            />
+            {morphShouldRender ? (
+              <MorphScene
+                key={morphSceneTopology}
+                anchorOffset={sceneAnchor.offset}
+                currentScene={activeScene}
+                morphEffects={morphEffects}
+                onError={markSceneError}
+                onLoadDuration={performanceDiagnostics.recordSceneLoad}
+                onLoading={menu.markSceneLoading}
+                onReady={markSceneReady}
+                lodEnabled={performanceDiagnostics.settings.lodEnabled}
+                targetScene={morphTargetScene}
+              />
+            ) : (
+              <SparkScene
+                key={splatSceneTopology}
+                audioReactivity={audioReactivity}
+                anchorOffset={sceneAnchor.offset}
+                forceHighResolution={performanceDiagnostics.settings.forceHighResolution}
+                forceLowResolution={performanceDiagnostics.settings.forceLowResolution}
+                lodEnabled={performanceDiagnostics.settings.lodEnabled}
+                onError={markSceneError}
+                onLoadDuration={performanceDiagnostics.recordSceneLoad}
+                onLoading={menu.markSceneLoading}
+                onReady={markSceneReady}
+                scene={activeScene}
+                splatEffects={splatEffects}
+                webcamHandField={webcamHandField}
+              />
+            )}
+            <DesktopInputAdapter router={inputRouter} />
+            <NonXrLocomotionRig
+              enabled={!cameraPathRecorder.isBusy}
+              onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+              preserveRoll={cameraPathRecorder.isCinematicMode}
+              router={inputRouter}
+            />
+            <XRLocomotionRig
+              inputRouter={inputRouter}
+              menu={menu}
+              onControlsUpdateMeasured={performanceDiagnostics.recordControlsUpdate}
+              sceneAnchor={sceneAnchor}
+            />
+            <XRFpsOverlay diagnostics={performanceDiagnostics} />
+            <XRLoadingOverlay menu={menu} />
+            <XRMenu
+              audioReactivity={audioReactivity}
+              catalogError={catalog.errorMessage}
+              currentScene={activeScene}
+              environment={environment}
+              isCatalogLoading={catalog.isLoading}
+              menu={menu}
+              morphEffects={morphEffects}
+              nextScene={nextScene}
+              onImportScene={openSceneImporter}
+              onExitVr={exitVrSession}
+              performance={performanceDiagnostics}
+              previousScene={previousScene}
+              sceneAnchor={sceneAnchor}
+              scenes={scenes}
+              splatEffects={splatEffects}
+            />
+          </XR>
+        </Canvas>
+        <CompositionOverlay
+          cinematicMode={cameraPathRecorder.isCinematicMode}
+          output={cameraPathRecorder.outputSettings}
+        />
+      </div>
       {cameraPathRecorder.isCinematicMode ? (
         <CinematicTimelineEditor
           cameraPathRecorder={cameraPathRecorder}
